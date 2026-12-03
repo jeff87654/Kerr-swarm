@@ -556,7 +556,7 @@ function* avenue(deck, rng) {
       { ...near(52, 56), kind: 'wall', notice: ['The vote', 'Today, eight till eight.', 'The count at nine,', 'in the Court.'], bench: true },
       { ...near(56, 62), kind: 'shop', name: 'Boards mended', sub: ['This shop surfs.', 'Sandwiches half price', 'to marchers anyway.'], goods: 'none', awning: false, blade: 'Boards', ground: SEA, ink: '#f4f1e8', lit: 1 },
       { ...near(62, 68), kind: 'shop', name: 'Tea', goods: 'tea', awning: true, lit: 1, open: true },
-      { ...near(74, 78), kind: 'wall', notice: ['Swell hour', 'Today, as every day,', 'two till five.', 'Boards at Paddleside.'], bench: false },
+      { ...near(74, 78), kind: 'wall', notice: ['Swell hour', 'Today, as every day,', 'noon till three.', 'Boards at Paddleside.'], bench: false },
       { ...near(84, 90), kind: 'shop', name: 'Shut for the march', sub: ['Back after the count.', 'Probably.'], goods: 'books', awning: false, blade: false, lit: 0.5, open: false },
       { ...near(96, 100), kind: 'stair', sub: 'Up 151, down 149' },
     ],
