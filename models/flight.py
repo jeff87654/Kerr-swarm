@@ -30,7 +30,7 @@ from math import pi, sqrt, hypot, log
 
 # Drum (habitat-design.md, drum-transport.md)
 W = 0.0572          # spin, rad/s (one turn in 110 s)
-L = 3750.0          # length, m
+L = 4100.0          # length, m
 RHO = 0.398         # heliox, kg/m³
 G0 = 9.81
 R_NET = 75.0        # flying country's edge, m

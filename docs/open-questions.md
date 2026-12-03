@@ -14,8 +14,8 @@
 
 | | Questions |
 |---|---|
-| Open | 107 |
-| Deliberately open (story space) | 25 |
+| Open | 108 |
+| Deliberately open (story space) | 26 |
 | Answered elsewhere, with a pointer left in the doc | 36 |
 | Docs with questions still open | 25 |
 
@@ -46,11 +46,13 @@ Each links to its doc's own list, which is the source. Answered questions are le
 
 ### Habitats and materials
 - [habitat-design.md](habitat-design.md#open-questions): How lean interiors are: contents per m² dominates the budget.
-- [habitat-design.md](habitat-design.md#open-questions): How the inside third of the water (~0.14 t a person) is split between the Hollow's lake (raft-habitat.md), trim tanks and the reserve that can thicken the moat.
+- [habitat-design.md](habitat-design.md#open-questions): How the inside ~30% of the water (~0.12 t a person) is split between the Hollow's lake (raft-habitat.md), trim tanks and the reserve that can thicken the moat.
+- [habitat-design.md](habitat-design.md#open-questions): How much spin margin a nation drum needs: at 4.1 km its ratio is ~1.17 with the thicker front cap, against ~1.24 at 3.75 km.
 - [raft-habitat.md](raft-habitat.md#open-questions): The back-cap rotary joint: ~160 GW of heat in two loops, ~240 m³/s of ammonia, turning at 0.55 rpm.
 - [raft-habitat.md](raft-habitat.md#open-questions): How the hull's heat really splits between the room loop and the hot loop. Planning takes 0.45 / 0.35 kW; if the rooms take 0.55 kW, the hull needs ~2.1 m² rather than ~1.95.
 - [raft-habitat.md](raft-habitat.md#open-questions): How much gravity children need.
 - [raft-habitat.md](raft-habitat.md#open-questions): How big the Hollow's lake is: its share of the drum's inside water (habitat-design.md § The moat).
+- [raft-habitat.md](raft-habitat.md#open-questions): How drums lay out their open height: a court in every block, a few great halls, tall streets or none, and who decides. *(deliberately open)*
 - [raft-habitat.md](raft-habitat.md#open-questions): How much of daily life stays inside a drum of 200 M. Cabs are sized for random destinations, the worst case.
 - [raft-habitat.md](raft-habitat.md#open-questions): How many Spindle lift channels each end wall gets: ~35 fly ~13 M on Long Flight night, ~140 would fly ~50 M (drum-transport.md).
 - [raft-habitat.md](raft-habitat.md#open-questions): How a drum splits its flyers by direction along the axis: by side, by distance from the axis, or by the hour. *(deliberately open)*
@@ -68,7 +70,7 @@ Each links to its doc's own list, which is the source. Answered questions are le
 ### Getting around
 - [drum-transport.md](drum-transport.md#open-questions): How much tilt riders accept, and how much compensation (~75% here) is best for people raised in a spinning drum.
 - [drum-transport.md](drum-transport.md#open-questions): Real trip lengths, which set how many loops and cross-lines each line deck needs, and the energy bill. Built for random destinations, the line decks would mostly run under half full, and with destinations within ~2 km cabs would need ~5 W per person on a design day, not ~7.4.
-- [drum-transport.md](drum-transport.md#open-questions): How much of a 200 M drum's life stays inside it. The Glide carries ~45% of residents out and back each day; more lane levels (closer than ~420 m) would send more out, and spare the cabs.
+- [drum-transport.md](drum-transport.md#open-questions): How much of a 200 M drum's life stays inside it. The Glide carries ~45% of residents out and back each day; more lane levels (closer than ~455 m) would send more out, and spare the cabs.
 - [drum-transport.md](drum-transport.md#open-questions): How peaky days are. Everything here is sized for peaks 1.5× the average hour; an Earth-style rush would need more of the Glide, not more of the Lattice.
 - [drum-transport.md](drum-transport.md#open-questions): How glide trains pass the jacket and moat: ~60 locks per ring if each takes a minute per train. Berths and hatches are settled (element-cycles.md § The outside ledger); the locks through 50 m of hydrogen and the moat aren't drawn.
 - [drum-transport.md](drum-transport.md#open-questions): Platoon safety: between platoons this doc keeps room to stop short of where the platoon ahead is. Following closer, on the assumption that a platoon can't stop faster than its own brakes, would roughly double what a tube carries.
@@ -196,8 +198,8 @@ Each is a proposal, not canon, with its numbers shown and its formulas in Method
 
 ### P6. Net the whole Spindle at night (sorrel.md)
 - **The fall is slower than sorrel.md says, and still lethal.** Its ~85 m/s is the vacuum figure. In the Hollow's heliox (~0.4 kg/m³) drag holds a drifting flyer to ~30–40 m/s at the floor, after about three minutes.
-- **There's time to catch them.** Felt weight passes 0.1 g about 300 m out, ~75 s after the drift begins. A light net ~150 m from the axis (0.05 g, still climbable) covers the full 3.75 km in ~3.5 km², ~100–200 t at 30–50 g/m², rolled out for the lamp-night and stowed by day.
-- **Adopted 26 Nov 2026** (Jeff), in raft-habitat.md § Flying: the net hangs at 150 m whenever the middle is open, and the band beyond 75 m is flown anti, which holds ~2.7 M at once against ~660,000 inside 75 m.
+- **There's time to catch them.** Felt weight passes 0.1 g about 300 m out, ~75 s after the drift begins. A light net ~150 m from the axis (0.05 g, still climbable) covers the full 4.1 km in ~3.9 km², ~120–190 t at 30–50 g/m², rolled out for the lamp-night and stowed by day.
+- **Adopted 26 Nov 2026** (Jeff), in raft-habitat.md § Flying: the net hangs at 150 m whenever the middle is open, and the band beyond 75 m is flown anti, which holds ~2.9 M at once against ~720,000 inside 75 m.
 
 ### P7. Sails deploy in days (governance.md)
 - **The film is big but easy to lay.** Outside the belt a person needs 3–22 m² of sail and 4–20 m² of radiator, ~1,400–8,000 km² of film for a drum of 200 M against its 600 km² cell. A hundred booms each laying a 10 m strip at 5 m/s (~18 km² an hour) lay it in ~3–19 days.

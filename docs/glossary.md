@@ -1,6 +1,6 @@
 # Glossary
 
-*Short definitions of the setting's named things, for quick reference. The docs they point to are the canon; where a definition here and a doc disagree, the doc wins and this page should be fixed. Most names are proposals (see each doc's notes). On the website, each term's first mention on a page links here, and each entry lists the docs that use it. Revised 1 Nov 2026 after a physics audit (Jeff's decisions; full-swarm.md): the Shade's people, metal and orbits at the 2 kWe life, the common budget as a reference, the frontier, the great year, the rules of the road, the survival reserve and the tank farm. Revised 2 Nov 2026 (radiation decisions, Jeff): the Shade ~2.2× the hole, the jacket's thicker front cap, Windows of ~1.5 m of water and the High decks' dose. Revised again 2 Nov 2026 (stem places, Jeff; people.md): the place, holdings, the Margin, the placeless and houses. Revised 6 Nov 2026 (Jeff's decisions; people.md): births follow places, and the posted price. Revised 6 Nov 2026 (consistency audit): free eccentricity in the rules of the road; the Eleven Days' official cause. Revised 6 Nov 2026 (world audit, Jeff's decisions): no compute on the Lantern, everything beamed, ~1.87 × 10³³ people. Revised 9 Nov 2026 (second world audit, Jeff's decision; families.md): born to a place, leave, the placeless-born and the line outside; the posted price as a keep; holdings, the draw, room drums, the placeless, counted drums and open drums to match. Revised 10 Nov 2026 (a placeless-born life worked through; third-chair.md, families.md; Jeff's steer, names proposals): waiting shares, the box, the certificate, marrying late, third chair and the Emptying; the draw, the placeless-born, houses and Tansy to match. Revised 10 Nov 2026 (Jeff's decisions; work.md): the plant, a wallet's work, shopfronts and Sorrel's hand rule.*
+*Short definitions of the setting's named things, for quick reference. The docs they point to are the canon; where a definition here and a doc disagree, the doc wins and this page should be fixed. Most names are proposals (see each doc's notes). On the website, each term's first mention on a page links here, and each entry lists the docs that use it. Revised 1 Nov 2026 after a physics audit (Jeff's decisions; full-swarm.md): the Shade's people, metal and orbits at the 2 kWe life, the common budget as a reference, the frontier, the great year, the rules of the road, the survival reserve and the tank farm. Revised 2 Nov 2026 (radiation decisions, Jeff): the Shade ~2.2× the hole, the jacket's thicker front cap, Windows of ~1.5 m of water and the High decks' dose. Revised again 2 Nov 2026 (stem places, Jeff; people.md): the place, holdings, the Margin, the placeless and houses. Revised 6 Nov 2026 (Jeff's decisions; people.md): births follow places, and the posted price. Revised 6 Nov 2026 (consistency audit): free eccentricity in the rules of the road; the Eleven Days' official cause. Revised 6 Nov 2026 (world audit, Jeff's decisions): no compute on the Lantern, everything beamed, ~1.87 × 10³³ people. Revised 9 Nov 2026 (second world audit, Jeff's decision; families.md): born to a place, leave, the placeless-born and the line outside; the posted price as a keep; holdings, the draw, room drums, the placeless, counted drums and open drums to match. Revised 10 Nov 2026 (a placeless-born life worked through; third-chair.md, families.md; Jeff's steer, names proposals): waiting shares, the box, the certificate, marrying late, third chair and the Emptying; the draw, the placeless-born, houses and Tansy to match. Revised 10 Nov 2026 (Jeff's decisions; work.md): the plant, a wallet's work, shopfronts and Sorrel's hand rule. Revised 2 Dec 2026 (Jeff's decision; raft-habitat.md § Open height): the nation drum is 4.1 km long; Open height.*
 
 *Format, for editing: each entry is a `###` heading, a definition, and an optional "Matches:" line listing the exact words the website links (comma-separated; entries with no capital letters match any case; "none" turns linking off). Without one, the heading is matched, minus a leading "The".*
 
@@ -82,7 +82,7 @@ Matches: deck drum, town drum, world drum
 
 ### Nation drum
 
-The baseline deck drum: 3 km in radius, 3.75 km long, ~375 decks and ~200 M people, turning once every 110 s. It was 2 km and ~60 M people until Oct 2026. Each owns a ~24.5 km square cell of raft. See habitat-design.md, raft-habitat.md.
+The baseline deck drum: 3 km in radius, 4.1 km long, ~375 decks and ~200 M people, turning once every 110 s, with ~9 m² of open height a person. It was 2 km and ~60 M people until Oct 2026, and 3.75 km long until Dec 2026. Each owns a ~24.5 km square cell of raft. See habitat-design.md, raft-habitat.md.
 
 Matches: nation drum, nation drums
 
@@ -98,9 +98,15 @@ The drum's residential bands. Low decks (0.98–0.85 g) hold families, schools a
 
 Matches: Low decks, Middle decks, High decks
 
+### Open height
+
+Deck left without a floor, so the space below runs up through it. The nation drum is built a tenth longer than its floor needs, which leaves ~9 m² a person, about a court six decks tall for every block, for ~20 kg of metal each. Each drum lays its own out: courts, a few great halls, tall streets or none. See raft-habitat.md, ashgrove.md.
+
+Matches: open height
+
 ### The Hollow
 
-The open core of a drum, inside half its radius: in a nation drum, 3 km across and 3.75 km long, a park and civic heart with a 0.5 g floor of ~35 km² (0.18 m² a person) and the far bank 3 km overhead. Hollow hours are rationed or sold. See raft-habitat.md, economy.md.
+The open core of a drum, inside half its radius: in a nation drum, 3 km across and 4.1 km long, a park and civic heart with a 0.5 g floor of ~39 km² (0.19 m² a person) and the far bank 3 km overhead. Hollow hours are rationed or sold. See raft-habitat.md, economy.md.
 
 Matches: Hollow
 
@@ -136,13 +142,13 @@ Matches: Quaysides
 
 ### Hydrogen jacket
 
-The drum's cosmic-ray shield: ~50 m of liquid hydrogen at 20 K (~3.5 t/m²) over hull and end caps, with ~100 m more over the front cap in the Shade against the corona's MeV tail: ~3.2 t per person in a nation drum. Behind it, the moat and the decks, residents take ~1 mSv/yr. Cryopanels in its guard vacuum freeze anything the hull leaks, so nothing vents. See habitat-design.md, element-cycles.md.
+The drum's cosmic-ray shield: ~50 m of liquid hydrogen at 20 K (~3.5 t/m²) over hull and end caps, with ~100 m more over the front cap in the Shade against the corona's MeV tail: ~3.3 t per person in a nation drum. Behind it, the moat and the decks, residents take ~1 mSv/yr. Cryopanels in its guard vacuum freeze anything the hull leaks, so nothing vents. See habitat-design.md, element-cycles.md.
 
 Matches: hydrogen jacket
 
 ### The moat
 
-About 0.5 m of the drum's own water (~51 g/cm²) held outside the jacket over its sides and front cap, two-thirds of its water. It keeps the Lantern's hard X-rays from heating the 20 K jacket and replaced the iron parasol. See habitat-design.md.
+About 0.5 m of the drum's own water (~51 g/cm²) held outside the jacket over its sides and front cap, ~70% of its water. It keeps the Lantern's hard X-rays from heating the 20 K jacket and replaced the iron parasol. See habitat-design.md.
 
 Matches: moat
 
@@ -160,7 +166,7 @@ Matches: rectenna, rectennas
 
 ### Mid-raft
 
-The 3.75 km deep layer between a raft's rectennas and radiators, where the drums stand, along with the truss, power lines, glide lanes, tubes, data halls and Yards. It is flooded with the Lantern's hard X-rays, lethal to an unshielded person within minutes. See raft-habitat.md, raft-transport.md.
+The 4.1 km deep layer between a raft's rectennas and radiators, where the drums stand, along with the truss, power lines, glide lanes, tubes, data halls and Yards. It is flooded with the Lantern's hard X-rays, lethal to an unshielded person within minutes. See raft-habitat.md, raft-transport.md.
 
 Matches: mid-raft
 
