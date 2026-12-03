@@ -374,7 +374,7 @@ From the sixteen hand-written drums of Three Nights Anywhere, as the flight took
 - **The Wet Stair** climbs a glass tube up through the water to the jetty. A notice by it: "Gloaming says / we would paddle / the sunline. / We have asked."
 
 ### Swell hour
-*The Hollow lake (0.5 g), three hours a day. `squall-swell`.*
+*The Hollow lake (0.5 g), from noon to three every day. `squall-swell`.*
 - **The paddles make crests 20 m apart** and about five seconds apart (3.6 s on Earth), 1.6 m from trough to crest, about √2 taller at half a g than the same push would raise on Earth (wander-year.md). They draw ~0.5 to 1 MW.
 - **Sets of eight.** The crests come in sets that travel at half the crests' own speed, so each crest rises at the back of its set and dies at the front.
 - **Open to anyone.** A rider stands up on the eleventh try, or so everyone says. Spray thrown 2 m up hangs nearly two seconds.
