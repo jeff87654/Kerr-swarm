@@ -10,7 +10,7 @@
 // and its choir, out to the edge to look down a lit lane fifteen hundred metres below, along the edge past a warden,
 // and in to the back flying hall, where the first flyers are coming down into the landing net.
 //
-// Not canon (the docs are silent):
+// Invented here (the docs are silent):
 //   - the gate on the front wall's top terrace: a counter hiring sleeves, a board of them, lamps on the rail
 //   - how a block flies: families on loose lines, children on a line between two grown-ups, elders towed, a banner of
 //     the block's colours carried at the front with lamps along its hems; that a flute is played in it

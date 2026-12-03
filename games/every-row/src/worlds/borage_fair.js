@@ -41,7 +41,7 @@
 // floats"). So the two shelves of one stall stand at different heights, and the paths painted on its back wall are
 // the paths the balls fly.
 //
-// Not canon (the docs give Borage its arcade, Lightfall and its two dishes, its palette "Received light", its
+// Invented here (the docs give Borage its arcade, Lightfall and its two dishes, its palette "Received light", its
 // neighbourhoods' names and the custom of a fair held in light; nothing of how any of it looks):
 //   - the Lightfall Arcade being on deck 16 on the Quaysides, its stalls, lanterns and cloth, and every dish but the
 //     Seven-year soup and the cheese; the ages of all the lights but the soup's (the cheese's nine years, the days

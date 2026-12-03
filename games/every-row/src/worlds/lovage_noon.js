@@ -8,7 +8,7 @@
 // its way round the terrace a hand's width at a time (ashgrove.md, "Day three: Lovage"). It leaves through the ring the
 // couple were married under, at the rail, with the whole bright Hollow beyond.
 //
-// Not canon (this page's own, kept small):
+// Invented here (this page's own, kept small):
 // - the plan of Lovage's Hollow: rented strips (the Glasshouse, other glasshouses, orchards, herb fields) along the front
 //   edge, three rows of paved squares right round the floor, the lake and its island rotunda, a field of plots for the
 //   auctioned hours, lamplit squares under the back wall where Sorrel has dim woods

@@ -14,7 +14,7 @@
 //
 // The card is Marit Vell's, and she is not in the room: by Day 226 she has not seen the River since she was eight.
 //
-// Not canon:
+// Invented here:
 // - Carillon's Windows. The docs give Carillon Windows, a Passing and Selkie's size in the sky, and describe only
 //   Sorrel's galleries (a dozen, long and low, about a hundred and fifty seats, couches in tiers, a long shutter,
 //   glazed with a metre and a half of water, reached by a shielded track). Here there are seven, in an arc 600 m from

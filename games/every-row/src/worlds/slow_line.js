@@ -19,7 +19,7 @@
 // all along its length, so it stands still here. In the second world the frame lets go of the train at the end: the
 // hall comes to rest round the camera and the train runs on up the trunk.
 //
-// Not canon (the docs give the cycler, its trunk, its speed, its capsules and the Galley's customs, and nothing of
+// Invented here (the docs give the cycler, its trunk, its speed, its capsules and the Galley's customs, and nothing of
 // how any of it looks):
 // - The trunk's glazing, and so which way the window faces. raft-transport.md gives a cycler's trunk 7.5 t/m2 of
 //   water toward the Lantern and 6 t/m2 on every other side, keeps the train itself light, and says of a glide car

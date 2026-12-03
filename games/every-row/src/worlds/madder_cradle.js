@@ -35,7 +35,7 @@
 //   - Steam rising toward the axis is carried a little spinward (what moves inward keeps its speed round the drum and
 //     gets ahead of the floor): every plume leans the same way.
 //
-// Not canon (the docs give the week, the Count coming down, Madder's reds, the vat fire fourteen years back, the
+// Invented here (the docs give the week, the Count coming down, Madder's reds, the vat fire fourteen years back, the
 // names Dye House and Rootyard, and what a flat holds):
 //   - the Dye House as a block whose court is its dye works, its deck, its size, the works' whole layout (vats on
 //     elements, troughs, hoists, rails, lamps hung in the lanes, tables where the dry lengths are folded), the plates

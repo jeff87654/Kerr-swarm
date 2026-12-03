@@ -3,7 +3,7 @@
 // with paths of packed bark", the lake shore is for residents, and the dawn is a slow grey-green ramp that barely
 // reaches white (three-nights 15-canon.js, Sloe).
 //
-// Not canon (this page's own, kept small):
+// Invented here (this page's own, kept small):
 //   - the layout: six straight rides (long clearings) along the axis and three right round the drum, lined with
 //     birches, a glade with a lift pavilion where they cross, stands of birch in the yews, winding bark paths
 //     everywhere else, and one long lake lying across the middle ride, with a yew island in it

@@ -10,7 +10,7 @@
 // (docs/sorrel.md, The Keel: the Long Vats, the Red Racks, the Board; docs/food-system.md, Tier 2 and Tier 3;
 // docs/eating-out.md, The Henhouse; atlas/sorrel places-keel.json for what such halls are like inside.)
 //
-// Not canon (the docs give Tansy its vat lines, its strawberries, its strain library and the Henhouse with its forty
+// Invented here (the docs give Tansy its vat lines, its strawberries, its strain library and the Henhouse with its forty
 // hens, its glass wall, its two dishes and their prices, and eggs that sell out by ten; they describe a food plant's
 // halls only for Sorrel, next door; how Tansy's lie is this page's own):
 //   - Tansy's vat hall is drawn on the pattern of Sorrel's Long Vats (decks 5 to 11, most of a kilometre, running

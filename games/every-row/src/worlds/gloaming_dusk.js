@@ -10,7 +10,7 @@
 // up in order. When the line is gone the terraces roar and lift their lamps, and the flight ends along the guests'
 // terrace on the back wall, beside them.
 //
-// Not canon (the docs say only "tiered end-wall terraces packed for the dusk, and long lawns below"):
+// Invented here (the docs say only "tiered end-wall terraces packed for the dusk, and long lawns below"):
 //   - the plan: four long water mirrors laid along the axis, each running through a channel into a round basin at the
 //     middle of the floor, in a bowl of lawns terraced down to the water where people sit to watch the end of the dusk
 //     (Gloaming's dusks go out toward the middle); twenty fairgrounds, rings of tents in strong colours round a striped

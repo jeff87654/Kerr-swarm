@@ -14,7 +14,7 @@
 // leaning spinward as it rises (docs/ashgrove.md, "Weight is a map"), so a fan of spray two metres high hangs for
 // nearly two seconds.
 //
-// Not canon (the docs say only "a long lake with paddles at one end"):
+// Invented here (the docs say only "a long lake with paddles at one end"):
 // - the lake's shape: 2.6 km long round the drum, 550 m wide along the axis, straight banked sides, a beach at the far end
 // - the paddle works: a hall along the paddle line with forty-two hinged flaps worked by rods from a gantry, a watching
 //   gallery on its roof, and a paved square behind it

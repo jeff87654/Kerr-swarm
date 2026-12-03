@@ -22,7 +22,7 @@
 // hall at the end of the path is seen a little from below. Steam going up at 0.3 m/s is pushed spinward at
 // 2 x 0.0572 x 0.3 = 0.034 m/s2: in three seconds it has leaned 15 cm that way, and it is drawn leaning.
 //
-// Not canon (the docs give the drum, its silence, its slates, the hall's jook, and the names Hush and the Quiet
+// Invented here (the docs give the drum, its silence, its slates, the hall's jook, and the names Hush and the Quiet
 // Arcade; the rest is this page's own):
 //   - the block and its plan: that Hush is a block with a wood in place of a court, 200 m long and four decks high,
 //     the Arcade along one side of it and the hall at its end; the deck it stands on; galleries faced in felt

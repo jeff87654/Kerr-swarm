@@ -32,7 +32,7 @@
 //     old hands who blame the spin are right, on a high lob, by a hand's width, and wrong on a roll, and the slate by
 //     the pitch keeps both scores. The throws below are flown on those equations (lob(), from the true straight line).
 //
-// Not canon. The docs give Lovage its auctions, its noon, its motto ("Brighter for it", three-nights' 15-canon.js), the
+// Invented here. The docs give Lovage its auctions, its noon, its motto ("Brighter for it", three-nights' 15-canon.js), the
 // light's prices, the restaurant Noon and the Low decks' dim flats; everything here is this page's own:
 //   - Farthing Walk, its deck, its widening two decks high with a gallery round it, the well and its lamps, the passage
 //     between, the street that goes on beyond, and that about 360 people live on it

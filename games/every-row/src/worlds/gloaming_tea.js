@@ -43,7 +43,7 @@
 //   the banner  two hundred people of about 95 have seen 200 x 95 x 365 = 6.9 million dusks between them.
 //   the floor   36 m of room laid spinward rises 36 squared / (8 x 1,584) = 10 cm at its middle: flat to the eye.
 //
-// Not canon (the docs give Gloaming as a fair drum of painted dusks, Hesk and his green dusk, Sorrel's tea dance at
+// Invented here (the docs give Gloaming as a fair drum of painted dusks, Hesk and his green dusk, Sorrel's tea dance at
 // the Lark Rooms at 0.55 g; everything else here is made up):
 //   - the Gilt Room on deck 355, its windows on the Hollow side, their curtains and the terrace outside, its daily tea
 //     dance from four to seven, its cloakroom, the parked sticks and frames, the band of six and its strings, the

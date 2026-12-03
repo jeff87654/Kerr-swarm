@@ -70,7 +70,7 @@ The hard limits in `content/brief.md` hold. For rooms in particular:
 - Air is heliox: sound carries, voices are high. A dropped thing lands a little antispinward; a thing thrown up lands spinward; moving spinward you weigh more and moving antispinward less (by 2u/V of your weight at speed u, where V is the deck's own speed, 0.0572 rad/s times its radius).
 - Money is kWh, said "kays". New mass costs about 25 kays a kilogram: a chair 125, a shirt 5, shoes 20, a loaf about 1.
 - People named in the docs keep their ages and characters. Do not invent named people where a role will do ("a ringer", "the teacher").
-- The docs are almost silent on what any drum but Sorrel looks like indoors. You will invent most of your place: do it in the spirit of the drum, keep it physically honest, and list every invention under "Not canon" at the top of your file.
+- The docs are almost silent on what any drum but Sorrel looks like indoors. You will invent most of your place: do it in the spirit of the drum, keep it physically honest, and list every invention under "Invented here" at the top of your file.
 
 ## The card
 

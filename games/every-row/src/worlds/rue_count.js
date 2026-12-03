@@ -18,7 +18,7 @@
 //   the fall is 1.21 M a year, and 17.0 M / 1.21 M = 14.05 years to par
 // So in the minute of the flight the last digit goes down three times in the hall and up once, at those rates.
 //
-// Not canon (the docs give the ring, its trains, its berths, its locks and the board; how they lie is this page's own):
+// Invented here (the docs give the ring, its trains, its berths, its locks and the board; how they lie is this page's own):
 //   - the hall: four decks open to one another, 32 m of platform, the galleries one above another, escalators between
 //     them, a lit ceiling. The docs say only that a ring is a station four decks deep; and raft-habitat.md keeps
 //     ceilings higher than a room to the Hollow and the atria, so a hall like this is a third kind of its own making

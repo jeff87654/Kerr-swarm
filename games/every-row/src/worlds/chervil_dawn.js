@@ -4,7 +4,7 @@
 // (docs/open-drums.md, Booking Day in Chervil; docs/wander-year.md, Day 226; docs/eating-out.md, The Dawn Stand).
 // The palette is "Oona's River dawn" from games/three-nights/src/15-canon.js.
 //
-// Not canon:
+// Invented here:
 //   - the terrace: the crowd watches from the Third (tier 9) of the back wall, beside a Spindle lift track
 //   - where the Dawn Stand's cart stands, how it looks, and its queue
 //   - rugs, rail lamps, hand lamps on the terrace; an old woman with a cup at the rail

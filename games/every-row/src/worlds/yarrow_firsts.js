@@ -29,7 +29,7 @@
 //     9.07: the rope leans spinward by 2v / V = 0.0076 radians while it hauls, sixteen centimetres at the foot of
 //     twenty-one metres of rope, and hangs true again when it stops. Both are drawn as worked.
 //
-// Not canon (the docs give Yarrow its quarter, its street, its motto and the custom of signing, and nothing else):
+// Invented here (the docs give Yarrow its quarter, its street, its motto and the custom of signing, and nothing else):
 //   - this reading of the motto, and the wall of first tries: the peg rails, the kinds of wrong chair, the kites,
 //     flutes, stools, lamps, the door and the table among them, the tags and all that is written on them, the given
 //     names on them (thirty-two of this page's own: none is a person in the docs), and that old tries stay up

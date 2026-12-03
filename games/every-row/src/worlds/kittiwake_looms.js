@@ -55,7 +55,7 @@
 //   - A bolt in the hoist rises at 0.45 m/s; the drum pushes it spinward at 2 w v = 0.05 m/s^2, half a percent of its
 //     weight, and the cage's guides take it. The flight climbs at 0.9 m/s: 0.1 m/s^2.
 //
-// Not canon (the docs give Kittiwake its trade, its flying, Sleeve Street, the feather grey palette and the motto "Aim
+// Invented here (the docs give Kittiwake its trade, its flying, Sleeve Street, the feather grey palette and the motto "Aim
 // wide", and nothing about where or how the cloth is made):
 //   - the Long Shed itself: its deck (27), size, the 1,014 looms, their kind (an old shuttle loom with a sley, two
 //     shafts, picking sticks, a belt from a line shaft), the ranks and aisles, the strip lamp on each loom, the blue
@@ -69,8 +69,8 @@
 //   - the people the flight passes: the reader and her book (The Long Way Round), the child with somebody's supper,
 //     the two who talk in signs of their own, the tackler under the stopped loom, the old hand and the new one, the
 //     sleeper, the card game and the one holding forth at the tea break, the hoist's keeper and Low Decks News
-//   - the Long Shed Eleven and its fixtures (the Dye House, Spool Row, the Day Shift), the Dye House on deck 26, and
-//     the hoist's way up through decks 26 and 25 to the Fin Yards' landing in Sleeve Street
+//   - the Long Shed Eleven and its fixtures (the Dye House, Spool Row, the Day Shift), the Dye House on deck 28, and
+//     the hoist's way up through decks 28 and 29 to the Fin Yards' landing in Sleeve Street
 import {
   Scene, Mesh, BufferGeometry, InstancedBufferGeometry, InstancedBufferAttribute, Float32BufferAttribute, Uint8BufferAttribute,
   ShaderMaterial, Vector3, DoubleSide, Sphere,
@@ -571,14 +571,14 @@ function* hoist(deck) {
   g.box(XL - 0.6, HY - 0.04, -ZW - 0.6, XL + 0.6, HY, -ZW + 0.02, '#20262c');
   g.quad([XL - 0.6, HY, -ZW - 0.6], [XL + 0.6, HY, -ZW - 0.6], [XL + 0.6, H, -ZW - 0.6], [XL - 0.6, H, -ZW - 0.6], '#14181d');
   deck.glow([{ p: [XL, HY - 0.12, -ZW + 0.08], color: '#ffd9a0', power: 1.4, size: 0.3 }]);
-  // the shaft: a tall warm box going up through decks 26 and 25, open at the top into the Fin Yards' landing
+  // the shaft: a tall warm box going up through decks 28 and 29, open at the top into the Fin Yards' landing
   const T = TOP, sc = '#b8976c', sc2 = '#a3845c', slab = '#7d7a72';
   wf(SX0, SX1, 0, T, sc, SZ1, 0.1);                                                       // its back
   for (const [x0, x1] of [[SX0, XD - DZ], [XD + DZ, SX1]]) g.quad([x1, 0, SZ0 - 0.02], [x0, 0, SZ0 - 0.02], [x0, DH, SZ0 - 0.02], [x1, DH, SZ0 - 0.02], sc2, 0.08);   // beside the door
   g.quad([SX1, DH, SZ0 - 0.02], [SX0, DH, SZ0 - 0.02], [SX0, T, SZ0 - 0.02], [SX1, T, SZ0 - 0.02], sc2, 0.1);   // its front, above the door
   g.quad([SX0, 0, SZ0], [SX0, 0, SZ1], [SX0, T, SZ1], [SX0, T, SZ0], sc2, 0.08).quad([SX1, 0, SZ1], [SX1, 0, SZ0], [SX1, T, SZ0], [SX1, T, SZ1], sc2, 0.08);
   g.floor(SX0, SZ1, SX1, SZ0, 0.01, '#5a4c3c');
-  // the decks it passes: a band of slab, a landing gate at deck 26 with its plate
+  // the decks it passes: a band of slab, a landing gate at deck 28 with its plate
   for (const y of [3, 7]) {
     wf(SX0, SX1, y, y + 1, slab, SZ1 + 0.01, 0.05);
     g.quad([SX0 + 0.01, y, SZ0], [SX0 + 0.01, y, SZ1], [SX0 + 0.01, y + 1, SZ1], [SX0 + 0.01, y + 1, SZ0], slab, 0.05);
@@ -586,7 +586,7 @@ function* hoist(deck) {
   }
   for (let i = 0; i <= 10; i++) g.box(SX0 + 0.3 + i * 0.16, 4.0, SZ1 + 0.01, SX0 + 0.33 + i * 0.16, 6.3, SZ1 + 0.06, '#3a3f46');
   g.box(SX0 + 0.25, 4.0, SZ1 + 0.01, SX1 - 0.25, 4.06, SZ1 + 0.07, '#3a3f46').box(SX0 + 0.25, 6.24, SZ1 + 0.01, SX1 - 0.25, 6.3, SZ1 + 0.07, '#3a3f46');
-  deck.sign(['Deck 26', 'Dye House'], { at: [XD, 6.55, SZ1 + 0.03], n: [0, 1], w: 0.7, h: 0.24, style: 'plate', font: 'cond', ground: '#d6dde6', ink: '#1e2328' });
+  deck.sign(['Deck 28', 'Dye House'], { at: [XD, 6.55, SZ1 + 0.03], n: [0, 1], w: 0.7, h: 0.24, style: 'plate', font: 'cond', ground: '#d6dde6', ink: '#1e2328' });
   // its guides and chains, and its lamps
   for (const x of [SX0 + 0.12, SX1 - 0.12]) g.box(x - 0.04, 0, SZ1 + 0.01, x + 0.04, T, SZ1 + 0.09, '#5a6068');
   for (const y of [2.6, 5.4, 8.4]) for (const x of [SX0, SX1]) {
@@ -770,7 +770,7 @@ function cartoon(g, C, n, w = 0.24, h = 0.17) {
 // [lines, style, ground, ink, font]: none of it is about flying, except where it is about not flying
 const PINS = [
   [['Spinball pools', 'Round 22, eight draws'], 'card', '#f2e6b8', '#2f2a26', 'cond'],
-  [['Low Decks League', 'Long Shed v Dye House', 'Sunday, deck 26'], 'paper', '#efe6cf', '#2f2a26', 'cond'],
+  [['Low Decks League', 'Long Shed v Dye House', 'Sunday, deck 28'], 'paper', '#efe6cf', '#2f2a26', 'cond'],
   [['Greetings from Sorrel'], 'card', '#cfe0ea', '#27394a', 'italic'],
   [['Greetings from Spelt'], 'card', '#f0d9a8', '#4a2f26', 'italic'],
   [['My daughter flies on Thursdays.', 'I hold the coats.'], 'paper', '#f6f1e6', '#27304a', 'hand'],

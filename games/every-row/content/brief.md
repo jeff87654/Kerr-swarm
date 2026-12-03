@@ -47,7 +47,7 @@ steady drums (Sorrel, Lovage, Tansy, Squall, Ochre) · open drums, about a quart
 - Numbers not to contradict: radius 3,000 m, length 3,750 m, 110 s a turn; decks 4 m apart; Hollow floor at half a g, far bank 3 km up; the lit sunline stops 450 m short of each wall; a glide is 24.5 km and 140 s.
 - Robots are appliances. Nothing computes or lives on the Lantern, and nobody sees it.
 
-Where the docs are silent (most Hollows' layouts, most drums' interiors) you may invent, modestly and in the spirit of the drum, and say so under "Not canon" at the top of your file.
+Where the docs are silent (most Hollows' layouts, most drums' interiors) you may invent, modestly and in the spirit of the drum, and say so under "Invented here" at the top of your file (the heading was "Not canon" until `docs/merrow-rows.md` took the inventions up).
 
 ## Making it look good: what has been learned
 

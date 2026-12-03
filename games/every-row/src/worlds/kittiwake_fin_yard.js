@@ -49,7 +49,7 @@
 //   - Beginners hang on five short cords, each a little shorter than the last, so that they fall out of step and
 //     come back into it every 116 seconds.
 //
-// Not canon (the docs give Kittiwake its trade, its flying, Fin Yard and Sleeve Street by name, the shoes kept as the
+// Invented here (the docs give Kittiwake its trade, its flying, Fin Yard and Sleeve Street by name, the shoes kept as the
 // deposit, the gin rule and the broth, and nothing else about its decks):
 //   - the swing school itself: its cords, hooks, harnesses and nine lanes, the two crosswise lanes, the net, its
 //     hatch and ladder, the red eight, the landing rings and crosses, the beginners' beam, the high cord from the top

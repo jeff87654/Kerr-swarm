@@ -46,7 +46,7 @@
 //   the court, and each band is drawn by the kit only while the flight is near it; the rest of the time it is a far
 //   figure of some twenty triangles that walks the same line, shown only where the kit is not drawing that person.
 //
-// Not canon (the docs give Squall its swell, its paddles, its yearly vote "by a mile", its motto, Paddleside and
+// Invented here (the docs give Squall its swell, its paddles, its yearly vote "by a mile", its motto, Paddleside and
 // Breakwater, and Gloaming's saying about it):
 // - Tern Avenue, its nave and galleries, the court, its board and where they stand; that the vote's day has a march;
 //   the Flat Water side, its colours (signal yellow and black) and the other side's sea blue; that the march goes on

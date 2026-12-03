@@ -8,7 +8,7 @@
 // fall. The flight is written in three parts, each in the frame it is simple in (Sorrel's quay, the lane, Lovage's
 // quay), and turned into one path of half-second keys.
 //
-// Not canon:
+// Invented here:
 // - The whole glide takes 140 s. The camera makes the crossing in about 26, overtaking the trains on its lane, and
 //   looks where the picture is: back at Sorrel, across the rows, ahead at Lovage. A car's windows face aft only.
 // - Each drum's quay lights have their own colour here (Sorrel amber, Lovage white). The docs give no colours.

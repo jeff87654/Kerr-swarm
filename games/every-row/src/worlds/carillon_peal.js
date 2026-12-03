@@ -38,7 +38,7 @@
 // sheets; through the guide ring and up through the frame as the bells swing over; out above them under the lamps
 // to look down as the ringers set their bells, treble first; and down into the mouth of the tenor as it stands.
 //
-// Not canon (the docs give Carillon its choirs, its rounds at namings and these names, and nothing of bells):
+// Invented here (the docs give Carillon its choirs, its rounds at namings and these names, and nothing of bells):
 //   - bells at all, and that Peal Court keeps a ring of twelve; the Belfry, its size and its eight decks; the frame,
 //     the guide ring, the louvred deck beside the bells; full-circle ringing here, and that bells are hung fore and aft
 //   - how the naming is staged: the family and four aunts inside the rope circle, the gift from the dead's family as

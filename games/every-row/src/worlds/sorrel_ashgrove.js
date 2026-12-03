@@ -6,7 +6,7 @@
 // blossom with brushes. Then up through the terraces to Pear Street on deck 77, and along it to the lift core at its
 // end, where a cab's doors open (docs/ashgrove.md, Ashgrove, The pears, Day one; docs/sorrel.md, Low decks).
 //
-// Not canon (the docs give the places and the Court's size; how they lie is this page's own):
+// Invented here (the docs give the places and the Court's size; how they lie is this page's own):
 //   - the Court's long side lies spinward; its terraces step back two metres a deck; under the pears the wall is sheer
 //     for two decks, with no terrace on deck 74 on that side
 //   - two bridges hung from the Court's ceiling carry the Long Arcade (deck 75) and Pear Street (deck 77) across it, and

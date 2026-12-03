@@ -6,7 +6,7 @@
 // games/three-nights/src/15-canon.js, Spelt: "grain trial plots under the sunline, and an orchard by the lake", lamps
 // at 04:30, palette "Crust"; docs/food-system.md, Tier 3: "grains, pulses and nuts are ... reserved for ritual").
 //
-// Not canon:
+// Invented here:
 //   - the whole plan of Spelt's Hollow: blocks of plots between lamplit walks, a lift pavilion at every crossing, the
 //     lake and its orchard in one park, woods in the Dim Ends
 //   - reaping by hand with sickles, binding sheaves, stooks, ricks and a threshing floor with flails

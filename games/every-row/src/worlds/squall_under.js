@@ -50,7 +50,7 @@
 // - The children run spinward with the crest, so at a little over three metres a second they weigh about a
 //   thirteenth more (2u/V, with V = 86 m/s here). It does not help. The crest does their thirty metres in 7.6 s.
 //
-// Not canon (the docs give Squall its swell, its paddles, swell hour open to all, and the name Swell Street):
+// Invented here (the docs give Squall its swell, its paddles, swell hour open to all, and the name Swell Street):
 // - all of the street: that it runs under the paddle works and the lake, its glass ceiling and how long it is, the
 //   steps down to it, the glazing bars, the mains under the works
 // - the Wet Stair, its tube, the round door at the waterline, the jetty it is said to lead to

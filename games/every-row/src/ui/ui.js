@@ -75,7 +75,7 @@ export function mountUI(root, engine, worlds, hooks = {}) {
     grid.appendChild(c);
   }
   galIn.appendChild(grid);
-  galIn.appendChild(el('p', 'er-about', 'The drums, their rows and their customs come from the world bible\'s docs (open-drums, wander-year, ashgrove, sorrel, eating-out and the rest). Where the docs are silent, as on how most Hollows are laid out, the plans are this page\'s own and are not canon. Everything is drawn in your browser as it flies: no pictures, models or recordings are loaded.'));
+  galIn.appendChild(el('p', 'er-about', 'The drums, their rows and their customs come from the world bible\'s docs (open-drums, wander-year, ashgrove, sorrel, eating-out and the rest). Where the docs were silent, as on how most Hollows are laid out and what most drums look like indoors, the places were made up for this page, and the docs now have them in a gazetteer of Merrow\'s rows. Everything is drawn in your browser as it flies: no pictures, models or recordings are loaded.'));
   gal.appendChild(galIn);
   root.appendChild(gal);
 

@@ -39,7 +39,7 @@
 //     (habitat-design.md): folded, it is two metres long, and its slide reaches a metre and more past an arm. Played a
 //     step inside a window, the bell is out of it and the slide goes out over the gallery.
 //
-// Not canon (the docs give Dulse, its broth with one noodle, Abelone at 78 and her line about breakfast, visiting cooks,
+// Invented here (the docs give Dulse, its broth with one noodle, Abelone at 78 and her line about breakfast, visiting cooks,
 // "kays" said "keys", windows only on court terraces, the black thread of going dark, and that a dropped thing lands
 // antispinward; the rest is this page's):
 //   - the court, its deck, size and plan: five sheer galleries, sixty flats of one front room each on the spin side,

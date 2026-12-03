@@ -32,7 +32,7 @@
 //     a second. A drop of 4 mm is 0.034 g, so that is 0.27 kg a second, 16 litres a minute: an act's twelve minutes of
 //     rain is about 200 litres, and the crew's board says so.
 //
-// Not canon (the docs give Tansy its vat lines, its strawberries, its motto and its henhouse, and Sorrel a stage that
+// Invented here (the docs give Tansy its vat lines, its strawberries, its motto and its henhouse, and Sorrel a stage that
 // explains rain; everything about this playhouse is this page's):
 //   - the playhouse: its place on decks 60 to 63, the raked stalls, the balcony, the two side galleries, the arch, the
 //     fly tower; its company, the Line Four Players, drawn from vat line four; the play, Weather, and its scene; the

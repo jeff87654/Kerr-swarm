@@ -1,6 +1,6 @@
 # Glossary
 
-*Short definitions of the setting's named things, for quick reference. The docs they point to are the canon; where a definition here and a doc disagree, the doc wins and this page should be fixed. Most names are proposals (see each doc's notes). On the website, each term's first mention on a page links here, and each entry lists the docs that use it. Revised 1 Nov 2026 after a physics audit (Jeff's decisions; full-swarm.md): the Shade's people, metal and orbits at the 2 kWe life, the common budget as a reference, the frontier, the great year, the rules of the road, the survival reserve and the tank farm. Revised 2 Nov 2026 (radiation decisions, Jeff): the Shade ~2.2× the hole, the jacket's thicker front cap, Windows of ~1.5 m of water and the High decks' dose. Revised again 2 Nov 2026 (stem places, Jeff; people.md): the place, holdings, the Margin, the placeless and houses. Revised 6 Nov 2026 (Jeff's decisions; people.md): births follow places, and the posted price. Revised 6 Nov 2026 (consistency audit): free eccentricity in the rules of the road; the Eleven Days' official cause. Revised 6 Nov 2026 (world audit, Jeff's decisions): no compute on the Lantern, everything beamed, ~1.87 × 10³³ people. Revised 9 Nov 2026 (second world audit, Jeff's decision; families.md): born to a place, leave, the placeless-born and the line outside; the posted price as a keep; holdings, the draw, room drums, the placeless, counted drums and open drums to match. Revised 10 Nov 2026 (a placeless-born life worked through; third-chair.md, families.md; Jeff's steer, names proposals): waiting shares, the box, the certificate, marrying late, third chair and the Emptying; the draw, the placeless-born, houses and Tansy to match. Revised 10 Nov 2026 (Jeff's decisions; work.md): the plant, a wallet's work, shopfronts and Sorrel's hand rule. Revised 2 Dec 2026 (Jeff's decision; raft-habitat.md § Open height): the nation drum is 4.1 km long; Open height.*
+*Short definitions of the setting's named things, for quick reference. The docs they point to are the canon; where a definition here and a doc disagree, the doc wins and this page should be fixed. Most names are proposals (see each doc's notes). On the website, each term's first mention on a page links here, and each entry lists the docs that use it. Revised 1 Nov 2026 after a physics audit (Jeff's decisions; full-swarm.md): the Shade's people, metal and orbits at the 2 kWe life, the common budget as a reference, the frontier, the great year, the rules of the road, the survival reserve and the tank farm. Revised 2 Nov 2026 (radiation decisions, Jeff): the Shade ~2.2× the hole, the jacket's thicker front cap, Windows of ~1.5 m of water and the High decks' dose. Revised again 2 Nov 2026 (stem places, Jeff; people.md): the place, holdings, the Margin, the placeless and houses. Revised 6 Nov 2026 (Jeff's decisions; people.md): births follow places, and the posted price. Revised 6 Nov 2026 (consistency audit): free eccentricity in the rules of the road; the Eleven Days' official cause. Revised 6 Nov 2026 (world audit, Jeff's decisions): no compute on the Lantern, everything beamed, ~1.87 × 10³³ people. Revised 9 Nov 2026 (second world audit, Jeff's decision; families.md): born to a place, leave, the placeless-born and the line outside; the posted price as a keep; holdings, the draw, room drums, the placeless, counted drums and open drums to match. Revised 10 Nov 2026 (a placeless-born life worked through; third-chair.md, families.md; Jeff's steer, names proposals): waiting shares, the box, the certificate, marrying late, third chair and the Emptying; the draw, the placeless-born, houses and Tansy to match. Revised 10 Nov 2026 (Jeff's decisions; work.md): the plant, a wallet's work, shopfronts and Sorrel's hand rule. Revised 2 Dec 2026 (Jeff's decision; raft-habitat.md § Open height): the nation drum is 4.1 km long; Open height. Revised 3 Dec 2026 (Jeff's decision; merrow-rows.md): the rows of Merrow, and what each drum is besides the thing it is known for.*
 
 *Format, for editing: each entry is a `###` heading, a definition, and an optional "Matches:" line listing the exact words the website links (comma-separated; entries with no capital letters match any case; "none" turns linking off). Without one, the heading is matched, minus a leading "The".*
 
@@ -584,13 +584,13 @@ Matches: Sorrel
 
 ### Lovage
 
-Sorrel's neighbour, one glide away. It auctions its high decks and Hollow hours, spends the rents on a bigger commons (a sunline at full brightness for twelve hours), and lets birth rights be sold. See ashgrove.md.
+Sorrel's neighbour, one glide away. It auctions its high decks and Hollow hours, spends the rents on a bigger commons (a sunline at full brightness for twelve hours), and lets birth rights be sold. Most of it lives on the Low and Middle decks all the same, and one Low-deck street, Farthing Walk, has never bid for anything. See ashgrove.md, merrow-rows.md.
 
 Matches: Lovage
 
 ### Rue
 
-A counted drum across the rows from Sorrel, nine years into a birth stop: a fitted drum that voted a third by right, ran 14% over par and was caught by a blight. See people.md, ashgrove.md.
+A counted drum across the rows from Sorrel, nine years into a birth stop: a fitted drum that voted a third by right, ran 14% over par and was caught by a blight. Most of Rue walks under the Count without looking up, and its night shift skates till the first train at the Roundhouse. See people.md, ashgrove.md, merrow-rows.md.
 
 Matches: Rue
 
@@ -602,7 +602,7 @@ Matches: Chervil
 
 ### Tansy
 
-A steady drum one glide from Sorrel along Herb Row, known for its strawberries, the longest strain library on the Row, and the Row's only henhouse. A drawn-holdings drum, fitted since its last Count about six hundred years ago and a free drum before that; its draw is kept by keepers from other drums. Home of Nell Varga. See eating-out.md, third-chair.md.
+A steady drum one glide from Sorrel along Herb Row, known for its strawberries, the longest strain library on the Row, and the Row's only henhouse. A drawn-holdings drum, fitted since its last Count about six hundred years ago and a free drum before that; its draw is kept by keepers from other drums. Home of Nell Varga. Its vat hands keep a playhouse, and voted down a play about the vats. See eating-out.md, third-chair.md, merrow-rows.md.
 
 Matches: Tansy
 
@@ -614,7 +614,7 @@ Matches: the Emptying
 
 ### Yarrow and Borage
 
-Drums further along Herb Row: Yarrow a maker drum (home of Nine, a Mill-only tasting menu), Borage a fair drum (home of Lightfall, which cooks recipes received by laser). See eating-out.md.
+Drums further along Herb Row: Yarrow a maker drum (home of Nine, a Mill-only tasting menu), Borage a fair drum (home of Lightfall, which cooks recipes received by laser). Yarrow also keeps the Idle Court, where making anything is rude, and under Borage's fair is a Hall of Names for its dead. See eating-out.md, merrow-rows.md.
 
 Matches: Yarrow, Borage
 
@@ -664,33 +664,257 @@ Matches: raft loaf
 
 ### Sloe and Kittiwake
 
-Drums on Merrow's Hedge and Gull Rows: Sloe a wood drum of silent woods, where people carry slates; Kittiwake a maker drum that makes wing-sleeves and teaches flying across the axis. See wander-year.md.
+Drums on Merrow's Hedge and Gull Rows: Sloe a wood drum of silent woods, where people carry slates; Kittiwake a maker drum that makes wing-sleeves and teaches flying across the axis. One street in Sloe, the Din, never signed the hush, and about one in ten of the weavers of Kittiwake's sleeve cloth has flown. See wander-year.md, merrow-rows.md.
 
 Matches: Sloe, Kittiwake
 
 ### Gloaming and Squall
 
-Neighbours on Merrow's Weather Row: Gloaming a fair drum that paints dusks and returns its terrace rents; Squall a steady drum with a wave-making swell on its Hollow lake. See wander-year.md.
+Neighbours on Merrow's Weather Row: Gloaming a fair drum that paints dusks and returns its terrace rents; Squall a steady drum with a wave-making swell on its Hollow lake. Gloaming's elders hold a tea dance at the hour of the dusk, and 29 votes in a hundred are cast against Squall's paddles every year. See wander-year.md, merrow-rows.md.
 
 Matches: Gloaming, Squall
 
 ### Carillon and Dulse
 
-Hall drums across Merrow: Carillon on Bell Row, a drum of choirs; Dulse on Kelp Row, on the far side, which pulls noodles on third-g terraces. See wander-year.md.
+Hall drums across Merrow: Carillon on Bell Row, a drum of choirs; Dulse on Kelp Row, on the far side, which pulls noodles on third-g terraces. Carillon's deaf keep a choir that signs, and most of Dulse's suppers are not noodles. See wander-year.md, merrow-rows.md.
 
 Matches: Carillon, Dulse
 
 ### Madder and Ochre
 
-Neighbours on Merrow's Pigment Row, which grinds colours for the raft: Madder a counted drum that has just kept a Margin and gone open; Ochre a steady drum whose back crews take a guest for a shift. See wander-year.md.
+Neighbours on Merrow's Pigment Row, which grinds colours for the raft: Madder a counted drum that has just kept a Margin and gone open; Ochre a steady drum whose back crews take a guest for a shift. Madder's wash houses fill at one in the morning for the night rate, and Ochre's retired crews are tiling the River into the vault of their baths. See wander-year.md, merrow-rows.md.
 
 Matches: Madder, Ochre
 
 ### Spelt
 
-A maker drum on Merrow's Grain Row, home of Pell the baker and the raft loaf. See wander-year.md.
+A maker drum on Merrow's Grain Row, home of Pell the baker and the raft loaf. Most of what it bakes is everyday bread for its night crews. See wander-year.md, merrow-rows.md.
 
 Matches: Spelt
+
+## The rows of Merrow
+
+### The Ring 2 hall
+
+Marit Vell's block hall in Chervil, on deck 16 over Station Ring 2: four hundred seats at one table laid spinward, so its far end climbs ~2.6 m with the floor. See eating-out.md, merrow-rows.md.
+
+Matches: Ring 2 hall
+
+### The Ledger Arcade
+
+A street along the axis over Chervil's Station Ring 2, with its own Ledger board, a Ring Counter stall and the open front of the Ring 2 hall. See merrow-rows.md.
+
+Matches: Ledger Arcade
+
+### The Sleepers
+
+Sorrel's cab depot on line deck 138, a hall two decks tall where 10,120 cabs sleep in racks and wake from the far end at half past four. See sorrel.md, merrow-rows.md.
+
+Matches: Sleepers
+
+### The Moth Organ
+
+A heliox organ on decks 225–229 of Sorrel, in a court five decks tall, whose biggest pipes stand ~17.6 m to sound the note a 9.75 m pipe gives in the old air. See sorrel.md, merrow-rows.md.
+
+Matches: Moth Organ
+
+### The Roundhouse
+
+An all-night roller rink on deck 17 of Rue, open till the first train, whose barrier is lettered HEAVY and LIGHT for the halves where skaters go spinward and anti. See merrow-rows.md.
+
+Matches: Roundhouse
+
+### The par book
+
+The slate at Rue's Blight Kitchen on which Rue bets the day its Count reaches par. See people.md, merrow-rows.md.
+
+Matches: par book
+
+### Lamplight Rise
+
+A public stair in Lovage up twelve decks (296–307) round a lit well, each lobby grander than the one below, with a brass fall line in its floor. See merrow-rows.md.
+
+Matches: Lamplight Rise
+
+### Farthing Walk
+
+A Low-deck street on Lovage's deck 31 that has never bid for anything, keeps its homes dim by vote and spends the saving on one lemon tree lit like noon. See merrow-rows.md.
+
+Matches: Farthing Walk
+
+### The Henhouse
+
+Forty hens on vat feed behind a glass wall in Coopside, on Tansy's deck 16, laying the only shell eggs on Herb Row, about 26 a day. See eating-out.md, merrow-rows.md.
+
+Matches: Henhouse
+
+### The Line Four Players
+
+A company of Tansy vat hands who keep a playhouse on decks 60–63, where their play has real rain falling 57 cm anti onto a street built leaning to meet it. See merrow-rows.md.
+
+Matches: Line Four Players
+
+### First tries
+
+In Yarrow's School Quarter, an apprentice's first try at anything, hung on the school court's wall with a tag naming its fault. The second try is the one they sell and sign underneath, which is how Yarrow reads its motto, "Make it twice." See merrow-rows.md.
+
+Matches: first tries
+
+### The Idle Court
+
+A six-storey court in Yarrow, hung with two hundred hammocks, where making anything is against the rules. See merrow-rows.md.
+
+Matches: Idle Court
+
+### The Lazy Clock
+
+A lamp on a 20 m cord in Yarrow's Idle Court. Its swings along the axis and round the drum differ by a part in 228, so its path opens and closes once in 39 minutes. See merrow-rows.md.
+
+Matches: Lazy Clock
+
+### The Hall of Names
+
+Borage's place for its dead, one in the Keel at each station ring: a gallery whose walls hold a pinch of each one's salts in glass, with name and age, for a year and a day. See element-cycles.md, merrow-rows.md.
+
+Matches: Hall of Names, Halls of Names
+
+### Lanternfold
+
+A neighbourhood of Borage on deck 16, beside the Lightfall Arcade: a fair court six decks tall with a swing ride that leans, above a Hall of Names in the Keel. See merrow-rows.md.
+
+Matches: Lanternfold
+
+### Hush
+
+A block of Sloe with a wood four decks tall in place of a court, the Quiet Arcade beside it and a hall where four hundred eat breakfast without a word. "The hush" is also Sloe's word for its silence. See merrow-rows.md.
+
+Matches: Quiet Arcade
+
+### The Din
+
+A street in Sloe, four decks tall behind three felt doors, that never signed the hush: band night every Friday, forty horns, every one longer than its player. See merrow-rows.md.
+
+Matches: the Din, The Din
+
+### The Long Shed
+
+Kittiwake's sleeve-cloth weaving shed on deck 27, a thousand looms throwing their shuttles along the axis. Its tally shows about one weaver in ten has flown in the hall. See merrow-rows.md.
+
+Matches: Long Shed
+
+### Fin Yard
+
+Kittiwake's swing school, a yard seven decks tall where learners swing on long cords over a net before they are let into the flying hall. See merrow-rows.md.
+
+Matches: Fin Yard, swing school
+
+### The Gilt Room
+
+A ballroom on Gloaming's deck 355 whose daily tea dance, at half a g and at the hour of the dusk, is for elders who no longer go to the dusk. See merrow-rows.md.
+
+Matches: Gilt Room
+
+### The rehearsal drum
+
+Gloaming's model of its own Hollow at one to two hundred, in a hall on the Painters' Arcade, where painters run a night's dusk at sixty times speed to see where it drags. See merrow-rows.md.
+
+Matches: rehearsal drum
+
+### Swell Street
+
+A street in Squall's Paddleside that runs out under the Hollow lake beneath a glass ceiling, where the swell lays moving bars of light on the paving. See merrow-rows.md.
+
+Matches: Swell Street
+
+### The swell vote
+
+Squall's yearly vote on keeping the paddles that make its swell. The paddles win by about 71 to 29, and the losing side, Flat Water, marches every year and brings sandwiches. See merrow-rows.md.
+
+Matches: swell vote, Flat Water
+
+### The glove choir
+
+A choir in Carillon that signs in white gloves, for the drum's deaf, and is applauded with hands held up and shaken. During the Passing it signs the piece the other choirs send. See merrow-rows.md.
+
+Matches: glove choir
+
+### The Belfry
+
+A well eight decks tall at Peal Court in Carillon, where twelve bells hung to swing along the axis are rung full circle at namings. See merrow-rows.md.
+
+Matches: Belfry
+
+### Odd-struck
+
+Ringers' word for a bell whose clapper strikes early one way and late the other, as any bell swung spinward and anti does in a drum. So drums hang their bells fore and aft. See merrow-rows.md.
+
+Matches: odd-struck
+
+### The Third
+
+The terrace on an end wall at a third of a g, about 475 m above the Hollow floor. Sorrel and Lovage marry on theirs, Chervil watches its dawns from it, Gloaming auctions its seats and Dulse pulls its noodles there. See sorrel.md, merrow-rows.md.
+
+Matches: the Third, The Third
+
+### The Kelp Stacks
+
+Dulse's kelp hall in the Keel, five decks tall and 300 m long, where kelp grows in lit glass tanks and the morning's broth begins at four. See merrow-rows.md.
+
+Matches: Kelp Stacks
+
+### Fold Court
+
+Abelone's block court in Dulse, where sixty windows face the court and nobody draws a curtain at supper. Four of the sixty tables have noodles on them. See merrow-rows.md.
+
+Matches: Fold Court
+
+### The Dye House
+
+A block in Madder whose court, six decks tall, is its dye works. In the week the Count came down it hung every red the drum makes at once. See merrow-rows.md.
+
+Matches: Dye House
+
+### Night rate
+
+The cheap price of power in the lamp-night. Madder's Rootyard Wash House charges 0.16 kWh a load from one till five against 0.24 by day, and fills at a minute to one. See economy.md, merrow-rows.md.
+
+Matches: night rate
+
+### The Pigment Row derby
+
+Spinball between Madder and Ochre in Ochre's league hall on deck 236, at 0.69 g. See merrow-rows.md.
+
+Matches: Pigment Row derby
+
+### The chart wall
+
+Ochre's front end wall, every house on its thirty terraces painted as one swatch of a colour chart, so that from the Hollow floor it is a colour wheel 3 km across. See merrow-rows.md.
+
+Matches: chart wall
+
+### The crews' baths
+
+A bath on Ochre's deck 366 whose vault its retired back crews are tiling with the River from memory, a tile for every shift worked. See merrow-rows.md.
+
+Matches: crews' baths
+
+### Pell's
+
+Pell's bakehouse on the Baker's Arcade, deck 17 of Spelt. Its Crock Room keeps every spoon of starter a wanderer leaves, and the year's mother. See wander-year.md, merrow-rows.md.
+
+Matches: Pell's, Crock Room
+
+### The Wanderers' Galley
+
+The galley of a slow cycler, which belongs to whoever rides: a stockpot that has not gone cold in living memory, a shelf of starter crocks and a corner for the bungee hour. See eating-out.md, wander-year.md, merrow-rows.md.
+
+Matches: Wanderers' Galley
+
+### The bungee hour
+
+An hour a day of running against two cords on a slow cycler, which riders keep up so that their bones do not sulk without weight. See wander-year.md, merrow-rows.md.
+
+Matches: bungee hour
 
 ## Inside Sorrel
 

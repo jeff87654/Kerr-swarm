@@ -7,10 +7,10 @@
 // turning drum sees it (the vertex shader below does the sums exactly): a jet thrown straight up comes down spinward of
 // where it rose (docs/sorrel.md, the Slow Fountain; docs/ashgrove.md, "Weight is a map": what is thrown up lands
 // spinward, a dropped cup antispinward). At half a g an 8 m jet lands about 2 m spinward, a 30 m jet about 15 m, and the
-// great jet, 90 m tall, is up for eleven seconds and comes down about 72 m round the floor. Water thrown spinward along
+// great jet, thrown as for 90 m and topping out near 83, is up for eleven seconds and comes down about 72 m round the floor. Water thrown spinward along
 // the floor gains weight and dives; thrown antispinward it loses weight and sails: the jets that cross the canal show it.
 //
-// Not canon (the docs give Borage's Hollow only its one line):
+// Invented here (the docs give Borage's Hollow only its one line):
 //   - the plan: six canals the length of the floor, a square every 320 m along each, lit quays, avenues, groves,
 //     gardens and lawns between; the Great Fountain near the back wall on one of them;
 //   - the fountains' designs: rings of jets round round basins, long basins lined with jets, a square of dancing jets

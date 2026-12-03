@@ -18,7 +18,7 @@
 // bench in order of age, a dive off the jetty taking half again as long to fall), skims the swimmers to the Robe House
 // and its queue of wet swimmers being handed robes and lidded cups, and lifts away.
 //
-// Not canon:
+// Invented here:
 //   - the lake's exact outline (a rounded oblong filling Fox to Stag and Rings Four to Six, 2.4 km2 against the docs'
 //     'about 3'), the island's size and its place toward Otter's spinward side, near the Robe House, the
 //     jetty's length and the small dive stand at its end; which way the bench faces
