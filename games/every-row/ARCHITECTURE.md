@@ -35,8 +35,10 @@ tools/flow.mjs        the whole journey, every crossing      tools/hitch.mjs   s
 tools/gaze.mjs        how fast the camera turns in a flight  tools/worlds.py   the list of worlds for the README
 tools/cross.mjs       one crossing, looked at closely: the approach, the way through, the arrival
 tools/jitter.mjs      does a surface shake as the camera moves? frames a hair apart, and how much they differ
+tools/dull.py         the dead moments of a flight: a picture every second, and a list of those with little in them
 content/brief.md      what a world should be, and what the docs allow
 content/brief-rooms.md   the same for a place indoors: what a room needs, kit notes, what makes the flight stutter
+content/brief-variety.md the third round: twelve rooms that show people each drum's famous thing leaves out
 ```
 
 ## Rules for every source file
