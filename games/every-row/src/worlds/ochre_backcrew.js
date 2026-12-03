@@ -7,7 +7,7 @@
 // Axes are the kit's (kit/outside.js): x and z across the raft, y aft. Ochre's back axle is at x = 0, z = 0 and the
 // plain is at y = RAFT.DEPTH; the River stands highest toward +x, which is the way the flight goes.
 //
-// Not canon:
+// Invented here:
 // - Ochre's own Windows. The docs give Sorrel a dozen galleries and Carillon some; of Ochre they say only that a guest
 //   may ride a shift. The ring of twelve round the dock here follows Sorrel's.
 // - The look of the dock (a round housing with twelve berths), of a sled, and of the plain: panel rows 46 m wide,

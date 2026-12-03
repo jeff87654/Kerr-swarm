@@ -15,7 +15,7 @@
 // slide out onto the guideways a platoon at a time and run spinward; down beside one, at its speed, along the lane to the
 // far wall, and in behind it through the mouth of its tube.
 //
-// Not canon (the docs give the depot's deck, Ring, Hour, its height, its ten thousand cabs and the hour it wakes):
+// Invented here (the docs give the depot's deck, Ring, Hour, its height, its ten thousand cabs and the hour it wakes):
 //   - the layout: aisles of racks, two tiers of berths, a guideway on each tier of each lane, the walks between, the
 //     tube mouths in the far wall (lower than a loop tube's ~3 m, one for each guideway), and which end is the far one
 //   - that cabs have a window down each side and a standby light on the roof, and their paint: cream with one stripe

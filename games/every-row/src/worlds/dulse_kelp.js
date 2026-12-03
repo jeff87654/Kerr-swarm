@@ -24,7 +24,7 @@
 // a painted cross that nothing has ever landed on: a still cord hangs true, because nothing pushes sideways on what
 // does not move.
 //
-// Not canon (the docs give Dulse its broth with one coiled noodle, breakfast at six, Abelone at 78, visiting cooks who
+// Invented here (the docs give Dulse its broth with one coiled noodle, breakfast at six, Abelone at 78, visiting cooks who
 // stay as long as they cook, the far side's "keys", the Keel as where food plant goes, and that a dropped thing lands
 // antispinward; the rest is this page's):
 //   - the Kelp Stacks: the nave on deck 8, its eighty tanks and their size, the lamps up the aisle side of each

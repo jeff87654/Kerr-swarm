@@ -14,7 +14,7 @@
 // so to come out at a hoop 52 m out on the far side 25 s later you aim about 75 degrees wide of it; the hoop is a third of
 // the way round the hall from where you started, and you pass 7 m from the axis.
 //
-// Not canon (the docs are silent): the push-off rail, a padded ring hung inside the net 180 m out, where classes wait and
+// Invented here (the docs are silent): the push-off rail, a padded ring hung inside the net 180 m out, where classes wait and
 // launch; the ring of beginners' hoops across from it; the gate's counter, sleeve board, canopy and shoe shelves on the top
 // terrace by the front hub (shoes as the deposit is Sorrel's custom in sorrel.md, borrowed here); the padding and paint on
 // the hub, the spar and the hub face; the stiff ribs that hold the sock open; the other rings of padded hoops hung on lines

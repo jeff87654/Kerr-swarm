@@ -7,11 +7,11 @@
 // The flight comes along the Ledger Arcade by Station Ring 2 with the people arriving for supper, past the Ledger and
 // the Ring Counter, and turns in at the hall's open front: the whole table at once, climbing away spinward. It drops
 // to a seat's height at the head of the table, by the pass, then rises just over the dishes and flies the length of it
-// between the two rows of faces (124 m of table, rising about 2.6 m on deck 14, so the far end stands up at the
+// between the two rows of faces (124 m of table, rising about 2.6 m on deck 16, so the far end stands up at the
 // ceiling line), lifts past the band at the far end and goes out where the hall opens onto its block's court, the
 // choir on the terraces with hand lamps. The way out is a round opening in the court's air.
 //
-// Not canon (the docs give the hall, its four hundred seats, its cook and volunteers, the Thursday ramen, the aunts'
+// Invented here (the docs give the hall, its four hundred seats, its cook and volunteers, the Thursday ramen, the aunts'
 // dishes and gin after six; the rest is this page's own):
 //   - the hall's shape: one room 150 m long and 13 m wide, open to the arcade at one end and to its block's court at
 //     the other; the table laid spinward; the pass by the door; the band's dais at the far end; the deck (14) and
@@ -34,7 +34,7 @@ import { Geo, shade, mixc, rgb } from '../kit/geo.js';
 import { SKIN, CLOTH } from '../kit/folk.js';
 import { makeRng, smoothstep, clamp } from '../core/rng.js';
 
-// ---------------------------------------------------------------- the place, in the frame of deck 14 (x spinward, z along the axis)
+// ---------------------------------------------------------------- the place, in the frame of deck 16 (x spinward, z along the axis)
 const AX = -7, AW = 8;                    // the Ledger Arcade: a street along the axis, its centre line at x = AX
 const HX0 = AX + AW / 2, HX1 = 146;       // the hall: from the arcade's spin side to the court's anti side
 const HZ = 6.5;                           // the hall's half-width
@@ -167,7 +167,7 @@ export const chervilHall = {
   tone: '#f0b880', source: 'eating-out.md (Marit Vell\'s Hall), wander-year.md (Day 365), open-drums.md (Kinds of open drum; Culture)',
   sound: { root: 50, scale: 'mixo', pad: 0.3, air: 0.12, hum: 0.15, crowd: 0.9, choir: 0.55, bells: 0.08, bright: 0.55 },
   *build(ctx) {
-    const frame = makeFrame(40 * DEG, 625, deckRadius(14));          // Ring 2, deck 14: low, by the Keel's station ring
+    const frame = makeFrame(40 * DEG, 625, deckRadius(16));          // Ring 2, deck 16: the first deck above the Keel, over its station ring
     const rng = makeRng('chervil-hall');
     // along the arcade with the people coming to supper; in at the hall's open front; down to a seat's height at the
     // head of the table; up just over the dishes and the length of it; past the band; out into the court and up
@@ -196,7 +196,7 @@ export const chervilHall = {
     const arcade = yield* street(deck, {
       axis: 'z', from: -120, to: 70, at: AX, y: 0, width: AW, rails: true, cloth: 0.85,
       lamps: { every: 5, kind: 'globe', power: 1.35, reach: 4.6 },
-      plates: [{ at: -30, lines: ['The Ledger Arcade', 'Fourteen, Ring 2'] }],
+      plates: [{ at: -30, lines: ['The Ledger Arcade', 'Sixteen, Ring 2'] }],
       folk: { stand: 6, stroll: 4, walk: 0, kids: 0 },
       fronts: {
         spin: [

@@ -14,7 +14,7 @@
 // strings are all drawn by one small vertex shader that knows the same tracks (and a copy of it here in JS keeps them
 // out of the camera's way).
 //
-// Not canon (the docs give Yarrow's Hollow one line): the plan (an orchard band behind a row of workshop pavilions at
+// Invented here (the docs give Yarrow's Hollow one line): the plan (an orchard band behind a row of workshop pavilions at
 // each edge, the school lawns between, worn walking tracks, chalked lanes, judges' stands); the pavilions and what is in
 // them (a sawtooth roof, kite benches, cloth bolts, a tool board, chairs and flutes in the neighbours); test day itself;
 // the kinds of kite (diamonds, boxes, six-sided, deltas, trains, dragons, great deltas towed by teams of six) and the

@@ -16,7 +16,7 @@
 // Nothing else of the drum's turning can be seen in a room 3 m high: flour dropped from a bench (0.9 m, 0.43 s) lands
 // w g t^3 / 3 = 1.5 cm anti of plumb, which is less than a baker's thumb, so the flour here falls straight.
 //
-// Not canon (the docs give Pell, his crock room, the Gate and the strain library, the 212 drums and the heel for the
+// Invented here (the docs give Pell, his crock room, the Gate and the strain library, the 212 drums and the heel for the
 // road, the lamps at half past four and the names Baker's Arcade, Ovenside and Crock Room):
 //   - the arcade's look: a bakery at every second front, their trades' names, the homes between them, a street clock
 //   - the bakehouse's plan: 16 m wide and 40 m deep behind its front, benches, racks, the crock room opening off its

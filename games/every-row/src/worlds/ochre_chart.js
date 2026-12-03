@@ -14,7 +14,7 @@
 // and then toward the axis; passes through the netted front flying hall; and draws back from the wall, a little off
 // the axis, until it is a whole wheel again, and leaves through an opening there.
 //
-// Not canon (the docs give Ochre its grinders, its dawn and a Hollow of pigment gardens and pavilions by a lake, not
+// Invented here (the docs give Ochre its grinders, its dawn and a Hollow of pigment gardens and pavilions by a lake, not
 // its wall):
 //   - the front end wall painted as a colour chart: every house on the thirty terraces one swatch, the hue going once
 //     round the wall through twelve pigments, deep shades at the foot and pale tints toward the axis, so that from the

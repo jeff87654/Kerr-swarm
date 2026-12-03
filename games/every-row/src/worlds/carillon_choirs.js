@@ -11,7 +11,7 @@
 // great bowl as one ring of colour and light in the evening land. Everyone in it is waiting. The evening is a cool one,
 // the line pale and rosy over green and teal land, so that the bronze of the bowl and the lamps are what is warm.
 //
-// Not canon (the docs give the Hollow only the one line):
+// Invented here (the docs give the Hollow only the one line):
 //   - the second, smaller bowl across the lake with another block's choir in it, and the people round the lake shore
 //     with hand lamps; the colours of this evening's light
 //   - the bowl: its size and shape (a round floor, thirty stepped ranks, four lawn terraces, a rim walk and a grass bank

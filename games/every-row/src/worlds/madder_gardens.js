@@ -4,7 +4,7 @@
 // running down to the lake (docs/wander-year.md, Day 222; games/three-nights/src/15-canon.js, Madder: "dye gardens of
 // madder root and weld along the lake", "the whole row grinds colours, and Madder's are red", palette "Madder rose").
 //
-// Not canon:
+// Invented here:
 //   - the whole plan of Madder's Hollow: a lake that runs right round the drum, beds in a patchwork both sides of it,
 //     drying grounds, works yards with vats, grinding pavilions and racks of pigment cakes, rinse channels to the lake,
 //     dark purple-leaved woods in the Dim Ends

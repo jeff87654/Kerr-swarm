@@ -57,7 +57,7 @@
 //     anti of plumb.
 //   Sheets on the line go spinward at 0.4 m/s and weigh 2 x 0.4 / 166.8 = 0.5% more than at rest. Nobody could tell.
 //
-// Not canon (the docs give the cheap hour, the 01:00 laundry, a load's price, Rootyard, Madder's red broth and gin near
+// Invented here (the docs give the cheap hour, the 01:00 laundry, a load's price, Rootyard, Madder's red broth and gin near
 // cost (three-nights 15-canon.js), and that Madder's Count came down this year):
 //   - the wash house, its name, deck, size and plan; the machines, their make, the plinths, the chase, the benches, the
 //     tile; the sheet line and the drying room; the staggered start; the crosswise machine and its plate

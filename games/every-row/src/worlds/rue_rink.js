@@ -29,7 +29,7 @@
 //   The Count at 04:10, run back from the platform board's 217,004,318 at 07:41 (a death every 19 s, a birth every 70 s):
 //   217,004,805.
 //
-// Not canon (made up here, nowhere in the bible): the Roundhouse, its doors and its hours; skate hire keeping your shoes;
+// Invented here (made up here, nowhere in the bible): the Roundhouse, its doors and its hours; skate hire keeping your shoes;
 // the clubs (named for real places in Rue: Stillwater, Fallowgate, Kitchen Row); the organ booth and its waltzes; the
 // petitions for and against (412 and 380 names) and the falls board; the deposits; the HEAVY and LIGHT lettering on
 // the barrier; the prices (broth 0.20, hire 0.40, socks 0.05).
@@ -49,8 +49,8 @@ import { makeRng, smoothstep, clamp } from '../core/rng.js';
 // ---------------------------------------------------------------- the place, in metres, the rink's middle at the origin
 const DECK = 17, RD = deckRadius(DECK), SPIN = 0.0572, V = SPIN * RD, GR = SPIN * SPIN * RD;
 const RINK = 22.5, BAR = 22.8, BAR_H = 1.1;          // the rink's edge, the barrier's outer face, its height
-const GAL = 25.6, WALL = 30, SOFFIT = 3.3, GFLOOR = 4.0, CEIL = 7.8;     // the gallery (deck 16) and the hall
-const LANTERN = 13, LTOP = 11.4;                     // the lantern over the middle, cut up through deck 15
+const GAL = 25.6, WALL = 30, SOFFIT = 3.3, GFLOOR = 4.0, CEIL = 7.8;     // the gallery (deck 18) and the hall
+const LANTERN = 13, LTOP = 11.4;                     // the lantern over the middle, cut up into deck 19
 const BALL = [0, 6.3, 0], BALL_R = 0.72, BALL_W = Math.PI * 2 / 24;      // the ball, and how fast it turns
 const CX0 = -2.1, CX1 = 2.1, CZ0 = -44, CZ1 = -30.1, CH = 2.9;          // the corridor in
 const GATE = -90 * DEG, GATE_W = 1.5;                // the skaters' gate, opposite the doors

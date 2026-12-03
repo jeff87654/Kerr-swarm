@@ -31,9 +31,9 @@
 //   Every horn in the street is longer than its player. A drum is the size it is anywhere: a skin's note is its
 //   tension over its weight, and the air does not come into it, so the drums look small among the horns.
 //   A dancer who jumps 0.4 m here is up for 2 x sqrt(2 x 0.4 / 9.25) = 0.59 s and comes down 0.0572 x 9.25 x 0.59
-//   cubed / 6 = 1.8 cm anti of where they left: nobody notices, and nothing here is drawn to show it.
+//   cubed / 6 = 1.8 cm spinward of where they left: nobody notices, and nothing here is drawn to show it.
 //
-// Not canon (the docs give Sloe its silence, its slates, its felt halls in Sorrel, linings as where fashion lives,
+// Invented here (the docs give Sloe its silence, its slates, its felt halls in Sorrel, linings as where fashion lives,
 // heliox and the horns' lengths; everything else here is this page's own):
 //   - the Din: its name, deck, size, four decks of galleries, its band night on Fridays and its band of forty; that
 //     a street of Sloe "never signed the hush", and the hush as a thing one signs

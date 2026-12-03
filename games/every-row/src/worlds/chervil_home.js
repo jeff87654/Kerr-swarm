@@ -24,7 +24,7 @@
 //   born and three die, the last figure of People goes down and up, and the Margin with it the other way
 //   the year's births and deaths so far, eight months after Booking Day: about 1,092,000 and 1,085,000
 //
-// Not canon (the docs give the ring, the homecoming, the hand lamps, the apple, the jar, the Ledger and what it shows,
+// Invented here (the docs give the ring, the homecoming, the hand lamps, the apple, the jar, the Ledger and what it shows,
 // the old Count board, the Ring Counter and its sprig; how they lie is this page's own):
 //   - the hall itself, as in rue_count.js: four decks open to one another, piers and berths, trains hung from a rail,
 //     galleries, escalators, a ceiling of lamps. The docs say only that a ring is a station four decks deep

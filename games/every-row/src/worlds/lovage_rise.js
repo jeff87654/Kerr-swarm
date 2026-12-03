@@ -21,7 +21,7 @@
 //     and four seconds' fall, 6.6 m. The chain hangs plumb, since it is not falling. In the floor under it a brass
 //     line runs antispinward with a stud for each deck where a crumb let go beside the chain would land.
 //
-// Not canon (the docs give Lovage its custom, its notices, its street and neighbourhood names, and no plan):
+// Invented here (the docs give Lovage its custom, its notices, its street and neighbourhood names, and no plan):
 //   - the Rise itself as a stair (the docs have Lamplight Rise only as a neighbourhood's name), its decks, its
 //     twelve-deck well (the docs' courts are six decks; Sorrel has stairs of thirteen and sixteen decks), and the
 //     whole gradient from dented doors to gilt squeezed into twelve decks

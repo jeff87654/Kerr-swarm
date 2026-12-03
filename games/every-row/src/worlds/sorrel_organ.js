@@ -10,7 +10,7 @@
 // looking straight down the ranks at the player; and out over the court toward the terraces, where the next world
 // opens in the air.
 //
-// Not canon (the docs give the place, its decks, its Hour and Ring, its height and its tallest pipes):
+// Invented here (the docs give the place, its decks, its Hour and Ring, its height and its tallest pipes):
 //   - the court's size and plan, the organ against its front wall, the street that comes in from the back, the
 //     direction plate at its mouth, the shops along it (Lamps, Sleeves, Dusties) and the notices
 //   - the organ's design: a centre tower of nine tin pipes, two flats of old brass, two towers of square wooden pipes,

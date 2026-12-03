@@ -8,7 +8,7 @@
 // out to see the whole wall of kitchens hung with pale threads above the gold land, and comes back to leave through a
 // drying hoop wound with noodle that stands at the rail.
 //
-// Not canon (the docs say only "kitchen terraces on the end walls, strung with drying noodles"):
+// Invented here (the docs say only "kitchen terraces on the end walls, strung with drying noodles"):
 //   - the layout of the kitchens on the Third: pulling bays out over the rail, long tables, two rows of tall drying
 //     racks with strands strung across the aisle between them, counters and broth kettles against the houses;
 //   - strands drying over the rail and down the face of the flats below, on most tiers right round the wall, and racks

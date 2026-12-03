@@ -44,7 +44,7 @@
 //   A phial knocked off a shelf 4.2 m up falls for 0.93 s and lands (1/3) x 0.0572 x 9.705 x 0.93^3 = 0.15 m anti of
 //   plumb: the ladder's catch tray hangs a hand's width on its anti side.
 //
-// Not canon (the docs give the dead coming home, the pinch in glass, the name and the voice kept, the steel bell and
+// Invented here (the docs give the dead coming home, the pinch in glass, the name and the voice kept, the steel bell and
 // the booth of Sorrel's, the two names on the Ledger and Chervil's count of the dead; nothing of Borage's own way):
 //   * the hall: its name, one at each station ring, deck 9 under Lanternfold, its size, the backlit shelves, a bay to a
 //     day, a year and a day on the wall and then home with the family or back to the loop, the day numbers on the piers

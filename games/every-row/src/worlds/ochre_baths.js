@@ -51,7 +51,7 @@
 //     gives back a fiftieth of the light and this gives back two fifths. (The pool is lined with the rafts' black
 //     tile, so a real one would hold the vault as cleanly, only dimmer.)
 //
-// Not canon:
+// Invented here:
 // - The baths, the vault and its tiles, and the custom of a tile for every shift. The docs give Sorrel a Slow Water on
 //   deck 359 and a room for retired back crews called the Bruise on deck 366 (sorrel.md), and give Ochre high decks
 //   for service on the back crews; they say nothing of what Ochre's high decks hold. The deck number is borrowed.

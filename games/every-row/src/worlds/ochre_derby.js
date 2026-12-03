@@ -34,7 +34,7 @@
 // and down again with a pass to Madder's long thrower; round him and in behind; then after his throw the length of
 // the hall, and through the hoop behind it.
 //
-// Not canon. The docs give the throwing rule and nothing else of the game (drum-digest.md, section 12, item 16), and
+// Invented here. The docs give the throwing rule and nothing else of the game (drum-digest.md, section 12, item 16), and
 // of Ochre indoors nothing at all:
 //   - the derby itself, the score, the clock, and that Madder came to Ochre for it this week;
 //   - the hall: on deck 236 of Ochre as Sorrel's Middle League Hall is of Sorrel, 190 m round the drum, 66 m across

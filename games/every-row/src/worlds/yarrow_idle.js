@@ -45,7 +45,7 @@
 //     (The spec gave 20 m and 1.7 m. The lines stop at the fourth terrace so that there is room above the web to look
 //     down on it, and the top hammocks are 18.3 m up: the sum is done again for that height.)
 //
-// Not canon (the docs give Yarrow its craft schools, its motto and its quarter; nothing about any court like this):
+// Invented here (the docs give Yarrow its craft schools, its motto and its quarter; nothing about any court like this):
 //   - the Idle Court itself, its deck, its size (44 by 34 m on the floor, terraces stepping back 1.5 m a storey), the
 //     rule against making, the warden and the shelf of things handed in, every tag, sign, slate and notice and all
 //     their wording, the vote that keeps the lamps at late afternoon

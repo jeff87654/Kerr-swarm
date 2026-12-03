@@ -27,7 +27,7 @@
 //
 // y = 0 is the floor of deck 290 (0.61 g), the Arcade's and the hall's; the hall is cut five decks high.
 //
-// Not canon (the docs give the painted dusks, Hesk, the Painters' Arcade, Duskside and the posted name):
+// Invented here (the docs give the painted dusks, Hesk, the Painters' Arcade, Duskside and the posted name):
 //   - the model, its hall, its scale, its cap on a hinge, its cradles, the gantry and its wing; the rehearsal itself,
 //     sixty times speed, the nine runs and their tally; the score rail with a card for every minute of the dusk; the
 //     opening in the model's front wall behind the Third's seats, and the ring of pin lamps round it; the lights that

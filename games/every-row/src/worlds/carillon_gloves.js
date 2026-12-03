@@ -32,7 +32,7 @@
 // parts finish one by one; looking out over the choir's shoulders as the house comes up violet and two hundred pairs
 // of hands go up and shake; and down over the choir into the conductor's lamp, held between the conductor's hands.
 //
-// Not canon (the docs give Carillon its choirs, its rounds, its neighbourhood names, the Passing and Selkie's gap):
+// Invented here (the docs give Carillon its choirs, its rounds, its neighbourhood names, the Passing and Selkie's gap):
 //   - the glove choir, its theatre on deck 210, the house of 208 seats and its balcony, the stage, the risers, the
 //     felt, the near ultraviolet lamps, the desk lamps on rails in front of the singers, the clock over the stage, the
 //     gloves handed out at the door and given back
