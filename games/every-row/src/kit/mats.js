@@ -354,8 +354,10 @@ void main() {
   if (!gl_FrontFacing) { N = -N; FN = -FN; }
   // leaves and cloth pass light on: what an instance tints is lit as if it also faced up a little
   float soft = vSoft * uSoft;
-  vec3 up = kUp(vW);
-  N = normalize(mix(N, up, soft)); FN = normalize(mix(FN, uBend.z > 0.0 ? vec3(0.0, 1.0, 0.0) : up, soft));
+  vec3 up = kUp(vW), fup = uBend.z > 0.0 ? vec3(0.0, 1.0, 0.0) : up;
+  // (a face pointing straight down with soft = 0.5 mixes to nothing, and normalising nothing lit a skirt's hem as
+  // white blots seen from below: the hair of "up" keeps the vector from vanishing)
+  N = normalize(mix(N, up, soft) + up * 1e-3); FN = normalize(mix(FN, fup, soft) + fup * 1e-3);
   vec3 c = vCol * uTint * (kLight(vW, N, vF, FN) + vEmit * uEmit);
   gl_FragColor = vec4(kAir(c, vW), uOpacity);
 }`;
