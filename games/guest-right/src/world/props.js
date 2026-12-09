@@ -12,6 +12,7 @@
 //   tier: 'd' (default: fades out by ~40 m) | 's' (seen from afar)      cast: false to cast no overhead shadow
 import { Geo, MeshBuf } from './meshbuilder.js';
 import { shadeHex, mixHex, Rng, hashStr } from '../core/util.js';
+import { PAINT } from './look.js';
 
 const DEFS = new Map(), CACHE = new Map();
 export function defineProp(name, fn) { DEFS.set(name, fn); }
@@ -23,7 +24,7 @@ export function propNames() { return Array.from(DEFS.keys()); }
 // for the group it was drawn in, and only while that group lasts. One drawn among the permanent signs is good anywhere.
 const SIGNED = new Set();                 // the names of props that have turned out to carry signs
 function build(name, p, atlas) {
-  const base = name + '|' + JSON.stringify(p || {});
+  const base = name + '|' + JSON.stringify(p || {}) + (PAINT.on ? '~' + PAINT.key : '');      // a prop drawn in a region's paint is that region's
   const grp = atlas ? atlas.group : null, gobj = grp !== null && atlas.groups ? atlas.groups.get(grp) || null : null;
   let key = base, c = CACHE.get(key);
   if (!c && SIGNED.has(name) && grp !== null) { key = base + '@' + grp; c = CACHE.get(key); if (c && c.gobj !== gobj) c = undefined; }      // the group has been let go and begun again since

@@ -7,9 +7,9 @@
 import { planCell, LOT_H } from './plan.js';
 import { buildStreets } from './streets.js';
 import { buildCourt } from './court.js';
-import { lotBuilder, orient } from './lots.js';
+import { lotBuilder, lotPainted, orient } from './lots.js';
 import { LAYERS, BLOCK_Z, cellKey, cellAt, wrapI, signedI, J_MIN, J_MAX } from '../core/layout.js';
-import { setLook } from '../world/look.js';
+import { setLook, setPaintLot } from '../world/look.js';
 
 const LOAD_D = 150, DROP_D = 235;          // a neighbour is wanted when its border is nearer than LOAD_D, and let go beyond DROP_D
 const SLICE = 5, SLICE_FAST = 26;          // milliseconds of building per frame: while walking, while riding a cab
@@ -63,8 +63,10 @@ export function createStreamer(game, city) {
       for (const lot of plan.lots) {
         const fn = lotBuilder(lot); mark(lot.kind);
         const px0 = prof && atlas ? ((atlas.groups.get(gid) || {}).px || 0) : 0, lt0 = prof ? performance.now() : 0, lk = lot.kind === 'special' ? 'special.' + lot.special : lot.kind === 'shop' ? 'shop.' + lot.trade : lot.kind === 'room' ? 'room.' + lot.use : lot.kind;
+        setPaintLot(lotPainted(fn));               // a drum's own lot keeps its own colours; a shared one takes the region's paint
         try { if (!fn) throw new Error('no builder for a ' + lot.kind); await fn(s, lot, plan, game, tick); }
         catch (e) { if (e instanceof Cancelled) throw e; console.error('[city] lot ' + lot.id + ' (' + lot.kind + (lot.special ? '.' + lot.special : lot.trade ? '.' + lot.trade : '') + ') failed: ' + (e && e.stack ? e.stack : e)); blankFront(s, lot); }
+        setPaintLot(true);
         // the lot's walkways: whatever ends outside its footprint is a door, and joins the nearest street or court walkway
         const fresh = []; for (const n of nav.nodes) if (n.owner === s && n._tag === undefined) { n._tag = lot.id; fresh.push(n); }
         for (const n of fresh) {
@@ -80,7 +82,7 @@ export function createStreamer(game, city) {
       mark('finish');
       while (s.finish(c.fast ? 60 : 14)) await tick();
     } catch (e) {
-      leave();
+      setPaintLot(true); leave();
       resetGeo(s);
       if (!(e instanceof Cancelled)) console.error('[city] block ' + c.key + ' failed to build: ' + (e && e.stack ? e.stack : e));
       s.dispose(); if (atlas) atlas.release(gid);

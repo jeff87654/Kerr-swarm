@@ -3,7 +3,7 @@
 // across the Hollow is what you find when you walk there. Every drum has this place; what is on its floor, how its
 // sunline burns and what its air is like come from PROFILE.hollow (src/drums/README.md, "The Hollow").
 import * as THREE from 'three';
-import { LAND, BIOME, GROUND, HOLLOW, LIGHT, LEGACY, SPECIES, landAt, heightAt, surfAt, wrapX, treeInCell, tintOf, texOf, meanTintOf, waterNear, TREE_CELL, bakeLandMap } from '../world/land.js';
+import { LAND, BIOME, GROUND, HOLLOW, LIGHT, LEGACY, SPECIES, landAt, heightAt, surfAt, wrapX, treeInCell, tintOf, texOf, meanTintOf, waterNear, edgeMargin, TREE_CELL, bakeLandMap } from '../world/land.js';
 import { createShell, GLSL_SHELL } from '../render/shell.js';
 import { makeWorldMaterial, worldUniforms } from '../render/worldmat.js';
 import { GLSL_COMMON, GLSL_BEND, VERT_FULLSCREEN } from '../render/glsl.js';
@@ -14,6 +14,8 @@ import { clamp, lerp, hash2i, smoothstep, kelvin } from '../core/util.js';
 import { treeModels } from './hollow_trees.js';
 import { buildHollowFeatures } from './hollow_features.js';
 import { findHollowSpawn, buildHollowRest } from './hollow_rest.js';
+import { buildTimedGround } from './hollow_timed.js';
+import { createWalls } from './hollow_walls.js';
 
 const RINGS = [{ half: 96, cell: 2, snap: 16 }, { half: 416, cell: 8, snap: 64 }, { half: 1600, cell: 32, snap: 256 }];
 const SUN_POWER = LIGHT.power;
@@ -26,7 +28,7 @@ const BED0 = bytes3(WL.bedShallow, [210, 205, 180]), BED1 = bytes3(WL.bedDeep, [
 if (EDGE) EDGE.tint = bytes3(EDGE.tint, [150, 140, 120]);
 
 // ---- the ground: a square grid of (n+1)^2 vertices, rebuilt in place when the player has walked far enough
-function makeRing(game, f, cfg, level, mat, overlay) {
+function makeRing(game, f, cfg, level, mat, overlay, hardMat) {
   const n = Math.round(2 * cfg.half / cfg.cell), nv = (n + 1) * (n + 1) + 4 * (n + 1);
   const pos = new Float32Array(nv * 3), nrm = new Int8Array(nv * 4), uv = new Float32Array(nv * 2), col = new Uint8Array(nv * 4), mt = new Uint8Array(nv * 4);
   const idx = new Uint32Array(n * n * 6 + 4 * n * 6);
@@ -48,6 +50,20 @@ function makeRing(game, f, cfg, level, mat, overlay) {
   const ring = { mesh, cx: 1e9, cz: 1e9, cfg, level, job: null };
   // the land is sampled on a grid one cell wider than the mesh all round, so normals need no extra samples
   const m = n + 3, Hh = new Float32Array(m * m), Bb = new Uint8Array(m * m), Sh = new Float32Array(m * m), Tr = new Float32Array(m * m), Vr = new Uint8Array(m * m);
+  // straight edges (areas with no wobble, greens): the ground under such a shape is drawn as what lies beneath it, and the
+  // shape is laid over it as a second mesh whose alpha is the distance to its edge. Alpha runs linearly across a triangle and
+  // the shader cuts at one half, so the edge comes out straight (or truly round) instead of following the triangles.
+  let hard = null;
+  if (hardMat) {
+    const hpos = new Float32Array(nv * 3), hcol = new Uint8Array(nv * 4), hmt = new Uint8Array(nv * 4);
+    const hg = new THREE.BufferGeometry();
+    hg.setAttribute('position', new THREE.BufferAttribute(hpos, 3)); hg.setAttribute('normal', g.attributes.normal); hg.setAttribute('uv', g.attributes.uv);
+    hg.setAttribute('aColor', new THREE.BufferAttribute(hcol, 4, true)); hg.setAttribute('aMat', new THREE.BufferAttribute(hmt, 4, false)); hg.setIndex(g.index);
+    const hmesh = new THREE.Mesh(hg, hardMat);
+    game.world.addRenderable(hmesh, { frame: f, origin: [0, 0, 0], center: [0, 0, 0], radius: cfg.half * 1.6, far: 1e5, caster: false, always: true });
+    hard = { mesh: hmesh, g: hg, pos: hpos, col: hcol, mt: hmt, HK: new Int16Array(m * m), HD: new Float32Array(m * m), UB: new Int16Array(m * m), k: 127 / (cfg.cell * 1.5) };
+    ring.hard = hmesh;
+  }
   // ask for the ring to be centred near (px, pz); the work is done a little at a time by work()
   ring.want = (px, pz, inner) => {
     const cx = Math.round(px / cfg.snap) * cfg.snap, cz = Math.round(pz / cfg.snap) * cfg.snap;
@@ -59,9 +75,10 @@ function makeRing(game, f, cfg, level, mat, overlay) {
   ring.work = (ms) => {
     const job = ring.job; if (!job) return true;
     const c = cfg.cell, h0 = cfg.half, t0 = performance.now();
+    if (hard) edgeMargin(c * 1.6);
     while (job.row < m) {
       const j = job.row, wz = job.cz - h0 + (j - 1) * c;
-      for (let i = 0; i < m; i++) { const l = landAt(job.cx - h0 + (i - 1) * c, wz); const q = j * m + i; Hh[q] = l.h; Bb[q] = l.biome; Sh[q] = l.shade; Tr[q] = overlay ? l.pd : l.tree; Vr[q] = l.vr; }
+      for (let i = 0; i < m; i++) { const l = landAt(job.cx - h0 + (i - 1) * c, wz); const q = j * m + i; Hh[q] = l.h; Bb[q] = l.biome; Sh[q] = l.shade; Tr[q] = overlay ? l.pd : l.tree; Vr[q] = l.vr; if (hard) { hard.HK[q] = l.hk; hard.HD[q] = l.hd; hard.UB[q] = l.ub; } }
       job.row++;
       if (performance.now() - t0 > ms) return false;
     }
@@ -69,6 +86,7 @@ function makeRing(game, f, cfg, level, mat, overlay) {
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
       const lx = -h0 + i * c, lz = -h0 + j * c; const v = j * (n + 1) + i, q = (j + 1) * m + (i + 1);
       let b = Bb[q], vr = Vr[q]; const hh = Hh[q], sh = Sh[q], tree = overlay ? 0 : Tr[q];
+      if (hard && hard.HD[q] > 0 && hard.UB[q] >= 0) { b = hard.UB[q]; vr = 0; }      // under a straight-edged shape: what it lies on
       let y = hh + (overlay ? 0.035 : 0);
       // paths are drawn by the overlay; under them the ground is whatever lies beside the path
       if (!overlay && b === BIOME.PATH) { const alt = [q + 1, q - 1, q + m, q - m, q + m + 1, q - m - 1]; b = BIOME.LAWN; vr = 0; for (const a of alt) if (Bb[a] !== BIOME.PATH) { b = Bb[a]; vr = Vr[a]; break; } }
@@ -85,15 +103,28 @@ function makeRing(game, f, cfg, level, mat, overlay) {
       col[v * 4 + 3] = overlay ? clamp(255 * (0.5 + (PW + (EDGE ? EDGE.w : 0) - Tr[q]) / 2.4), 0, 255) : 255;
       mt[v * 4] = layer; mt[v * 4 + 1] = 0; mt[v * 4 + 2] = 0; mt[v * 4 + 3] = 128;
       uv[v * 2] = (lx + (cx % (tile * 64))) / tile; uv[v * 2 + 1] = (lz + (cz % (tile * 64))) / tile;
+      if (hard) {
+        const hk = hard.HK[q], hp = hard.pos, hc = hard.col, hm = hard.mt;
+        hp[v * 3] = lx; hp[v * 3 + 1] = y + 0.02 + level * 0.05; hp[v * 3 + 2] = lz;
+        if (hk < 0) { hc[v * 4 + 3] = 0; hm[v * 4] = layer; hm[v * 4 + 1] = 0; hm[v * 4 + 2] = 0; hm[v * 4 + 3] = 128; }
+        else {
+          const hv = Bb[q] === hk ? Vr[q] : 0, crs = KSTRIP[hk] && level > 0, htx = crs ? GROUND[hk][0] : texOf(hk, hv), ht = crs ? meanTintOf(hk) : tintOf(hk, hv);
+          hc[v * 4] = clamp(ht[0] * kk, 0, 255); hc[v * 4 + 1] = clamp(ht[1] * kk, 0, 255); hc[v * 4 + 2] = clamp(ht[2] * kk, 0, 255);
+          hc[v * 4 + 3] = clamp(128 + hard.HD[q] * hard.k, 0, 255);
+          hm[v * 4] = L[htx]; hm[v * 4 + 1] = 0; hm[v * 4 + 2] = 0; hm[v * 4 + 3] = 128;
+        }
+      }
     }
     for (let e = 0; e < 4; e++) for (let i = 0; i <= n; i++) {
       const src = e === 0 ? i : e === 1 ? n * (n + 1) + i : e === 2 ? i * (n + 1) : i * (n + 1) + n, dst = sk + e * (n + 1) + i;
       pos[dst * 3] = pos[src * 3]; pos[dst * 3 + 1] = pos[src * 3 + 1] - 3 - level * 2; pos[dst * 3 + 2] = pos[src * 3 + 2];
       for (let q = 0; q < 4; q++) { nrm[dst * 4 + q] = nrm[src * 4 + q]; col[dst * 4 + q] = col[src * 4 + q]; mt[dst * 4 + q] = mt[src * 4 + q]; }
       uv[dst * 2] = uv[src * 2]; uv[dst * 2 + 1] = uv[src * 2 + 1];
+      if (hard) { const hp = hard.pos; hp[dst * 3] = hp[src * 3]; hp[dst * 3 + 1] = hp[src * 3 + 1] - 3; hp[dst * 3 + 2] = hp[src * 3 + 2]; hard.col[dst * 4 + 3] = 0; hard.mt[dst * 4] = hard.mt[src * 4]; hard.mt[dst * 4 + 3] = 128; }
     }
     for (const a of ['position', 'normal', 'uv', 'aColor', 'aMat']) g.attributes[a].needsUpdate = true;
     const o = mesh.userData.origin; o[0] = cx; o[1] = 0; o[2] = cz;
+    if (hard) { for (const a of ['position', 'aColor', 'aMat']) hard.g.attributes[a].needsUpdate = true; const ho = hard.mesh.userData.origin; ho[0] = cx; ho[1] = 0; ho[2] = cz; }
     ring.cx = cx; ring.cz = cz; ring.inner = inner; ring.job = null;
     return true;
   };
@@ -226,7 +257,9 @@ export const place = {
     // the far bank: bake the map and hand it to the shell
     const MW = 1024, MH = 512;
     const data = bakeLandMap(MW, MH);
-    const shell = game.shell = createShell(pl, data, MW, MH);
+    // the end walls' stone and paint (drums built from a profile; Chervil's walls are drawn as they always were)
+    const walls = HOLLOW.walls ? createWalls(HOLLOW.walls) : null;
+    const shell = game.shell = createShell(pl, data, MW, MH, walls);
     // the air (a drum with haze): drawn over the scene and the far bank, before glass and water
     const HZ = LIGHT.haze;
     let hazeMat = null;
@@ -242,12 +275,14 @@ export const place = {
 
     // the ground
     const farMat = makeWorldMaterial({}, {}); farMat.uniforms.uFade.value.set(1380, 1590);
-    const rings = RINGS.map((cfg, i) => makeRing(game, f, cfg, i, i === 2 ? farMat : W.mats.opaque));
+    // straight-edged shapes are laid over each ring (see makeRing): a cut-out material, pulled a little toward the eye
+    const hardMats = HOLLOW.hardEdges ? RINGS.map((c, i) => { const hm = makeWorldMaterial({ VERT_ALPHA: 1 }, {}); if (i === 2) hm.uniforms.uFade.value.set(1380, 1590); hm.polygonOffset = true; hm.polygonOffsetFactor = -1; hm.polygonOffsetUnits = -2; return hm; }) : null;
+    const rings = RINGS.map((cfg, i) => makeRing(game, f, cfg, i, i === 2 ? farMat : W.mats.opaque, false, hardMats ? hardMats[i] : null));
     const pathMat = makeWorldMaterial({ VERT_ALPHA: 1 }, {});
     const paths = makeRing(game, f, RINGS[0], 0, pathMat, true);
 
     // the water
-    const defines = {}; if (!LEGACY) defines.FADE = 1; if (HZ) defines.HAZE = 1;
+    const defines = Object.assign({}, shell.defines); if (!LEGACY) defines.FADE = 1; if (HZ) defines.HAZE = 1;
     const wu = { uAnchorRho: worldUniforms.uAnchorRho, uTime: worldUniforms.uTime, uWaterBody: { value: new THREE.Color(WL.body[0], WL.body[1], WL.body[2]) } };
     if (!LEGACY) wu.uFade = { value: new THREE.Vector2(1380, 1590) };
     if (HZ) { wu.uHaze = { value: new THREE.Vector4(0, 0, 0, 0) }; wu.uHazeK = { value: new THREE.Vector3(1 / HZ.dist, HZ.lift, 0) }; }
@@ -326,7 +361,7 @@ export const place = {
       subZones.push(s.zoneBox({ id: 'hollow-green:' + subZones.length, place: g.place || zone.place, box: [g.x - g.rx * k, y0 - 8, g.z - g.rz * k, g.x + g.rx * k, y0 + 60, g.z + g.rz * k], name: g.name.charAt(0).toUpperCase() + g.name.slice(1), sub: zone.sub, ambience: 'hollow-day', reverb: 'open', headroom: 30, sky: true, skyTop: 40, sun: true, sunPower: SUN_POWER, far: 2400, env: ENV }));
     }
     s.finish();
-    game.hollow = { rings, zone, glow, shell, sunTint: null, light: LIGHT, profile: HOLLOW };
+    game.hollow = { rings, zone, glow, shell, walls, sunTint: null, light: LIGHT, profile: HOLLOW };
 
     // where you arrive: Chervil's lake pavilion is built by its own places; elsewhere by a pavilion near the middle
     if (IN_CHERVIL) {
@@ -347,6 +382,8 @@ export const place = {
     }
     // the drum's own things on its floor (PROFILE.hollow.features, built by registerHollowFeature)
     if (HOLLOW.features.length) await buildHollowFeatures(game, f, HOLLOW.features);
+    // ground laid only at some hours (an area or green with at: { from, to, days })
+    game.hollow.timed = buildTimedGround(game, f);
 
     // every frame: follow the player with the ground and the trees, and keep the sky current
     const sunCol = [1, 1, 1], TT = LIGHT.tint, BO = LIGHT.bounce, NG = LIGHT.night;

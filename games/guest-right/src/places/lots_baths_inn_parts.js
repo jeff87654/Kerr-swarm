@@ -2,6 +2,7 @@
 import { defineProp } from '../world/props.js';
 import { shadeHex, mixHex, Rng, hashStr } from '../core/util.js';
 import { WORDS, keeps, ifKeeps, lines, IN_CHERVIL } from '../core/content.js';
+import { lookTable } from '../world/look.js';
 
 export const innParts = true;
 
@@ -103,14 +104,15 @@ defineProp('lots-baths.inn-sofa', (g, p) => {
 // ---------------------------------------------------------------------------------------------------------------
 // palettes and names
 // ---------------------------------------------------------------------------------------------------------------
-export const INN_PAL = [
+export const INN_PAL = lookTable('inn', [
   { wall: '#ead9bd', dado: '#8a2f3c', trim: '#3a2a20', accent: '#d6a640', floor: '#a8794f', felt: ['#8a2f3c', '#d6a640', '#2f6f73', '#33407a'], sign: ['#3a2a20', '#f3e6c8', '#d6a640'] },
   { wall: '#e7dcc4', dado: '#2f6f73', trim: '#1d3b38', accent: '#c9552e', floor: '#9a6a42', felt: ['#2f6f73', '#c9552e', '#e0b04a', '#5b3a6e'], sign: ['#1d3b38', '#f1ead6', '#e8a24a'] },
   { wall: '#f0e0c8', dado: '#5b3a6e', trim: '#2e2238', accent: '#e8c26a', floor: '#b98a5a', felt: ['#5b3a6e', '#e8c26a', '#a8412b', '#2f6f73'], sign: ['#2e2238', '#f2e3cf', '#e8c26a'] },
   { wall: '#e9dcc0', dado: '#6b7a3a', trim: '#33401f', accent: '#c9552e', floor: '#a8794f', felt: ['#6b7a3a', '#c9552e', '#d6a640', '#33407a'], sign: ['#33401f', '#f3e9cf', '#d6a640'] },
   { wall: '#efdcc6', dado: '#33407a', trim: '#1f2648', accent: '#d4553a', floor: '#9a6a42', felt: ['#33407a', '#d4553a', '#d9a441', '#6fa898'], sign: ['#1f2648', '#f1ead6', '#e0b04a'] },
-];
-export const INN_NAMES = ['THE OPEN LID', 'THE LONG SPOON', 'THE WARM SHELF', 'THE SECOND POT', 'THE KETTLE', 'THREE NIGHTS', 'THE LADLE REST', 'THE BREAD BOARD', 'THE SPARE BOWL', 'THE TEA TOWEL', 'THE STOCKPOT', 'PEG AND PILLOW'];
+]);
+// one of the inns in every twelve is named for the drum's own words (WORDS.inn; Chervil's guest-right gives THREE NIGHTS)
+export const INN_NAMES = ['THE OPEN LID', 'THE LONG SPOON', 'THE WARM SHELF', 'THE SECOND POT', 'THE KETTLE', (WORDS.inn || 'THREE NIGHTS').toUpperCase(), 'THE LADLE REST', 'THE BREAD BOARD', 'THE SPARE BOWL', 'THE TEA TOWEL', 'THE STOCKPOT', 'PEG AND PILLOW'];
 export const KEEPERS = ['Ilse', 'Tomasz', 'Amara', 'Kofi', 'Wen', 'Ruth', 'Bashir', 'Noor', 'Teodor', 'Yusra', 'Hamid', 'Lise', 'Odile', 'Sami'];
 
 // ---------------------------------------------------------------------------------------------------------------

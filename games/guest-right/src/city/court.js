@@ -9,7 +9,8 @@ import { Rng, mixHex, shadeHex } from '../core/util.js';
 import { street, side, unit, pilaster, bench, noticePillar, chalk, drinkingTap, FIN, LANTERN, read, note } from '../places/street_parts.js';
 import { NOTICES, WORDS } from '../core/content.js';
 import { LOT_H } from './plan.js';
-import { lookTable, LOOK } from '../world/look.js';
+import { lookTable, LOOK, sharedModules, setPaintLot, PAINT } from '../world/look.js';
+import { regionList } from './regions.js';
 
 const PAL = lookTable('court', [
   { field: '#cdbb9a', band: '#3f6f6a', runner: '#b2603f', slab: '#e9dcc0', rail: '#2f4f43', ceilA: '#fff4e2', ceilB: '#ffd0c8', sky: '#fff0de', ground: '#d6bf98', stall: '#2f6f73' },
@@ -24,8 +25,9 @@ const FEATURES = ['fountain', 'bandstand', 'garden', 'market', 'games', 'tables'
 // court as its builder knows it: { plan, info, court, game, tick, r (an Rng), pal, g (s.g), X0, X1, Z0, Z1, CX, CZ, WX, WZ, TOP, D, H,
 // CLIP, R1, R2 (the two walkway rings, [x0, z0, x1, z1]), say(who, lines) -> an onUse, festive }. Keep clear of the walkway
 // rings, or people walk through what you built. A region's mix names the middles its courts have: court: [['bellwell', 3], ['garden', 1]].
-const MIDDLES = new Map();
-export function registerMiddle(key, fn) { MIDDLES.set(key, fn); }
+const MIDDLES = new Map(), PAINTED = new Set();
+// o: { paint: true } dyes a drum's own middle in the region's colours as the shared ones are (src/world/look.js).
+export function registerMiddle(key, fn, o) { MIDDLES.set(key, fn); if (sharedModules() || (o && o.paint)) PAINTED.add(key); else PAINTED.delete(key); }
 function pickMiddle(info, list) {
   if (!list || !list.length) return FEATURES[(info.seed >>> 5) % FEATURES.length];
   let t = 0; for (const e of list) t += e[1];
@@ -38,6 +40,10 @@ const STALL_LINES = [
   ['Cuttings in paper twists, labelled by hand, and a tray of seedlings under a lamp of their own.', 'The keeper says the purple one wants shade and conversation.'],
   ['Felt slippers in every size there is, stacked like bowls.', 'A sign: "Feet change with the deck. Trade down when you move up."'],
 ];
+
+// A title with a capital first letter: a block called "the Tuning Fork" (or Chervil's "the Tables") has "The Tuning Fork
+// Court". The HUD shows titles in capitals anyway; banners, photo cards and the journal show them as written.
+export function title(t) { return !t ? t : t.charAt(0).toUpperCase() + t.slice(1); }
 
 // A view of a scope whose drawing lands on an upper deck: no colliders, spots or prompts (nobody walks there), lights lifted
 // to match. Geometry is lifted by the Geo's own transform: wrap the calls in g.push(); g.move(0, dy, 0) ... g.pop().
@@ -153,8 +159,8 @@ export async function buildCourt(s, plan, game, tick) {
     } finally { g.pop(); }
     await tick();
   }
-  // lanterns hung under the first balcony for Booking Day
-  if (festive) {
+  // lanterns hung under the first balcony for Booking Day (or every day where the look's street says lanterns: true)
+  if ((festive && LOOK.street.lanterns !== false) || LOOK.street.lanterns === true) {
     const y = 3.34, sag = 0.3;
     const string = (ax, az, bx, bz, i) => {
       const P = (t) => [ax + (bx - ax) * t, y - sag * 4 * t * (1 - t), az + (bz - az) * t];
@@ -228,7 +234,9 @@ export async function buildCourt(s, plan, game, tick) {
   // ---------------------------------------------------------------- the middle
   const say = (who, lines) => (gm) => read(gm, who, lines);
   if (MIDDLES.has(feature)) {
-    await MIDDLES.get(feature)(s, { plan, info, court: c, game, tick, r, pal, g, X0, X1, Z0, Z1, CX, CZ, WX, WZ, TOP, D, H, CLIP, R1, R2, say, festive });
+    const was = PAINT.lot; setPaintLot(PAINTED.has(feature));
+    try { await MIDDLES.get(feature)(s, { plan, info, court: c, game, tick, r, pal, g, X0, X1, Z0, Z1, CX, CZ, WX, WZ, TOP, D, H, CLIP, R1, R2, say, festive }); }
+    finally { setPaintLot(was); }
   } else if (feature === 'fountain') {
     g.mat('stone', '#c9bda6'); g.lathe(CX, CZ, [[2.3, 0], [2.3, 0.42], [2.12, 0.46], [2.0, 0.46], [1.96, 0.22], [0, 0.2]], { segs: 32 });
     g.mat('mosaic', pal.band); g.lathe(CX, CZ, [[1.96, 0.22], [0, 0.2]], { segs: 32 });
@@ -317,7 +325,8 @@ export async function buildCourt(s, plan, game, tick) {
   // a pillar of notices near the avenue's spinward mouth
   {
     const px = X1 - 4.2, pz = CZ + 2.9;
-    const notes = [NOTICES[r.i(0, NOTICES.length - 1)], NOTICES[r.i(0, NOTICES.length - 1)], NOTICES[r.i(0, NOTICES.length - 1)]];
+    const NL = regionList(info.region, 'NOTICES', NOTICES);
+    const notes = [NL[r.i(0, NL.length - 1)], NL[r.i(0, NL.length - 1)], NL[r.i(0, NL.length - 1)]];
     const fill = (t) => t.replace('{block}', plan.exits.spin.name || 'the next block').replace('{avenue}', info.avenue);
     noticePillar(s, px, pz, notes.map((nn) => ({ kind: 'notice', title: nn[0], lines: nn.slice(1).map(fill) })), { tint: pal.rail });
     s.interact({ x: px, y: 1.4, z: pz, radius: 1.7, prompt: 'Read the notice pillar', onUse: say('The notice pillar', notes.map((nn) => nn[0] + ': ' + nn.slice(1).map(fill).join(' '))) });
@@ -325,7 +334,7 @@ export async function buildCourt(s, plan, game, tick) {
   }
 
   // ---------------------------------------------------------------- the zone, and the court as something seen through several decks
-  s.zoneBox({ id: info.key + ':court', place: 'city-court', box: [X0, -0.5, Z0, X1, TOP, Z1], name: info.name + ' Court', sub: info.address + ' · ' + D + ' decks tall', ambience: 'court', reverb: 'hall',
+  s.zoneBox({ id: info.key + ':court', place: 'city-court', box: [X0, -0.5, Z0, X1, TOP, Z1], name: title(info.name + ' Court'), sub: info.address + ' · ' + D + ' decks tall', ambience: 'court', reverb: 'hall',
     env: { exposure: 0.82, bloom: 0.07, warmth: 0.2 }, headroom: Math.max(3, TOP - 1), sky: true, skyTop: TOP + 0.5, cell: info.key });
   s.court(X0 - 3, Z0 - 3, X1 + 3, Z1 + 3);
   void note;

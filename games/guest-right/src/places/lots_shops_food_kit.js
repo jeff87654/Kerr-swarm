@@ -37,7 +37,7 @@ export function frameOf(lot) {
     draw(s, kind, fn) { s[kind]((g) => { g.at(Cx, 0, Cz, th); try { fn(g); } finally { g.pop(); } }); },
     prop(s, name, lx, y, q, ly, p, opt) { const w = L(lx, q); return prop(s, name, w[0], y, w[1], th + (ly || 0), p || {}, opt); },
     spot(s, type, lx, y, q, ly, opt) { const w = L(lx, q); return s.spot(type, w[0], y, w[1], th + (ly || 0), opt); },
-    lamp(s, kind, lx, y, q, opt) { const w = L(lx, q); return lamp(s, kind, w[0], y, w[1], opt); },
+    lamp(s, kind, lx, y, q, opt) { const w = L(lx, q); let o2 = opt; if (opt && opt.to) { const t = L(opt.to[0], opt.to[2]); o2 = Object.assign({}, opt, { to: [t[0], opt.to[1], t[1]] }); } return lamp(s, kind, w[0], y, w[1], o2); },
     light(s, lx, y, q, opt) { const w = L(lx, q); const o2 = Object.assign({}, opt, { at: [w[0], y, w[1]] }); if (opt.to) { const t = L(opt.to[0], opt.to[2]); o2.to = [t[0], opt.to[1], t[1]]; } return s.light(o2); },
     signMs: 0,
     sign(s, spec, lx, y, q, ly, opt) { const w = L(lx, q), t = performance.now(); const R = sign(s, spec, w[0], y, w[1], Object.assign({ face: F.face(ly) }, opt)); F.signMs += performance.now() - t; return R; },

@@ -293,7 +293,8 @@ export function shell(s, st, a0, a1, o = {}) {
       prop(s, 'streets.lamp', p[0], p[1], p[2], 0, SL.shade === '#2f5146' ? { drop } : { drop, shade: SL.shade }, { tier: 's', cast: false });
       s.light({ at: st.pt(b0, H - 0.37 - drop + 0.06, 0), type: 'spot', dir: [0, -1, 0], cone: [82, 34], color: warm(o.K || SL.K), power: o.power || SL.power, range: o.range || SL.range, shadow: true, radius: 0.14, clip: o.clip, lamp: true });
     }
-    if (o.festive && SL.lanterns !== false && i % 2 === 0) lanternString(s, st, b0 + L * 0.28, i, o.clip, rng);
+    // lanterns: on festive streets, or on every street of a look whose street says lanterns: true (false: never)
+    if ((SL.lanterns === true || (o.festive && SL.lanterns !== false)) && i % 2 === 0) lanternString(s, st, b0 + L * 0.28, i, o.clip, rng);
     if (o.festive && o.bunting !== false) flags(s, st, b0 + 0.35, b1 - 0.35, i % 2 ? 1 : -1, H - 0.55, rng);
     if (o.cloth) clothLine(s, st, bm, i, rng);
   }

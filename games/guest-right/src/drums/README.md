@@ -37,6 +37,7 @@ export const profile = {
            lampsUp: 6.5, lampsDown: 23, dawn: [6, 9], dusk: [15, 18], sun: 1 },      // src/core/state.js
   look: { ... },                            // the drum's base colours: src/world/look.js
   regions: [ ... ], pinned: [ ... ],        // below
+  quarterLooks: { 'Rosemarch': { ... } },   // a look (and lamps) for one quarter, over its region's: below
   named: [{ at: [0, 0, 3], name: 'Hammerfold', avenue: 'Anvil Row', street: 'Quench Street', hall: '...', cook: '...', dish: ['...', '...'] }],
   centreNames: ["{cook}'s Hall"],           // what a block's centre is called: {cook} {first} {block} {avenue} {street}
   mix: { rooms, xl, l, trades, court, centre, xlChance }, plan: { courtHalf, courtBack, decks },      // drum-wide; a region's overrides
@@ -64,7 +65,8 @@ regions: [{
   quarters: ['Hammerfold', 'Slagside', ...],       // names of its quarters: twenty or more
   tags: ['loud', 'works'],                         // chatter entries whose `tags` name the region's id or one of these are heard here
   look: { ... },                                   // laid over the drum's look
-  names: { BLOCK_FIRST, BLOCK_LAST, BLOCK_WHOLE, AVENUE_LAST, STREET_LAST, STREET_FIRST, FAMILY, GIVEN, HALL_DISHES, BLOCK_PRIDE, centreNames },   // any of them
+  names: { BLOCK_FIRST, BLOCK_LAST, BLOCK_WHOLE, AVENUE_LAST, STREET_LAST, STREET_FIRST, FAMILY, GIVEN, HALL_DISHES, BLOCK_PRIDE, centreNames,
+           NOTICES, STAIR_LINES },        // any of them
   mix: {
     rooms: [['clinic', 'CLINIC', 'walk in'], ...],            // rooms a block keeps: [use, sign, sub]; built by 'room.<use>'
     xl: [['foundry', 3], ['baths', 1]],                       // the big lot a block may have: [kind, weight]; 'special.<kind>'
@@ -106,6 +108,48 @@ everything the lamps light, so day-sleepers' streets can be dark at noon and lit
 
 A mix's `centre` may be one kind or a weighted list (`centre: [['bench', 89], ['crewhall', 1]]`): each block takes
 one by its address.
+
+A single quarter may have a look of its own over its region's: `quarterLooks: { 'Rosemarch': { court: [...],
+street: { ... }, lamps: [{ from: 20, to: 6, level: 1 }] } }` at the top of the profile, keyed by the quarter's name
+(one of its region's `quarters`, or a `pinned` name). It is laid over the region's look exactly as a region's look is
+laid over the drum's, and its `lamps` (if any) replace the region's lamp hours in that quarter.
+
+A region's `names` may also carry `NOTICES` (the notice pillars in its streets and courts) and `STAIR_LINES` (what is
+pinned to its residents' stair doors), in the shapes of `content`'s; `FAMILY` names its doors as well as its people.
+A list a region leaves out is the drum's.
+
+### What the shared lots take from a look
+
+The shared lots, streets and courts (everything in `src/places.json`: the generic shops, rooms, halls, schools,
+baths, inns, markets, theatres and the rest) were drawn for Chervil. In a block of a region with a look of its own:
+
+- **The tables** they read are the look's: `fin` (house fronts, doors, curtains), `shop` (walls, dados, floors,
+  frames, plinths, awnings, fascias of the plain shops and rooms; the lobby's band takes `shop[style].awning[0]`),
+  `court`, `felt`, `lantern`, `cloth` (street cloth and the printed cloths on long side walls), `flags`, `street`,
+  `lamp`, and these, which a look may give to replace them outright: `hallRefectory`, `hallWhitewash`, `hallFelts`,
+  `hallElders` (the four hall kinds, `src/places/lots_halls_rooms.js`: objects of the same fields) and `inn` (the
+  shared inn's palettes, `src/places/lots_baths_inn_parts.js`).
+- **The paint** does the rest. Every other colour written into a shared builder is looked at as it is drawn
+  (`src/world/look.js`, "The paint"). Greys, whites, creams, stone and the warm browns of wood, cane and leather
+  stay; so does any colour of the look's own, or near a hue the look uses; metals, glass, lamps, plants and bare
+  ground are never touched. Every other colour (Chervil's purple, teal, ochre, lilac, oxblood, indigo, olive and
+  rust) is dyed with the look's `shop`, `fin`, `court`, `felt` and `cloth` colours, greys included: a dark frame takes
+  the darkest dye near it, a pale wall a pale one, a bright awning or sign the brightest, keeping its lightness. Goods
+  on shelves are dyed too where they are in Chervil's colours. Signs' palettes are dyed the same way.
+- **Steering it.** `look.paint: { '#5b3a6e': '#4a5a6a' }` dyes one Chervil colour as you say; `look.paint: false`
+  keeps Chervil's colours in that region. Give a `shop` and `fin` with the greys and darks of your design as well as
+  its bright colours: they are what Chervil's frames and dados become.
+- **Street switches.** `street.cloth: false` hangs no cloth at all, across the street or on the walls.
+  `street.lanterns: true` strings lanterns down every street and round every court of the look, every day (they
+  light with the lamps, so with the region's `lamps` hours); `false` never, even on a festive day; null (the
+  default) on festive days only.
+- **Nothing is dyed** in Chervil (Chervil's colours are at home there; a Chervil region's look may still ask for the
+  paint with `paint: true` or a `paint` map), in a region with no look of its own, or in a drum's hand-built places. A drum's
+  own lots and court middles (registered from its `places.json`) keep exactly the colours they draw; to have one
+  dyed like the shared lots, register it with `registerLot(key, fn, { paint: true })` or
+  `registerMiddle(key, fn, { paint: true })`.
+
+The shared inn's name is one of twelve; the one that is Chervil's THREE NIGHTS is `words.inn` where a drum gives it.
 
 One block can be given what its region would only give by chance: an entry of `PROFILE.named` may carry
 `middle: '<a court middle's key>'` and `centre: '<a centre kind>'` beside its `name`, `hall`, `cook` and `dish`.
@@ -160,6 +204,7 @@ out is worked out from the profile, never Chervil's:
     station, stationSub               the station ring as a cab stop names it
     anotherBlock, leaveNote, somewhere, daySpeedHint   'Another block of X', 'X will keep turning without you.' ...
     friend, playerFrom                who the card home goes to ('Pell, at Spelt'), where the player is from
+    inn           the name of one shared inn in twelve (Chervil's 'THREE NIGHTS'), shown in capitals
 
 **`customs: [...]`** says which of an open drum's customs this drum keeps, so that the shared lots' lines that lean on
 them are heard here. Chervil keeps all five; a drum that gives no `customs` keeps none, and hears plain lines instead.
@@ -626,9 +671,16 @@ walks); Chervil itself is hand-built and gives none. A field a profile leaves ou
 `hollow` changes only what it names. The land is one function (`src/world/land.js`); the ground, trees, water, walks,
 far bank overhead and the pavilions are all drawn from it, so what you see across the Hollow is what you find there.
 
+**Where you arrive: `PROFILE.hollow.spawn: { x, z, yaw }`** (or `{ x, z, look: [x, z] }` to face a point). Yaw 0 looks
+toward the front wall (-z), pi/2 spinward (+x), pi toward the back wall. Leave it out and the Hollow picks a pavilion near
+the middle of the floor with the best view. To try a Hollow without touching any drum's folder, put
+`export const hollow = { ... }` in `out/hollowtest/<name>.js` and open `?drum=borage&hollowtest=<name>&at=hollow`: the
+page uses that Hollow in place of Borage's (any drum that is not Chervil will do as the host).
+
 Coordinates are the Hollow's own: `x` is metres spinward along the floor (it wraps at about ±4712), `z` is the drum's z
 (0 at the front wall, 3750 at the back). The middle of the floor is about (0, 1875). Pavilions stand on a 170 m grid,
-with rows at z = 50 + 170k and columns at x = 170k. Water stands at `LAND.WATER` (-0.35 m).
+with rows at z = 50 + 170k and columns at x = 170k, unless `pavilions` says otherwise. Water stands at `LAND.WATER`
+(-0.35 m).
 
 Colours are `'#rrggbb'` or `[r, g, b]` bytes unless a field says linear (`[r, g, b]` in 0..1, as the renderer uses).
 
@@ -662,9 +714,14 @@ Colours are `'#rrggbb'` or `[r, g, b]` bytes unless a field says linear (`[r, g,
   `x: [x0, x1]` and/or `z: [z0, z1]` (a band or a rectangle), `disc: [x, z, r]`, `ellipse: [x, z, rx, rz]`; and may
   have `wobble` (metres of ragged edge) with `wscale`, `flatten` (0..1: levels the ground inside), `tree` (its own
   density) and `every: [dx, dz]` (repeat the shape every so many metres: crop strips, a chequer of plots).
+  A repeat may be bounded: `count: n` or `[nx, nz]` (that many copies, from the shape on in +x and +z), and
+  `x0, x1, z0, z1` (only copies whose middles lie between these). An area without `wobble` has a straight edge (see
+  "Straight edges" below); `soft: true` gives it the old blocky edge. `at: { from, to, days }` lays it only at some
+  hours (see "Ground at some hours").
 - `greens: [{ x, z, rx, rz | r, shape: 'rect', kind, flatten, margin, edge, name, place }]`: open greens and squares,
   flattened. A named one is its own zone (its name shows when you walk onto it); `place` gives that zone a place id.
   `margin` (0.25) is a band of `edge` kind round it where rows of trees stop. Chervil: one green at (10, 1790).
+  Greens have straight edges too (`soft: true` for the old ones), and may have `at`.
 - `wall: { kind, depth }`: a band at the foot of each end wall ('plaza', 26 m). `null` for none.
 - `paths`: the walks, a loose grid. `{ step: 170 (or [sx, sz]), wander: 90, wscale: 260, skip: 0.38 (the share of
   stretches left out), width: 1.6, cover, tex: 'gravel', tint, lamps: 0.3 (share of crossings with a lamp), axis: true
@@ -673,12 +730,17 @@ Colours are `'#rrggbb'` or `[r, g, b]` bytes unless a field says linear (`[r, g,
 - `water: [...]`: the bodies of water, each `{ kind, name, edge, ... }`. `edge` is 'beach', 'grass' or 'bank' (no
   beach), 'quay' or 'stone' (a stone edge). The name is used on pavilion plates and in messages ("the lake").
   - `lake`, `pond`: `x, z, rx, rz` (or `r`), `wobble` (0.55, 0.3 for a pond), `fine`, `wscale`, `islands: [{ x, z,
-    rx, rz | r }]`.
+    rx, rz | r, h, kind }]`. An island stands out of the water with a beach (or the lake's own edge) round it and
+    rises to `h` metres (1.5) above the bank; `kind` is the ground on it (a wood, a lawn).
+  - Any body may have `causeways: [{ from: [x, z], to: [x, z], width: 10, kind: 'quay', top: 0.7 }]`: a straight
+    raised way across the water, level at `top` metres above it, of its own kind of ground. Run it a little past the
+    shore at both ends.
   - `canal`, `river`: `from: [x, z], to: [x, z]` (straight), or `x` (along the drum, from `z0` to `z1`), or `z` (right
     round the drum). `width` (14 for a canal, 36 for a river); a river also `wander` (110 m) and `wscale` (700).
   - `pool`, `mirror`: `rect: [x0, z0, x1, z1]` with `corner` (radius), or `disc: [x, z, r]`. A mirror is shallow.
   - `sea`: most of the floor is water. `cover` (0.7 of the floor wet), `scale` (1100), `z0`, `z1` (the dry ends),
-    `islands: [{ x, z, r, k }]` (raise land there; `k` 0.5 is how strongly).
+    `islands: [{ x, z, r, k, h, kind }]` (raise land there; `k` 0.5 is how strongly; the middle half of `r` always
+    stands dry, `h` (2) metres up).
   Chervil: one lake at (760, 1850), 640 by 560, with an island. `[]` for no water.
 - `waterLook: { body, shallow, deep }` (linear colours of the water) and `bedShallow`, `bedDeep` (the bed, bytes).
 - `light`: the sunline and the air.
@@ -694,8 +756,14 @@ Colours are `'#rrggbb'` or `[r, g, b]` bytes unless a field says linear (`[r, g,
   - `env`: any of the zone's picture settings (`exposure`, `autoKey`, `bloom`, `warmth`, `contrast`, `saturation`).
 - `zone: { name, sub, place }`: the Hollow's zone. `name` ('The Hollow'); `sub` is the line under it (the drum's name,
   `WORDS.drum`, when left out); `place` its place id ('hollow'; Chervil's is 'lawns').
-- `spawn: { x, z, yaw }`: where you arrive (the spawn `hollow`). Left out, it is found: a pavilion near the middle of
-  the floor, standing 7 m out from it, facing the best view (water, a green, the floor rising round the drum).
+- `spawn: { x, z, yaw }` or `{ x, z, look: [x, z] }`: where you arrive (the spawn `hollow`). Left out, it is found: a
+  pavilion near the middle of the floor, standing 7 m out from it, facing the best view (water, a green, the floor
+  rising round the drum).
+- `walls: { front: {...}, back: {...} }` (or `both: {...}`): the two end walls. See "End walls" below.
+- `pavilions: { every, x0, z0, rows }`: where the lift pavilions stand. `every` is metres (170) or `[sx, sz]`; `x0`
+  (0) and `z0` (50) place the grid. `rows: [z, ...]` puts them in rows across the drum at those z only, `every`
+  metres apart round it (`{ rows: [400, 1875, 3350], every: 120 }`). A block of the city under the open floor between
+  rows has no pavilion over it, and its last stair says so.
 - `reserve: [{ x, z, r, name }]`: no pavilion stands inside these (a pavilion is also left out wherever it would
   stand in water or on the shore, and its plate says why).
 - `pavilion: { tints, stone, roof, columns, lantern }`: the pavilions' colours (`tints` is a list; each pavilion
@@ -710,6 +778,64 @@ and the cab stop `lake-pavilion`). The stop's line names the green or the water 
 the Hollow lays a modest set of places for people (scope `hollow-rest`): walkways along the nearby walks, a bench every
 so often along them, two benches facing the view, a few spots to stand, chat and play. A drum's own modules can add
 more with features. The zone's place id is `PROFILE.hollow.zone.place`, else 'hollow'.
+
+### End walls
+
+Each end wall is a disc 1500 m in radius, terraced every 50 m from the floor up to the axis, with rows of windows and a
+planted lip on each terrace. A drum that says nothing gets Chervil's stone. Fields of `walls.front` and `walls.back`:
+
+- `material`: stone, limewash, brick, concrete, slate, timber, render, tile, glass. `color` sets the stone's colour
+  outright; `tint` multiplies it.
+- `green` (1): vines and planted lips, 0 for a bare wall. `windows` (1): how strongly the windows show. `lit` (1): how
+  many are lit at night.
+- `bands: [{ from, to, color, x: [x0, x1] }]`: rings of colour from `from` to `to` metres up the wall (all the way round,
+  or only above the floor from x0 to x1).
+- `chart: { x, y, w, h, rows, cols, colors, gap, border, frame }` (or a list of them): a grid of swatches standing on
+  the wall above floor x (0), its foot `y` metres up (30), `w` by `h` metres (1400 by 600), `rows` by `cols` cells
+  filled from `colors` row by row (the list repeats if short), `gap` metres between cells (8), on a `frame` colour
+  `border` metres wide (16).
+- `paint(ctx, w)`: draw your own picture (below).
+
+Paint covers the windows and the planting where it lies. From the middle of the floor, 1.9 km away, a swatch 30 m
+across is the least that reads; letters want to be 100 m high or more. The picture is 1024 pixels across the whole wall,
+about 2.9 m a pixel, so fine lines blur.
+
+A landmark builder draws its own picture with a canvas: in the profile as `paint`, or from a feature or any module once
+the Hollow is built, with `game.hollow.walls.paint('front' | 'back', (ctx, w) => { ... })`. `ctx` is a 2D canvas
+context; `w.frame(x)` sets it so that (0, 0) is the foot of the wall above floor x, units are metres, +x is to your right
+as you face the wall from the floor and up the wall is -y. What you draw then stands upright for someone at that x:
+
+```js
+game.hollow.walls.paint('back', (ctx, w) => {
+  w.frame(1750);                                  // above floor x = 1750
+  ctx.fillStyle = '#2a3a8a'; ctx.fillRect(-500, -700, 1000, 500);     // 1000 m wide, from 200 to 700 m up
+  ctx.fillStyle = '#f2e6c8'; ctx.font = 'bold 260px serif'; ctx.textAlign = 'center';
+  ctx.fillText('BORAGE', 0, -330);
+});
+```
+
+`w` also has `w.band(h0, h1, color, [x0, x1])` and `w.chart({...})` as in the profile, and `w.canvas`. Each call
+uploads the picture again, so paint once, not every frame. Ochre's two walls would be
+`walls: { front: { material: 'render', chart: { rows: 4, cols: 8, colors: [...] } }, back: { material: 'limewash', green: 0 } }`.
+
+### Straight edges, and what reads from afar
+
+The ground rings round you are grids of 2 m out to about 100 m, 8 m out to about 420 m and 32 m out to 1.6 km. An area
+without `wobble`, and every green, is drawn as its own layer over the ring with a straight edge at any angle; under it
+the ring keeps the ground it lies on, so narrow bands of paving, sand or cloth over lawn no longer show a saw-tooth.
+How narrow a band can be and still show unbroken depends on the ring: at least 2 m within 100 m of you, 8 m out to
+420 m, 32 m out to 1.6 km (narrower ones break into dashes on the coarser rings). Past that you see the far bank, the
+picture of the whole floor at about 9 m a pixel: a band under about 18 m wide blurs or steps there. Wobbly edges are
+drawn as before.
+
+### Ground at some hours
+
+An area or a green with `at: { from, to, days }` is laid only from hour `from` to hour `to` on the drum's clock (it may
+run past midnight: `{ from: 20, to: 2 }`), and only on the listed day numbers if `days` is given. It is drawn as a thin
+layer over the ground (out to 1.6 km), with a straight edge, so it costs nothing at the bake: the far bank, the trees
+and the walks do not change with the hour, and the ground under it stays what it was (choose a spot without trees). It
+shows and hides within half a second of the hour, and at once when the clock is set. A repeat lays at most 240 copies.
+Kittiwake's cloth: `greens: [{ x, z, rx: 60, rz: 30, shape: 'rect', kind: 'cloth', at: { from: 9, to: 15 } }]`.
 
 ### One full example
 
@@ -799,12 +925,19 @@ Any module may import these; they are cheap enough to call a few thousand times 
   crossing at (x, z); `nearestPavilion(x, z, out)`.
 - `walkLines(cx, cz, half)`: the walks within `half` metres of (cx, cz), as lines of `[x, z]` points about 6 m apart.
 - `wrapX(x)`, `LAND` (`R`, `C`, `L`, `WATER`, `PAVILION`, `PAV_Z0`), `LIGHT`, `HOLLOW`, `SPECIES`, `BIOME`.
+- `PAV`: where pavilions may stand. `PAV.gridOf(x, z)` gives `{ ix, iz }`, the nearest place; `PAV.posOf(ix, iz)`
+  gives `{ x, z }`, or null past the last row. `PAV.rows` is the list of rows, or null on a grid.
+- `shapeEdge(shape, x, z)`: metres inside an area or green (+ inside, - outside), for a shape from `HOLLOW.timed`
+  or one you build the way land.js does. `HOLLOW.timed` lists the shapes laid at some hours.
 
 From `src/places/hollow_rest.js`: `findHollowSpawn()` gives `{ x, z, yaw, px, pz }` (px, pz: the pavilion).
+From `src/places/hollow_timed.js`: `timedHolds(at, day, hour)`. Once built: `game.hollow.walls.paint(...)`, and
+`game.hollow.timed.check()` to show or hide the timed ground now.
 
 ### Seeing it
 
-`?drum=<id>&at=hollow` arrives at the spawn. The console logs the water built, the arrival point and how long the
-Hollow took (keep it under about 2 s). A quick look at the whole plan in node, before opening the game:
+`?drum=<id>&at=hollow` arrives at the spawn; `&hollowtest=<name>` swaps in `out/hollowtest/<name>.js` (see the top of
+this section). The console logs the water built, the arrival point and how long the Hollow took (most drums now take
+2.5 to 4 s on a busy machine; most of that is the floor's own noise, the same in every drum). A quick look at the whole plan in node, before opening the game:
 import `setProfile` from `src/core/profile.js`, set the profile, then import `src/world/land.js` and call
 `bakeLandMap(1024, 408)`: it is the picture of the floor that hangs overhead, as RGBA bytes.

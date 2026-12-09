@@ -140,7 +140,7 @@ registerLot('special.spinhall', async (s, lot, plan, game, tick) => {
       L.box(pc + 2.0, 0, qF - 0.04, pc + 2.08, 2.4, qF + 0.04); L.box(pc + 4.6, 0, qF - 0.04, pc + 4.68, 2.4, qF + 0.04);
       g.mat('paint', c1); L.box(pc - 1.6, 1.0, qF - 0.05, pc - 1.5, 1.1, qF + 0.05); L.box(pc + 1.5, 1.0, qF - 0.05, pc + 1.6, 1.1, qF + 0.05);
     });
-    L.sign({ kind: 'chalk', title: 'THE RULE', lines: ['AXIS FLIES TRUE', 'SPIN SINKS', 'ANTI FLOATS', RULE[1] + ' ' + RULE[2]] }, pc + 3.34, 1.75, qF - 0.06, [0, -1], { w: 2.4, h: 1.3 });
+    L.sign({ kind: 'chalk', title: 'THE RULE', lines: ['AXIS FLIES TRUE', 'SPIN SINKS', 'ANTI FLOATS', RULE[1] + ' ' + RULE[2]] }, pc + 3.34, 1.75, qF - 0.06, [0, -1], { w: 1.9, h: 1.1 });
     // the ball basket, by the gap: a wire cage of balls in the eleven's colours
     const bkP = pc - ss * 3.0, bkQ = qF + 0.55;
     s.furniture(() => {
@@ -208,7 +208,7 @@ registerLot('special.spinhall', async (s, lot, plan, game, tick) => {
     // ---------------- the table slate, the stands plate ----------------
     const tblHi = kitFront ? kit.p0 < W / 2 : ss < 0;
     const sl = slateOf(rg, home, seed);
-    L.sign({ kind: 'chalk', title: sl[0], lines: sl[1] }, tblHi ? W - 0.22 : 0.22, 1.9, qF / 2 + 0.1, [tblHi ? -1 : 1, 0], { w: 2.6, h: 1.6 });
+    L.sign({ kind: 'chalk', title: sl[0], lines: sl[1] }, tblHi ? W - 0.22 : 0.22, 1.9, qF / 2 + 0.1, [tblHi ? -1 : 1, 0], { w: 2.1, h: 1.35 });
     const stDepth = nRows * 0.95;
     L.sign({ kind: 'plate', text: STANDS[0], lines: [STANDS[1], STANDS[2] + ' ' + STANDS[3]] }, pHeavy + ss * stDepth / 2, Math.max(0.55, hs.top - 0.3), qA + 0.55, [0, -1], { w: Math.min(1.7, stDepth - 0.2), h: 0.5 });
     await T();
@@ -366,6 +366,7 @@ registerLot('special.spinhall', async (s, lot, plan, game, tick) => {
       rally = { i: 0, t: 0, aimed, list: [0, 1, 2].map((k) => throwOf(k, aimed)) };
       say(gm, aimed ? 'Same three. Aimed off this time.' : 'Three throws: along the axis, spinward, anti. Watch the near hoop.', 3.2);
     };
+    if (typeof window !== 'undefined') (window.__spinDbg = window.__spinDbg || {})[info.key] = { P: (p, q) => L.P(p, q), pc, qH, qF, qA, qB, ss, D, W, sb, lay, mode, V: dk.V, g: dk.g, u };   // DEBUG-REMOVE
     T0.lap('rally');
 
     // ---------------- things to do ----------------

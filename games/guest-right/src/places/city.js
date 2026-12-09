@@ -140,7 +140,7 @@ export const place = {
       if (!info.built && !st.get(cur)) { last = prev; return; }           // not there yet
       const first = city.visit(cur);
       game.events.emit('city:enter', { info, first });
-      if (game.ui && !info.built && first) game.ui.banner(info.name, info.sub);
+      if (game.ui && !info.built && first) game.ui.banner(info.name.charAt(0).toUpperCase() + info.name.slice(1), info.sub);
     });
   },
 };

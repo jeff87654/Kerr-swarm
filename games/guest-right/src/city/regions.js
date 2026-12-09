@@ -8,6 +8,7 @@
 //
 // A region (see src/drums/README.md):
 //   { id, name, blurb, share: { low, middle, high }, quarters: [names], look: {...}, names: { any of the city's lists },
+//     lamps: [{ from, to, level }],
 //     mix: { rooms, xl, l, trades, court, centre, xlChance }, plan: { courtHalf, courtBack, decks }, people: {...}, tags: [...] }
 // A drum with no regions is all one (Chervil, as first built).
 import { PROFILE } from '../core/profile.js';
@@ -66,7 +67,10 @@ export function quarterOf(L, i, j) {
     const names = region.quarters;
     name = pin && pin.name ? pin.name : names.length ? names[(((a.qi * 7 + a.qj * 13 + a.qL * 11) % names.length) + names.length) % names.length] : '';
   }
-  q = { key, qL: a.qL, qi: a.qi, qj: a.qj, band, region, name, look: region.fullLook };
+  // a quarter may have a look of its own over its region's (PROFILE.quarterLooks, by the quarter's name), and lamp hours
+  const ql = name && PROFILE.quarterLooks ? PROFILE.quarterLooks[name] : null;
+  const look = ql ? mergeLook(region.fullLook, ql) : region.fullLook;
+  q = { key, qL: a.qL, qi: a.qi, qj: a.qj, band, region, name, look, lamps: ql && ql.lamps ? ql.lamps : region.lamps || null };
   qcache.set(key, q);
   return q;
 }
@@ -86,5 +90,10 @@ export function nearestOfRegion(regionId, from) {
   }
   return best;
 }
+// One of the block's word lists: its region's own (region.names[name]) where it has one, else the drum's.
+// A region may carry any of: BLOCK_FIRST, BLOCK_LAST, BLOCK_WHOLE, AVENUE_LAST, STREET_LAST, STREET_FIRST, FAMILY, GIVEN,
+// HALL_DISHES, BLOCK_PRIDE, centreNames (read in city.js), NOTICES (street and court notice pillars) and STAIR_LINES
+// (notes pinned to the residents' stair doors).
+export function regionList(region, name, fallback) { const v = region && region.names ? region.names[name] : null; return v && v.length ? v : fallback; }
 // a list that may be given whole or by band: { low: [...], middle: [...], high: [...] }
 export function byBand(v, band) { return v && !Array.isArray(v) && (v.low || v.middle || v.high) ? (v[band] || v.middle || v.low || v.high) : v; }

@@ -4,11 +4,11 @@
 // taken down behind, like the blocks of the city.
 import { prop } from '../world/props.js';
 import { sign } from '../world/signs.js';
-import { heightAt, wrapX, LAND, HOLLOW, pavilionStands, pavilionWhyNot } from '../world/land.js';
+import { heightAt, wrapX, LAND, HOLLOW, PAV, pavilionStands, pavilionWhyNot } from '../world/land.js';
 import { WORDS } from '../core/content.js';
 import { LAYERS, BLOCK_Z, J_MIN, J_MAX, wrapI } from '../core/layout.js';
 
-const STEP = LAND.PAVILION, Z0 = LAND.PAV_Z0, HOLLOW_R = LAND.R;
+const HOLLOW_R = LAND.R;
 // the drum's colours for its pavilions (PROFILE.hollow.pavilion; Chervil's by default)
 const PV = HOLLOW.pavilion, TINTS = PV.tints;
 const WATER0 = HOLLOW.water.length ? HOLLOW.water[0].name : null;
@@ -20,8 +20,8 @@ const LINES = [
 ];
 
 // the crossing nearest a point, as integers
-const gridOf = (x, z) => ({ ix: Math.round(wrapX(x) / STEP), iz: Math.round((z - Z0) / STEP) });
-const posOf = (ix, iz) => ({ x: ix * STEP, z: iz * STEP + Z0 });
+// (on Chervil's 170 m grid, or a drum's own: PROFILE.hollow.pavilions)
+const gridOf = PAV.gridOf, posOf = PAV.posOf;
 // can a pavilion stand there: on dry land, away from the end walls, the places a drum reserves (Chervil: the lake
 // pavilion) and the seam where the floor's x wraps (src/world/land.js, pavilionStands)
 const standsAt = pavilionStands;
@@ -41,7 +41,7 @@ export function createPavilions(game, city) {
   function raise(ix, iz) {
     const key = ix + ':' + iz; if (built.has(key)) return built.get(key);
     const f = W.frames.get('hollow'); if (!f) return null;
-    const { x, z } = posOf(ix, iz); if (!standsAt(x, z)) return null;
+    const pp = posOf(ix, iz); if (!pp) return null; const { x, z } = pp; if (!standsAt(x, z)) return null;
     const y = heightAt(x, z), cell = cellUnder(x, z), info = city.info(cell), tint = TINTS[Math.abs(ix * 7 + iz * 3) % TINTS.length];
     const s = W.scope('pav:' + key, f, { origin: [x, z] }), g = s.g;
     // a round stone floor, the enamelled top of the lift core, eight slim columns and a lantern roof
@@ -108,7 +108,7 @@ export function createPavilions(game, city) {
       const g0 = gridOf(th * HOLLOW_R, cell.j * BLOCK_Z);
       for (const d of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1], [2, 0], [-2, 0], [0, 2], [0, -2]]) {
         const q = posOf(g0.ix + d[0], g0.iz + d[1]);
-        if (standsAt(q.x, q.z)) { build(g0.ix + d[0], g0.iz + d[1]); return { frame: W.frames.get('hollow'), x: q.x + 2.5, y: heightAt(q.x, q.z) + 0.14, z: q.z, yaw: Math.PI / 2, ix: g0.ix + d[0], iz: g0.iz + d[1] }; }
+        if (q && Math.hypot(wrapX(q.x - th * HOLLOW_R), q.z - cell.j * BLOCK_Z) < 420 && standsAt(q.x, q.z)) { build(g0.ix + d[0], g0.iz + d[1]); return { frame: W.frames.get('hollow'), x: q.x + 2.5, y: heightAt(q.x, q.z) + 0.14, z: q.z, yaw: Math.PI / 2, ix: g0.ix + d[0], iz: g0.iz + d[1] }; }
       }
       return null;
     },
@@ -117,6 +117,8 @@ export function createPavilions(game, city) {
     why(cell) {
       const lyc = LAYERS[cell.L], th = (((cell.i + lyc.N / 2) % lyc.N) - lyc.N / 2) * lyc.pitch / lyc.rho0;
       const g0 = gridOf(th * HOLLOW_R, cell.j * BLOCK_Z), q = posOf(g0.ix, g0.iz);
+      // a drum with its pavilions in rows: most blocks lie between them, under the open floor
+      if (PAV.rows && Math.abs(q.z - cell.j * BLOCK_Z) > 260) return { what: 'the open floor', stair: 'The last stair here comes up under the open floor, between the rows of pavilions. It is kept locked, and a brass plate says why.', none: 'There is no pavilion over this block: the pavilions stand in rows, and this block lies between them.' };
       const what = pavilionWhyNot(q.x, q.z) || 'the water';
       return { what, stair: 'The last stair here comes up under ' + what + '. It is kept locked, and a brass plate says why.', none: 'There is no pavilion over this block: ' + what + ' is there.' };
     },

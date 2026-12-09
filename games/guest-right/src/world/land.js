@@ -81,7 +81,8 @@ if (PATCH) PATCH.kinds = PATCH.kinds.map((p) => ({ k: kindOf(p.kind), above: p.a
 const GREENS0 = [{ x: 10, z: 1790, rx: 150, rz: 230, kind: 'green', flatten: 2.2, margin: 0.25 }];
 const GREENS = (has('greens') ? (P0.greens || []) : GREENS0).map((g) => ({
   x: g.x, z: g.z, rx: g.rx || g.r || 60, rz: g.rz || g.r || 60, rect: g.shape === 'rect', k: kindOf(g.kind || 'green'),
-  flatten: g.flatten !== undefined ? g.flatten : 2.2, margin: g.margin !== undefined ? g.margin : 0.25, name: g.name || null, place: g.place || null, edge: kindOf(g.edge || (BASE.rows ? 'lawn' : BASE.name)) }));
+  flatten: g.flatten !== undefined ? g.flatten : 2.2, margin: g.margin !== undefined ? g.margin : 0.25, name: g.name || null, place: g.place || null, edge: kindOf(g.edge || (BASE.rows ? 'lawn' : BASE.name)),
+  at: g.at || null, hard: !LEGACY && !g.soft }));
 const WALL = P0.wall === null || P0.wall === false ? null : Object.assign({ kind: 'plaza', depth: 26 }, P0.wall || {});
 if (WALL) WALL.k = kindOf(WALL.kind, 'plaza');
 
@@ -94,20 +95,51 @@ function areaOf(a) {
     if (a.x) { o.cx = (a.x[0] + a.x[1]) / 2; o.hx = Math.abs(a.x[1] - a.x[0]) / 2; }
     if (a.z) { o.cz = (a.z[0] + a.z[1]) / 2; o.hz = Math.abs(a.z[1] - a.z[0]) / 2; }
   }
-  if (a.every) { o.ex = a.every[0] || 0; o.ez = a.every[1] || 0; }
+  // repeats: every [dx, dz] metres; count [nx, nz] copies (from the shape on, in + x and + z); x0, x1, z0, z1: only copies
+  // whose middle lies between these. Out of range, a point is measured against the nearest copy that is laid.
+  o.kx0 = -Infinity; o.kx1 = Infinity; o.kz0 = -Infinity; o.kz1 = Infinity;
+  if (a.every) {
+    o.ex = a.every[0] || 0; o.ez = a.every[1] || 0;
+    const cnt = a.count === undefined ? null : Array.isArray(a.count) ? a.count : [o.ex ? a.count : 1, o.ez ? a.count : 1];
+    if (cnt) { o.kx0 = 0; o.kx1 = (cnt[0] || 1) - 1; o.kz0 = 0; o.kz1 = (cnt[1] || 1) - 1; }
+    if (o.ex && a.x0 !== undefined) o.kx0 = Math.max(o.kx0, Math.ceil((a.x0 - o.cx) / o.ex)); if (o.ex && a.x1 !== undefined) o.kx1 = Math.min(o.kx1, Math.floor((a.x1 - o.cx) / o.ex));
+    if (o.ez && a.z0 !== undefined) o.kz0 = Math.max(o.kz0, Math.ceil((a.z0 - o.cz) / o.ez)); if (o.ez && a.z1 !== undefined) o.kz1 = Math.min(o.kz1, Math.floor((a.z1 - o.cz) / o.ez));
+  }
+  // a shape with no wobble keeps a straight (or truly round) edge on the near ground, unless it says soft: true
+  o.hard = !LEGACY && !o.wobble && !a.soft;
+  o.at = a.at || null;
   return o;
 }
-const AREAS = (P0.areas || []).map(areaOf);
+// a green as an area-like shape (for the edge tracking, the spatial index and timed greens)
+function greenShape(g) { return { k: g.k, t: g.rect ? 0 : 2, cx: g.x, cz: g.z, hx: g.rx, hz: g.rz, rx: g.rx, rz: g.rz, r: 0, ex: 0, ez: 0, kx0: 0, kx1: 0, kz0: 0, kz1: 0, wobble: 0 }; }
+const AREAS = [], TIMED = [];
+for (const a of P0.areas || []) { const o = areaOf(a); (o.at ? TIMED : AREAS).push(o); }
+// greens laid only at some hours (at: { from, to, days }) are not part of the land: hollow_land.js lays them over it
+for (let i = GREENS.length - 1; i >= 0; i--) if (GREENS[i].at) { const g = GREENS.splice(i, 1)[0]; const s = greenShape(g); s.at = g.at; s.green = g; TIMED.push(s); }
 for (const ft of P0.features || []) {
   if (!ft || !ft.ground) continue;
   const r = ft.groundR || ft.r || 20;
   AREAS.push(areaOf(ft.rect ? { kind: ft.ground, x: [ft.rect[0], ft.rect[2]], z: [ft.rect[1], ft.rect[3]], tree: 0, flatten: ft.flatten || 0 } : { kind: ft.ground, disc: [ft.x, ft.z, r], tree: 0, flatten: ft.flatten !== undefined ? ft.flatten : 1.5 }));
 }
+// a point folded onto the nearest copy of a repeated shape: sets FD.x, FD.z (offsets from the copy's middle)
+const FD = { x: 0, z: 0 };
+function fold(a, x, z) {
+  let dx = wrapX(x - a.cx), dz = z - a.cz;
+  if (a.ex) { let k = Math.round(dx / a.ex); if (k < a.kx0) k = a.kx0; else if (k > a.kx1) k = a.kx1; dx -= a.ex * k; }
+  if (a.ez) { let k = Math.round(dz / a.ez); if (k < a.kz0) k = a.kz0; else if (k > a.kz1) k = a.kz1; dz -= a.ez * k; }
+  FD.x = dx; FD.z = dz;
+}
+// metres from a shape's edge (no wobble), + inside: exact for discs and rectangles' sides, close for ellipses and corners
+function edgeM(a, dx, dz) {
+  if (a.t === 1) return a.r - Math.sqrt(dx * dx + dz * dz);
+  if (a.t === 2) { const ux = dx / a.rx, uz = dz / a.rz; return (1 - Math.sqrt(ux * ux + uz * uz)) * Math.min(a.rx, a.rz); }
+  return Math.min(a.hx - Math.abs(dx), a.hz - Math.abs(dz));
+}
+// metres inside a shape (an area, or a timed area or green): for drawing an overlay of it with a straight edge
+export function shapeEdge(a, x, z) { fold(a, x, z); return edgeM(a, FD.x, FD.z); }
 // how far inside an area (x, z) is: 0 at its edge, 1 at its middle; -1 outside
 function inArea(a, x, z) {
-  let dx = wrapX(x - a.cx), dz = z - a.cz;
-  if (a.ex) dx -= a.ex * Math.round(dx / a.ex);
-  if (a.ez) dz -= a.ez * Math.round(dz / a.ez);
+  fold(a, x, z); const dx = FD.x, dz = FD.z;
   // far outside an area the edge's wobble cannot matter: do not work the noise out for it (it is most of the cost)
   if (a.wobble) {
     const m = 0.55 * Math.abs(a.wobble);
@@ -144,7 +176,7 @@ function waterOf(w, i) {
       const dx = wrapX(x - cx) / rx, dz = (z - cz) / rz;
       let d = 1 - Math.sqrt(dx * dx + dz * dz);
       d += (pn(x, z, ns, s1) - 0.5) * wob + (pn(x, z, ns2, s1 + 1) - 0.5) * fine;
-      for (let j = 0; j < isl.length; j++) { const q = isl[j], ix = wrapX(x - q.x) / q.rx, iz = (z - q.z) / q.rz; d -= Math.max(0, 1 - Math.sqrt(ix * ix + iz * iz)) * q.k; }
+      if (LEGACY) for (let j = 0; j < isl.length; j++) { const q = isl[j], ix = wrapX(x - q.x) / q.rx, iz = (z - q.z) / q.rz; d -= Math.max(0, 1 - Math.sqrt(ix * ix + iz * iz)) * q.k; }
       return d;
     };
     b.bbox = [cx - rx * 1.6, cz - rz * 1.6, cx + rx * 1.6, cz + rz * 1.6];
@@ -204,13 +236,70 @@ function waterOf(w, i) {
     };
     b.bbox = [-C / 2, z0 - 200, C / 2, z1 + 200];
   } else { warn('no kind of water called "' + kind + '"'); return null; }
+  // metres to one unit of the body's field (roughly)
+  b.m = kind === 'lake' || kind === 'pond' ? Math.min(w.rx || w.r || 400, w.rz || w.r || 300) : kind === 'sea' ? (w.scale || 1100) / 1.5 : 1;
+  if (!LEGACY) dryCuts(b, w);
   return b;
 }
+// Dry ground cut out of a body of water: its islands (a lake's or pond's, and the hard core of a sea's) and causeways
+// (causeways: [{ from: [x, z], to: [x, z], width: 10, kind: 'quay', top: 0.7 }]). Each stands above the water with a
+// shore round it; b.lift(x, z) says how far inside one a point is, for landAt to raise the ground there.
+function dryCuts(b, w) {
+  const cuts = [];
+  if (b.kind === 'lake' || b.kind === 'pond') for (const q of w.islands || []) cuts.push({ e: 1, x: q.x, z: q.z, rx: q.rx || q.r || 40, rz: q.rz || q.r || 40, h: q.h !== undefined ? q.h : 1.5, k: q.kind ? kindOf(q.kind) : null });
+  if (b.kind === 'sea') for (const q of w.islands || []) cuts.push({ e: 1, x: q.x, z: q.z, rx: (q.r || 120) * 0.5, rz: (q.r || 120) * 0.5, h: q.h !== undefined ? q.h : 2, k: q.kind ? kindOf(q.kind) : null });
+  for (const c of w.causeways || []) {
+    if (!c.from || !c.to) continue;
+    const ax = c.from[0], az = c.from[1], ex = wrapX(c.to[0] - ax), ez = c.to[1] - az;
+    cuts.push({ e: 0, ax, az, ex, ez, l2: ex * ex + ez * ez || 1, hw: (c.width || 10) / 2, top: c.top !== undefined ? c.top : 0.7, k: kindOf(c.kind || 'quay') });
+  }
+  if (!cuts.length) return;
+  // metres inside cut c (+ inside)
+  const inCut = (c, x, z) => {
+    if (c.e) { const ux = wrapX(x - c.x) / c.rx, uz = (z - c.z) / c.rz; return (1 - Math.sqrt(ux * ux + uz * uz)) * Math.min(c.rx, c.rz); }
+    const px = wrapX(x - c.ax), pz = z - c.az, t = clamp((px * c.ex + pz * c.ez) / c.l2, 0, 1), qx = px - c.ex * t, qz = pz - c.ez * t;
+    return c.hw - Math.sqrt(qx * qx + qz * qz);
+  };
+  const f0 = b.f, m = b.m;
+  b.f = (x, z) => { let d = f0(x, z); for (let i = 0; i < cuts.length; i++) { const s = -inCut(cuts[i], x, z) / m; if (s < d) d = s; } return d; };
+  // the deepest cut a point is in: LIFT = { s: metres inside, c: the cut }, or s < 0
+  b.lift = (x, z) => { LIFT.s = -1; LIFT.c = null; for (let i = 0; i < cuts.length; i++) { const s = inCut(cuts[i], x, z); if (s > LIFT.s) { LIFT.s = s; LIFT.c = cuts[i]; } } return LIFT; };
+}
+const LIFT = { s: -1, c: null };
 const WATERS = (has('water') ? (P0.water || []) : WATER0).map(waterOf).filter(Boolean);
 const NW = WATERS.length;
 for (const b of WATERS) { const q = b.bbox || [-C / 2, 0, C / 2, LAND.L]; b.cb = [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2, Math.min(C, (q[2] - q[0]) / 2 + 140), (q[3] - q[1]) / 2 + 140]; }
 // metres to one unit of each body's field (roughly), for keeping the dry ground round water above the water's surface
 for (let i = 0; i < NW; i++) { const b = WATERS[i], w = b.spec; b.i = i; b.m = b.kind === 'lake' || b.kind === 'pond' ? Math.min(w.rx || w.r || 400, w.rz || w.r || 300) : b.kind === 'sea' ? (w.scale || 1100) / 1.5 : 1; }
+
+// ---- the spatial index: which areas, greens and water bodies can matter in each 50 m square of the floor, so a drum with
+// many shapes does not test every one at every point. Chervil (with no `hollow`) has none: its land is worked as it always was.
+let EDGE_M = 3;                         // metres outside a straight edge at which landAt still reports it (hk, hd): the ground rings set it
+const EDGE_MAX = 50;
+export function edgeMargin(m) { EDGE_M = Math.min(EDGE_MAX, m); }
+const BG = 50, BNX = Math.ceil(C / BG), BNZ = Math.ceil(LAND.L / BG);
+function binOf(x, z) { let i = Math.floor((x + C / 2) / BG), j = Math.floor(z / BG); if (i < 0) i = 0; else if (i >= BNX) i = BNX - 1; if (j < 0) j = 0; else if (j >= BNZ) j = BNZ - 1; return j * BNX + i; }
+const BINS = LEGACY ? null : (() => {
+  const bins = new Array(BNX * BNZ), hdg = BG * 0.7072 + EDGE_MAX + 2, seen = new Map();
+  for (let j = 0; j < BNZ; j++) for (let i = 0; i < BNX; i++) {
+    const cx = -C / 2 + (i + 0.5) * BG, cz = (j + 0.5) * BG, a = [], g = [], w = [];
+    for (let k = 0; k < AREAS.length; k++) {
+      const s = AREAS[k]; fold(s, cx, cz);
+      const wob = s.wobble ? 0.55 * Math.abs(s.wobble) * (s.t === 2 ? Math.max(s.rx, s.rz) / Math.min(s.rx, s.rz) : 1) : 0;
+      if (edgeM(s, FD.x, FD.z) > -(hdg + wob)) a.push(k);
+    }
+    for (let k = 0; k < GREENS.length; k++) {
+      const q = GREENS[k], gx = wrapX(cx - q.x) / q.rx, gz = (cz - q.z) / q.rz;
+      const s = q.rect ? Math.min(q.rx * (1 - Math.abs(gx)), q.rz * (1 - Math.abs(gz))) : (1 - Math.sqrt(gx * gx + gz * gz)) * Math.min(q.rx, q.rz);
+      if (s > -(hdg + q.margin * Math.max(q.rx, q.rz) * (q.rect ? 1 : Math.max(q.rx, q.rz) / Math.min(q.rx, q.rz)))) g.push(k);
+    }
+    for (let k = 0; k < NW; k++) { const b = WATERS[k].cb; if (Math.abs(cz - b[1]) <= b[3] + BG && Math.abs(wrapX(cx - b[0])) <= b[2] + BG) w.push(k); }
+    const key = a.join(',') + '|' + g.join(',') + '|' + w.join(',');
+    let bin = seen.get(key); if (!bin) { bin = { a: Int16Array.from(a), g: Int16Array.from(g), w: Int16Array.from(w) }; seen.set(key, bin); }
+    bins[j * BNX + i] = bin;
+  }
+  return bins;
+})();
 
 // ---- the walks: a loose grid (step metres apart, wandering, with some stretches left as grass)
 const PSX = PP ? (Array.isArray(PP.step) ? PP.step[0] : PP.step) : 170, PSZ = PP ? (Array.isArray(PP.step) ? PP.step[1] : PP.step) : 170;
@@ -266,6 +355,45 @@ for (const k of KB) {
   if (!k.canopy) { const c = [0, 0, 0]; for (const t of list) { const cl = TN[t[0]].canopyLin; for (let q = 0; q < 3; q++) c[q] += cl[q] * t[1] / (sum || 1); } k.canopy = list.length ? c : [0.045, 0.125, 0.028]; }
 }
 
+// ---- the end walls: { front: {...}, back: {...} } or one spec for both (`both`). Fields in src/drums/README.md, "The Hollow".
+// the stone of each material, linear (Chervil's walls are 'stone')
+const WALL_MATS = { stone: [0.6, 0.54, 0.45], limewash: [0.8, 0.78, 0.72], brick: [0.36, 0.14, 0.08], concrete: [0.45, 0.44, 0.41], slate: [0.12, 0.13, 0.15],
+  timber: [0.3, 0.18, 0.09], render: [0.66, 0.6, 0.48], tile: [0.6, 0.57, 0.5], glass: [0.2, 0.26, 0.3] };
+function wallOf(w) {
+  w = w || {};
+  if (w.material && !WALL_MATS[w.material]) warn('no wall material called "' + w.material + '"');
+  const base = w.color ? linRGB(w.color) : WALL_MATS[w.material] || WALL_MATS.stone, t = w.tint ? linRGB(w.tint) : [1, 1, 1];
+  return {
+    color: [base[0] * t[0], base[1] * t[1], base[2] * t[2]],          // linear albedo of the stone
+    green: w.green !== undefined ? +w.green : 1, windows: w.windows !== undefined ? +w.windows : 1, lit: w.lit !== undefined ? +w.lit : 1,
+    bands: w.bands || [], chart: w.chart || null, paint: w.paint || null,
+  };
+}
+function wallsOf(ws) {
+  if (LEGACY) return null;
+  ws = ws || {};
+  return { front: wallOf(ws.front || ws.both), back: wallOf(ws.back || ws.both) };
+}
+
+// ---- the pavilions: on a grid (every [sx, sz] metres, Chervil's 170, with rows at z = z0 + k sz) or in rows (rows: [z, ...])
+const PV0 = (!LEGACY && P0.pavilions) || null;
+const PVX = PV0 ? (Array.isArray(PV0.every) ? PV0.every[0] : PV0.every || 170) : 170, PVZ = PV0 ? (Array.isArray(PV0.every) ? PV0.every[1] : PV0.every || 170) : 170;
+const PVX0 = PV0 ? PV0.x0 || 0 : 0, PVZ0 = PV0 && PV0.z0 !== undefined ? PV0.z0 : 50, PVROWS = PV0 && PV0.rows ? PV0.rows.slice().sort((a, c) => a - c) : null;
+// PAV.gridOf(x, z) -> { ix, iz }: the nearest place a pavilion may stand; PAV.posOf(ix, iz) -> { x, z }, or null past the last row
+export const PAV = {
+  custom: !!PV0, every: PVX, rows: PVROWS,
+  gridOf(x, z) {
+    const ix = Math.round((wrapX(x) - PVX0) / PVX);
+    if (!PVROWS) return { ix, iz: Math.round((z - PVZ0) / PVZ) };
+    let iz = 0; for (let k = 1; k < PVROWS.length; k++) if (Math.abs(PVROWS[k] - z) < Math.abs(PVROWS[iz] - z)) iz = k;
+    return { ix, iz };
+  },
+  posOf(ix, iz) {
+    if (PVROWS && (iz < 0 || iz >= PVROWS.length)) return null;
+    return { x: PVX0 + ix * PVX, z: PVROWS ? PVROWS[iz] : PVZ0 + iz * PVZ };
+  },
+};
+
 // ---- everything else a drum's Hollow says about itself, for src/places/hollow_land.js, pavilions.js and drum modules
 export const HOLLOW = {
   legacy: LEGACY, kinds: KN, base: BASE.name, water: WATERS, greens: GREENS, paths: PP, light: LIGHT, wall: WALL,
@@ -274,6 +402,9 @@ export const HOLLOW = {
   reserve: P0.reserve || null,                          // [{ x, z, r, name }]: no pavilion stands inside these
   pavilion: Object.assign({ tints: ['#2f6f73', '#8a2f3c', '#33407a', '#6b7a3a', '#5b3a6e', '#a8412b'], stone: '#c9bda6', roof: '#efe5d1', columns: '#2f3a36', lantern: '#ffe9c0' }, P0.pavilion || {}),
   features: P0.features || [],
+  hardEdges: AREAS.some((a) => a.hard) || GREENS.some((g) => g.hard),   // straight-edged shapes: the ground rings draw them as overlays
+  timed: TIMED,                                       // areas and greens laid only at some hours: [{ ...shape, k: kind, at: { from, to, days } }]
+  walls: wallsOf(P0.walls),                             // the end walls' paint: { front, back } (src/places/hollow_walls.js), or null
   waterLook: Object.assign({ body: [0.012, 0.045, 0.05], shallow: [0.1, 0.26, 0.27], deep: [0.012, 0.06, 0.12], bedShallow: [210, 205, 180], bedDeep: [70, 110, 110] }, P0.waterLook || {}),
   textures: [],
 };
@@ -303,7 +434,7 @@ function variantOf(k, x, z) {
   return (hash2i(ia, ib, 91 + S) * n) | 0;
 }
 
-const out = { biome: 0, h: 0, shade: 0, tree: 0, wet: 0, pd: 99, vr: 0, body: -1 };
+const out = { biome: 0, h: 0, shade: 0, tree: 0, wet: 0, pd: 99, vr: 0, body: -1, hk: -1, hd: -1e9, ub: -1 };
 // What is at (x, z): fills and returns a shared object { biome, h (height in m), shade (0..1 variation), tree (tree density 0..1),
 // wet (1 in water), pd (distance to the nearest walk's middle), vr (which tint of a striped kind), body (index of the water body
 // whose water or shore this is, else -1) }. The object is reused by the next call: copy what you need.
@@ -326,33 +457,57 @@ export function landAt(x, z) {
     for (let i = 0; i < PATCH.kinds.length; i++) { const p = PATCH.kinds[i]; if (p.above !== undefined ? patch > p.above : patch < p.below) { biome = p.k.id; tree = treeOf(p.k, n2); set = true; break; } }
   }
   if (!set) { biome = BASE.id; tree = treeOf(BASE, n2); }
+  // the shapes near this point (the spatial index; everything in Chervil, which has none)
+  const bin = BINS ? BINS[binOf(x, z)] : null;
+  // a straight-edged shape near the point: its kind (hk), metres inside it (hd, + inside) and the ground under it (ub)
+  let hk = -1, hd = -1e9, ub = -1;
   // the profile's areas, in order
-  for (let i = 0; i < AREAS.length; i++) {
-    const a = AREAS[i], e = inArea(a, x, z); if (e < 0) continue;
-    biome = a.k.id; tree = a.tree !== undefined ? a.tree : treeOf(a.k, n2);
+  const na = bin ? bin.a.length : AREAS.length;
+  for (let q = 0; q < na; q++) {
+    const a = AREAS[bin ? bin.a[q] : q];
+    if (a.hard) {
+      fold(a, x, z); const s = edgeM(a, FD.x, FD.z);
+      if (s <= 0) { if (s > -EDGE_M) { hk = a.k.id; hd = s; ub = -1; } continue; }
+      hk = a.k.id; hd = s; ub = biome;
+      biome = a.k.id; tree = a.tree !== undefined ? a.tree : treeOf(a.k, n2);
+      if (a.flatten) h *= clamp(1 - inArea(a, x, z) * a.flatten, 0, 1);
+      continue;
+    }
+    const e = inArea(a, x, z); if (e < 0) continue;
+    biome = a.k.id; tree = a.tree !== undefined ? a.tree : treeOf(a.k, n2); hk = -1;
     if (a.flatten) h *= clamp(1 - e * a.flatten, 0, 1);
   }
   const steps = KB[biome].steps; if (steps) h = Math.round(h / steps) * steps;
   // the greens: open ground, levelled toward the middle; orchard rows stand back from their edge
-  for (let i = 0; i < GREENS.length; i++) {
-    const g = GREENS[i], gx = wrapX(x - g.x) / g.rx, gz = (z - g.z) / g.rz;
+  const ng = bin ? bin.g.length : GREENS.length;
+  for (let q = 0; q < ng; q++) {
+    const g = GREENS[bin ? bin.g[q] : q], gx = wrapX(x - g.x) / g.rx, gz = (z - g.z) / g.rz;
     const green = g.rect ? 1 - Math.max(Math.abs(gx), Math.abs(gz)) : 1 - Math.sqrt(gx * gx + gz * gz);
+    if (g.hard) {
+      const s = g.rect ? Math.min(g.rx * (1 - Math.abs(gx)), g.rz * (1 - Math.abs(gz))) : green * Math.min(g.rx, g.rz);
+      if (s > 0) { hk = g.k.id; hd = s; ub = biome; } else if (s > -EDGE_M) { hk = g.k.id; hd = s; ub = -1; }
+    }
     if (green > 0) { biome = g.k.id; tree = 0; h *= clamp(1 - green * g.flatten, 0, 1); }
-    else if (green > -g.margin && KB[biome].rows) { biome = g.edge.id; tree = 0.02; }
+    else if (green > -g.margin && KB[biome].rows) { biome = g.edge.id; tree = 0.02; if (hd > 0) hk = -1; }
   }
   // the foot of each end wall: a paved band
-  if (WALL && dEnd < WALL.depth) { biome = WALL.k.id; tree = 0; h *= dEnd / WALL.depth; }
+  if (WALL && dEnd < WALL.depth) { biome = WALL.k.id; tree = 0; h *= dEnd / WALL.depth; hk = -1; }
   // the water
   if (NW) {
     let wb = null, lk = -Infinity;
-    for (let i = 0; i < NW; i++) { const b = WATERS[i]; if (!LEGACY && (Math.abs(z - b.cb[1]) > b.cb[3] || Math.abs(wrapX(x - b.cb[0])) > b.cb[2])) continue; const f = b.f(x, z); if (!wb || f / b.shore > lk / wb.shore) { wb = b; lk = f; } }
+    const nw = bin ? bin.w.length : NW;
+    for (let q = 0; q < nw; q++) { const b = WATERS[bin ? bin.w[q] : q]; if (!LEGACY && (Math.abs(z - b.cb[1]) > b.cb[3] || Math.abs(wrapX(x - b.cb[0])) > b.cb[2])) continue; const f = b.f(x, z); if (!wb || f / b.shore > lk / wb.shore) { wb = b; lk = f; } }
     if (wb && lk > -wb.shore) {
       o.body = wb.i;
-      if (lk > 0) { biome = BIOME.LAKE; tree = 0; h = LAND.WATER - 0.15 - Math.min(wb.maxDepth, lk * wb.depthK); o.wet = 1; }
-      else { const t = (lk + wb.shore) / wb.shore; if (lk > -wb.beach) { biome = wb.beachK; tree = 0; } h = lerp(h, LAND.WATER + wb.bank, smoothstep(0, 1, t)); if (biome !== wb.beachK) tree *= 1 - t; }
+      if (lk > 0) { biome = BIOME.LAKE; tree = 0; h = LAND.WATER - 0.15 - Math.min(wb.maxDepth, lk * wb.depthK); o.wet = 1; hk = -1; }
+      else { const t = (lk + wb.shore) / wb.shore; if (lk > -wb.beach) { biome = wb.beachK; tree = 0; hk = -1; } h = lerp(h, LAND.WATER + wb.bank, smoothstep(0, 1, t)); if (biome !== wb.beachK) tree *= 1 - t; }
     }
     // dry ground near water stays above it, so the water's sheet never shows through a dip in a field
-    if (wb && !LEGACY && lk <= 0) { const dm = -lk * wb.m; if (dm < 130) { const fl = LAND.WATER + 0.3 - Math.max(0, dm - 55) * 0.045; if (h < fl) h = fl; } }
+    if (wb && !LEGACY && lk <= 0) {
+      const dm = -lk * wb.m; if (dm < 130) { const fl = LAND.WATER + 0.3 - Math.max(0, dm - 55) * 0.045; if (h < fl) h = fl; }
+      // islands rise from their shore; a causeway's top is level, of its own kind
+      if (wb.lift) { const L = wb.lift(x, z); if (L.s > 0) { const c = L.c; if (c.e) { const fl2 = LAND.WATER + wb.bank + Math.min(c.h, L.s * 0.03); if (h < fl2) h = fl2; if (c.k && lk < -wb.beach) { biome = c.k.id; tree = treeOf(c.k, n2); } } else { const top = LAND.WATER + c.top; h = L.s > 1.5 ? top : lerp(h, top, L.s / 1.5); biome = c.k.id; tree = 0; hk = -1; } } }
+    }
   }
   // paths cut through everything but water and paving
   o.pd = 99;
@@ -362,7 +517,7 @@ export function landAt(x, z) {
     else if (pd < PFADE) tree *= (pd - PW) / 2.9;
   }
   if (KB[biome].tints) o.vr = variantOf(KB[biome], x, z);
-  o.biome = biome; o.h = h; o.tree = tree;
+  o.biome = biome; o.h = h; o.tree = tree; o.hk = hk; o.hd = hd; o.ub = hd > 0 ? ub : -1;
   return o;
 }
 export function heightAt(x, z) { return landAt(x, z).h; }
@@ -383,6 +538,7 @@ export function kindAt(x, z) { return KB[landAt(x, z).biome].name; }
 
 // Pavilions (the tops of lift cores) stand on a 170 m grid: returns the nearest crossing to (x, z).
 export function nearestPavilion(x, z, o) {
+  if (PV0) { const g = PAV.gridOf(x, z), p = PAV.posOf(g.ix, g.iz); o.x = p.x; o.z = p.z; return o; }
   const px = Math.round(x / 170) * 170, pz = Math.round((z - 50) / 170) * 170 + 50;
   o.x = px; o.z = pz; return o;
 }
@@ -501,8 +657,9 @@ export function bakeLandMap(w, h) {
       // night lights: lamps strung along the paths, brighter at the crossings (pavilions) and along the foot of the walls
       let a = 0;
       if (pathCover > 0 || l.biome === BIOME.PATH) a = hash2i(i, j, 9) < lamps ? 170 : 0;
-      const pvx = Math.abs(mod(x + 85, 170) - 85), pvz = Math.abs(mod(z - 50 + 85, 170) - 85);
-      if (pvx < texel && pvz < texel && (LEGACY || (l.wet === 0 && l.biome !== BIOME.BEACH && l.biome !== BIOME.QUAY && z > 150 && z < LAND.L - 150))) a = 255;
+      let pvx = Math.abs(mod(x + 85, 170) - 85), pvz = Math.abs(mod(z - 50 + 85, 170) - 85);
+      if (PV0) { const pg = PAV.gridOf(x, z), pp = PAV.posOf(pg.ix, pg.iz); pvx = Math.abs(wrapX(x - pp.x)); pvz = Math.abs(z - pp.z); }
+      if (pvx < texel && pvz < texel &&(LEGACY || (l.wet === 0 && l.biome !== BIOME.BEACH && l.biome !== BIOME.QUAY && z > 150 && z < LAND.L - 150))) a = 255;
       const gl = KB[l.biome].glow; if (gl && (i % 2) === 0) a = gl;
       data[q + 3] = a;
     }

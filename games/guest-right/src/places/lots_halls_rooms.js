@@ -5,6 +5,7 @@
 //   elders     a High-deck hall at half a g: panelled, felt above, settles with backs, cast lids heavier than the bowls
 import { shadeHex, mixHex } from '../core/util.js';
 import { pickBy } from './lots_halls_kit.js';
+import { lookTable } from '../world/look.js';
 
 export const GLAZES = ['#e9e1cf', '#a9c6b0', '#d4a24a', '#3a4a7a', '#b5653a', '#8fb3c4'];
 export const LIDS = ['#e9e1cf', '#c9552e', '#2f6c66', '#d6a640', '#33407a', '#8c2c26'];
@@ -19,28 +20,29 @@ export function pickKind(info, seed) {
   return base;
 }
 
-// The look of each kind, three versions each, chosen by style and seed.
+// The look of each kind, three versions each, chosen by style and seed. Each is a look table (src/world/look.js), so a
+// drum's look may give its own: hallRefectory, hallWhitewash, hallFelts, hallElders (objects of the same fields).
 const LOOKS = {
-  refectory: [
+  refectory: lookTable('hallRefectory', [
     { wall: '#d9b98a', dado: '#5a3a26', beam: '#3e2a1c', ceil: '#4a3222', floor: ['planks', '#a8794f'], table: '#5e3b24', bench: '#7a5233', runner: '#8c2c26', shade: '#2f6c66', front: '#c9b38e', rug: '#8c2c26' },
     { wall: '#e2c79c', dado: '#4b2f1f', beam: '#4a3020', ceil: '#553826', floor: ['planks', '#b98a5a'], table: '#6b4a2f', bench: '#8a6240', runner: '#283062', shade: '#8c2c26', front: '#d2bc96', rug: '#283062' },
     { wall: '#cdb08a', dado: '#3a4a36', beam: '#33261a', ceil: '#5a3e28', floor: ['planks', '#9a6e46'], table: '#4b2f1f', bench: '#6b4a2f', runner: '#3c5a3e', shade: '#d1952c', front: '#bfa682', rug: '#6b7a3a' },
-  ],
-  whitewash: [
+  ]),
+  whitewash: lookTable('hallWhitewash', [
     { wall: '#f1ece0', dado: '#2f6c66', ceil: '#f6f2e8', floor: ['terrazzo', '#e3dccb'], border: '#2f6c66', table: '#c9a77a', rim: '#2f6c66', bench: '#b98a5a', front: '#ece4d2', glow: '#fff1dc' },
     { wall: '#f3eee4', dado: '#8a2f3c', ceil: '#f8f4ec', floor: ['terrazzo', '#e8dcc6'], border: '#8a2f3c', table: '#d0ae80', rim: '#8a2f3c', bench: '#a87a50', front: '#efe6d4', glow: '#fff0d8' },
     { wall: '#eef0ea', dado: '#33407a', ceil: '#f4f5f0', floor: ['terrazzo', '#dcdcd2'], border: '#33407a', table: '#c4a07a', rim: '#d6a640', bench: '#9a7450', front: '#e6e6dc', glow: '#f6f2ea' },
-  ],
-  felts: [
+  ]),
+  felts: lookTable('hallFelts', [
     { wall: '#c9b48e', felt: '#4a3e34', dado: '#4b2f1f', ceil: '#2c2832', floor: ['planks', '#7a5233'], table: '#5a3a26', bench: '#6b4a2f', felts: ['#8c2c26', '#d1952c', '#2f6c66', '#283062', '#c9552e', '#5b3a6e'], lantern: '#f2b56b', front: '#b9a27e' },
     { wall: '#d2bc96', felt: '#383e42', dado: '#3a2a20', ceil: '#262a30', floor: ['planks', '#86603e'], table: '#4b2f1f', bench: '#5a3a26', felts: ['#33407a', '#e0b04a', '#8a2f3c', '#3f6f6a', '#d6a640', '#2a3a5a'], lantern: '#f6c27a', front: '#c4ad88' },
     { wall: '#c4ad8a', felt: '#46383a', dado: '#3a2a20', ceil: '#2e2629', floor: ['planks', '#6e4a30'], table: '#5e3b24', bench: '#7a5233', felts: ['#a8412b', '#6b7a3a', '#d6a640', '#5b3a6e', '#c9552e', '#2f6f73'], lantern: '#f0a868', front: '#b3a07c' },
-  ],
-  elders: [
+  ]),
+  elders: lookTable('hallElders', [
     { wall: '#8a9a7e', panel: '#6b4a30', dado: '#5a3a26', ceil: '#7a5a3c', floor: ['planks', '#8a6240'], table: '#5a3a26', settle: '#4b2f1f', cushion: '#8c2c26', rug: '#5b3a6e', lid: '#a88445', front: '#c8b08a', curtain: '#5b3a6e' },
     { wall: '#9a8070', panel: '#5a3a26', dado: '#4b2f1f', ceil: '#6b4a30', floor: ['planks', '#7a5233'], table: '#4b2f1f', settle: '#3e2a1c', cushion: '#2f6c66', rug: '#8a2f3c', lid: '#8a8a82', front: '#c0a888', curtain: '#2f6c66' },
     { wall: '#7e8a94', panel: '#6b4a2f', dado: '#4b2f1f', ceil: '#7a5233', floor: ['planks', '#8a6a48'], table: '#5e3b24', settle: '#4a3020', cushion: '#d1952c', rug: '#283062', lid: '#b08a50', front: '#bfb09a', curtain: '#8c2c26' },
-  ],
+  ]),
 };
 // Height of the ceiling inside each kind (the front is always drawn to the street's band at 3.2 and above).
 const HEIGHTS = { refectory: 3.15, whitewash: 3.4, felts: 3.3, elders: 3.1 };

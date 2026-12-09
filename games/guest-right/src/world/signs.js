@@ -3,6 +3,7 @@
 //   { kind, text | title, sub, lines: [...], palette: ['#bg', '#fg', '#accent'], emblem }
 // kind: 'fascia' | 'hanging' | 'chalk' | 'poster' | 'notice' | 'street' | 'plate' | 'label' | 'board' | 'banner' | 'letters'
 import { rgb8, mixHex, shadeHex, hashStr, Rng } from '../core/util.js';
+import { paintSign } from './look.js';
 
 const SERIF = "'Cormorant Garamond', Georgia, serif", CAPS = "'Barlow Condensed', 'Arial Narrow', sans-serif", SANS = "'Barlow', Arial, sans-serif", HAND = "'Caveat', 'Segoe Script', cursive";
 
@@ -215,6 +216,9 @@ function paintLetters(sp) {
     else { fit(ctx, t, 'italic 600 $px ' + SERIF, h * 0.86, w * 0.96); ctx.fillText(t, w / 2, h * 0.5); }
   };
 }
+// the palettes the kinds fall back on (as in their paint functions), for the paint
+const DEF_PAL = { fascia: ['#2d3b36', '#f3e6c8', '#d8a657'], hanging: ['#f0e2c0', '#2d3b36', '#b5532e'], poster: ['#1b1f3a', '#f2c879', '#e8743b'],
+  street: ['#22302c', '#f1ead8'], board: ['#16201d', '#f3e6c8', '#3fe0d0'], banner: ['#c9552e', '#f6ead0'] };
 // default physical size (metres) and pixel density for each kind
 const KIND = {
   fascia: { w: 3.0, h: 0.5, ppm: 190, paint: paintFascia },
@@ -232,6 +236,7 @@ const KIND = {
 
 // Draw a spec into the atlas (cached by content). Returns the atlas rect plus { wM, hM, cutout }.
 export function signRect(atlas, spec, wM, hM) {
+  spec = paintSign(spec, DEF_PAL[spec.kind]);         // a shared lot's sign in a region's colours (src/world/look.js)
   const K = KIND[spec.kind] || KIND.notice;
   const w = wM || spec.w || K.w, h = hM || spec.h || K.h;
   const ppm = Math.min(K.ppm * 0.85, 820 / Math.max(w, h), Math.sqrt(260000 / (w * h)));        // no sign takes more than about a quarter of a megapixel

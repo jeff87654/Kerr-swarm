@@ -3,9 +3,9 @@
 // view), and some benches, spots and walkways near it so people walk and sit there. Kept modest: the Hollow is huge,
 // and people are only wanted where a visitor arrives.
 import { prop } from '../world/props.js';
-import { HOLLOW, LAND, BIOME, landAt, heightAt, isWater, walkLines, pavilionStands, treeInCell, TREE_CELL, wrapX } from '../world/land.js';
+import { HOLLOW, LAND, BIOME, PAV, landAt, heightAt, isWater, walkLines, pavilionStands, treeInCell, TREE_CELL, wrapX } from '../world/land.js';
 
-const STEP = LAND.PAVILION, Z0 = LAND.PAV_Z0;
+
 const dirOf = (yaw) => [Math.sin(yaw), -Math.cos(yaw)];          // the way a player with this yaw looks (0: -z, pi/2: +x)
 const treeNear = (x, z, r) => { for (let iz = Math.floor((z - r) / TREE_CELL); iz <= Math.floor((z + r) / TREE_CELL); iz++) for (let ix = Math.floor((x - r) / TREE_CELL); ix <= Math.floor((x + r) / TREE_CELL); ix++) { const t = treeInCell(ix, iz, TREE_CELL); if (t && Math.hypot(t.x - x, t.z - z) < r) return true; } return false; };
 
@@ -27,11 +27,12 @@ function viewScore(x, z, yaw) {
 // The spawn: the profile's (PROFILE.hollow.spawn: { x, z, yaw }), else by the best pavilion near the middle of the floor.
 // Returns { x, z, yaw, px, pz } (px, pz: the pavilion it stands by, or the spawn itself).
 export function findHollowSpawn() {
-  if (HOLLOW.spawn) { const s = HOLLOW.spawn; return { x: s.x, z: s.z, yaw: s.yaw || 0, px: s.px !== undefined ? s.px : s.x, pz: s.pz !== undefined ? s.pz : s.z }; }
-  const mid = Math.round((LAND.L / 2 - Z0) / STEP);
+  // the profile's: { x, z, yaw } or { x, z, look: [x, z] } (the point to face)
+  if (HOLLOW.spawn) { const s = HOLLOW.spawn, yaw = s.look ? Math.atan2(wrapX(s.look[0] - s.x), -(s.look[1] - s.z)) : s.yaw || 0; return { x: s.x, z: s.z, yaw, px: s.px !== undefined ? s.px : s.x, pz: s.pz !== undefined ? s.pz : s.z }; }
+  const g0 = PAV.gridOf(0, LAND.L / 2);
   let best = null;
   for (let di = -4; di <= 4; di++) for (let dj = -3; dj <= 3; dj++) {
-    const px = di * STEP, pz = (mid + dj) * STEP + Z0;
+    const pp = PAV.posOf(g0.ix + di, g0.iz + dj); if (!pp) continue; const px = pp.x, pz = pp.z;
     if (!pavilionStands(px, pz)) continue;
     for (let a = 0; a < 16; a++) {
       const yaw = a / 16 * Math.PI * 2, d = dirOf(yaw), sx = px + d[0] * 7, sz = pz + d[1] * 7;

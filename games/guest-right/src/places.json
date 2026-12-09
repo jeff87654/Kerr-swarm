@@ -13,5 +13,6 @@
   "places/lots_market.js",
   "places/lots_quiet.js",
   "places/lots_theatre.js",
-  "places/people.js"
+  "places/people.js",
+  "places/shared_end.js"
 ]

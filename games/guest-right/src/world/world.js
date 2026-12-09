@@ -172,6 +172,9 @@ export class Scope {
     const b = this.g.buf; if (!b.ni) { b.clear(); return this; }
     const tier = (o && o.tier) || 's', cast = o && o.cast ? 1 : 0, level = o && o.level !== undefined ? o.level : this.level;
     const bb = b.bounds();
+    // in a city block, a batch hundreds of metres across is a mistake (a point given in a lot's own coordinates, not the
+    // frame's): it draws as a huge sheet through the rooms near it, so say where it came from
+    if (this.managed && (bb[3] - bb[0] > 400 || bb[5] - bb[2] > 400) && !this._wideWarned) { this._wideWarned = true; console.warn('[scope ' + this.id + '] drew something ' + Math.round(Math.max(bb[3] - bb[0], bb[5] - bb[2])) + ' m across in one flush (x ' + Math.round(bb[0] + this.ox) + ' to ' + Math.round(bb[3] + this.ox) + ', z ' + Math.round(bb[2] + this.oz) + ' to ' + Math.round(bb[5] + this.oz) + '): a point in the wrong coordinates?\n' + new Error().stack.split('\n').slice(2, 6).join('\n')); }
     const ix = Math.floor((bb[0] + bb[3]) * 0.5 / CHUNK), iz = Math.floor((bb[2] + bb[5]) * 0.5 / CHUNK);
     const key = ix + ',' + iz + ',' + level + (this.gen ? ',' + this.gen : '');
     let ch = this.chunks.get(key);

@@ -28,11 +28,14 @@ import { sign } from '../world/signs.js';
 import { Rng, mixHex, shadeHex } from '../core/util.js';
 import { street, side, frontWall, pilaster, FIN } from '../places/street_parts.js';
 import { LOT_H } from './plan.js';
-import { lookTable } from '../world/look.js';
+import { lookTable, sharedModules } from '../world/look.js';
 import { WORDS, ifKeeps } from '../core/content.js';
 
-const LOTS = new Map();
-export function registerLot(key, fn) { LOTS.set(key, fn); }
+const LOTS = new Map(), PAINTED = new WeakSet();
+// o: { paint: true } dyes a drum's own lot in its region's colours as the shared lots are (src/world/look.js, "The paint").
+export function registerLot(key, fn, o) { LOTS.set(key, fn); if (sharedModules() || (o && o.paint)) PAINTED.add(fn); }
+// Whether a builder (from lotBuilder) is drawn in the region's paint: the shared ones are, a drum's own are not.
+export function lotPainted(fn) { return !!fn && PAINTED.has(fn); }
 export function lotBuilder(lot) {
   const keys = lot.kind === 'special' ? ['special.' + lot.special, 'special'] : lot.kind === 'shop' ? ['shop.' + lot.trade, 'shop'] : lot.kind === 'room' ? ['room.' + lot.use, 'room']
     : lot.kind === 'hall' && lot.centre ? ['centre.' + lot.centre, 'hall'] : [lot.kind];
@@ -154,7 +157,7 @@ function plainLobby(s, lot, plan, game) {
   sign(s, { kind: 'fascia', text: 'CABS', sub: info.name + ' core · lifts · stairs · decks ' + info.d0 + ' to ' + info.d1, font: 'caps', palette: ['#14211f', '#ffe3a8', '#3fe0d0'] }, fq[0], 2.86, fq[1], { face, w: Math.min(3.2, o.W - 6), h: 0.26, glow: 3 });
   // the block's own colour in a band above the dado, a ring in the floor where the cabs set you down, felt overhead, plants
   {
-    const tint = ['#c9552e', '#8a2f3c', '#33407a', '#6b7a3a', '#5b3a6e', '#d6a640'][info.style % 6];
+    const tint = PALETTES[info.style % PALETTES.length].awning[0];        // in Chervil: rust, wine, indigo, olive, plum, ochre
     g.mat('tile', tint);
     for (const b of [o.box(0.09, 0.4, 0.1, o.D - 0.09), o.box(o.W - 0.1, 0.4, o.W - 0.09, o.D - 0.09), o.box(0.09, o.D - 0.1, o.W - 0.09, o.D - 0.09)]) g.box(b[0], 1.1, b[1], b[2], 1.3, b[3]);
     s.flush({ tier: 's' });
@@ -207,7 +210,7 @@ function plainLobby(s, lot, plan, game) {
   s.path([o.P(o.W / 2, -0.7), o.P(o.W / 2, o.D * 0.5), o.P(berths[0], o.D - 1.2)], { width: 1.4 });
   s.path([o.P(o.W / 2, o.D * 0.5), o.P(berths[1], o.D - 1.2)], { width: 1.4 });
   s.loop('cab-hum', ...(() => { const q = o.P(o.W / 2, o.D - 0.5); return [q[0], 1.5, q[1]]; })(), { vol: 0.16, radius: 9 });
-  s.zoneBox({ id: lot.id, place: 'city-lobby', box: [lot.x0, -0.5, lot.z0, lot.x1, H, lot.z1], name: info.name + ' core', sub: 'cabs and stairs · ' + info.address, ambience: 'arcade', reverb: 'tile', cell: info.key });
+  s.zoneBox({ id: lot.id, place: 'city-lobby', box: [lot.x0, -0.5, lot.z0, lot.x1, H, lot.z1], name: info.name.charAt(0).toUpperCase() + info.name.slice(1) + ' core', sub: 'cabs and stairs · ' + info.address, ambience: 'arcade', reverb: 'tile', cell: info.key });
   // where a cab sets you down
   const ar = o.P(o.W / 2, o.D * 0.45);
   lot.arrive = { x: ar[0], y: 0, z: ar[1], yaw: o.yawOut === 0 ? Math.PI : o.yawOut === Math.PI ? 0 : o.yawOut === Math.PI / 2 ? Math.PI / 2 : -Math.PI / 2 };
