@@ -100,8 +100,12 @@ Look at a street and a court after choosing: a material that is good in a room c
 
 A region may keep lamp hours of its own: `lamps: [{ from: 8, to: 16, level: 0.3 }, { from: 16, to: 8, level: 1 }]`
 (hours on the drum's clock; a span may run past midnight; level 1 is lamps fully up, 0.22 is the drum's night level).
+A span may carry `days: [3]` (days of the drum's calendar, 1 for the first) to hold only on those days.
 Outside the spans the drum's own lamp hours hold. The level eases in as the player walks into the region. It dims
 everything the lamps light, so day-sleepers' streets can be dark at noon and lit at 03:00.
+
+A mix's `centre` may be one kind or a weighted list (`centre: [['bench', 89], ['crewhall', 1]]`): each block takes
+one by its address.
 
 One block can be given what its region would only give by chance: an entry of `PROFILE.named` may carry
 `middle: '<a court middle's key>'` and `centre: '<a centre kind>'` beside its `name`, `hall`, `cook` and `dish`.
@@ -219,7 +223,8 @@ people: {
   dyed: 0.1,                            // hair dyed a colour from `hairDyed` (of those not grey)
   height: 1.71,                         // the grown people's mean height in metres (the spread is 0.24)
   shift: 0, shiftShare: 1,              // a region's people may live by other hours: `shift` is added to the clock for what
-                                        // they want (12: asleep by day, about at night; -3: up and to bed three hours early),
+                                        // they want (12: asleep by day, about at night; 3: up and to bed three hours early;
+                                        // -2: two hours late),
                                         // for `shiftShare` of them (0.6: six in ten keep the region's hours, the rest the drum's)
   // what is worn over the trousers, and how hair is worn: relative weights
   garment: { short: 0.34, long: 0.24, skirt: 0.22, none: 0.2 },

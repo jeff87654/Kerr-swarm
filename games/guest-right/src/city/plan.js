@@ -35,6 +35,15 @@ const SPECIAL_XL = { low: [['school', 3], ['baths', 2], ['playhall', 2], ['inn',
 const SPECIAL_L = { low: [['dimwood', 2], ['square', 2], ['naming', 1], ['cradle', 1]], middle: [['dimwood', 2], ['square', 2], ['stillroom', 1], ['studio', 2]], high: [['dimwood', 2], ['square', 1], ['lamprow', 3], ['stillroom', 1]] };
 // A drum's profile may give its own tables (PROFILE.mix: { rooms, xl, l }, each whole or by band), and so may each region.
 const PM = PROFILE.mix || {};
+// a mix's centre: one kind, or a weighted list of kinds from which each block takes one by its address
+function pickCentre(v, seed) {
+  if (!v || typeof v === 'string') return v || null;
+  if (!Array.isArray(v) || !v.length) return null;
+  let t = 0; for (const e of v) t += e[1];
+  let x = (((seed >>> 0) * 2654435761 >>> 0) % 100003) / 100003 * t;
+  for (const e of v) { x -= e[1]; if (x <= 0) return e[0]; }
+  return v[0][0];
+}
 function weighted(r, list) { let t = 0; for (const e of list) t += e[1]; let x = r.next() * t; for (const e of list) { x -= e[1]; if (x <= 0) return e[0]; } return list[0][0]; }
 
 export function planCell(L, i, j) {
@@ -86,7 +95,7 @@ export function planCell(L, i, j) {
 
   // ---- the hall along the court's front side, east of the street
   const hallLen = Math.min([56, 70, 84][r.i(0, 2)], HU - 9);
-  const hall = lot('hall', 3.2, -27.5, 3.2 + hallLen, -CN, 's', { onCourt: true, courtSpan: [X(3.2), X(CW)].sort((a, b) => a - b), name: info.hall, cook: info.cook, dish: info.dish, centre: info.centre || RM.centre || PM.centre || null,
+  const hall = lot('hall', 3.2, -27.5, 3.2 + hallLen, -CN, 's', { onCourt: true, courtSpan: [X(3.2), X(CW)].sort((a, b) => a - b), name: info.hall, cook: info.cook, dish: info.dish, centre: info.centre || pickCentre(RM.centre || PM.centre, info.seed) || null,
     kitchen: (() => { const a = X(18), b = X(42), c = Z(-34), d = Z(-27.5); return { x0: Math.min(a, b), x1: Math.max(a, b), z0: Math.min(c, d), z1: Math.max(c, d) }; })() });
   // ---- rooms on the court: one beside the hall, two on the back side
   const cnw = roomLot(-CW + 2, -27.5, -3.2, -CN, 's', { onCourt: true });
