@@ -82,6 +82,8 @@ export function shell(C, o) {
   // the court's light coming in through the bays
   C.lights++; L.light({ at: [c0 + 0.8, 2.5, 0.9], to: [c1 - 0.8, 2.5, 0.9], type: 'tube', color: '#f2f6fa', power: 2.2, range: 6.5, lamp: true, radius: 0.8, clip: C.clip });
   L.ambient(c0, 0, 0, c1, 3.0, 4.5, { sky: '#f4f8fc', ground: '#c9c0a8', power: 0.2, lamp: true, soft: 2.2 });
+  // a low fill down the whole room so no bay goes black between its lamps
+  L.ambient(T, 0, T, W - T, CH, D - T, { sky: '#f3ece0', ground: '#bfae90', power: 0.16, soft: 1.5 });
   return { ops, mids };
 }
 

@@ -119,7 +119,7 @@ const PEGS_R = {
     l: [['naming', 2], ['square', 2], ['steeproom', 1], ['pramhouse', 0.5]],
     trades: ['baker', 'greens', 'larder', 'tea', 'noodles', 'mender', 'tailor', 'dyer', 'toys', 'second', 'books', 'herbs', 'laundry', 'beetbroth'],
     court: [['pegging', 6], ['garden', 1], ['fountain', 1], ['bandstand', 1], ['games', 1]],
-    centre: 'boardroom', xlChance: 0.6,
+    centre: [['boardroom', 5], ['trialhall', 1]], xlChance: 0.6,   // one block in six is trying a cook (§5)
   },
   plan: { courtHalf: [20, 24, 26], courtBack: [14, 20], decks: [3, 5] },
   sound: {
@@ -145,7 +145,7 @@ const WAITS_R = {
     l: [['pramhouse', 5], ['cradle', 2], ['naming', 2], ['steeproom', 1]],
     trades: ['baker', 'greens', 'larder', 'tea', 'toys', 'second', 'tailor', 'mender', 'beetbroth', 'crocks'],
     court: [['pegging', 3], ['garden', 2], ['tables', 2], ['fountain', 1]],
-    centre: 'boardroom', xlChance: 0.6,
+    centre: [['boardroom', 2], ['trialhall', 1]], xlChance: 0.6,   // one block in three (§5)
   },
   plan: { courtHalf: [20, 22, 24], courtBack: [14, 18], decks: [2, 4] },
   people: {
@@ -214,7 +214,7 @@ const SWATCHES_R = {
     l: [['square', 2], ['studio', 2]],
     trades: ['matcher', 'matcher', 'tea', 'noodles', 'beetbroth', 'second', 'books', 'dyer', 'tailor', 'crocks', 'rootstall'],
     court: [['market', 3], ['bandstand', 2], ['rinsepool', 2]],
-    centre: 'boardroom', xlChance: 0.75,
+    centre: [['boardroom', 4], ['trialhall', 1]], xlChance: 0.75,   // one block in five (§5)
   },
   plan: { courtHalf: [22, 24, 26], courtBack: [14, 20], decks: [3, 6] },
   people: {

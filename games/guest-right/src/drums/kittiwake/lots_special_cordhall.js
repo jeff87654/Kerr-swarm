@@ -41,7 +41,7 @@ registerLot('special.cordhall', async (s, lot, plan, game, tick) => {
     const door = [W / 2 - 1.6, 3.2, 2.6];
     const wins = windows(1.2, W / 2 - 3.0, 1.6, 1.2).concat(windows(W / 2 + 3.0, W - 1.2, 1.6, 1.2));
     const fin = Object.assign({}, look.fin, { tint: mixHex(look.fin.tint, KW.mist, 0.35) });
-    const sh = await shellFront(L, lot, { H, floor: ['planks', KW.ash], ceil: ['panel', KW.pale], wall, dado, door, wins, fin, frame: KW.wingtip, doorTint: lining,
+    const sh = await shellFront(L, lot, { H, floor: ['planks', KW.ash], ceil: ['panel', KW.under], wall, dado, door, wins, fin, frame: KW.wingtip, doorTint: lining,
       fascia: { kind: 'fascia', text: nm[0], sub: nm[1], palette: [KW.wingtip, KW.under, lining] }, fasciaW: 3.8 }, T);
     const clip = sh.clip;
     await T();
@@ -63,6 +63,9 @@ registerLot('special.cordhall', async (s, lot, plan, game, tick) => {
       for (let q = 2.0; q < D - 0.5; q += 4.0) L.box(0.1, H - 0.38, q - 0.14, W - 0.1, H, q + 0.14);
       for (const p of [pA, pB]) { L.box(p - 0.09, HOOK + 0.02, qa - 0.4, p + 0.09, HOOK + 0.22, qb + 0.4); for (let q = 2.0; q < D; q += 4.0) if (q > qa - 0.4 && q < qb + 0.4) L.box(p - 0.03, HOOK + 0.2, q - 0.03, p + 0.03, H - 0.38, q + 0.03); }
       L.box(xp0 - 0.4, HOOK + 0.02, qx - 0.09, xp1 + 0.4, HOOK + 0.22, qx + 0.09);
+      // the strip lamps hang on rods from the beams, low enough to light the lanes and not the roof
+      for (const p of [pA, pB]) for (let q = 2.0; q < D; q += 4.0) if (q > qa - 0.2 && q < qb + 0.2) L.box(p + 1.18, H - 1.45, q - 0.02, p + 1.22, H - 0.38, q + 0.02);
+      for (let p = xp0 + 1.0; p < xp1; p += 4.0) L.box(p - 0.02, H - 1.45, qx - 1.32, p + 0.02, H - 0.38, qx - 1.28);
       g.mat('paint', KW.red); for (const p of [pA, pB]) L.box(p - 0.095, HOOK + 0.06, qa - 0.41, p + 0.095, HOOK + 0.12, qa - 0.2);
     });
     await T();
@@ -227,8 +230,8 @@ registerLot('special.cordhall', async (s, lot, plan, game, tick) => {
 
     // ---------------- light: strips along the lane rails, pendants over the sides, the door ----------------
     const pw = open ? 1 : 0.25;
-    for (const p of [pA, pB]) L.lamp('strip', p + 0.6, H - 0.45, qa, { to: [p + 0.6, H - 0.45, qb], K: 4000, power: 1.3 * pw * (p === pB && shutB ? 0.4 : 1), clip, range: 9 });
-    L.lamp('strip', xp0, H - 0.45, qx - 1.0, { to: [xp1, H - 0.45, qx - 1.0], K: 4000, power: 1.2 * pw, clip, range: 8 });
+    for (const p of [pA, pB]) L.lamp('strip', p + 1.2, H - 1.5, qa, { to: [p + 1.2, H - 1.5, qb], K: 4000, power: 1.3 * pw * (p === pB && shutB ? 0.4 : 1), clip, range: 9 });
+    L.lamp('strip', xp0, H - 1.5, qx - 1.3, { to: [xp1, H - 1.5, qx - 1.3], K: 4000, power: 1.2 * pw, clip, range: 8 });
     for (const pp of [lm, rmP]) for (const q of [D * 0.32, D * 0.68]) L.lamp('globe', pp, H, q, { drop: 2.6, K: 3400, power: 1.8 * pw, clip, range: 10 });
     L.lamp('globe', W / 2, H, 2.2, { drop: 3.4, K: 3000, power: 1.2, clip, range: 7 });
     L.glowBox(0, 0, 0.3, W, H, D, { sky: '#eef3fa', ground: KW.ash, power: open ? 0.42 : 0.12 });
@@ -336,7 +339,7 @@ registerLot('special.cordhall', async (s, lot, plan, game, tick) => {
     ])));
 
     s.loop(open && classTime ? 'kids' : 'air', W / 2, 2, D / 2, { vol: open ? 0.25 : 0.08, radius: 30 });
-    L.s.zoneBox({ id: lot.id, place: 'kittiwake-cordhall', box: [lot.x0, -0.5, lot.z0, lot.x1, H, lot.z1], name: nm[0].charAt(0) + nm[0].slice(1).toLowerCase(), sub: info.name + ' · ' + Lc.toFixed(1) + ' m cords · ' + Tp.toFixed(1) + ' s over and back', ambience: open ? 'hall' : 'quiet', reverb: 'felt', cell: info.key, headroom: H - 0.4 });
+    L.s.zoneBox({ id: lot.id, place: 'kittiwake-cordhall', box: [lot.x0, -0.5, lot.z0, lot.x1, H, lot.z1], name: nm[0].charAt(0) + nm[0].slice(1).toLowerCase(), sub: info.name + ' · ' + Lc.toFixed(1) + ' m cords · ' + Tp.toFixed(1) + ' s over and back', ambience: open ? 'hall' : 'quiet', reverb: 'felt', cell: info.key, headroom: H - 0.4, env: { autoMax: 1.5, autoKey: 0.15 } });
   } finally { T0.done(); }
 });
 

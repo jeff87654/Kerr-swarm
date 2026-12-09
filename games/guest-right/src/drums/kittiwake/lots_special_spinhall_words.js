@@ -3,7 +3,7 @@
 export const SPIN_NAMES = {
   league: [['SPINBALL', 'the heavy stand · home side spinward'], ['THE HALL', 'axis flies true · spin sinks'], ['SPINBALL HALL', 'training Tuesday and Thursday'], ['THE PITCH', 'bring a scarf']],
   common: [['SPINBALL', 'schools by day · clubs after six'], ['THE HALL', 'break-time games · balls lent'], ['SPINBALL HALL', 'parents on the heavy side'], ['THE PITCH', 'under-twelves first']],
-  shed: [['SPINBALL', 'the Long Shed Eleven trains here'], ['THE HALL', 'at the changes · scarves on'], ['SPINBALL HALL', 'we make it, they fly it, we play'], ['THE PITCH', 'boots, not sleeves']],
+  shed: [['SPINBALL', 'the Long Shed Eleven trains here'], ['THE HALL', 'at the changes · scarves on'], ['SPINBALL HALL', 'we make it, they fly it, we play'], ['THE PITCH', 'boots only · no sleeves']],
 };
 
 // the block's eleven: a name and two colours
@@ -54,6 +54,43 @@ export const RALLY_END = [
   'Off the rim and out. The anti stand makes a noise like a kettle.',
   'In, from across the pitch, on the anti lob. The coach writes it down twice.',
   'Short and under, spinward, the way it always goes for this eleven.',
+];
+// the slate by the stands where the league table would be: the league in League and Shed quarters, the schools'
+// fixtures in Common quarters (title, lines)
+export function slateOf(reg, home, seed) {
+  if (reg === 'common') {
+    const days = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'], o = ELEVENS.common.filter((e) => e !== home);
+    const a = o[seed % o.length], b = o[(seed + 3) % o.length];
+    return ['SCHOOL SPINBALL', [home.toUpperCase() + ' v ' + a.toUpperCase() + ', ' + days[seed % 5], 'Under-twelves v ' + b + ', ' + days[(seed + 2) % 5], 'Parents on the heavy side, please.', 'Grandparents on the light side, for their knees.']];
+  }
+  const t = tableLines(home, seed).map((l) => { const x = l.split('|'); return x[0] + '  ' + x[1]; });
+  return ['LOW DECKS LEAGUE · ROUND 22', reg === 'shed' ? t.slice(0, 5).concat(['Training at the changes, 04:00 and 22:00']) : t];
+}
+
+// what is said as each throw of a rally lands: kind 0 axis, 1 spinward, 2 anti; aimed: thrown with the deck allowed
+// for; cm how far the ball misses (or, aimed, how far it was aimed off)
+export function throwCall(kind, aimed, cm, seed) {
+  if (kind === 0) return ['Along the axis. In.', 'Down the pitch, along the axis. Straight in.', 'Axis throw. In, clean.', 'Along the axis, and in, as it always is.'][seed % 4];
+  if (aimed) return kind === 1 ? 'Spinward, aimed ' + cm + ' cm high. It sinks into the hoop.' : 'Anti, aimed ' + cm + ' cm low. It floats up into the hoop.';
+  return kind === 1 ? 'Spinward. It dives under, ' + cm + ' cm low.' : 'Anti. It sails over, ' + cm + ' cm high.';
+}
+export const AIM_OFF = [
+  '"Again," says the coach. "This time aim for the deck. High for spinward, low for anti."',
+  '"Now the same three, aimed off," says the coach. "That is all the practice is."',
+  '"Once more, and allow for it," says the captain. "You know which way it goes."',
+  '"Again, aimed off. The heavy stand wants to see one in from across."',
+];
+export const NEUTRAL = [
+  'You stand at the end of the pitch with the neutrals and say nothing. Somebody nods at you, approvingly.',
+  'At the end, between the stands, a man in a grey coat with no scarf. He says nothing, and so do you. It is very companionable.',
+  'Neutrals stand at the end and say nothing. A child beside you has been saying nothing very loudly for a minute.',
+  'You stand at the end. The heavy stand looks at you to see whose side you are on. You say nothing, which is correct.',
+];
+export const BALLS_SHUT = [
+  'The balls are in their nets and the nets are tied. Nobody throws at this hour.',
+  'The hall is shut. One ball has been left in the corner under the anti stand, where somebody will find it in the morning.',
+  'Nobody to throw with. The hoops are still.',
+  'Shut till the lamps come up. The rack of balls is chained, which seems unfriendly, but there it is.',
 ];
 export const CLOSED = [
   'The hall is dark but for the exit lamps. The balls are in their nets and the score from the last game is still chalked up.',

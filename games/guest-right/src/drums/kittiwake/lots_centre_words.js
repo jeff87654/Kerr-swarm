@@ -128,7 +128,7 @@ export const EXTRA = {
     ['A tin with no label, and a card on it in red: "Labelled tins only. This means you, whoever you are."'],
   ],
   league: [
-    ['The kit room: balls in string nets, a stitching bench with an awl and a waxed thread. "Balls stitched on Tuesdays. Bring the ball. Not the bits."'],
+    ['The kit room: balls in string nets, a stitching bench with an awl and a reel of strong thread. "Balls stitched on Tuesdays. Bring the ball. Not the bits."'],
     ['A ball on the stitching bench, open along one seam, with a card: "Heavyside\'s. Do not mend it well."'],
     ['A league table chalked on the kit room door, with this block\'s eleven third. Underneath: "Third is a place. Third has a slate."'],
     ['Scarves on pegs in the eleven\'s colours, and one in Heavyside\'s colours, turned to the wall.'],
@@ -198,4 +198,17 @@ export const CLASS_BOARD = [
   'This loft: for {for}, against {against}. "We know the rest of the drum finds us a bit much. We have signed anyway."',
   '"Have you signed?" "Twice. Once for me, once for my daughter, who is six and very clear about it." Both counts posted.',
   'Class Nights, both columns: for {for}, against {against}. Under them, in a child\'s hand: "AIM WIDE".',
+];
+// the coat rail at the end of a bench, and the linings on a loft's shelves
+export const COATS = [
+  ['Grey coats, every one, and every lining a bird: kingfisher, goldfinch, robin, jay. The outside is for the corridor. The inside is for you.', 'Shoes in tied pairs under the rail: somebody has hired something, and left these as the deposit.'],
+  ['A child\'s coat with the hem let down twice; you can see both old lines. The lining is robin, faded to brown at the cuffs.', 'Under the rail, two pairs of shoes tied together and a card: "Gone to Fin Yard. Back by six. These are the deposit."'],
+  ['A coat inside out on its hook, so the goldfinch shows. Somebody is airing it, or showing off.', 'A row of shoes in pairs, each pair a deposit for something: a ladder, a pram, a pair of hire sleeves.'],
+  ['Twelve grey coats and one with no lining at all, which everybody has noticed and nobody has mentioned.', 'Shoes under the rail, tied by the laces, a name tape on each pair.'],
+];
+export const LININGS_SAY = [
+  ['Folded by colour, one colour to a shelf: kingfisher, goldfinch, robin, jay, greenfinch, bullfinch rose.', 'Every grey coat in the quarters has one of these inside it. Colour weighs nothing; nobody sees it but you.'],
+  ['A shelf of jay bar, a shelf of goldfinch chevron, a shelf of grey on grey "for people who do not want to be looked at".', 'Turning a lining costs five kays and no new mass at all.'],
+  ['The kingfisher shelf is nearly empty. The robin shelf is full. "Robin comes back," says a cutter. "Kingfisher goes up."'],
+  ['Linings come in folded with tags: who wore them, how many turns, which elbow went first.', 'The oldest tag on the shelf says the lining has been turned four times. It is still bright inside.'],
 ];

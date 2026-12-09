@@ -44,12 +44,15 @@ export function custom(game, term) { if (game.journal && game.journal.custom) ga
 // With ?citylog: triangles, lights and working time for one lot (the time spent waiting for frames left out)
 export function meter(s, game, lot, key, tick) {
   const on = !!(game && game.params && game.params.citylog);
-  if (!on) return { tick, done() {} };
-  let tris = 0, work = 0, t0 = performance.now(); const l0 = s.lights.length, proto = Object.getPrototypeOf(s);
+  if (!on) return { tick, done() {}, mark() {} };
+  const ct = () => { let n = 0; if (s.chunks) for (const ch of s.chunks.values()) for (const b in ch.bufs) n += ch.bufs[b].ni || 0; return n / 3; };
+  let tris = 0, work = 0, t0 = performance.now(); const l0 = s.lights.length, c0 = ct(), proto = Object.getPrototypeOf(s);
   s.flush = function (o) { tris += this.g.buf.ni / 3; return proto.flush.call(this, o); };
+  const marks = []; let last = 0;
   return {
+    mark(n) { const now = work + performance.now() - t0; marks.push(n + ' ' + (now - last).toFixed(0)); last = now; },
     tick: async () => { work += performance.now() - t0; await tick(); t0 = performance.now(); },
-    done(F) { work += performance.now() - t0; delete s.flush; console.log('[kittiwake-shops] ' + lot.id + ' ' + key + ' front ' + lot.front + ' ' + (lot.x1 - lot.x0).toFixed(1) + 'x' + (lot.z1 - lot.z0).toFixed(1) + ': ' + Math.round(tris) + ' triangles, ' + (s.lights.length - l0) + ' lights, ' + work.toFixed(1) + ' ms' + (F && F.signMs ? ' (signs ' + F.signMs.toFixed(1) + ' ms)' : '')); },
+    done(F) { work += performance.now() - t0; delete s.flush; console.log('[kittiwake-shops] ' + lot.id + ' ' + key + ' front ' + lot.front + ' ' + (lot.x1 - lot.x0).toFixed(1) + 'x' + (lot.z1 - lot.z0).toFixed(1) + ': ' + Math.round(Math.max(tris, ct() - c0)) + ' triangles, ' + (s.lights.length - l0) + ' lights, ' + work.toFixed(1) + ' ms' + (F && F.signMs ? ' (signs ' + F.signMs.toFixed(1) + ' ms)' : '') + (marks.length ? ' [' + marks.join(', ') + ']' : '')); },
   };
 }
 

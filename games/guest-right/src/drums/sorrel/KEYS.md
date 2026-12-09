@@ -97,8 +97,14 @@ Also in `PLACES`: `sorrel-robehouse` (the Hollow, x 3691, z 1232), `sorrel-chalk
 `sorrel-tablesinn` (the home block's inn), `sorrel-tidesteps-hall` (the home Mill hall), and at the station
 `station`, `sorrel-turnsboard`, `sorrel-counter`, `sorrel-inndesk`; `hollow`.
 
-In the Hollow, `reserve` keeps pavilions off Bench Island (`TH(176)`, z 1720, r 70) and the Robe House (`TH(186)`, z
-1232, r 90). A `pool` has no islands, so Bench Island must be built as a structure standing in the lake.
+In the Hollow, Bench Island stands: a round stone plinth 60 m across at `ISLAND` (`TH(176)` = x 3430, z 1720), 0.8 m
+above the water, laid as a causeway of no length on the lake (a `pool`, the design's rounded rectangle; a lake's
+islands would need an elliptical lake with a beach, and the design's pavilion stands up through the lake bed). The
+jetty is a 4 m causeway from it to `JETTY` (x 3482, z 1623), 80 m past the plinth toward the Robe House. Nine benches
+of the Elders' Bench stand along its back-wall side and five lamps down the jetty. `reserve` still keeps the grid's
+pavilions off the island (r 70) and the Robe House (`TH(186)`, z 1232, r 90): the round pavilion, the Last Stair, the
+dive stand at the jetty's end and the Robe House are the `sorrel-lake` landmark's to build. The pavilions' grid is the
+design's (every 170 m from theta 0, z 85); the end walls have Sorrel's look (`walls` in `setting.js`).
 
 ## Cast (section 9)
 
@@ -131,6 +137,32 @@ rule, Knotnight. `PROFILE.customs` is `['lids']` only.
 
 `lidded-cup`, `so-riceball`, `so-inn-chit`, `so-chalk`, `so-cab-list`, `so-four-words`, `so-frauke-slip`,
 `so-emeric-slip`, `so-apple-slice`, `so-robe`, `so-lake-broth`, `so-hall-lid`.
+
+## People's hours and lamps by region
+
+| region | people | lamps | why |
+|---|---|---|---|
+| `hazels` | `shift: 2, shiftShare: 0.7` | 55% from 20:00 to 23:00 | "quiet, shady, early to bed" |
+| `doorsteps` | `shift: -2, shiftShare: 0.4` | 70% all night | commuters on the last glides; lit all night near the platforms |
+| `crewrows` | `shift: 8, shiftShare: 0.3` | 45% all night; cups and doors in the sound 00:00 to 05:00 | "nobody keeps ordinary hours for long" (the eight hours are a guess) |
+
+## For whoever comes next: engine options on their way
+
+The engine is gaining these; Sorrel's design wants each of them.
+- **A region's `weight: (q) => number`** (with `q.hour` 1..12 and the ring) to tilt its share. The design's tilts
+  (section 3): bonedecks x1.3 in Hare and Lark; doorsteps x2 in even Rings (most on the Low decks) and x1.5 in Fox;
+  crewrows x2 in Wolf; benches x1.5 in Ring Seven, Moth and Lark; hazels x1.5 in Ring One, Heron and Badger. Mind the
+  meridian: this drum's round 0 is the middle of Heron, so `q.hour` must be counted the same way (see Addresses).
+- **`PROFILE.blockLook: (info) => look`** for the Hours' colours block by block (`info.hour`): rails, bands, banners
+  and the clubroom's two banners. The twelve Hours' pairs are in `setting.js` (`HOURS`, first colour of each) and in
+  Round the Clock's `content/hours.json`.
+- **Region-aware NOTICES, STAIR_LINES and COURT_CARDS**: the regions' own notices are in design section 3 (eight
+  each). The drum-wide lists in `content_city.js` mix them for now.
+- **Islands in the Hollow's lakes**: done (see Landmarks: Bench Island is a plinth in the pool).
+
+Not used: a weighted `centre` list (every region's centre is `lidhall`; its six forms are by region), lamp spans with
+`days` (the Moth Organ's Thursday lamps-down belongs to its landmark, Knotnight to a later builder), and
+`customs: ['longFlight']` (Sorrel has no Long Flight; the docs' "Length" is for a later lot or landmark).
 
 ## Calendar (section 9)
 

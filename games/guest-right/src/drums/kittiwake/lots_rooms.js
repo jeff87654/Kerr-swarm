@@ -29,16 +29,16 @@ async function buildShoes(s, lot, plan, game, tick0) {
   const keeper = personName(lot.seed, 'shoes') + ' ' + familyName(lot.seed, 'shoes'), who = { name: keeper.split(' ')[0], colour: '#d8b080' };
   const clip = await shell(L, info, { H, floor: pal.floor, ceil: ['paint', '#f1ead8'], wall: { tint: pal.wall, dado: { h: 0.4, mat: 'paint', tint: pal.dado }, skirt: pal.plinth },
     glow: { sky: '#fff0d8', ground: '#b8a080', power: openNow ? 0.36 : 0.18 },
-    front: { style: 'house', door: { p: dp, w: 1.2 }, windows: [{ p: left ? 3.0 : 1.0, w: Math.min(3.2, W - 4.4) }], sign: { emblem: 'boot', palette: pal.sign, w: 2.6 }, doorTint: pal.dado } });
-  await tick();
+    front: { style: 'house', door: { p: dp, w: 1.2 }, windows: [{ p: left ? 3.0 : 1.0, w: Math.min(3.2, W - 4.4) }], sign: { emblem: 'thread', palette: pal.sign, w: 2.6 }, doorTint: pal.dado } });
+  M.mark('s1'); await tick();
   ceilingWorks(L, H, { beam: BIRD.ash, every: 2.4, duct: '#c4c0b6', pipe: '#c47a45', side: left ? 'hi' : 'lo' });
   trims(L, H, { rail: 2.35, railTint: '#8a6a4a', band: cols[0], bandH: 0.18 });
-  await tick();
+  M.mark('s2'); await tick();
 
   // ---- the pegs: sizes 18 to 38 round three walls, from the front of one side wall, along the back, to the front of the other
   const q0 = 2.6, sideLen = Math.min(big ? 6.5 : D - q0 - 0.5, D - q0 - 0.5), backLen = Math.min(big ? 11 : W - 0.6, W - 0.6), tot = sideLen * 2 + backLen;
   const nA = Math.max(3, Math.round(21 * sideLen / tot)), nB = Math.max(4, 21 - 2 * nA), nC = 21 - nA - nB;
-  const per = (len, n) => Math.max(1, Math.round(len / n / 0.3));
+  const per = (len, n) => Math.max(1, Math.round(len / n / 0.32));
   const pegOpts = { h: 1.95, seed: lot.seed % 7, wood: BIRD.ash, out: 0.22 + (lot.seed % 3) * 0.05, boots: rid === 'league' ? 0.5 : 0.05, ribbons: 0.04, colours: LININGS.join(',') };
   const pegLo = 0.17, pegHi = W - 0.17;
   const qA0 = D - 0.4 - sideLen;
@@ -46,7 +46,7 @@ async function buildShoes(s, lot, plan, game, tick0) {
   L.prop('kittiwake.pegwall', W / 2, 0.0, D - 0.17, Math.PI, Object.assign({}, pegOpts, { w: +backLen.toFixed(2), s0: 18 + nA, s1: 17 + nA + nB, rows: 3, per: per(backLen, nB), rev: (xDir(L, Math.PI)[0] < 0) === left }));
   L.prop('kittiwake.pegwall', pegHi, 0.0, qA0 + sideLen / 2, -Math.PI / 2, Object.assign({}, pegOpts, { w: +sideLen.toFixed(2), s0: left ? 18 + nA + nB : 18, s1: left ? 38 : 17 + nA, rows: 2, per: per(sideLen, left ? nC : nA), rev: (xDir(L, -Math.PI / 2)[1] > 0) === left }));
   for (const [p, q, a] of [[1.1, qA0 + sideLen * 0.5, -Math.PI / 2], [W / 2 - 1.2, D - 1.1, 0], [W / 2 + 1.2, D - 1.1, 0], [W - 1.1, qA0 + sideLen * 0.5, Math.PI / 2]]) L.spot('browse', p, 0, q, a, { tags: ['shoes', 'pegs'] });
-  await tick();
+  M.mark('s3'); await tick();
 
   // ---- the keeper's desk by the door with the ledger and a box of laces; the card over it; the lost shelf beside
   const kp = left ? W - 1.6 : 1.6, kq = KIT_T + 1.25;
@@ -61,7 +61,7 @@ async function buildShoes(s, lot, plan, game, tick0) {
   const lp = kp + ks * -1.35, lq = KIT_T + 0.3;
   L.furniture(() => { g.mat('wood', BIRD.ash); for (const y of [1.0, 1.45]) L.box(lp - 0.45, y, lq - 0.12, lp + 0.45, y + 0.03, lq + 0.12, { bevel: 0.006 }); });
   L.detail(() => { const lr = new Rng(lot.seed ^ 31); for (let k = 0; k < 5; k++) { const y = k < 3 ? 1.03 : 1.48, p = lp - 0.3 + (k % 3) * 0.3; L.at(p, y, lq, Math.PI + lr.f(-0.4, 0.4)); g.push(); g.move(0.03, 0, 0); g.rotY(0.1); const len = sizeLen(lr.i(20, 33)); g.mat('leather', '#2b2622'); g.box(-len * 0.18, 0, -len / 2, len * 0.18, len * 0.07, len / 2, { faces: 'xXyzZ' }); g.mat('leather', k === 0 ? BIRD.goldfinch : LININGS[(k * 3 + lot.seed) % LININGS.length]); g.box(-len * 0.17, len * 0.07, -len / 2 + 0.005, len * 0.17, len * 0.2, len * 0.45, { faces: 'xXYzZ', bevel: 0.005 }); if (rid === 'loft' || k === 2) { g.mat('paper', BIRD.robin); g.box(len * 0.18, len * 0.05, -len * 0.3, len * 0.185, len * 0.05 + 0.05, -len * 0.3 + 0.035, { faces: 'xX' }); } g.pop(); L.pop(); } });
-  await tick();
+  M.mark('s4'); await tick();
 
   // ---- the middle: the fitting stool and the foot measure on a rug, a low bench for parents, the mending bench at the far end
   const fp = W / 2 + ks * (big ? 1.4 : 0.6), fq = Math.max(KIT_T + 2.6, Math.min(D - 2.6, (KIT_T + D) / 2 - 0.2));
@@ -73,19 +73,29 @@ async function buildShoes(s, lot, plan, game, tick0) {
   L.spot('customer', fp + 0.7, 0, fq - 0.2, -ks * Math.PI / 2, { tags: ['shoes', 'fitting'] });
   for (const dq of [-0.35, 0.35]) L.spot('sit', fp - ks * 1.6, 0.44, fq + 0.2 + dq, ks * Math.PI / 2, { tags: ['shoes', 'waiting'] });
   L.detail(() => { pairL(g, fp + ks * 0.45, 0, fq - 0.15, 0.5, sizeLen(24), cols[2], '#2b2622', { lace: cols[3] }); pairL(g, fp + ks * 0.55, 0, fq + 0.25, -0.3, sizeLen(26), BIRD.kingfisher, '#2b2622', { lace: BIRD.goldfinch }); });
+  if (big) {
+    // a court room fits two at once: a second stool and measure, a long bench for the queue, a rack of boxes for school pairs
+    const f2 = W / 2 - ks * 3.6;
+    L.prop('rug', f2, 0, fq, 0, { w: 2.2, d: 1.6, mat: 'motif', a: cols[2], b: pal.dado }, { noCollide: true });
+    L.prop('stool', f2, 0, fq + 0.25, 0, { wood: BIRD.ash, h: 0.42 }); L.prop('kittiwake.footmeasure', f2, 0.004, fq - 0.35, 0, { col: BIRD.ash });
+    L.spot('sit', f2, 0.42, fq + 0.25, Math.PI, { tags: ['shoes', 'fitting', 'kids'] }); L.spot('customer', f2 - ks * 0.7, 0, fq - 0.2, ks * Math.PI / 2, { tags: ['shoes', 'fitting'] });
+    L.prop('bench', W / 2, 0, KIT_T + 2.0, 0, { w: 2.4, back: true, wood: BIRD.ash }, { noSpots: true });
+    for (const dx of [-0.8, 0, 0.8]) L.spot('sit', W / 2 + dx, 0.46, KIT_T + 2.0, 0, { tags: ['shoes', 'waiting'] });
+    L.detail(() => { const bp = W / 2 + ks * 3.4, bq = D - 3.4; g.mat('wood', BIRD.ash); L.box(bp - 0.8, 0, bq - 0.2, bp + 0.8, 0.5, bq + 0.2, { faces: 'xXzZY' }); for (let k = 0; k < 8; k++) { g.mat('paper', [BIRD.kingfisher, '#e8dcc0', BIRD.robin, '#e8dcc0', BIRD.goldfinch][k % 5]); L.box(bp - 0.75 + k * 0.19, 0.5, bq - 0.16, bp - 0.59 + k * 0.19, 0.6 + (k % 3) * 0.02, bq + 0.16); } });
+  }
   const mp = W / 2 - ks * (big ? 2.4 : 1.7), mq = D - 1.75;
   L.prop('kittiwake.lastbench', mp, 0, mq, Math.PI, { w: 1.5, wood: BIRD.ash });
   L.prop('stool', mp, 0, mq - 0.7, 0, { wood: BIRD.ash, h: 0.6 });
-  L.spot('work', mp, 0.6, mq - 0.7, 0, { tags: ['shoes', 'mend', 'work'] });
+  L.spot('work', mp + 0.35, 0, mq - 0.55, 0, { tags: ['shoes', 'mend', 'work'] });
   L.lamp('spot', mp, 2.2, mq - 0.2, { clip, cone: [40, 16], power: openNow ? 0.7 : 0.12, K: 3600, range: 3 });
   // the region's own corner, near the door on the open side
   const cp = left ? 3.6 : W - 3.6, cq = KIT_T + 1.0;
-  if (rid === 'common') L.prop('pram', cp, 0, cq + 0.3, ks * 0.4, { body: cols[0], hood: cols[1] });
+  if (rid === 'common') L.prop('lots-school.pram', cp, 0, cq + 0.3, ks * 0.4, { c: cols[0] });
   else if (rid === 'league') L.detail(() => { g.mat('weave', '#c9b896'); L.cyl(cp, 0, cq + 0.3, 0.26, 0.5, { segs: 10, capTop: false }); for (let k = 0; k < 3; k++) pairL(g, cp - 0.35 + k * 0.35, 0, cq + 0.95, Math.PI, sizeLen(30 + k * 2), '#1e2328', '#3a3632', { boot: true, studs: true, lace: [BIRD.greenfinch, BIRD.goldfinch, BIRD.red][k] }); });
   else L.detail(() => { g.mat('cast', '#9aa6b2'); L.box(cp - 0.4, 0, cq, cp + 0.4, 0.75, cq + 0.3, { faces: 'xXzZY' }); for (let k = 0; k < 8; k++) { g.mat('paper', [BIRD.robin, BIRD.kingfisher, BIRD.goldfinch][k % 3]); L.box(cp - 0.36 + k * 0.09, 0.75, cq + 0.1, cp - 0.31 + k * 0.09, 0.82, cq + 0.12); } });
   const nb = SHOES_NOTICE[rid][lot.seed % 3];
   L.sign({ kind: 'chalk', title: nb[0], lines: nb.slice(1) }, left ? W - 0.18 : 0.18, 1.6, KIT_T + 1.4, [ks * -1, 0], { w: 0.6, h: 0.72 });
-  await tick();
+  M.mark('s5'); await tick();
 
   // ---- light: two globes over the middle, a strip along the back pegs
   L.lamp('globe', fp, H, fq, { drop: 0.7, K: 2900, power: openNow ? 0.75 : 0.18, clip, r: 0.16 });

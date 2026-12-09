@@ -66,6 +66,9 @@ export const STATION = {
 // about 4712. So the lake (Fox to Stag) lies at x 1963 to 4320, the orchards (Heron to Bee) at -393 to 1963, the
 // grounds (Wolf to Hare) at -2749 to -393, and the lawns (Swift to Moth) run across the wrap.
 const TH = (theta) => { let x = (theta - 45) * 26.18; if (x > 4712) x -= 9425; if (x < -4712) x += 9425; return Math.round(x); };
+// Bench Island (theta 176, z 1720) and the end of its jetty, 80 m past the plinth toward the Robe House (theta 186, z 1232)
+const ISLAND = [TH(176), 1720];
+const JETTY = (() => { const dx = TH(186) - ISLAND[0], dz = 1232 - ISLAND[1], d = Math.hypot(dx, dz), k = (30 + 80) / d; return [Math.round(ISLAND[0] + dx * k), Math.round(ISLAND[1] + dz * k)]; })();
 const pitches = [];
 // the Spinball Fields: twelve pitches in Wolf, Ring Four (docs/sorrel.md), 48 m along the axis by 30 m round
 for (let k = 0; k < 6; k++) for (const cx of [TH(310), TH(322)]) pitches.push({ kind: 'pitch', x: [cx - 15, cx + 15], z: [1265 + k * 68, 1313 + k * 68], flatten: 1.2, tree: 0 });
@@ -120,21 +123,44 @@ export const HOLLOW = {
     { x: TH(255), z: 3100, r: 60, kind: 'paved', flatten: 1.5, margin: 0, name: 'the Changeover' },
   ],
   wall: { kind: 'plaza', depth: 20 },
-  // the lake: a rounded rectangle, Fox to Stag, Rings Four to Six, with a pewter-grey stone kerb
-  water: [{ kind: 'pool', name: 'the lake', rect: [TH(120), 1251, TH(210), 2502], corner: 300, edge: 'stone' }],
+  // the lake: a rounded rectangle, Fox to Stag, Rings Four to Six, with a pewter-grey stone kerb (section 7). Bench
+  // Island is "a round pavilion 60 m across ... standing up through the lake bed", no beach and no causeway, so it is a
+  // round stone plinth 60 m across raised out of the water (a causeway of no length is a disc; a lake's islands need an elliptical
+  // lake and come with a shore). The jetty runs 80 m from it toward the Robe House. The round pavilion itself, the
+  // Last Stair and the dive stand are the sorrel-lake landmark's to build.
+  water: [{ kind: 'pool', name: 'the lake', rect: [TH(120), 1251, TH(210), 2502], corner: 300, edge: 'stone',
+    causeways: [
+      { from: ISLAND, to: ISLAND, width: 60, kind: 'quay', top: 0.8 },
+      { from: ISLAND, to: JETTY, width: 4, kind: 'quay', top: 0.6 },
+    ] }],
   waterLook: { body: [0.05, 0.11, 0.12], shallow: [0.16, 0.26, 0.24], deep: [0.03, 0.07, 0.09] },
   paths: { step: [785, 417], x0: 393, z0: 417, wander: 0, skip: 0.06, width: 4, tex: 'gravel', tint: [226, 220, 204], lamps: 0.3, axis: true, round: true },
   // plain dawn: warm, then white. Nothing painted
   light: { kNoon: 5000, kLow: 2700, env: { saturation: 0.98 } },
   zone: { name: 'The Hollow', sub: 'Sorrel · half a g · six hours every eight weeks', place: 'hollow' },
-  // arrive on the lake's front kerb, by the Robe House, looking across the water to Bench Island
-  spawn: { x: TH(180), z: 1236, yaw: Math.PI },
+  // arrive on the lake's front kerb, beside the Robe House, looking across the water to Bench Island
+  spawn: { x: TH(180), z: 1236, look: ISLAND },
+  // the pavilions' grid as the design gives it: every 170 m from theta 0, z 85
+  pavilions: { every: 170, x0: TH(0), z0: 85 },
+  // thirty tiers of terraces with windows, the flats in their risers allotted to the oldest (docs/sorrel.md, the end
+  // walls). Front: the quieter wall, leaf plaster, planted, the Dawn Rail's tier (Stag) and the Wedding Terrace on the
+  // Third (Heron, about 500 m up) a little paler. Back: the heat end and the busier wall, pewter stone, more windows lit,
+  // the Guest Tiers (Lark, the lower tiers) and the Waiting Terrace (Otter) pale above the floor.
+  walls: {
+    front: { material: 'render', color: '#d3d6bb', green: 1.2, windows: 1, lit: 0.9,
+      bands: [{ from: 40, to: 60, color: '#fbf5e8', x: [TH(180), TH(210)] }, { from: 485, to: 515, color: '#fbf5e8', x: [TH(30), TH(60)] }] },
+    back: { material: 'stone', color: '#b4b6ae', green: 0.6, windows: 1.1, lit: 1.3,
+      bands: [{ from: 20, to: 150, color: '#e8e2d0', x: [TH(330), TH(360)] }, { from: 30, to: 55, color: '#e8e2d0', x: [TH(150), TH(180)] }] },
+  },
   reserve: [
-    { x: TH(176), z: 1720, r: 70, name: 'Bench Island' },
+    { x: ISLAND[0], z: ISLAND[1], r: 70, name: 'Bench Island' },
     { x: TH(186), z: 1232, r: 90, name: 'the Robe House' },
   ],
   pavilion: { tints: ['#56702f', '#8a8f93', '#7b2236', '#3f3127'], stone: '#d3d6bb', roof: '#fbf5e8' },
   features: [
+    // the Elders' Bench along the island's back-wall side, oldest at the anti end
+    { kind: 'benches', along: [[ISLAND[0] - 22, ISLAND[1] + 24], [ISLAND[0] + 22, ISLAND[1] + 24]], n: 9 },
+    { kind: 'lamps', along: [ISLAND, JETTY], n: 5, K: 2700 },
     { kind: 'benches', along: [[TH(176), 1192], [TH(194), 1192]], n: 8 },
     { kind: 'lamps', along: [[TH(172), 1184], [TH(198), 1184]], n: 8, K: 2700 },
   ],

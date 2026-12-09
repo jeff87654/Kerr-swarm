@@ -95,7 +95,7 @@ const league = {
   look: LEAGUE,
   names: { HALL_DISHES: DISHES_LEAGUE, centreNames: ['{block} Bench', "{first}'s Bench", 'The {avenue} Bench'] },
   mix: {
-    rooms: [R.clinic, R.nursery, R.shoes, R.office, R.laundry],
+    rooms: [R.clinic, R.nursery, R.shoes, R.turndesk, R.office, R.laundry],
     xl: [['spinhall', 4], ['school', 3], ['baths', 2], ['playhall', 2], ['cordhall', 1]],
     l: [['square', 5], ['cradle', 2], ['floorroom', 0.5]],
     trades: ['cobbler', 'cobbler', 'bulbs', 'noodles', 'baker', 'tea', 'mender', 'tailor', 'second', 'toys'],

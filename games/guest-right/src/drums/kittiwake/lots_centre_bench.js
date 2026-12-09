@@ -9,14 +9,15 @@ import { registerLot, say } from '../../city/lots.js';
 import { shadeHex, mixHex } from '../../core/util.js';
 import { centre, shell, counter, counterHours, eatAt, fmt, bulbs, T, FH, CH } from './lots_centre_kit.js';
 import { KW, BIRDS } from './lots_centre_props.js';
-import { ASK, AGAIN, LID, SHUT, VOTES, FAB, FAB_WATCH, MEND, LOST, LATHE, KIDS, EXTRA, ROTA, PETITION } from './lots_centre_words.js';
+import { ASK, AGAIN, LID, SHUT, VOTES, FAB, FAB_WATCH, MEND, LOST, LATHE, KIDS, EXTRA, ROTA, PETITION, COATS } from './lots_centre_words.js';
 
 const PLACE = { common: 'kittiwake-bench', shed: 'kittiwake-bench-shed', league: 'kittiwake-bench-league', night: 'kittiwake-bench-night', terrace: 'kittiwake-bench-terrace' };
 const SUB = { common: 'a soup counter and a workroom', shed: 'the counter at the changes · 04:00 · 22:00', league: 'soup counter · workroom · kit room', night: 'breakfast at four · supper at six', terrace: 'the tea bench · remaking for the hire counters' };
+function trisOf(s) { let n = 0; for (const ch of s.chunks.values()) if (ch.bufs) for (const k in ch.bufs) n += ch.bufs[k].ni; return n / 3; }
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 async function buildBench(s, lot, plan, game, tick) {
-  const T0 = performance.now();
+  const T0 = performance.now(), tris0 = game.params && game.params.citylog ? trisOf(s) : 0;
   const C = centre(s, lot, plan, game), { L, g, W, D, info } = C;
   const rid = PLACE[C.rid] ? C.rid : 'common';
   const hours = counterHours(rid, C.hr), open = hours.open, tea = rid === 'terrace';
@@ -30,6 +31,12 @@ async function buildBench(s, lot, plan, game, tick) {
   const ct = counter(C, 0.6, 6.6, { kind: tea ? 'tea' : 'soup', open, lampFlag: !dark });
   if (tea) { C.prop('kittiwake.ctr-pot', 1.2, 0.94, D - 1.0, Math.PI, { r: 0.18, h: 0.3, lid: KW.fawn }); C.prop('kittiwake.ctr-pot', 6.0, 0.94, D - 1.0, Math.PI, { r: 0.2, h: 0.32, lid: KW.jay }); }
   bulbs(C, 4.6, 0.94, D - 1.62, 9);
+  // the near end wall: a rack of clean bulbs to take away, a bench to wait on
+  C.prop('shelving', T + 0.17, 0, 5.2, C.aU, { w: 1.6, h: 1.8, d: 0.32, shelves: 4, wood: KW.ash }, { noSpots: true });
+  for (let sh2 = 0; sh2 < 3; sh2++) bulbs(C, T + 0.12, 0.53 + sh2 * 0.4225, 4.6 + sh2 * 0.02, 1), bulbs(C, T + 0.12, 0.53 + sh2 * 0.4225, 5.0, 1), bulbs(C, T + 0.12, 0.53 + sh2 * 0.4225, 5.4, 1), bulbs(C, T + 0.12, 0.53 + sh2 * 0.4225, 5.8, 1);
+  C.prop('bench', T + 0.35, 0, 8.4, C.aU, { w: 2.2, back: true, wood: KW.ash }, { noSpots: true });
+  for (const q of [7.8, 8.4, 9.0]) C.spot('sit', T + 0.4, 0.45, q, C.aU, { tags: ['hall', 'wait'] });
+  C.sign({ kind: 'chalk', title: 'Bulbs', lines: ['take one, lid on', 'bring it back', 'to any rack'] }, T + 0.01, 2.15, 5.2, 0, { w: 0.6, h: 0.45, face: C.L.face(C.dir, 0) });
   // herbs in tubs at the pass, weighed for the bench ("every leaf weighed")
   C.prop('plant', 0.6, 0, D - 2.1, 0, { kind: 'fine', size: 0.8, pot: C.cloth[2] });
   C.prop('plant', 0.6, 0, 1.0, 0, { kind: 'broad', size: 1.2, pot: C.cloth[3] });
@@ -208,7 +215,7 @@ async function buildBench(s, lot, plan, game, tick) {
     C.light(mid, 2.95, D - 1.0, { type: 'tube', to: [wB, 2.95, D - 1.0], color: '#eef3f6', power: 3.4, range: 6, radius: 0.15, lamp: lampF });
     C.light(wA, 2.8, MQ - 0.6, { type: 'tube', to: [uLast - 0.3, 2.8, MQ - 0.6], K: 3400, power: 3.0, range: 6.5, radius: 0.5, lamp: lampF });
     if (fronts.length) C.light(fronts[0] - 1, 2.7, 1.6, { type: 'tube', to: [fronts[fronts.length - 1] + 1, 2.7, 1.6], K: 3300, power: 1.8, range: 4.5, radius: 0.4, lamp: lampF });
-    C.light(league ? W - T - 2.0 : W - T - 1.2, 2.7, D / 2, { K: 3200, power: 3.2, range: 6, radius: 0.3, lamp: lampF });
+    C.light(W - T - 1.5, 2.8, 1.4, { type: 'tube', to: [W - T - 1.5, 2.8, D - 1.4], K: 3300, power: 4.0, range: 6.5, radius: 0.4, lamp: lampF });
     if (league) C.light((slateU[0] + slateU[1]) / 2, 2.85, D - T - 1.2, { K: 3200, power: 1.8, range: 4, radius: 0.2, lamp: lampF });
     for (const uc of [at.mending, at.sewing]) C.light(uc, 2.3, MQ, { K: 2900, power: 1.6, range: 3.2, radius: 0.12, lamp: lampF });
     for (let k = 0; k < order.length; k++) if (k % 2 === 0 && order[k] !== 'mending' && order[k] !== 'sewing') C.prop('kittiwake.ctr-strip', at[order[k]], CH, MQ, -C.aU, { len: 1.8 }, { noCollide: true });
@@ -311,7 +318,7 @@ async function buildBench(s, lot, plan, game, tick) {
   C.interact({ u: exAt[0], q: exAt[1], y: 1.0, radius: 1.5, prompt: { common: cakeAt ? 'Look at the cake' : 'Look at the notices', shed: 'Look at the supper tins', league: 'Look round the kit room', night: 'Read the crew\'s card', terrace: 'Look at the remaking' }[rid], onUse: (gm) => {
     if (rid === 'league' || rid === 'terrace') custom(gm, 'Big aunt'); if (rid === 'night') custom(gm, 'Rose ribbon');
     const lines = cakeAt ? EXTRA.common[0] : ex; return say(gm, info.hall, lines.map((l) => F(l, { kid: C.given(5), n: String(9 + (lot.seed % 30)) }))); } });
-  C.interact({ u: uLast + 1.6, q: 1.0, y: 1.4, radius: 1.3, prompt: 'Look at the coats', onUse: (gm) => { custom(gm, 'Shoes as the deposit'); return say(gm, 'The coat rail', ['Grey coats, every one, and every lining a bird: kingfisher, goldfinch, robin, jay. The outside is for the corridor. The inside is for you.', 'Shoes in tied pairs under the rail: somebody has hired something, and left these as the deposit.']); } });
+  C.interact({ u: uLast + 1.6, q: 1.0, y: 1.4, radius: 1.3, prompt: 'Look at the coats', onUse: (gm) => { custom(gm, 'Shoes as the deposit'); return say(gm, 'The coat rail', P(141, COATS)); } });
   await tick();
   // ---------------------------------------------------------------- sound, the fabricator's glow, the zone
   const mur = C.loop('murmur', 12, 1.2, 6.5, { vol: 0.35, radius: 24, param: 0.5 });
@@ -337,7 +344,7 @@ async function buildBench(s, lot, plan, game, tick) {
   void meal; void FH;
   s.zoneBox({ id: lot.id, place: PLACE[rid], box: [lot.x0, -0.5, lot.z0, lot.x1, FH, lot.z1], name: info.hall, sub: (tea ? 'the tea bench · ' : 'the bench · ') + info.name, ambience: 'hall', reverb: 'hall', cell: info.key,
     env: { exposure: 1.0, autoKey: 0.16, warmth: dark ? 0.2 : 0.3, bloom: 0.06 } });
-  if (game.params && game.params.citylog) console.log('[kittiwake] ' + lot.id + ' bench/' + rid + ' W ' + W.toFixed(1) + ' ' + C.lights + ' lights, ' + seats.length + ' seats, ' + order.join(' ') + ', ' + (performance.now() - T0).toFixed(0) + ' ms');
+  if (game.params && game.params.citylog) console.log('[kittiwake] ' + lot.id + ' bench/' + rid + ' W ' + W.toFixed(1) + ' ' + Math.round(trisOf(s) - tris0) + ' tris, ' + C.lights + ' lights, ' + seats.length + ' seats, ' + order.join(' ') + ', ' + (performance.now() - T0).toFixed(0) + ' ms');
 }
 
 registerLot('centre.bench', buildBench);

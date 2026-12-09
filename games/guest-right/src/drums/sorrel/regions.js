@@ -148,6 +148,8 @@ const crewrows = {
     'Wolfhurst', 'Fir Combe', 'Pineworth', 'Spruce End', 'Crabgill', 'Hornbeam Hill', 'Elmcote', 'Boxley', 'Bronze Six', 'Turnover', 'Seven Weeks Out'],
   tags: ['crews', 'sixes'],
   look: CREWROWS,
+  // the whitest light in the drum, and some of it kept up through the night for the crews on sled-watch time
+  lamps: [{ from: 23, to: 6.5, level: 0.45 }],
   names: { HALL_DISHES: DISHES_CREWROWS, centreNames: ['{block} Mill Hall', 'The {avenue} Mill Hall'] },
   mix: {
     rooms: [R.wheelroom, R.wheelroom, R.clinicDose, R.hourboard, R.letters, R.laundry, R.knotlarder],
@@ -162,6 +164,9 @@ const crewrows = {
     tops: ['#b23444', '#5c6672', '#b23444', '#5c6672', '#4a5157', '#33393d', '#cdbf9e', '#8a8f93'],
     linings: ['#b23444', '#5c6672', '#fbf5e8'], bottoms: ['#33393d', '#4a5157', '#2e3036', '#5c6672'],
     kerchief: 0.42, sash: 0.2, satchel: 0.06, hat: 0.1, height: 1.74,
+    // "nobody keeps ordinary hours for long": a week out in the sleds and five in, so about three in ten are still on
+    // sled-watch time, up through the small hours and asleep in the afternoon (the eight hours are this builder's guess)
+    shift: 8, shiftShare: 0.3,
     garment: { short: 4, long: 1, skirt: 0.4, none: 1 },
   },
   sound: {
@@ -170,7 +175,11 @@ const crewrows = {
       { kind: 'music', cue: 'choir', level: 0.6, duty: 0.75, lp: 2400, hours: [19, 22] },
       { kind: 'sfx', names: ['clunk', 'door', 'lid-down'], perSecond: 0.08, near: 6, far: 28 },
     ],
-    at: [{ days: ['Friday'], hours: [18, 22], crockery: 1.5, talk: 1.3 }],
+    at: [
+      { days: ['Friday'], hours: [18, 22], crockery: 1.5, talk: 1.3 },
+      // the sled-watch crews about in the small hours: cups, lids and doors
+      { hours: [0, 5], add: [{ kind: 'sfx', names: ['cup', 'lid-down', 'door'], perSecond: 0.06, near: 6, far: 24 }] },
+    ],
   },
 };
 

@@ -1,3 +1,4 @@
+import { CHART } from './looks.js';
 // Ochre: how its people dress, its station ring, its Hollow and how it sounds (content/drums/ochre.md §2, §7, §8).
 
 // §2 Dress. Mended plain cloth in oat, bone and umber, the colour in the lining (fashion lives in linings), a short pencil
@@ -91,6 +92,32 @@ export const STATION = {
 // each end wall. The design's s runs 0 to 9,425 m spinward from the front lift's vermilion spoke; here x = s - 4,712.5, so
 // Settle Water (s 3,960) is near the middle of the floor and the spoke is at the seam (x = ±4,712). z is the design's z.
 const S = (s) => s - 4712.5;
+
+// §6.3 The chart wall: every house on the thirty terraces one swatch of a twelve-hue chart. The hue goes once round the
+// wall, starting with vermilion on the lift's spoke (s 0) and going spinward, each hue 785 m round the foot, with the
+// hue walks on the boundaries (s = 393 + 785k); deep at the foot and a step paler on each terrace (47.5 m up) to the
+// top terrace at r 75 m. Pale pilasters between the houses (about 40 m apart) and a pale lip on each terrace, like the
+// borders between chips on a card. Painted at 0.8, so the windows and lips still show close to.
+const PALE = [240, 234, 220];
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, f) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(',') + ')';
+function paintChart(ctx, w) {
+  const HUE = 9425 / 12, TER = 47.5, R = 1500;
+  ctx.globalAlpha = 0.8;
+  for (let k = 0; k < 12; k++) {
+    const c = hex(CHART[k]), x0 = S(HUE * k - HUE / 2), x1 = S(HUE * k + HUE / 2);
+    for (let t = 0; t < 30; t++) w.band(t * TER, (t + 1) * TER, mix(c, PALE, 0.72 * (t / 29) ** 1.1), [x0, x1]);
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = 'rgb(232,226,212)';
+  for (let t = 1; t < 30; t++) w.band(t * TER - 1.5, t * TER + 1.5, 'rgb(232,226,212)');
+  // pilasters: one between each pair of houses, ~40 m apart on every terrace, wider at the hue boundaries
+  for (let t = 0; t < 30; t++) {
+    const r = R - (t + 0.5) * TER, dx = 40 * R / r;
+    for (let x = -4712.5; x < 4712.5; x += dx) { w.frame(x); ctx.fillRect(-1.2, -(t + 1) * TER, 2.4, TER); }
+  }
+  for (let k = 0; k < 12; k++) { w.frame(S(HUE * k + HUE / 2)); ctx.fillRect(-4, -1425, 8, 1425); }
+}
 // a row of works (pans and drying floors, ~60 by 40 m) every `dx` round the floor at z
 const worksRow = (z, dx, off) => ({ kind: 'works', x: [S(off) - 30, S(off) + 30], z: [z - 20, z + 20], every: [dx, 0] });
 export const HOLLOW = {
@@ -112,6 +139,9 @@ export const HOLLOW = {
     // the Pale Wood under the white wall: birches, the light falling grey-white off the wall behind
     pale: { like: 'wood', tex: 'bark', tint: [226, 222, 212], tree: [0.6, 0.25], trees: [['birch', 1]], canopy: [0.11, 0.12, 0.09] },
     meadow: { tint: [244, 238, 196], tree: 0.003, trees: [['birch', 1]] },
+    // the Pans' drying floors with the day's trays of paste set out on them (laid 08:00 to 17:00 only)
+    trays: { like: 'paved', tex: 'stone', tints: [[176, 70, 46], [200, 150, 60], [150, 60, 40], [214, 186, 120]],
+      strips: { w: 3, along: 'x', len: 2, gap: 0.8, gapTint: [210, 202, 186] }, noPath: true, surf: 'stone' },
   },
   trees: { umber: { like: 'park', crown: '#8a4a2c', leaf: '#7a3e24', far: '#6e3a22', canopy: [0.1, 0.04, 0.02] } },
   ends: [
@@ -120,14 +150,16 @@ export const HOLLOW = {
   ],
   patchwork: null,
   areas: [
-    { kind: 'pigment', ellipse: [S(3960), 1900, 820, 520], wobble: 16 },                // round Settle Water
-    { kind: 'pigment', ellipse: [S(760), 1260, 600, 330], wobble: 12 },                 // round the Rinse
-    { kind: 'pigment', z: [880, 960], wobble: 6 }, { kind: 'pigment', z: [2950, 3050], wobble: 6 },   // two bands right round
+    { kind: 'pigment', ellipse: [S(3960), 1900, 660, 430] },                // round Settle Water
+    { kind: 'pigment', ellipse: [S(760), 1260, 490, 280] },                 // round the Rinse
+    { kind: 'pigment', z: [880, 960] }, { kind: 'pigment', z: [2950, 3050] },   // two bands right round
     worksRow(760, 470, 120), worksRow(1060, 470, 360), worksRow(2420, 470, 200), worksRow(2760, 470, 420), worksRow(3020, 470, 80),
     // thickest within 1,200 m of the spoke: two more rows there
     { kind: 'works', x: [S(9425 - 1200), S(9425 - 60)], z: [1460, 1500], every: [190, 0] },
     { kind: 'works', x: [S(9425 - 1200), S(9425 - 60)], z: [2160, 2200], every: [230, 0] },
-    { kind: 'pans', x: [S(3760), S(4160)], z: [1350, 1600], flatten: 1 },             // the Pans' site
+    { kind: 'pans', x: [S(3760), S(4160)], z: [1350, 1600], flatten: 1 },
+    { kind: 'paved', x: [S(3760), S(4160)], z: [1300, 1350], flatten: 1 },             // the drying floors
+    { kind: 'trays', x: [S(3780), S(4140)], z: [1306, 1344], at: { from: 8, to: 17 } },             // the Pans' site
   ],
   water: [
     { kind: 'lake', name: 'Settle Water', x: S(3960), z: 1900, rx: 520, rz: 300, wobble: 0.12, edge: 'stone' },
@@ -145,6 +177,12 @@ export const HOLLOW = {
   light: { kNoon: 5500, kLow: 2300, tint: '#fff4e2' },
   spawn: { x: -505, z: 1560, yaw: -1.9 },   // by the pavilion at the Pans, looking over them to Settle Water
   zone: { name: 'The Hollow', sub: 'Ochre · the works, the pigment gardens and Settle Water', place: 'hollow' },
+  // the chart wall at the front; at the back the white wall, thirty terraces limewashed by a drum vote of 61 to 39, bare
+  // and barely lit at night (the sunline at dusk turns it brown, then grey, then nothing)
+  walls: {
+    front: { material: 'render', green: 0.15, windows: 0.7, lit: 0.8, paint: paintChart },
+    back: { material: 'limewash', color: '#eeebe2', green: 0, windows: 0.5, lit: 0.2 },
+  },
   pavilion: { tints: ['#b8362c', '#38448e', '#2f8a84', '#d4a034', '#4a7a4e', '#a24a2a'], stone: '#eeebe2', roof: '#b86a44' },
   reserve: [{ x: S(3960), z: 1475, r: 210, name: 'the Pans' }],
   features: [

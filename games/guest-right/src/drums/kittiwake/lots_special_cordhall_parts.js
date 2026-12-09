@@ -19,7 +19,7 @@ export function harnessFlyer(H, p, yb, q, hookY, o) {
   G.mat('weave', KW.cord, { rough: 0.2 });
   const top = P(0, 0.12, 0);
   const ring = [top[0], yb + 0.62 * k, top[2]];
-  G.tube([H.at(p, hookY, q), H.at(ring[0], ring[1], ring[2])], 0.013, { segs: 5, caps: false });
+  G.tube([H.at(p, hookY, q), H.at(ring[0], ring[1], ring[2])], 0.02, { segs: 5, caps: false });
   G.tube([H.at(ring[0], ring[1], ring[2]), at(0.16, 0.1, 0)], 0.01, { segs: 4, caps: false });
   G.tube([H.at(ring[0], ring[1], ring[2]), at(-0.2, 0.1, 0)], 0.01, { segs: 4, caps: false });
   G.mat('cast', '#9aa6b2', { rough: -0.3 }); { const r = H.at(ring[0], ring[1], ring[2]); G.ball(r[0], r[1], r[2], 0.03, 0.03, 0.03, { segs: 8, rings: 5 }); }
@@ -64,8 +64,8 @@ export function laneNet(L, p0, q0, p1, q1, y, o = {}) {
     // the mesh sags a little toward the middle: lines both ways, each a flat strip seen from above and below
     g.mat('weave', cord, { rough: 0.3 });
     const sag = (p, q) => { const u = (p - p0) / (p1 - p0), v = (q - q0) / (q1 - q0); return y - 0.18 * Math.sin(Math.PI * u) * Math.min(1, Math.sin(Math.PI * v) * 3); };
-    for (let p = p0; p <= p1 + 1e-6; p += step) { const pts = []; for (let q = q0; q <= q1 + 1e-6; q += 1.2) pts.push([p, sag(p, q), q]); pts.push([p, sag(p, q1), q1]); for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; L.quad([a[0] - 0.008, a[1], a[2]], [a[0] + 0.008, a[1], a[2]], [b[0] + 0.008, b[1], b[2]], [b[0] - 0.008, b[1], b[2]], { double: true }); } }
-    for (let q = q0; q <= q1 + 1e-6; q += step) { const pts = []; for (let p = p0; p <= p1 + 1e-6; p += 0.6) pts.push([p, sag(p, q), q]); pts.push([p1, sag(p1, q), q]); for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; L.quad([a[0], a[1], a[2] - 0.008], [b[0], b[1], b[2] - 0.008], [b[0], b[1], b[2] + 0.008], [a[0], a[1], a[2] + 0.008], { double: true }); } }
+    for (let p = p0; p <= p1 + 1e-6; p += step) { const pts = []; for (let q = q0; q <= q1 + 1e-6; q += 1.2) pts.push([p, sag(p, q), q]); pts.push([p, sag(p, q1), q1]); for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; L.quad([a[0] - 0.014, a[1], a[2]], [a[0] + 0.014, a[1], a[2]], [b[0] + 0.014, b[1], b[2]], [b[0] - 0.014, b[1], b[2]], { double: true }); } }
+    for (let q = q0; q <= q1 + 1e-6; q += step) { const pts = []; for (let p = p0; p <= p1 + 1e-6; p += 0.6) pts.push([p, sag(p, q), q]); pts.push([p1, sag(p1, q), q]); for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; L.quad([a[0], a[1], a[2] - 0.014], [b[0], b[1], b[2] - 0.014], [b[0], b[1], b[2] + 0.014], [a[0], a[1], a[2] + 0.014], { double: true }); } }
   });
 }
 

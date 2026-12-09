@@ -56,7 +56,7 @@ async function buildCobbler(s, lot, plan, game, tick0) {
   F.prop(s, 'stool', lbLx, 0, bq - 1.15, 0, { wood: BIRD.ash, h: 0.6 });
   F.lamp(s, 'spot', lbLx + bs * lbW * 0.3, 2.1, bq - 0.6, { clip, cone: [40, 16], power: openNow ? 0.9 : 0.15, K: 3600 });
   F.draw(s, 'deco', (g) => { const x = lbLx + bs * lbW * 0.3; g.mat('paint', BIRD.wingtip); g.tube([[x, H, bq - 0.6], [x, 2.15, bq - 0.6]], 0.006, { segs: 4 }); g.lathe(x, bq - 0.6, [[0.12, 1.98], [0.06, 2.12], [0.02, 2.16]], { segs: 10, capBottom: false }); });
-  if (openNow) F.spot(s, 'work', lbLx, 0.6, bq - 1.15, 0, { tags: ['shop', 'cobbler', 'work', 'mend'] });
+  if (openNow) F.spot(s, 'work', lbLx + 0.4, 0, bq - 1.0, 0, { tags: ['shop', 'cobbler', 'work', 'mend'] });
   const pbLx = -bs * (iw - 1.0);
   F.sign(s, { kind: 'board', title: 'Prices', lines: ['Resole|4.5', 'Heel|1.8', 'Laces|0.2', 'A tag sewn on|0.1', 'New shoes|second-hand first'], palette: pal.sign }, pbLx, 1.9, bq - 0.02, Math.PI, { w: 1.0, h: 0.66 });
   F.sign(s, { kind: 'plate', text: '120 g of new', lines: ['3 · and half an hour, 1.5'] }, pbLx, 1.38, bq - 0.02, Math.PI, { w: 0.56, h: 0.2 });

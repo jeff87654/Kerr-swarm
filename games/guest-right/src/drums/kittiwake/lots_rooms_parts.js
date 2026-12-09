@@ -4,12 +4,12 @@ import { Rng, shadeHex, hashStr } from '../../core/util.js';
 import { BIRD, LININGS } from './lots_shops_kit.js';
 
 const UPPERS = ['#3a2a20', '#5a3a26', '#2b3138', '#7a5236', '#5e6b78', '#8a6a4a'];
-// a child's shoe, cheap (three boxes): len along z, toe toward +z
-function shoeLite(g, len, upper, sole, boot) {
+// a child's shoe hanging toe down against a wall facing +z, the heel at (x, yTop, z0): three boxes, no transforms
+function hangLite(g, x, yTop, z0, len, upper, sole, boot) {
   const w = len * 0.38, h = len * (boot ? 0.5 : 0.28);
-  g.mat('leather', sole); g.box(-w / 2, 0, -len / 2, w / 2, len * 0.07, len / 2, { faces: 'xXyzZ' });
-  g.mat('leather', upper, { rough: -0.1 }); g.box(-w * 0.46, len * 0.07, -len * 0.06, w * 0.46, len * 0.07 + h * 0.55, len * 0.47, { faces: 'xXYZ', bevel: 0.006 });
-  g.box(-w * 0.48, len * 0.07, -len / 2 + 0.005, w * 0.48, len * 0.07 + h, -len * 0.06, { faces: 'xXYz' });
+  g.mat('leather', sole); g.box(x - w / 2, yTop - len, z0, x + w / 2, yTop, z0 + 0.012, { faces: 'xXyY' });
+  g.mat('leather', upper, { rough: -0.1 }); g.box(x - w * 0.46, yTop - len * 0.94, z0 + 0.012, x + w * 0.46, yTop - len * 0.3, z0 + 0.012 + h * 0.55, { faces: 'xXyZ' });
+  g.box(x - w * 0.48, yTop - len * 0.36, z0 + 0.012, x + w * 0.48, yTop, z0 + 0.012 + h, { faces: 'xXYyZ' });
 }
 // shoe length in metres from a continental size
 export const sizeLen = (n) => n * 0.0066;
@@ -37,7 +37,7 @@ defineProp('kittiwake.pegwall', (g, p) => {
       if (rng.f(0, 1) < (p.out === undefined ? 0.25 : p.out)) continue;
       const boot = rng.f(0, 1) < (p.boots || 0) * (n > 27 ? 1.6 : 0.6), up = rng.f(0, 1) < 0.45 ? cs[rng.i(0, cs.length - 1)] : UPPERS[rng.i(0, UPPERS.length - 1)], lace = cs[(i + j) % cs.length];
       g.mat('weave', lace); g.box(x - 0.004, y - 0.12, 0.07, x + 0.004, y, 0.08, { faces: 'xXZ' });
-      for (const sx of [-1, 1]) { g.push(); g.move(x + sx * len * 0.22, y - 0.12, 0.08 + len * 0.15); g.rotX(Math.PI / 2 - 0.2); g.move(0, 0, len / 2); shoeLite(g, len, up, '#2b2622', boot); g.pop(); }
+      for (const sx of [-1, 1]) hangLite(g, x + sx * len * 0.21, y - 0.11, 0.07, len, up, '#2b2622', boot);
       if (rng.f(0, 1) < (p.ribbons || 0)) { g.mat('weave', BIRD.rose); g.box(x - 0.03, y - 0.13, 0.1, x + 0.03, y - 0.11, 0.11, { faces: 'yYZ' }); }
     }
   }
