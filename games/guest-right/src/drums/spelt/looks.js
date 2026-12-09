@@ -208,7 +208,10 @@ export const PEOPLE = {
 };
 export const PEOPLE_BY_REGION = {
   // flour white, sleeves rolled, a bread cloth over one shoulder, a crust-coloured cap
-  ovenside: { tops: ['#efece4', '#efece4', '#e6e2d8', '#d6cfc0', '#7d5630', '#2e3a4f', '#b9a58a'], aprons: ['#efece4', '#e6e2d8', '#7d5630'], apron: 0.42,
+  // bakers keep a baker's clock: ten hours early for three in four of them (the engine's night, 23:12 to 06:24, falls
+  // at 13:12 to 20:24 for them), so the arcade is busy from before the ovens at two and the courts thin by one in the
+  // afternoon; the other quarter keep the drum's hours
+  ovenside: { shift: 10, shiftShare: 0.75, tops: ['#efece4', '#efece4', '#e6e2d8', '#d6cfc0', '#7d5630', '#2e3a4f', '#b9a58a'], aprons: ['#efece4', '#e6e2d8', '#7d5630'], apron: 0.42,
     hats: ['#7d5630', '#efece4'], hat: 0.26, bottoms: ['#d6cfc0', '#5a5246', '#2e3a4f', '#7d5630'], satchel: 0.3,
     hairStyles: { short: 0.22, tied: 0.18, long: 0.04, bun: 0.12, cropped: 0.22, bald: 0.06, cap: 0.24, scarf: 0.06 } },
   // the drum's own linen, oat and before-dawn; children's crocks; road boots with other drums' mends
@@ -217,7 +220,9 @@ export const PEOPLE_BY_REGION = {
   press: { tops: ['#6f8fb3', '#1c1d22', '#e6e2d8', '#5a7aa0', '#2e3a4f', '#d6cfc0'], linings: ['#6f8fb3', '#e9b979', '#efece4'], aprons: ['#1c1d22', '#2a2b32'], apron: 0.38,
     bottoms: ['#1c1d22', '#2e3a4f', '#3e4a5e'], satchel: 0.3, garment: { short: 0.4, long: 0.3, skirt: 0.15, none: 0.15 } },
   // rye dusk and before-dawn, the best-dressed people in Spelt, never seen before eight
-  late: { tops: ['#5e3b45', '#2e3a4f', '#4a2e38', '#8a5a68', '#1c1d22', '#e9b979'], linings: ['#e9b979', '#d9b86a', '#5e3b45', '#6f8fb3'], bottoms: ['#2e3a4f', '#1c1d22', '#4a2e38'],
+  // the Late Clock lives an hour and a half behind the drum's clock: abed from about 00:40 to 07:50, up as its lamps
+  // come up at 07:30, about until its lamps go down at midnight (most of it; some keep the drum's hours for work)
+  late: { shift: -1.5, shiftShare: 0.85, tops: ['#5e3b45', '#2e3a4f', '#4a2e38', '#8a5a68', '#1c1d22', '#e9b979'], linings: ['#e9b979', '#d9b86a', '#5e3b45', '#6f8fb3'], bottoms: ['#2e3a4f', '#1c1d22', '#4a2e38'],
     sash: 0.3, dyed: 0.14, hairDyed: ['#5e3b45', '#8a5a68', '#d9b86a'], patch: 0.12, satchel: 0.2, garment: { short: 0.2, long: 0.45, skirt: 0.25, none: 0.1 } },
   // grain gold scarves, oat green, knee pads, a seed pouch on a cord
   seedrows: { tops: ['#8f9a6a', '#6f7a4e', '#d6cfc0', '#b9a58a', '#d9b86a', '#5a6648'], linings: ['#d9b86a', '#8f9a6a'], kerchief: 0.34, satchel: 0.45,

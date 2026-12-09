@@ -140,6 +140,9 @@ const SHIFTS_R = {
     tops: ['#5c6570', '#5c6570', '#2f3b52', '#2f3b52', '#2b2b2e', '#6f7378'],
     bottoms: ['#5c6570', '#2f3b52', '#2b2b2e', '#3a3e46'], linings: ['#6e2c5a', '#6e2c5a', '#d6c247'],
     kerchief: 0.22, plainBottom: 0.95, garment: { short: 0.4, long: 0.08, skirt: 0.04, none: 0.48 },
+    // asleep from eight till three (§3.4): at 08:00 they feel it is 23:00, so -9; eight in ten are night hands. Agrees with
+    // the region's lamps and sound (quiet and half lamps 07:00 to 15:00).
+    shift: -9, shiftShare: 0.8,
   },
   sound: {
     reverb: 'felt',

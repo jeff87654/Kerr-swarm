@@ -130,7 +130,7 @@ export const REGIONS = [
       centre: 'common', xlChance: 0.7,
     },
     plan: { courtHalf: [20, 22, 24], courtBack: [14, 16], decks: [3, 5] },
-    people: {
+    people: { shift: 12, shiftShare: 0.6,       // six in ten are crews: asleep by day (lamps low 9 to 16), about at night
       tops: ['#3A4A52', '#3A4A52', '#4a5660', '#5a6670', '#D9502E', '#2f3a42', '#3A4A52', '#F6F2E6'],
       linings: ['#D9502E', '#F6F2E6', '#D9502E'],
       bottoms: ['#3A4A52', '#2f3a42', '#1E2A2B', '#4a5660'],

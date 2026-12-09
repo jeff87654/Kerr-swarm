@@ -70,7 +70,8 @@ const shed = {
     centre: 'bench', xlChance: 0.45,
   },
   plan: { courtHalf: [20, 22], courtBack: [14, 16], decks: [2, 4] },
-  people: { apron: 0.42, aprons: ['#b9c2cc', '#aab3bd', '#c2c9d0', '#5e6b78'], garment: { short: 3, long: 1, skirt: 0.6, none: 1.2 }, kerchief: 0.18, satchel: 0.05 },
+  // the night shift (22:00 to 04:00) sleeps 05:00 to 13:00: three in ten live six hours later than the drum
+  people: { shift: -6, shiftShare: 0.3, apron: 0.42, aprons: ['#b9c2cc', '#aab3bd', '#c2c9d0', '#5e6b78'], garment: { short: 3, long: 1, skirt: 0.6, none: 1.2 }, kerchief: 0.18, satchel: 0.05 },
   sound: {
     crowd: 0.85, bright: -0.05,
     add: [
@@ -167,7 +168,9 @@ const night = {
     centre: 'bench', xlChance: 0.55,
   },
   plan: { courtHalf: [20, 24], courtBack: [14, 18], decks: [2, 5] },
+  // asleep 08:00 to 16:00 and about all night, with the lamps and the sound: eight in ten live nine hours later
   people: {
+    shift: -9, shiftShare: 0.8,
     tops: ['#2b3138', '#1e2328', '#3a4048', '#2b3138', '#4a525c', '#5e6b78'],
     linings: ['#c47a8a', '#c47a8a', '#e8563a', '#b9c2cc'], bottoms: ['#1e2328', '#2b3138', '#3a4048'],
     hat: 0.12, satchel: 0.08, kerchief: 0.06,

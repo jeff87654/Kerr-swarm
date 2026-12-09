@@ -39,7 +39,7 @@ export const HUSHED = {
   cloth: ['#8a9a84', '#2f3d36'],
   flags: ['#8a9a84', '#dcdccf', '#2f3d36'],
   street: { floor: 'felt', runnerMat: 'rush', courtFloor: 'terrazzo', surf: 'felt', beam: '#2f3d36', rivet: '#1f2230', ceiling: '#c4c7b8', stringer: '#8a9a84', border: '#2e3438', brass: '#6b7466', cord: '#cfd2c4', shade: '#2f3d36', K: 3000, power: 7, glowSky: '#d4dac8', glowGround: '#6e7664', glow: 0.11,
-    field: ['#6a5a4a', '#5f5044'], runner: ['#55624c', '#2f3d36'], band: '#2e3438', baffles: true, bunting: false, cloth: false, festive: false, lanterns: false },
+    field: ['#7c8676', '#717b6b'], runner: ['#55624c', '#2f3d36'], band: '#2e3438', baffles: true, bunting: false, cloth: false, festive: false, lanterns: false },
   lamp: { K: -150, power: 0.72 },
 };
 
@@ -207,7 +207,9 @@ export const PEOPLE_BY_REGION = {
   mill: { tops: ['#6a6e70', '#4a4f6b', '#55624c', '#8e928c', '#3a3e40', '#c9c4b4'], aprons: ['#cfc6b0', '#5f5044', '#55624c', '#4a4f6b'], apron: 0.45, satchel: 0.04,
     garment: { short: 3, long: 1, skirt: 0.5, none: 2 }, hairStyles: { short: 0.24, tied: 0.18, long: 0.06, bun: 0.1, cropped: 0.2, bald: 0.06, cap: 0.2, scarf: 0.1 } },
   // dark, with eye-shades pushed up on the forehead
-  night: { tops: ['#14191a', '#1f2230', '#2f3d36', '#2e3438', '#3a3a34', '#4a4f6b'], bottoms: ['#14191a', '#1f2230', '#2e3438', '#2f3d36'], hats: ['#14191a', '#2f3d36'], hat: 0.12, satchel: 0.3 },
+  night: { tops: ['#14191a', '#1f2230', '#2f3d36', '#2e3438', '#3a3a34', '#4a4f6b'], bottoms: ['#14191a', '#1f2230', '#2e3438', '#2f3d36'], hats: ['#14191a', '#2f3d36'], hat: 0.12, satchel: 0.3,
+    // breakfast at 20:00, dinner at 07:30 (section 3): twelve hours off the drum, matching the region's lamps and sound
+    shift: 12, shiftShare: 0.8 },
   // sloe-bloom shawls and spectacles; the slates are in drawers
   talking: { tops: ['#4a4f6b', '#dcdccf', '#55624c', '#eceae0', '#cfc6b0', '#8a9a84', '#43485e'], shawl: 0.38, shawlElder: 0.7, satchel: 0.05, patch: 0.08 },
 };

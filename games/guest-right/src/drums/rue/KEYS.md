@@ -1,8 +1,8 @@
 # Rue: the ids, for the builders after the first
 
 Everything here is exactly as `profile.js` and its modules use it. Section numbers (§) are `content/drums/rue.md`'s.
-A cell is `L:i:j` (layer, spinward index, axial row); visit one with `?drum=rue&cell=L:i:j` or
-`game.city.go({L, i, j})`.
+A cell is `L:i:j` (layer, spinward index, axial row); visit one from the console with
+`game.city.go({L, i, j})`, or find one with `game.city.nearestOfRegion(id, {L, i, j})`.
 
 ## Regions (§3; `regions.js`, looks in `looks.js`)
 
@@ -24,7 +24,8 @@ cook Gita Farouk (§8), pinned `centre: 'millhall'` and `middle: 'slateboard'`. 
 in every drum, so the design's "Ring One" for both is Ring Two here: the arrival station is **Station Ring Two** and the
 Visitors' Desk sends you to "Ring Two, deck 16". The landmark `rue-count` keeps the design's Station Ring One.
 
-The Shifts keep their own lamp hours: half level 07:00 to 15:00, full 23:00 to 06:30 (§2).
+The Shifts keep their own hours: lamps half 07:00 to 15:00 and full 23:00 to 06:30 (§2); sound quiet 07:00 to 15:00;
+people `shift: -9, shiftShare: 0.8` (asleep from eight till three, §3.4).
 
 ## Lot keys that do not exist yet (§5)
 

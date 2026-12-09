@@ -61,9 +61,10 @@ const REGION_PEOPLE = {
     linings: [C.zinc, C.rope, C.harbour, C.salt], garment: { short: 4, none: 3, long: 1, skirt: 1 }, hairStyles: { tied: 3, cropped: 3, short: 3, cap: 2, bald: 1 } },
   // most of Squall: middling, families, satchels for slates
   rows: { satchel: 0.3, patch: 0.45, garment: { short: 3, skirt: 2, long: 2, none: 2 } },
-  // the night crews' dark overalls, a scarf over the face to sleep by day
+  // the night crews' dark overalls, a scarf over the face to sleep by day. Half of them work the lamp-night shift (22:00 to 06:00)
+  // and sleep 08:00 to 16:00 behind the day rooms' felt: their clock runs nine hours behind the drum's
   quays: { tops: [C.deep, C.slate, '#2a3438', '#3e4a50', C.harbour, C.zinc, C.coral], bottoms: [C.deep, '#2a3438', C.slate, '#3a464c'],
-    linings: [C.coral, C.glass, C.zinc, C.salt], kerchief: 0.3, satchel: 0.1, garment: { none: 4, short: 4, long: 1, skirt: 0.5 }, hairStyles: { cropped: 3, short: 3, cap: 2, tied: 2, scarf: 1, bald: 1 } },
+    linings: [C.coral, C.glass, C.zinc, C.salt], kerchief: 0.3, satchel: 0.1, shift: -9, shiftShare: 0.5, garment: { none: 4, short: 4, long: 1, skirt: 0.5 }, hairStyles: { cropped: 3, short: 3, cap: 2, tied: 2, scarf: 1, bald: 1 } },
   // knee pads, aprons and wide-brimmed hats against the allotment lamps
   plots: { tops: [C.salt, C.kelp, '#e8e8dc', C.rope, '#8a8a62', C.fog], aprons: [C.kelp, '#6e6c48', C.rope], apron: 0.45, hats: [C.rope, '#d8c49a', '#b89868'], hat: 0.4,
     shawlElder: 0.4, garment: { short: 3, skirt: 2, none: 2, long: 1 } },

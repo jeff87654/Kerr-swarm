@@ -67,10 +67,10 @@ const groves = [];
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let k = 0; k < 30; k++) {
     const side = k % 2 ? 1 : -1, x = side * (1850 + rnd() * 2700), z = 560 + rnd() * 2630, r = 20 + rnd() * 25;
-    groves.push({ kind: 'orchard', disc: [Math.round(x), Math.round(z), Math.round(r)] });
+    groves.push({ kind: 'orchard', disc: [Math.round(x), Math.round(z), Math.round(r)], wobble: 6 });
   }
 }
-const dells = [-2600, -800, 800, 2600].flatMap((x) => [{ kind: 'dell', disc: [x, 455, 40], flatten: 0.2 }, { kind: 'dell', disc: [x, 3295, 40], flatten: 0.2 }]);
+const dells = [-2600, -800, 800, 2600].flatMap((x) => [{ kind: 'dell', disc: [x, 455, 40], wobble: 10, flatten: 0.2 }, { kind: 'dell', disc: [x, 3295, 40], wobble: 10, flatten: 0.2 }]);
 const steeps = [-3500, -1200, 1200, 3500].map((x) => ({ kind: 'pool', name: 'the Steeps', rect: [x - 20, 192, x + 20, 207], corner: 2, edge: 'stone' }));
 
 export const HOLLOW = {
@@ -116,6 +116,8 @@ export const HOLLOW = {
   paths: { step: [392.7, 416.67], x0: 0, z0: 208.3, wander: 0, skip: 0, width: 3, tex: 'gravel', tint: [226, 216, 196], lamps: 0.6, axis: true, round: true },
   light: { kNoon: 5600, kLow: 2500, tint: '#fff4e2', env: { warmth: 0.08 } },
   zone: { name: 'The Hollow', sub: 'Dulse · half a g · by lottery', place: 'hollow' },
+  // arrive on the spin shore's lawn by the middle jetty (z 1,875), looking up the Long Lake toward the back wall
+  spawn: { x: -62, z: 1868, yaw: 2.75, px: -72, pz: 1872 },
   pavilion: { tints: ['#211A10', '#7A5A2C', '#2F5D4E', '#8A2A30', '#262E46'], stone: '#ECE4D2', roof: '#F4E8C8' },
   features: [
     { kind: 'benches', along: [[-52, 1780], [-52, 1970]], n: 8 },

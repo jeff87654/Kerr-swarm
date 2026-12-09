@@ -220,7 +220,8 @@ export const PEOPLE_BY_REGION = {
     sash: 0.7, satchel: 0.62, apron: 0.28, height: 1.66, dyed: 0.12, hairDyed: ['#e8402a', '#1f6fd1', '#18a37a', '#d03a8c', '#7b4fc9'],
     garment: { short: 0.5, long: 0.1, skirt: 0.2, none: 0.2 } },
   // overalls in stock grey, gloves in a back pocket, a kerchief
-  knockdown: { tops: ['#8d9196', '#7a7e82', '#9a9ea2', '#6e7276', '#a2a6aa', '#c98a2b'], bottoms: ['#8d9196', '#7a7e82', '#6e7276', '#55636b'], plainBottom: 0.95,
+  // a day trade, 07:00 to 15:00, the rack's breakfast at 06:00: eight in ten live an hour and a half ahead of the drum
+  knockdown: { shift: 1.5, shiftShare: 0.8, tops: ['#8d9196', '#7a7e82', '#9a9ea2', '#6e7276', '#a2a6aa', '#c98a2b'], bottoms: ['#8d9196', '#7a7e82', '#6e7276', '#55636b'], plainBottom: 0.95,
     kerchief: 0.55, linings: ['#c98a2b', '#b3372b', '#e8d9b0', '#2f6fb5'], apron: 0.08, satchel: 0.04, sash: 0.04,
     garment: { short: 0.2, long: 0.1, skirt: 0.05, none: 0.65 } },
   // ordinary mended clothes in gesso, green and blue; spectacles; a shopping net
