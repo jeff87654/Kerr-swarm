@@ -41,7 +41,7 @@ export async function addRinging(c) {
     rr = { p0: 0.3, q0: D - 7.0, p1: Math.min(p0 - 6.5, 9.0), q1: D - 0.3 }; rr.pIn = rr.p1;
     lc = [p0 - 4.2, qc - 0.5]; tea = [p0 - 3.0, q0 - 1.4]; boardWall = { y0: 1.3, y1: 3.05, a0: p0 + 0.3, a1: p1 - 0.3 };
   } else {
-    st = [{ along: 'p', c: q0 - 1.6, a0: pc - 5, a1: pc + 5, face: 1 }, { along: 'p', c: q1 + 1.6, a0: pc - 5, a1: pc + 5, face: -1 }];
+    st = [{ along: 'p', c: q0 - 1.6, a0: pc - 5, a1: pc + 5, face: 1 }, { along: 'p', c: q1 + 1.6, a0: pc - 5, a1: pc + 5, face: -1 }, { along: 'q', c: p0 - 1.6, a0: qc - 4.5, a1: qc + 2.5, face: 1 }];
     rr = { p0: 0.3, q0: D - 7.0, p1: Math.min(p0 - 1.5, 9.5), q1: D - 0.3 }; rr.pIn = rr.p1;
     lc = [Math.min(p1 + 4.5, W - 2.6), qc]; tea = [Math.min(p1 + 2.2, W - 1.2), q0 - 1.5]; boardWall = { y0: 1.95, y1: 3.1, a0: pc - 6, a1: pc + 6 };
   }
@@ -143,7 +143,8 @@ export async function addRinging(c) {
 
   // ---------------- people ----------------
   const tagR = ['ringwell', 'bells'];
-  if (c.open) for (const b of ring) L.spot('stand', b.stand[0], 0, b.stand[1], L.yaw(pc - b.stand[0], qc - b.stand[1]), { tags: tagR.concat(['ringer']) });
+  // (the treble's ringer stands a pace back, so a guest who takes the treble has the rope to themselves)
+  if (c.open) for (const b of ring) { const k = b.i === 0 ? 0.95 : 0, sp = [b.stand[0] + Math.cos(b.a) * k, b.stand[1] + Math.sin(b.a) * k]; L.spot('stand', sp[0], 0, sp[1], L.yaw(pc - sp[0], qc - sp[1]), { tags: tagR.concat(['ringer']) }); }
   if (c.practice) {
     L.spot('stand', tbx[0], 0.26, tbx[1], L.yaw(pc - tbx[0], qc - tbx[1]), { tags: tagR.concat(['child', 'learn', 'kids']) });
     L.spot('stand', pc + (sl[0] - pc) * 0.6, 0, q0 + 1.6, L.yaw(0, 1), { tags: tagR.concat(['captain']) });
@@ -191,6 +192,7 @@ async function play(c, f) {
 
   // what the captain says as each row starts (only to a guest inside)
   const rowSay = (calls, kind) => (i, Tt) => {
+    if (Tt.cut) return;
     if (i === 0) sub(capN, pick(seed + rr.i(0, 9), 61, WORDS.CAPTAIN), 3);
     if (kind && WORDS.GO_CALL[kind] && i === 1) sub(capN, pick(seed, 62, WORDS.GO_CALL[kind]), 2.5);
     if (calls) for (const cl of calls) if (cl.at === i) sub(capN, pick(seed + i, 63, WORDS.CHANGE_SAID[cl.text] || [cl.text + '.']), 2.5);

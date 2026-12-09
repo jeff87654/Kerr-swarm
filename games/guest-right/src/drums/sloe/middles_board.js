@@ -11,6 +11,7 @@ import { sign } from '../../world/signs.js';
 import { prop } from '../../world/props.js';
 import { SL } from './lots_centre_props.js';
 import { MIDDLE_PROPS } from './middles_props.js';
+import { middleLog } from './lots_centre_kit.js';
 import { MATTERS, ORDERS, BOARD_LOOK, NO_CHALK, ORDERS_LOOK, ROTA, PLATE, EAR_BELL, BLOW, NOT_TODAY } from './middles_words.js';
 
 const custom = (gm, t) => { if (gm.journal && gm.journal.custom) gm.journal.custom(t); };
@@ -18,6 +19,7 @@ const toast = (gm, t) => { if (gm.ui && gm.ui.toast) gm.ui.toast(t); };
 
 // ------------------------------------------------------------------------------------------------ the slate board
 registerMiddle('slateboard', async (s, c) => {
+  const done = middleLog(s, c, 'slateboard');
   const { info, tick, g, CX, CZ, CLIP, R2, say } = c;
   const mill = info.region && info.region.id === 'mill', night = info.region && info.region.id === 'night';
   const LW = Math.min(4.7, (R2[2] - R2[0] - 2.6) / 2), H = 2.4, y0 = 0.35, T = 0.12, gap = 0.3;
@@ -60,11 +62,13 @@ registerMiddle('slateboard', async (s, c) => {
   s.interact({ x: CX + LW / 2, y: 1.0, z: CZ - 0.9, radius: 1.5, prompt: 'Chalk a mark', onUse: (gm) => { if (gm.audio) gm.sfx('chalk', { vol: 0.25 }); toast(gm, NO_CHALK[(info.seed >>> 3) % 4]); } });
   if (!mill) s.interact({ x: leaves[0][0] + 1.8, y: 1.4, z: CZ + 1.0, radius: 1.6, prompt: 'Read the corner', onUse: say('The slate board', ['In one corner, the long argument, in red and white: I AM NOT SHOUTING / YOU ARE.', 'Somebody has drawn a line under both, which is how a Sloe argument ends.']) });
   for (const sg of [-1, 1]) s.light({ at: [CX, 4.2, CZ + sg * 3.0], to: undefined, type: 'spot', dir: [0, -0.8, -sg * 0.6], cone: [70, 40], color: mill ? '#f4f0e4' : '#f0e6d0', power: 26, range: 9, clip: CLIP, lamp: true, radius: 0.4 });
+  s.flush({ tier: 's', cast: true }); done();
   await tick();
 });
 
 // ------------------------------------------------------------------------------------------------ the horn stand
 registerMiddle('hornstand', async (s, c) => {
+  const done = middleLog(s, c, 'hornstand');
   const { info, game, tick, r, CX, CZ, CLIP, R2, say } = c;
   const W2 = Math.min(R2[2] - R2[0], R2[3] - R2[1]) - 2.6, diag = Math.SQRT2 * W2, len = Math.min(10, diag - 1.6), a = Math.PI / 4 * ((info.seed >>> 4) % 2 ? 1 : -1);
   const ux = Math.cos(a), uz = -Math.sin(a);                    // along the horn (prop yaw a turns +x to (cos a, -sin a))
@@ -116,6 +120,7 @@ registerMiddle('hornstand', async (s, c) => {
   s.light({ at: [lp[0], 3.0, lp[1]], color: '#ffd8a8', power: 7, range: 7, clip: CLIP, lamp: true, radius: 0.3 });
   s.light({ at: [lq[0], 3.0, lq[1]], color: '#ffd8a8', power: 7, range: 7, clip: CLIP, lamp: true, radius: 0.3 });
   void r; void game; void MIDDLE_PROPS;
+  s.flush({ tier: 's', cast: true }); done();
   await tick();
 });
 

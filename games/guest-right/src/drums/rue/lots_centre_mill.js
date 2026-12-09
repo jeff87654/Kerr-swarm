@@ -14,10 +14,10 @@ import { MILL_KEEPER, MILL_FIRST, MILL_AGAIN, MILL_LID, MILL_URN, MILL_PAR, MILL
 
 // what differs by form: materials (tints come from the region's look), how much of the hall is in use, how full it is
 const FORMS = {
-  fallows: { floor: 'planks', surf: 'wood', ceil: ['paint', '#f1ede2'], wallMat: 'plaster', dadoMat: 'wood', beams: '#8c6b4c', seat: 'bench', used: 0.5, full: [0.85, 0.3], K: 2900, lamp: 'pendant', sub: 'the Mill table · free to all · the block board inside', table: '#9c7c58', bench: '#8c6b4c' },
-  middlings: { floor: 'terrazzo', surf: 'tile', ceil: ['paint', '#efece4'], wallMat: 'paint', dadoMat: 'paint', beams: '#bdb6a6', seat: 'chair', used: 1, full: [0.95, 0.4], K: 3300, lamp: 'pendant', sub: 'the Mill table · three meals · free', table: '#a08868', bench: '#6f6658' },
-  stillwater: { floor: 'slate', surf: 'stone', ceil: ['felt', '#d2ccd8'], wallMat: 'plaster', dadoMat: 'felt', beams: null, seat: 'bench', used: 0.67, full: [0.5, 0.14], K: 3800, lamp: 'lantern', sub: 'the quiet hall · reading tables at the far end', table: '#857f8e', bench: '#6f6878' },
-  handsels: { floor: 'carpet', surf: 'carpet', ceil: ['paint', '#f4ece4'], wallMat: 'plaster', dadoMat: 'wood', beams: '#d8ccc0', seat: 'settle', used: 0.85, full: [0.75, 0.45], K: 2800, lamp: 'globe', sub: 'the tea hall · the urn is on', table: '#8a6a50', bench: '#6b4e3c' },
+  fallows: { floor: 'planks', surf: 'wood', ceil: ['paint', '#f1ede2'], wallMat: 'plaster', dadoMat: 'wood', beams: '#8c6b4c', seat: 'bench', used: 0.5, full: [0.85, 0.3], K: 3500, lamp: 'pendant', sub: 'the Mill table · free to all · the block board inside', table: '#9c7c58', bench: '#8c6b4c' },
+  middlings: { floor: 'terrazzo', surf: 'tile', ceil: ['paint', '#efece4'], wallMat: 'paint', dadoMat: 'paint', beams: '#bdb6a6', seat: 'chair', used: 1, full: [0.95, 0.4], K: 3900, lamp: 'pendant', sub: 'the Mill table · three meals · free', table: '#a08868', bench: '#6f6658' },
+  stillwater: { floor: 'slate', surf: 'stone', ceil: ['felt', '#d2ccd8'], wallMat: 'plaster', dadoMat: 'felt', beams: null, seat: 'bench', used: 0.67, full: [0.5, 0.14], K: 4300, lamp: 'lantern', sub: 'the quiet hall · reading tables at the far end', table: '#857f8e', bench: '#6f6878' },
+  handsels: { floor: 'carpet', surf: 'carpet', ceil: ['paint', '#f4ece4'], wallMat: 'plaster', dadoMat: 'wood', beams: '#d8ccc0', seat: 'settle', used: 0.85, full: [0.75, 0.45], K: 3200, lamp: 'globe', sub: 'the tea hall · the urn is on', table: '#8a6a50', bench: '#6b4e3c' },
 };
 const LIDS = [RUE.cream, RUE.leaf, RUE.white, RUE.flower, RUE.deep, '#c9c2b0'];
 const GLAZE = ['#e9e2d0', '#cfc8b6', '#a9b8a8', '#dcd5c4', '#b8b0a0'];
@@ -37,7 +37,7 @@ registerLot('centre.millhall', async (s, lot, plan, game, tick0) => {
   const doorU = C.kU ? C.kU[1] - 1.5 : null;
   const bays = []; for (let u = 4; u + 12 <= W - 0.6; u += 12) bays.push(u);
   const nb = bays.length, usedN = Math.max(1, Math.min(nb, Math.round(nb * F.used)));
-  const lastSpecial = nb >= 3 && rid !== 'handsels' ? bays[nb - 1] : null;   // the far bay: cots, choir or reading tables
+  const lastSpecial = nb >= 3 ? bays[nb - 1] : null;   // the far bay: cots, choir, reading tables or armchairs
   const qT = 6.7, half = 2.5;                                             // a table of sixteen runs across the room, q 4.2 to 9.2
   const floorTint = C.shop.floor && C.shop.floor[1] ? C.shop.floor[1] : '#b8b0a0';
   await shell(C, {
@@ -106,10 +106,23 @@ async function table(C, F, uT, qT, half, o, tick) {
   const st = [];
   if (o.up) {
     // benches turned up on the table, legs in the air
-    for (const sd of [-1, 1]) {
-      const bu = uT + sd * 0.22;
-      g.mat('wood', bw); C.box(bu - 0.16, 0.76, q0 + 0.1, bu + 0.16, 0.8, q1 - 0.1);
-      g.mat('wood', shadeHex(bw, 0.75)); for (const q of [q0 + 0.25, q1 - 0.25, qT]) C.box(bu - 0.13, 0.8, q - 0.03, bu + 0.13, 1.2, q + 0.03);
+    if (F.seat === 'chair') {
+      // chairs upside down on the table, seat on the top, legs and back in the air
+      for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) {
+        const cu = uT + sd * 0.2, cq = q0 + 0.6 + i * 1.25;
+        g.mat('wood', bw); C.box(cu - 0.2, 0.76, cq - 0.2, cu + 0.2, 0.79, cq + 0.2);
+        g.mat('wood', shadeHex(bw, 0.75));
+        for (const a of [-0.17, 0.17]) for (const b of [-0.17, 0.17]) C.box(cu + a - 0.018, 0.79, cq + b - 0.018, cu + a + 0.018, 1.22, cq + b + 0.018);
+        C.box(cu + sd * 0.19 - 0.015, 0.79, cq - 0.19, cu + sd * 0.19 + 0.015, 1.25, cq + 0.19);
+      }
+    } else {
+      // benches turned up on the table, legs in the air
+      for (const sd of [-1, 1]) {
+        const bu = uT + sd * 0.22;
+        g.mat('wood', bw); C.box(bu - 0.16, 0.76, q0 + 0.1, bu + 0.16, 0.8, q1 - 0.1);
+        g.mat('wood', shadeHex(bw, 0.75));
+        for (const q of [q0 + 0.25, q1 - 0.25, qT]) { for (const a of [-0.11, 0.11]) C.box(bu + a - 0.022, 0.8, q - 0.022, bu + a + 0.022, 1.2, q + 0.022); C.box(bu - 0.13, 1.14, q - 0.02, bu + 0.13, 1.18, q + 0.02); }
+      }
     }
     s.flush({ tier: 's', cast: true });
     return { uT, qT, up: true, seats: st };
@@ -141,7 +154,7 @@ async function millRest(C, F, rid, R) {
   const frame = C.shop.frame || RUE.deep, kc = (pass[0] + pass[1]) / 2, keeper = MILL_KEEPER[rid].concat(MILL_KEEPER.any);
   const rot = () => Math.floor(performance.now() / 4000);
   // ---- the block board on the end wall, its tile for this week's licence, the hood lamp
-  const qB = 6.4, board = blockBoard(C, { u: T + 0.005, q: qB, face: [1, 0], fig }), seenKey = 'rue-board:' + info.key + ':' + C.day;
+  const qB = 6.4, board = blockBoard(C, { u: T + 0.005, q: qB, face: [1, 0], fig, lines: boardLines(fig, rid) }), seenKey = 'rue-board:' + info.key + ':' + C.day;
   if (board.pending && tally(game, seenKey)) board.pending.hide(false); else if (board.pending) board.pending.hide(true);
   // ---- the par slate by the door, with the guest slate under it
   g.mat('slate', RUE.board); C.box(T, 1.15, 1.35, T + 0.04, 2.15, 3.15, { bevel: 0.006 }); C.box(T, 0.7, 1.55, T + 0.04, 1.05, 2.95, { bevel: 0.006 });
@@ -180,6 +193,7 @@ async function millRest(C, F, rid, R) {
   if (fb !== null && rid === 'fallows') await cotBay(C, fb, far, tick);
   else if (fb !== null && rid === 'middlings') choirBay(C, fb, far, open);
   else if (fb !== null && rid === 'stillwater') readingBay(C, fb, far, open);
+  else if (fb !== null && rid === 'handsels') parlourBay(C, fb, far, open);
   // the far end wall: coat pegs with the coats of whoever is in, a shelf of crates, a mop and bucket by the back door
   {
     const ue = W - T, nC = open ? Math.round(2 + busy * 8) : 0;
@@ -199,9 +213,9 @@ async function millRest(C, F, rid, R) {
     else if (F.lamp === 'globe') C.prop('lots-halls.globe', t.uT, H, t.qT + dq, 0, { drop: 0.95, glow: '#fff0dc' });
     else C.prop('lots-halls.pendant', t.uT, H, t.qT + dq, 0, { drop: 0.85, shade: C.felt[(Math.round(t.uT) + (dq > 0 ? 1 : 0)) % Math.min(2, C.felt.length)] });
   }
-  const lit = !open ? 0.6 : rid === 'stillwater' ? (meal ? 2.0 : 1.4) : meal || drawNight ? 3.0 : 2.2;
+  const lit = !open ? 0.9 : rid === 'stillwater' ? (meal ? 2.0 : 1.4) : meal || drawNight ? 3.0 : 2.2;
   tubeLights(C, [[3.5, (fb !== null ? fb : W) - 0.5, qT]], { color: warm(F.K), power: lit, range: 6, seg: 26, y: 2.5 });
-  tubeLights(C, [[1, W - 1, 11.3]], { color: warm(F.K + 300), power: lit * 0.55, range: 4.5, seg: 34, y: 3.0 });
+  tubeLights(C, [[1, W - 1, 11.3]], { color: warm(F.K + 300), power: lit * 0.55, range: 4.5, seg: 34, y: 2.8, fixture: 4 });
   C.glowBox(0, 0, 0, W, H, D, { sky: rid === 'stillwater' ? '#e6e2ee' : '#f2ead8', ground: shadeHex(C.shop.wall || RUE.cream, 0.7), power: open ? 0.13 : 0.05 });
   await tick();
 
@@ -345,6 +359,34 @@ async function millUse(C, F, rid, R) {
     C.sit(gm, x.u, 0.45, x.q, x.a); return say(gm, 'At the table', [C.pick(71 + Math.round(t.uT), (MILL_TABLE[rid] || []).concat(MILL_TABLE.any))]);
   } });
   void cap; void F;
+}
+
+// The board's lines: the Count's figures for the block, and in the Fallows the draw as well.
+function boardLines(fig, rid) {
+  const n = (v) => Math.round(v).toLocaleString('en-GB');
+  const L = ['People|' + n(fig.people), 'Places|' + n(fig.places), 'Licences drawn this year|' + fig.lic, 'Born|' + fig.born, 'Due|' + fig.due, 'Died|' + fig.died];
+  if (rid === 'fallows') L.push(fig.posted ? 'This week\'s draw|one licence to this block' : 'Next draw|Wednesday 11:00 · names by noon');
+  return L;
+}
+// The Handsels' far bay: armchairs round low tables, tea things, plants; the elders' sitting room.
+function parlourBay(C, b0, far, open) {
+  const { g, s } = C;
+  for (let k = 0; k < 2; k++) {
+    const cu = b0 + 3.2 + k * 5.6, cq = 6.7;
+    C.prop('rug', cu, 0, cq, 0, { w: 3.6, d: 3.0, a: k ? RUE.rose : '#c9b8a8', b: '#efe6d6' }, { noCollide: true });
+    C.prop('table', cu, 0, cq, 0, { w: 0.9, d: 0.9, h: 0.45, wood: '#5a3a26', round: true });
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4, u = cu + Math.sin(a) * 1.25, q = cq + Math.cos(a) * 1.25, yaw = a + Math.PI;
+      C.prop('books.armchair', u, 0, q, yaw, { fabric: [RUE.rose, '#c9b8a8', RUE.lilac, RUE.leaf][(i + k) % 4], wood: '#5a3a26' });
+      if (open && (i + k) % 4 !== 3) far.push({ type: 'sit', u: u - Math.sin(a) * 0.08, y: 0.45, q: q - Math.cos(a) * 0.08, a: yaw, tags: ['hall', 'elders', 'tea'] });
+    }
+    for (let i = 0; i < 3; i++) C.prop('cup', cu - 0.2 + i * 0.2, 0.45, cq + (i % 2 ? 0.15 : -0.12), i, { glaze: ['#efe6d6', RUE.rose, '#dcd5c4'][i] }, { noCollide: true });
+    C.prop('lots-halls.jug', cu + 0.22, 0.45, cq + 0.05, 0, { glaze: '#efe6d6' }, { noCollide: true });
+    C.prop('plant', cu + 2.4, 0, cq + (k ? -2.6 : 2.6), 0, { pot: '#b99a92', kind: 'fern', size: 1.1 });
+  }
+  g.mat('wood', '#5a3a26'); C.box(b0 + 0.6, 0, C.D - T - 0.45, b0 + 2.2, 0.85, C.D - T); s.flush({ tier: 's', cast: true });
+  C.prop('lots-halls.tablelamp', b0 + 1.4, 0.85, C.D - T - 0.22, 0, { shade: '#f0d8c8' }, { noCollide: true });
+  C.interact({ u: b0 + 3.2, q: 6.7, y: 0.9, radius: 2.2, prompt: 'Sit with the elders', onUse: async (gm) => { C.sit(gm, b0 + 3.2 - 0.88, 0.45, 6.7 - 0.88, Math.PI / 4); return say(gm, 'The armchairs', C.pick(47, HANDSEL_CAKE).concat(['An old woman pours for you without asking. "Half a g," she says. "We earned it. Everyone else can keep the full one."'])); } });
 }
 
 export const place = { id: 'rue-lots-centre-mill', name: 'Rue: the Mill hall', order: 3, always: true, build() {} };

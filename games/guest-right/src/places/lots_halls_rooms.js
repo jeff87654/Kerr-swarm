@@ -6,14 +6,20 @@
 import { shadeHex, mixHex } from '../core/util.js';
 import { pickBy } from './lots_halls_kit.js';
 import { lookTable } from '../world/look.js';
+import { PROFILE } from '../core/profile.js';
+import { byBand, pickMix } from '../city/regions.js';
 
 export const GLAZES = ['#e9e1cf', '#a9c6b0', '#d4a24a', '#3a4a7a', '#b5653a', '#8fb3c4'];
 export const LIDS = ['#e9e1cf', '#c9552e', '#2f6c66', '#d6a640', '#33407a', '#8c2c26'];
 const MATS = ['#b8a283', '#a99878', '#c9a77a', '#b9c4a8'];
 export const COATS = ['#6e7f3a', '#2f6f8f', '#8a3a2e', '#d6a640', '#5b4060', '#3a3a44', '#c9552e', '#2a6a5a', '#9a7a5a'];
 
-// Which kind a block's hall is: by its band, its style (0 to 5) and its seed.
+// Which kind a block's hall is: by its band, its style (0 to 5) and its seed; or as its region's mix says (else the
+// drum's): mix.hall: 'felts', ['felts', 'refectory'] or [['felts', 3], ['elders', 1]], whole or by band.
+const KINDS = ['refectory', 'whitewash', 'felts', 'elders'];
 export function pickKind(info, seed) {
+  const want = byBand((info.region && info.region.mix && info.region.mix.hall) || (PROFILE.mix && PROFILE.mix.hall), info.band);
+  if (want) { const k = pickMix(want, (seed ^ 0x51ed27) >>> 0); if (KINDS.indexOf(k) >= 0) return k; }
   if (info.band === 'high') return pickBy(seed, 3, [0, 1, 2, 3, 4]) < 4 ? 'elders' : (info.style % 2 ? 'whitewash' : 'refectory');
   const base = ['refectory', 'refectory', 'whitewash', 'whitewash', 'felts', 'felts'][info.style] || 'refectory';
   if (pickBy(seed, 5, [0, 1, 2, 3]) === 0) return { refectory: 'whitewash', whitewash: 'felts', felts: 'refectory' }[base];

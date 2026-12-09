@@ -43,6 +43,12 @@ export function hoop(L, p, q, y, sq, tint) {
     L.tube([[p, y + 0.32, pq], [p, y + 0.12, q + sq * (R + 0.04)]], 0.035, { segs: 6 });
     L.tube([[p, y - 0.25, pq], [p, y - 0.02, q + sq * (R + 0.04)]], 0.025, { segs: 6 });
     g.mat('paint', tint); L.cyl(p, 1.6, pq, 0.075, 0.5, { segs: 10 });
+    // a board behind the ring, on the post's side, so the hoop reads from across the hall: white with a band
+    const bq = q + sq * (R + 0.12);
+    g.mat('paint', KW.under); L.box(p - 0.75, y - 0.15, bq - 0.025, p + 0.75, y + 0.85, bq + 0.025);
+    g.mat('paint', tint); L.box(p - 0.76, y - 0.16, bq - 0.03, p + 0.76, y - 0.06, bq + 0.03); L.box(p - 0.76, y + 0.76, bq - 0.03, p + 0.76, y + 0.86, bq + 0.03);
+    L.box(p - 0.76, y - 0.16, bq - 0.03, p - 0.66, y + 0.86, bq + 0.03); L.box(p + 0.66, y - 0.16, bq - 0.03, p + 0.76, y + 0.86, bq + 0.03);
+    g.mat('paint', KW.red); L.box(p - 0.25, y + 0.05, bq - sq * 0.035, p + 0.25, y + 0.45, bq - sq * 0.03, { faces: sq < 0 ? 'Q' : 'q' });
     g.mat('paint', KW.red); const ring = []; for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; ring.push([p + R * Math.cos(a), y, q + R * Math.sin(a)]); }
     L.tube(ring, 0.018, { segs: 5, closed: true });
   });

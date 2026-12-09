@@ -1,3 +1,10 @@
 [
-  "drums/rue/lots_centre_mill.js"
+  "drums/rue/lots_centre_mill.js",
+  "drums/rue/lots_centre_cook.js",
+  "drums/rue/lots_centre_book.js",
+  "drums/rue/middles.js",
+  "drums/rue/lots_special_firstschool.js",
+  "drums/rue/lots_special_cotstore.js",
+  "drums/rue/lots_shops_blight.js",
+  "drums/rue/lots_shops_skates.js"
 ]

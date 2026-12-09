@@ -92,6 +92,12 @@ export const BALLS_SHUT = [
   'Nobody to throw with. The hoops are still.',
   'Shut till the lamps come up. The rack of balls is chained, which seems unfriendly, but there it is.',
 ];
+export const TEA = [
+  'Tea at the change, from the urn, into lidded bulbs. A card: "Bulbs back on the trolley. Lids on the bulbs. Players on the pitch."',
+  'The trolley keeper pours you a bulb without asking. "Visitors free. Long Shed Eleven, one kay, and you know why."',
+  'An urn, six bulbs with blue lids and a tin of biscuits with a note on it: "Counted."',
+  'Tea for the night shift before they throw. "They throw harder with tea in them," says the keeper. "It is a known fact."',
+];
 export const CLOSED = [
   'The hall is dark but for the exit lamps. The balls are in their nets and the score from the last game is still chalked up.',
   'Shut. A sweeper\'s cart is parked in the middle of the pitch, square on the centre spot.',

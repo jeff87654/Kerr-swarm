@@ -215,3 +215,32 @@ export const UPS = {
 
 // The drum's own look (anything built by hand that does not set a region's): the Arcades' tables.
 export const BASE_LOOK = ARCADES;
+
+// The twelve Hours (content/drums/sorrel.md, section 2, "The Hours on top"; Round the Clock's hexes), spinward from
+// Hare, whose anti edge is the bronze plate at Station Ring One. Round 0, the home meridian, is the middle of Heron, so
+// Hare begins 45 degrees anti of it.
+export const HOUR_NAMES = ['Hare', 'Heron', 'Owl', 'Bee', 'Fox', 'Otter', 'Stag', 'Swift', 'Badger', 'Moth', 'Wolf', 'Lark'];
+export const HOUR_PAIRS = [
+  ['#b0834f', '#f1e3c2'], ['#4f86ad', '#f2f5f4'], ['#7c5596', '#e2c98f'], ['#d2a21e', '#1c1a17'], ['#b9552c', '#f6efe6'], ['#1f8a8e', '#f0f6f3'],
+  ['#748328', '#c08f4f'], ['#4a47a6', '#cdd2dc'], ['#45423f', '#ecebe3'], ['#b56f98', '#aaa6ae'], ['#b23444', '#5c6672'], ['#3d9455', '#6f4b2d'],
+];
+export const HOURS = { count: 12, startDeg: -45, names: HOUR_NAMES };
+
+// A block's Hour on top of its region's look (PROFILE.blockLook): the Hour's colour on the court rail (and so the
+// notice pillars) and on the mosaic bands across the street floor at every bay. The design's rule is "never paint a
+// wall in an Hour colour: rails, bands, banners and cloth only"; doors, runners, fronts and shops stay the region's, so
+// a region still reads as itself. The Crew Rows keep Wolf's crimson rails on every stair, as their streets are drawn,
+// and take their Hour on the bands only. One object per region and Hour: the engine caches merged looks by identity.
+const hourLooks = new Map();
+export function hourLook(info) {
+  const r = info && info.region, h = info && info.hour;
+  if (!r || !r.id || !(h >= 1 && h <= 12)) return null;
+  const key = r.id + ':' + h;
+  let o = hourLooks.get(key);
+  if (o) return o;
+  const [a] = HOUR_PAIRS[h - 1], look = r.fullLook || r.look || BASE_LOOK;
+  o = { street: { band: a } };
+  if (r.id !== 'crewrows' && look && look.court) o.court = look.court.map((p) => Object.assign({}, p, { rail: a }));
+  hourLooks.set(key, o);
+  return o;
+}

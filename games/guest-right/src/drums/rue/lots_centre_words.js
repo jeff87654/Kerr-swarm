@@ -90,3 +90,43 @@ export const MILL_TABLE = {
   stillwater: ['Nobody at the table speaks. A woman passes you the vinegar with a small nod.', 'The table is half empty, and the half that is full is reading.'],
   handsels: ['An old man next to you is doing the par book sums on a napkin. "Year twenty-two, day three hundred," he says. "Every week."', 'The settle holds you up. The woman opposite says she handed down in year three and has not regretted the lift once.'],
 };
+
+// ---- the cookhouse ------------------------------------------------------------------------------------------------
+export const COOK_MENU_DAY = [['Blight-cheese toastie', 0.45], ['Crackling "steak"', 0.35], ['Mock apple pie', 0.30], ['Thin broth, very hot', 0.20]];
+export const COOK_MENU_NIGHT = [['Thin broth, very hot', 0.20], ['Broth with a rice ball', 0.30], ['Crackling "steak"', 0.35], ['Toastie, once a shift', 0.45]];
+export const COOK_LINES = {
+  any: ['Fry once, for everybody.', 'Lid on. Walk it to your seat. Then lid off.', 'The crackle is the point. The steak was never the point.', 'Lovage says it\'s adequate. Lovage had four.'],
+  kitchens: ['Herb Row comes here to eat, then goes home and says it\'s sad here. With crumbs down its front.', 'Cinnamon. Then more cinnamon. Then stop. That is the whole pie.', 'Sixty years we\'ve been cooking this. Ten, my gran says. Felt like sixty.', 'No Count talk at this counter. It is on every platform if you need it.'],
+  shifts: ['Broth, very hot. And a rice ball. And a chair. That is the usual.', 'Morning. Or night. Same thing, love.', 'Line Five comes off at half four. Then we are busy for twenty minutes, then we are not.', 'Whisper going out. The street is asleep, and the street is us.'],
+};
+export const COOK_FRY = ['The basket goes down into oil that started warm off the loop. Everything that was ordered since the last fry goes in at once, and the room is loud with it for four minutes.', 'You join the fry. The cook drops the basket, and six people\'s orders crackle in the same oil.', 'The fry: one basket, one heat, a dozen orders. Nobody waits for their own.'];
+export const COOK_SHUT = {
+  kitchens: ['The shutters are down. Chalked on them: "Open 09:00 to 21:00. The fryers start from the loop at ten to nine. Come together and we fry once."', 'Shut for the night. The stools are up on the shelves and the hood is dark. A card: "Broth at the night counters in the Shifts, if you must."'],
+  shifts: ['Shut by day. Slate shutters down, chalked: "ASLEEP till 21:00. Broth all night after that. Knock and we will remember your face."', 'The cookhouse sleeps from nine till nine. The stools are up, the hood is cold. Somebody has chalked "YES WE KNOW" on the shutter and somebody else has wiped it.'],
+};
+export const COOK_TABLE = {
+  kitchens: ['A table of four from Sorrel, lids on, very polite and very hungry.', 'A cook on her break eats someone else\'s toastie with her eyes shut.', 'Two kitchen hands argue about cinnamon with the seriousness of a vote.'],
+  shifts: ['A crew in overalls, still smelling of the vats, eat broth without a word between them.', 'A sorter asleep with her chin on her fist, her lid still on.', 'Four from the platform crew split a tray of rice balls and talk about the first train like weather.'],
+};
+
+// ---- the book kitchen ---------------------------------------------------------------------------------------------
+export const BOOK_KEEPER = [
+  'Half an hour means half an hour. Ask Corin.',
+  'Your pan, your scrub.',
+  'Book Thursday early. Everyone cooks for their bunk-mate on Thursday.',
+  'No, the pot is not yesterday\'s. It is the day before\'s. Better.',
+  'Fill from the warm tap. The cold one is for washing up and for people who like paying.',
+  'Hotplates by the half hour, 0.06 and the meter. The slate is the law. I am the slate\'s rag.',
+];
+export const BOOK_NAMES = ['Corin', 'Ama', 'Kemi and Yaw', 'Nnamdi', 'Bisi', 'Dario', 'Unni', 'Linnea', 'Ife', 'Tamsin', 'Oskar', 'Zeb', 'Priya', 'Mags', 'Juno', 'Tobi', 'Sefa', 'Rahel', 'Ines', 'Wren'];
+export const BOOK_COOK = [
+  'You fill a pan from the warm tap and set it on your plate. Three of you share the sink, and nobody speaks until the water boils.',
+  'Noodles from your bag, greens from the shelf, a lid on the pan. The next booking is already standing behind you, politely holding a pan.',
+  'You cook. Somebody at the next bay lends you salt without being asked. You lend them your lid without being asked. That is the book kitchen.',
+];
+export const BOOK_ROOM = [
+  'Two lodgers at the next plate are cooking for their bunk-mates, who are asleep. They taste each other\'s and say nothing kind.',
+  'Somebody is scrubbing a burnt pan at the far sink, slowly, as a penance.',
+  'Six people eat standing up at the end of the long table, out of the pans, talking about rink time.',
+  '"Half an hour means half an hour, Corin." Corin, at bay fourteen, is on his second half hour.',
+];

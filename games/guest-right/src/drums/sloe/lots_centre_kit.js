@@ -3,15 +3,15 @@
 // back wall. Everything here is in (u, q): u runs along the hall from its court end (u = 0 is the end nearest the court,
 // whichever way the plan mirrored the block), q inward from the front (q = D is the back wall). An angle `a` faces
 // (sin a, cos a) in (u, q): a = 0 faces the back wall, a = PI the court, a = PI / 2 down the hall away from the court.
-import { Rng, shadeHex, mixHex } from '../../core/util.js';
+import { Rng, shadeHex, mixHex as mixHex0 } from '../../core/util.js';
 import { local } from '../../places/lots_halls_kit.js';
 import { kitchen } from '../../places/lots_halls_kitchen.js';
-import { say, note } from '../../city/lots.js';
+import { say as say0, note as note0 } from '../../city/lots.js';
 import { WORDS, GIVEN } from '../../core/content.js';
 import { SL, GLAZE, LID } from './lots_centre_props.js';
 
 export const T = 0.2, FH = 3.4;
-export { say, note };
+export const say = say0, note = note0;
 export const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 // pick by a seed and a salt, so two choices in one block do not move together
 export function pick(seed, salt, list) { const v = Math.sin(((seed % 100003) + 1) * 12.9898 + salt * 78.233) * 43758.5453; return list[Math.floor((v - Math.floor(v)) * list.length) % list.length]; }
@@ -353,8 +353,12 @@ export function feltPanels(C, q, busy, o) {
 function trisOf(s) { let n = 0; for (const ch of s.chunks.values()) if (ch.bufs) for (const k in ch.bufs) n += ch.bufs[k].ni; return n / 3; }
 // what a centre cost, for ?citylog=1 (as Chervil's halls log theirs)
 export function startLog(C) { C.log = !!(C.game.params && C.game.params.citylog); C.T0 = performance.now(); C.tris0 = C.log ? trisOf(C.s) : 0; C.lights0 = C.s.lights.length; C.busy = 0; C.mark = C.T0;
+  C.laps = []; C.lapB = 0; C.lap = (name) => { const n = performance.now(), b = C.busy + (n - C.mark); C.laps.push(name + ' ' + (b - C.lapB).toFixed(0)); C.lapB = b; };
   C.tk = (tick) => async () => { const n = performance.now(); C.busy += n - C.mark; await tick(); C.mark = performance.now(); }; }
-export function endLog(C, name, extra) { C.busy += performance.now() - C.mark; if (C.log) console.log('[sloe-centre] ' + C.lot.id + ' ' + name + ' ' + C.rid + ' W ' + C.W.toFixed(1) + ': ' + Math.round(trisOf(C.s) - C.tris0) + ' tris, ' + (C.s.lights.length - C.lights0) + ' lights, ' + C.busy.toFixed(1) + ' ms work' + (extra ? ', ' + extra : '')); }
+// a court middle's own numbers with ?citylog=1: const done = middleLog(s, c, 'grove'); ... done();
+export function middleLog(s, c, name) { const on = !!(c.game && c.game.params && c.game.params.citylog), t0 = performance.now(), n0 = on ? trisOf(s) : 0, l0 = s.lights.length;
+  return () => { if (on) console.log('[sloe-middle] ' + c.info.key + ' ' + name + ' ' + (c.info.region ? c.info.region.id : '-') + ': ' + Math.round(trisOf(s) - n0) + ' tris, ' + (s.lights.length - l0) + ' lights, ' + (performance.now() - t0).toFixed(1) + ' ms'); }; }
+export function endLog(C, name, extra) { C.busy += performance.now() - C.mark; if (C.log) console.log('[sloe-centre] ' + C.lot.id + ' ' + name + ' ' + C.rid + ' W ' + C.W.toFixed(1) + ': ' + Math.round(trisOf(C.s) - C.tris0) + ' tris, ' + (C.s.lights.length - C.lights0) + ' lights, ' + C.busy.toFixed(1) + ' ms work' + (extra ? ', ' + extra : '') + (C.laps.length ? ' [' + C.laps.join(', ') + ']' : '')); }
 
 // The block's board by the way in: the cook, the rota, two of what the region posts, the petition as the day has it.
 // o: { u, q, face: [du, dq], palette, title }
@@ -378,4 +382,4 @@ export function petition(C) {
   return 'TALKING RIDE · CLOSED · THE LAST FIGURES ARE ON THE LONG SLATE. Under it, in two hands: WE WERE FAIR. / WE WERE.';
 }
 function petitionShort(C) { return C.day === 'Thursday' || C.day === 'Friday' ? 'closes Sat noon' : C.day === 'Saturday' && C.hr < 12 ? 'closes at noon' : 'closed'; }
-export { mixHex };
+export const mixHex = mixHex0;

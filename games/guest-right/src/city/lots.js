@@ -27,7 +27,7 @@ import { prop } from '../world/props.js';
 import { sign } from '../world/signs.js';
 import { Rng, mixHex, shadeHex } from '../core/util.js';
 import { street, side, frontWall, pilaster, FIN } from '../places/street_parts.js';
-import { LOT_H } from './plan.js';
+import { LOT_H, SPECIAL_LABELS, specialBase } from './plan.js';
 import { lookTable, sharedModules } from '../world/look.js';
 import { WORDS, ifKeeps } from '../core/content.js';
 
@@ -37,7 +37,7 @@ export function registerLot(key, fn, o) { LOTS.set(key, fn); if (sharedModules()
 // Whether a builder (from lotBuilder) is drawn in the region's paint: the shared ones are, a drum's own are not.
 export function lotPainted(fn) { return !!fn && PAINTED.has(fn); }
 export function lotBuilder(lot) {
-  const keys = lot.kind === 'special' ? ['special.' + lot.special, 'special'] : lot.kind === 'shop' ? ['shop.' + lot.trade, 'shop'] : lot.kind === 'room' ? ['room.' + lot.use, 'room']
+  const keys = lot.kind === 'special' ? ['special.' + lot.special, 'special.' + specialBase(lot.special), 'special'] : lot.kind === 'shop' ? ['shop.' + lot.trade, 'shop'] : lot.kind === 'room' ? ['room.' + lot.use, 'room']
     : lot.kind === 'hall' && lot.centre ? ['centre.' + lot.centre, 'hall'] : [lot.kind];
   for (const k of keys) if (LOTS.has(k)) return LOTS.get(k);
   return null;
@@ -291,7 +291,7 @@ async function plainSpecial(s, lot, plan, game, tick) {
     pilaster(s, sd, o.a1 - 0.2, LOT_H + 0.37);
     if (tick) await tick();
   }
-  const label = { dimwood: ['DIM WOOD', 'lit like a cloudy evening'], square: ['BRIGHT SQUARE', 'lit like an overcast day'], school: ['SCHOOL', 'the long hall at half past three'], baths: ['BATHS', 'warm from the loop'], playhall: ['PLAY HALL', 'slides · ropes · a timing board'], inn: ['INN', ifKeeps('guestRight', 'guest-right beds', 'beds by the night')], market: ['SECOND MARKET', 'every thing with its card'], workshops: ['WORKSHOPS', 'benches by the hour'], theatre: ['THEATRE', 'nobody shouts'], reading: ['READING ROOMS', 'what came in by light today'], garden: ['LAMP GARDEN', 'pooled light'], dancehall: ['TEA DANCE', 'half a g'], naming: ['NAMING ROOMS', 'both families in the room'], cradle: ['CRADLE ARCADE', 'pram berths · warm benches'], stillroom: ['STILL ROOM', 'felt, and nothing said'], studio: ['LIGHT STUDIOS', 'pooled light, taken in turns'], lamprow: ['LAMP ROW', 'fourteen gardens in one strip'] }[lot.special] || ['ROOMS', ''];
+  const label = SPECIAL_LABELS[specialBase(lot.special)] || ['ROOMS', ''];
   const fq = o.P(o.W / 2, -0.04);
   sign(s, { kind: 'fascia', text: label[0], sub: label[1], palette: dim ? ['#1d2a24', '#e9f0d8', '#9fd8b0'] : ['#2d3b36', '#f3e6c8', '#d8a657'] }, fq[0], 2.9, fq[1], { face: lot.front === 'n' ? 'z' : lot.front === 's' ? 'Z' : lot.front === 'w' ? 'x' : 'X', w: Math.min(4, o.W - 1), h: 0.46, glow: 0.8 });
   if (tick) await tick();

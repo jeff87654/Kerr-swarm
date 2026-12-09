@@ -132,7 +132,7 @@ function teaLife(R) {
   C.glowBox(0, 0, 0, W, 3.2, D, { sky: '#f4e6cc', ground: '#7a5a4a', power: open ? 0.14 : 0.06 });
   walkways(C, [1.25, 8.5], 2.4, W - 1.6, gaps);
   if (open) scatter(C, { names: ['laugh', 'cup', 'pour', 'laugh', 'cutlery'], every: meal ? [0.8, 2.0] : [2, 5], vol: 0.3, near: 20, at: () => { const st = seats[Math.floor(Math.random() * seats.length)]; return [st.u, 1.0, st.q]; } });
-  zone(C, 0, W, { place, sub: meal === 'tea' ? 'the long tea · tea until six' : 'the long tea · talking throughout', bed: 'hall', reverb: 'room', env: { exposure: 1.0, autoKey: 0.14, warmth: 0.34, bloom: 0.06 } });
+  zone(C, 0, W, { place, sub: !open ? 'the long tea · shut until morning' : meal === 'tea' ? 'the long tea · tea until six' : 'the long tea · talking throughout', bed: 'hall', reverb: 'room', env: { exposure: 1.0, autoKey: 0.14, warmth: 0.34, bloom: 0.06 } });
   endLog(C, 'longtea', seats.length + ' seats, ' + R.chairs.length + ' armchairs, ' + (open ? meal || 'open' : 'shut'));
 }
 

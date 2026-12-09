@@ -3,7 +3,7 @@
 //   { kind, text | title, sub, lines: [...], palette: ['#bg', '#fg', '#accent'], emblem }
 // kind: 'fascia' | 'hanging' | 'chalk' | 'poster' | 'notice' | 'street' | 'plate' | 'label' | 'board' | 'banner' | 'letters'
 import { rgb8, mixHex, shadeHex, hashStr, Rng } from '../core/util.js';
-import { paintSign } from './look.js';
+import { paintSign, swapSign, SWAP } from './look.js';
 
 const SERIF = "'Cormorant Garamond', Georgia, serif", CAPS = "'Barlow Condensed', 'Arial Narrow', sans-serif", SANS = "'Barlow', Arial, sans-serif", HAND = "'Caveat', 'Segoe Script', cursive";
 
@@ -235,13 +235,18 @@ const KIND = {
 };
 
 // Draw a spec into the atlas (cached by content). Returns the atlas rect plus { wM, hM, cutout }.
+const PROBE = typeof location !== 'undefined' && /[?&]signlog\b/.test(location.search);
 export function signRect(atlas, spec, wM, hM) {
+  const T0 = performance.now();
   spec = paintSign(spec, DEF_PAL[spec.kind]);         // a shared lot's sign in a region's colours (src/world/look.js)
+  if (SWAP.list) spec = swapSign(spec);                 // ... and in the drum's words for it (PROFILE.specialNames)
   const K = KIND[spec.kind] || KIND.notice;
   const w = wM || spec.w || K.w, h = hM || spec.h || K.h;
   const ppm = Math.min(K.ppm * 0.85, 820 / Math.max(w, h), Math.sqrt(260000 / (w * h)));        // no sign takes more than about a quarter of a megapixel
   const key = JSON.stringify([spec.kind, spec.text, spec.title, spec.sub, spec.lines, spec.palette, spec.emblem, spec.motif, spec.font, Math.round(w * 100), Math.round(h * 100)]);
+  const T1 = performance.now();
   const r = atlas.add(Math.round(w * ppm), Math.round(h * ppm), K.paint(spec), key);
+  if (PROBE) console.log('[signs] rect ' + spec.kind + ' prep ' + (T1 - T0).toFixed(1) + ' total ' + (performance.now() - T0).toFixed(1));
   return { rect: r, w, h, cutout: !!K.cutout };
 }
 

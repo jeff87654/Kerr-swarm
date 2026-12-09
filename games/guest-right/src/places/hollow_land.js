@@ -22,6 +22,8 @@ const SUN_POWER = LIGHT.power;
 const KSTRIP = []; for (const k in HOLLOW.kinds) if (HOLLOW.kinds[k].tints) KSTRIP[HOLLOW.kinds[k].id] = true;   // kinds drawn in strips: the coarse ring shows their mean
 const PW = HOLLOW.paths ? HOLLOW.paths.width : 1.6;
 const EDGE = HOLLOW.paths && HOLLOW.paths.edge ? { w: HOLLOW.paths.edge.w || 0.6, tint: HOLLOW.paths.edge.tint } : null;
+// metres of a path's width over which its overlay's alpha runs from half to full (wide enough to hold the kerb)
+const PSL = !LEGACY && EDGE ? Math.max(2.4, EDGE.w * 2.6) : 2.4;
 const WL = HOLLOW.waterLook;
 const bytes3 = (c, d) => { if (Array.isArray(c)) return c; if (typeof c === 'string') { const n = parseInt(c.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; } return d; };
 const BED0 = bytes3(WL.bedShallow, [210, 205, 180]), BED1 = bytes3(WL.bedDeep, [70, 110, 110]);
@@ -75,10 +77,10 @@ function makeRing(game, f, cfg, level, mat, overlay, hardMat) {
   ring.work = (ms) => {
     const job = ring.job; if (!job) return true;
     const c = cfg.cell, h0 = cfg.half, t0 = performance.now();
-    if (hard) edgeMargin(c * 1.6);
+    if (!LEGACY) edgeMargin(c * 1.6);          // how far from an edge the land reports it, and how wide a shore is drawn sloping (land.js)
     while (job.row < m) {
       const j = job.row, wz = job.cz - h0 + (j - 1) * c;
-      for (let i = 0; i < m; i++) { const l = landAt(job.cx - h0 + (i - 1) * c, wz); const q = j * m + i; Hh[q] = l.h; Bb[q] = l.biome; Sh[q] = l.shade; Tr[q] = overlay ? l.pd : l.tree; Vr[q] = l.vr; if (hard) { hard.HK[q] = l.hk; hard.HD[q] = l.hd; hard.UB[q] = l.ub; } }
+      for (let i = 0; i < m; i++) { const l = landAt(job.cx - h0 + (i - 1) * c, wz); const q = j * m + i; Hh[q] = l.hr; Bb[q] = l.biome; Sh[q] = l.shade; Tr[q] = overlay ? l.pd : l.tree; Vr[q] = l.vr; if (hard) { hard.HK[q] = l.hk; hard.HD[q] = l.hd; hard.UB[q] = l.ub; } }
       job.row++;
       if (performance.now() - t0 > ms) return false;
     }
@@ -89,7 +91,8 @@ function makeRing(game, f, cfg, level, mat, overlay, hardMat) {
       if (hard && hard.HD[q] > 0 && hard.UB[q] >= 0) { b = hard.UB[q]; vr = 0; }      // under a straight-edged shape: what it lies on
       let y = hh + (overlay ? 0.035 : 0);
       // paths are drawn by the overlay; under them the ground is whatever lies beside the path
-      if (!overlay && b === BIOME.PATH) { const alt = [q + 1, q - 1, q + m, q - m, q + m + 1, q - m - 1]; b = BIOME.LAWN; vr = 0; for (const a of alt) if (Bb[a] !== BIOME.PATH) { b = Bb[a]; vr = Vr[a]; break; } }
+      // (not the water, nor a straight-edged shape beside it: those are drawn by the overlay, and would show as teeth)
+      if (!overlay && b === BIOME.PATH) { const alt = [q + 1, q - 1, q + m, q - m, q + m + 1, q - m - 1]; b = BIOME.LAWN; vr = 0; for (const a of alt) if (Bb[a] !== BIOME.PATH && (!hard || ((hard.HK[a] < 0 || hard.HD[a] <= 0) && Bb[a] !== BIOME.LAKE))) { b = Bb[a]; vr = Vr[a]; break; } }
       if (overlay) b = BIOME.PATH;
       if (inner && Math.abs(lx - inner.dx) < inner.half - c && Math.abs(lz - inner.dz) < inner.half - c) y -= 1.2 + level;
       pos[v * 3] = lx; pos[v * 3 + 1] = y; pos[v * 3 + 2] = lz;
@@ -97,10 +100,10 @@ function makeRing(game, f, cfg, level, mat, overlay, hardMat) {
       const nl = Math.hypot(hx, 2 * c, hz); nrm[v * 4] = -hx / nl * 127; nrm[v * 4 + 1] = 2 * c / nl * 127; nrm[v * 4 + 2] = -hz / nl * 127;
       const coarse = KSTRIP[b] && (level === 2 || (level === 1 && vr === 255)); /* a gap between strips is narrower than a mid-ring cell */ const tx = GROUND[b] ? (coarse ? GROUND[b][0] : texOf(b, vr)) : GROUND[0][0]; const layer = L[tx], tile = T[tx]; const tn = coarse ? meanTintOf(b) : tintOf(b, vr); let r = tn[0], gg = tn[1], bb = tn[2];
       if (b === BIOME.LAKE) { const d = clamp((LAND.WATER - hh) / 2, 0, 1); r = lerp(BED0[0], BED1[0], d); gg = lerp(BED0[1], BED1[1], d); bb = lerp(BED0[2], BED1[2], d); }
-      if (overlay && EDGE && Tr[q] > PW - EDGE.w * 0.4) { const e = clamp((Tr[q] - (PW - EDGE.w * 0.4)) / (EDGE.w * 0.5), 0, 1); r = lerp(r, EDGE.tint[0], e); gg = lerp(gg, EDGE.tint[1], e); bb = lerp(bb, EDGE.tint[2], e); }
+      if (overlay && EDGE && LEGACY && Tr[q] > PW - EDGE.w * 0.4) { const e = clamp((Tr[q] - (PW - EDGE.w * 0.4)) / (EDGE.w * 0.5), 0, 1); r = lerp(r, EDGE.tint[0], e); gg = lerp(gg, EDGE.tint[1], e); bb = lerp(bb, EDGE.tint[2], e); }
       const kk = 0.86 + 0.28 * sh; const shadeTree = 1 - 0.18 * Math.min(1, tree * 1.5) * (level > 0 ? 1 : 0.3);
       col[v * 4] = clamp(r * kk * shadeTree, 0, 255); col[v * 4 + 1] = clamp(gg * kk * shadeTree, 0, 255); col[v * 4 + 2] = clamp(bb * kk * shadeTree, 0, 255);
-      col[v * 4 + 3] = overlay ? clamp(255 * (0.5 + (PW + (EDGE ? EDGE.w : 0) - Tr[q]) / 2.4), 0, 255) : 255;
+      col[v * 4 + 3] = overlay ? clamp(255 * (0.5 + (PW + (EDGE ? EDGE.w : 0) - Tr[q]) / PSL), 0, 255) : 255;
       mt[v * 4] = layer; mt[v * 4 + 1] = 0; mt[v * 4 + 2] = 0; mt[v * 4 + 3] = 128;
       uv[v * 2] = (lx + (cx % (tile * 64))) / tile; uv[v * 2 + 1] = (lz + (cz % (tile * 64))) / tile;
       if (hard) {
@@ -278,7 +281,9 @@ export const place = {
     // straight-edged shapes are laid over each ring (see makeRing): a cut-out material, pulled a little toward the eye
     const hardMats = HOLLOW.hardEdges ? RINGS.map((c, i) => { const hm = makeWorldMaterial({ VERT_ALPHA: 1 }, {}); if (i === 2) hm.uniforms.uFade.value.set(1380, 1590); hm.polygonOffset = true; hm.polygonOffsetFactor = -1; hm.polygonOffsetUnits = -2; return hm; }) : null;
     const rings = RINGS.map((cfg, i) => makeRing(game, f, cfg, i, i === 2 ? farMat : W.mats.opaque, false, hardMats ? hardMats[i] : null));
-    const pathMat = makeWorldMaterial({ VERT_ALPHA: 1 }, {});
+    // a kerb is drawn by the shader where the path's alpha (its distance from the edge) is low, so it is as straight as the edge
+    const kerb = EDGE && !LEGACY, pt = meanTintOf(BIOME.PATH);
+    const pathMat = kerb ? makeWorldMaterial({ VERT_ALPHA: 1, VERT_KERB: 1 }, { uniforms: { uKerb: { value: new THREE.Vector4(EDGE.tint[0] / Math.max(1, pt[0]), EDGE.tint[1] / Math.max(1, pt[1]), EDGE.tint[2] / Math.max(1, pt[2]), 0.5 + EDGE.w * 1.15 / PSL) } } }) : makeWorldMaterial({ VERT_ALPHA: 1 }, {});
     const paths = makeRing(game, f, RINGS[0], 0, pathMat, true);
 
     // the water

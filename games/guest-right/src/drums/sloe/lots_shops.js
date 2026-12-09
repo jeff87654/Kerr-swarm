@@ -21,7 +21,7 @@ async function buildSlates(s, lot, plan, game, tick0) {
   const SH = shell(s, F, lot, { floor: pal.floor, wall: pal.wall, wallMat: rid === 'mill' ? 'concrete' : 'plaster', dado: { h: 1.0, mat: 'slate', tint: C.slate }, skirt: pal.plinth,
     frame: pal.frame, plinth: pal.plinth, awning: pal.awning, sign: pal.sign, doorLx: -bs * r.f(0.4, iw - 1.6), beam: rid === 'unsigned' ? C.bark : C.yew, felt,
     awningOn: rid === 'unsigned' || rid === 'woodtable', pipeSide: bs, pipe: rid === 'unsigned' ? C.brass : '#7a7e80', frieze: felt[0],
-    glow: { sky: openNow ? '#e8e6d8' : '#a8aab0', ground: '#7a7466', power: (openNow ? 0.2 : 0.08) * (rid === 'hushed' || rid === 'night' ? 0.6 : 1) } });
+    glow: { sky: openNow ? '#e8e6d8' : '#a8aab0', ground: '#7a7466', power: (openNow ? 0.2 : 0.13) * (rid === 'hushed' || rid === 'night' ? 0.6 : 1) } });
   const doorLx = SH.doorLx, clip = SH.clip;
   const kname = givenOf(lot.seed, 'slates'), who = { name: kname, colour: '#c9d2c8' };
   await tick();
@@ -47,7 +47,7 @@ async function buildSlates(s, lot, plan, game, tick0) {
     for (let k = 0; k < 5; k++) slateFlatL(g, C1.cm + C1.cw / 2 - 0.45, y + k * 0.019, qc - 0.02, 0.42, 0.3, { frame: k % 2 ? C.yew : C.birchWood });
     slateFlatL(g, C1.cm + 0.1, y, qc - 0.12, 0.34, 0.24, { lines: 2, red: rid === 'unsigned' });
   });
-  for (const dx of [-0.26, 0.26]) { const x = C1.cm + dx * C1.cw; F.prop(s, 'shops-food.shade', x, H, qc, 0, { L: 0.9, col: rid === 'unsigned' ? C.brass : C.slate, inner: '#f6eedc' }); F.lamp(s, 'bulb', x, H - 1.0, qc, { clip, power: openNow ? 0.75 : 0.12, K: rid === 'mill' ? 3800 : 3000, range: 3.8 }); }
+  for (const dx of [-0.26, 0.26]) { const x = C1.cm + dx * C1.cw; F.prop(s, 'shops-food.shade', x, H, qc, 0, { L: 0.9, col: rid === 'unsigned' ? C.brass : C.slate, inner: '#f6eedc' }); F.lamp(s, 'bulb', x, H - 1.0, qc, { clip, power: openNow ? 0.75 : 0.25, K: rid === 'mill' ? 3800 : 3000, range: 3.8, lampFlag: !(rid === 'night' && !openNow) }); }
   await tick();
 
   // ---- the back wall: the rack of slates by size, and the framing bench beside it ----
@@ -61,9 +61,10 @@ async function buildSlates(s, lot, plan, game, tick0) {
   if (rid === 'hushed' || rid === 'night' || rid === 'woodtable') feltWalls(s, F, felt, { y0: 1.08, y1: 2.25, q0: 0.5, q1: qc - 1.1, sides: bs > 0 ? 'l' : 'r', pw: 0.8 });
   F.lamp(s, 'bulb', rackLx, 2.75, bq - 0.6, { K: 3200, power: openNow ? 0.55 : 0.06, range: 2.6, clip });
   // ---- a stand of slates on cords in the middle of the shop, a low table of slates by size ----
-  if (rid !== 'woodtable') { const tq = Math.min(qc - 1.9, 3.3), tx = -bs * (iw - 1.0);
+  { const tq = Math.max(2.4, Math.min(qc - 2.2, (qc - 0.9) / 2 + 0.4)), tx = bs * Math.max(0.9, Math.min(iw - 2.1, iw * 0.3));
     F.prop(s, 'sloe.sh-stand', tx, 0, tq, r.f(-0.3, 0.3), { seed: lot.seed % 7, frame: rid === 'night' ? C.yew : C.birchWood, cords: felt.join(','), kind: RACK[rid] || 'full' });
-    F.spot(s, 'browse', tx + bs * 0.75, 0, tq - 0.3, -bs * 1.3, { tags: ['shop', 'slates', 'try'] }); }
+    F.spot(s, 'browse', tx - bs * 0.8, 0, tq - 0.3, bs * 1.3, { tags: ['shop', 'slates', 'try'] });
+    F.lamp(s, 'bulb', tx, H - 0.5, tq, { clip, power: openNow ? 0.35 : 0.05, K: 3000, range: 2.4 }); }
   // ---- the side wall: hand slates on cords and door slates on pegs; the dust drawer in the floor ----
   const sx = bs * (iw - 0.03), sq0 = 1.4, sq1 = qc - 0.9;
   F.draw(s, 'detail', (g) => {
@@ -74,7 +75,7 @@ async function buildSlates(s, lot, plan, game, tick0) {
       if (rid !== 'unsigned' || i % 2 === 0) slateL(g, 0, 0.62, 0.01, 0.38, 0.5, { frame: rid === 'night' ? C.yew : C.birchWood, lines: rid === 'night' ? 2 : 0, seed: lot.seed + 60 + i });
       g.pop(); }
   });
-  const dLx = bs * (iw - 1.25), dq = Math.max(1.6, qc - 1.5);
+  const dLx = bs * (iw - 1.25), dq = Math.max(1.6, qc - 1.0);
   F.draw(s, 'furniture', (g) => { g.mat('wood', shadeHex(C.bark, 0.9)); g.box(dLx - 0.35, 0.002, dq - 0.25, dLx + 0.35, 0.014, dq + 0.25, { faces: 'Y' }); g.mat('cast', C.brass, { rough: -0.2 }); g.lathe(dLx + 0.2, dq, [[0.05, 0.014], [0.04, 0.02]], { segs: 10 });
     g.mat('plain', '#e8e4da', { rough: 0.6 }); g.ball(dLx - 0.1, 0.012, dq + 0.05, 0.2, 0.002, 0.12, { segs: 8, rings: 1, bottom: 0 }); });
   await tick();
@@ -93,7 +94,7 @@ async function buildSlates(s, lot, plan, game, tick0) {
   const rs = { hushed: ['RED FOR SHOUTING', ['white for the rest', 'write small']], woodtable: ['CHILDREN WRITE HERE', ['and draw', 'and chalk their sleeves']], unsigned: ['HALF PRICE', ['Nobody here', 'wants one.']],
     mill: ['SECONDS', ['a chip writes', 'like a whole one']], night: ['ASLEEP TILL 5', ['door slates', 'red lamps over']], talking: ['SLATES REFRAMED', ['kept, not used', '0.40']] }[rid] || ['SLATES', ['and chalk']];
   slateSign(s, F, rs[0], rs[1], bs * (iw - 0.01), 1.6, 0.85, -bs * Math.PI / 2, 0.5, 0.62);
-  if (rid === 'night') { F.lamp(s, 'bulb', bs * (iw - 0.3), 2.35, 0.85, { clip, power: 0.35, K: 1900, range: 1.8, tint: '#ff5a3a' }); F.draw(s, 'deco', (g) => { g.mat('plain', '#ff6a4a', { emissive: 5, lamp: true }); g.ball(bs * (iw - 0.12), 2.3, 0.85, 0.035, 0.035, 0.035, { segs: 8, rings: 4 }); }); }
+  if (rid === 'night') { F.draw(s, 'deco', (g) => { g.mat('plain', '#ff6a4a', { emissive: 5, lamp: true }); g.ball(bs * (iw - 0.12), 2.3, 0.85, 0.035, 0.035, 0.035, { segs: 8, rings: 4 }); }); }
   await tick();
 
   // ---- people ----
@@ -128,7 +129,8 @@ async function buildSlates(s, lot, plan, game, tick0) {
   F.interact(s, keepLx, 1.5, qc + 0.4, { radius: 1.2, kind: 'talk', prompt: () => (open() ? 'Talk to ' + kname : 'Nobody behind the counter'), onUse: async (gm) => {
     if (!open()) { await say(gm, lot.name, [pickBy(lot.seed, 'cl2', SLATE_CLOSED[rid] || SLATE_CLOSED.base), 'Open ' + hourWord(hours[0]) + ' till ' + hourWord(hours[1]) + '.']); return; }
     const k = Math.floor(hourOf(gm) / 3);
-    await say(gm, who, [SLATE_KEEPER[(lot.seed + k) % SLATE_KEEPER.length], pickBy(lot.seed, 'rg' + k, SLATE_REGION[rid] || SLATE_REGION.woodtable)]);
+    if (rid === 'night') custom(gm, 'Night morning');
+    await say(gm, who, [(rid === 'night' && hourOf(gm) >= 17 && hourOf(gm) < 21 ? 'Good morning. ' : '') + SLATE_KEEPER[(lot.seed + k) % SLATE_KEEPER.length], pickBy(lot.seed, 'rg' + k, SLATE_REGION[rid] || SLATE_REGION.woodtable)]);
   } });
   // learning to ask: the trying slate on its stand at the counter's end
   F.interact(s, C1.cm + 0.1, 1.1, qc - 0.35, { radius: 0.9, priority: 0.2, prompt: () => (open() ? 'Learn to ask by slate' : 'A slate on the counter'), onUse: async (gm) => {
@@ -185,7 +187,7 @@ async function buildSoles(s, lot, plan, game, tick0) {
   const open = () => within(hourOf(game), hours), openNow = open(), felt = feltOf(r, 3), quiet = rid === 'hushed' || rid === 'night';
   const SH = shell(s, F, lot, { floor: quiet ? ['felt', shadeHex(felt[0], 1.1)] : pal.floor, wall: pal.wall, wallMat: rid === 'mill' ? 'block' : 'plaster', dado: { h: 0.9, mat: 'wood', tint: pal.dado }, skirt: pal.plinth,
     frame: pal.frame, plinth: pal.plinth, awning: pal.awning, sign: pal.sign, doorLx: bs * r.f(0.3, iw - 1.5), beam: C.bark, felt, awningOn: rid === 'woodtable' || rid === 'unsigned',
-    pipeSide: -bs, pipe: '#8a7a6a', frieze: felt[1], glow: { sky: openNow ? '#efe2c8' : '#9aa0a4', ground: '#7a6a58', power: (openNow ? 0.3 : 0.08) * (quiet ? 0.8 : 1) } });
+    pipeSide: -bs, pipe: '#8a7a6a', frieze: felt[1], glow: { sky: openNow ? '#efe2c8' : '#9aa0a4', ground: '#7a6a58', power: (openNow ? 0.3 : 0.13) * (quiet ? 0.8 : 1) } });
   const doorLx = SH.doorLx, clip = SH.clip;
   const kname = givenOf(lot.seed, 'soles'), who = { name: kname, colour: '#d8c8a8' };
   await tick();
@@ -203,7 +205,7 @@ async function buildSoles(s, lot, plan, game, tick0) {
   F.prop(s, 'sloe.sh-lastbench', lbLx, 0, lbq, Math.PI, { wood: C.bark, upper: [C.bloom, C.yew, C.oat][lot.seed % 3], sole: rid === 'mill' ? C.cork : C.lichen });
   F.prop(s, 'stool', lbLx, 0, lbq + 0.62, 0, { h: 0.5, wood: C.bark }, { noSpots: true });
   F.prop(s, 'shops-food.shade', lbLx, H, lbq, 0, { L: 1.45, col: felt[0], inner: '#fbefd6' });
-  F.lamp(s, 'bulb', lbLx, H - 1.55, lbq, { clip, power: openNow ? 0.9 : 0.1, K: 2900, range: 3.2 });
+  F.lamp(s, 'bulb', lbLx, H - 1.55, lbq, { clip, power: openNow ? 0.9 : 0.25, K: 2900, range: 3.2, lampFlag: !(rid === 'night' && !openNow) });
   const gpLx = lbLx + bs * 1.05;
   F.draw(s, 'furniture', (g) => { g.mat('wood', C.bark); g.box(gpLx - 0.3, 0, lbq - 0.25, gpLx + 0.3, 0.8, lbq + 0.25, { bevel: 0.01 }); g.mat('cast', C.brass, { rough: -0.2 }); g.box(gpLx - 0.22, 0.8, lbq - 0.18, gpLx + 0.22, 0.83, lbq + 0.18, { bevel: 0.006 });
     g.mat('cast', '#c47a45'); g.tube([[gpLx, 0.81, lbq + 0.2], [gpLx, 0.81, bq - 0.05], [gpLx, H - 0.3, bq - 0.05]], 0.02, { segs: 6 }); });
@@ -318,7 +320,8 @@ async function buildSoles(s, lot, plan, game, tick0) {
   F.interact(s, lbLx + bs * 0.3, 1.5, lbq + 0.5, { radius: 1.0, kind: 'talk', priority: -0.1, prompt: () => (open() ? 'Talk to ' + kname : 'Nobody at the bench'), onUse: async (gm) => {
     if (!open()) { await say(gm, lot.name, ['Nobody at the bench. Open ' + hourWord(hours[0]) + ' till ' + hourWord(hours[1]) + '.']); return; }
     const k = Math.floor(hourOf(gm) / 3);
-    await say(gm, who, [SOLER[(lot.seed + k) % SOLER.length], pickBy(lot.seed, 'sr' + k, SOLE_REGION[rid] || SOLE_REGION.hushed)]);
+    if (rid === 'night') custom(gm, 'Night morning');
+    await say(gm, who, [(rid === 'night' && hourOf(gm) >= 17 && hourOf(gm) < 21 ? 'Good morning. ' : '') + SOLER[(lot.seed + k) % SOLER.length], pickBy(lot.seed, 'sr' + k, SOLE_REGION[rid] || SOLE_REGION.hushed)]);
   } });
   F.interact(s, bs * (iw - 0.35), 1.4, 1.15, { radius: 0.9, prompt: 'Read the jar of nails', onUse: async (gm) => { await say(gm, lot.name, ['A glass jar of nails with a label in a careful hand: ' + pickBy(lot.seed, 'jar', SOLE_JAR)]); } });
   F.interact(s, ctLx, 1.1, ctq, { radius: 1.2, prompt: 'Feel the felt, then the cork', onUse: async (gm) => {

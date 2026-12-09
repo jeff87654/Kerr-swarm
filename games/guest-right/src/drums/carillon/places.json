@@ -10,5 +10,8 @@
   "drums/carillon/lots_centre_arc.js",
   "drums/carillon/lots_centre_lending.js",
   "drums/carillon/middles_carillon.js",
-  "drums/carillon/lots_special_ringwell.js"
+  "drums/carillon/lots_special_ringwell.js",
+  "drums/carillon/lots_special_bellshelf.js",
+  "drums/carillon/lots_special_answers.js",
+  "drums/carillon/lots_special_quiethouse.js"
 ]

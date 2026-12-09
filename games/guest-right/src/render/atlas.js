@@ -9,6 +9,8 @@
 // so no page keeps a canvas of its own.
 import * as THREE from 'three';
 
+const PROBE = typeof location !== 'undefined' && /[?&]signlog\b/.test(location.search);
+
 export class Atlas {
   constructor(renderer, opts = {}) {
     this.renderer = renderer; this.gl = renderer.getContext();
@@ -113,23 +115,28 @@ export class Atlas {
   // cw, ch: the size of the slot when it is bigger than the sign (the rest is cleared, so nothing of an old sign shows)
   _paint(page, x, y, pw, ph, w, h, draw, cw, ch, k) {
     const c = this.scratch, S = this.scale * (k || 1);
+    const T0 = performance.now();
     c.width = cw || pw; c.height = ch || ph;        // resizing clears it and resets the context
     const ctx = this.sctx;
+    const T1 = performance.now();
     ctx.save(); ctx.scale(S, S);
     try { draw(ctx, w, h); } catch (e) { console.error('[atlas] draw failed', e); }
     ctx.restore();
+    const T2 = performance.now();
     const gl = this.gl, st = this.renderer.state;
     st.bindTexture(gl.TEXTURE_2D_ARRAY, this.glTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, x, y, page, c.width, c.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, c);
     st.unbindTexture();
+    const T3 = performance.now();
     this.mips = true;
+    this.lastProbe = [T1 - T0, T2 - T1, T3 - T2, c.width, c.height];
   }
   // Reserve w x h pixels (at full-size scale) and draw into them. draw(ctx, w, h) is called with the origin at the rect's corner.
   // Returns { page, u0, v0, u1, v1, w, h } (v0 is the top edge). key: optional cache key (per group).
   add(w, h, draw, key) {
     const G = this.group ? this.groups.get(this.group) : null, cache = G ? G.cache : this.cache;
-    if (key && cache.has(key)) return cache.get(key);
+    if (key && cache.has(key)) { if (PROBE) console.log('[signs] hit'); return cache.get(key); }
     const S = this.scale; let pw = Math.max(1, Math.ceil(w * S)), ph = Math.max(1, Math.ceil(h * S)), k = 1;
     // a picture too big for a page (with its margins, and a lent slot's rounding) is drawn a little smaller, not left out
     const lim = this.size - 16;
@@ -140,6 +147,7 @@ export class Atlas {
       const r0 = { page: 0, u0: 0.001, v0: 0.001, u1: 0.002, v1: 0.002, w, h }; if (key) cache.set(key, r0); return r0;
     }
     this._paint(at.page, at.x, at.y, pw, ph, w, h, draw, at.sw, at.sh, k);
+    if (PROBE) { const q = this.lastProbe; console.log('[signs] add ' + q[3] + 'x' + q[4] + ' resize ' + q[0].toFixed(1) + ' draw ' + q[1].toFixed(1) + ' upload ' + q[2].toFixed(1) + ' (' + (key ? String(key).slice(0, 60) : '-') + ')'); }
     const r = { page: at.page, u0: (at.x + 0.5) / this.size, v0: (at.y + 0.5) / this.size, u1: (at.x + pw - 0.5) / this.size, v1: (at.y + ph - 0.5) / this.size, w, h };
     if (k !== 1) r.k = k;
     if (key) cache.set(key, r);
@@ -158,8 +166,10 @@ export class Atlas {
     if (!this.mips) return;
     const gl = this.gl, st = this.renderer.state;
     st.bindTexture(gl.TEXTURE_2D_ARRAY, this.glTex);
+    const T0 = performance.now();
     gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
     st.unbindTexture();
+    if (PROBE) console.log('[signs] mips ' + (performance.now() - T0).toFixed(1));
     this.mips = false;
   }
 }

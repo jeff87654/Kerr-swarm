@@ -8,9 +8,15 @@
 //
 // A region (see src/drums/README.md):
 //   { id, name, blurb, share: { low, middle, high }, quarters: [names], look: {...}, names: { any of the city's lists },
-//     lamps: [{ from, to, level }],
+//     lamps: [{ from, to, level }], only: { rings, decks }, weight: (q) => number,
 //     mix: { rooms, xl, l, trades, court, centre, xlChance }, plan: { courtHalf, courtBack, decks }, people: {...}, tags: [...] }
 // A drum with no regions is all one (Chervil, as first built).
+//
+// The drum's HOURS: its circumference cut into PROFILE.hours.count wedges (default 12), counted spinward from the one
+// that begins `start` turns spinward of round 0 (the home meridian; default 0; negative or past 1 wraps), or
+// `startDeg` degrees. Sorrel's round 0 is the middle of Heron, its second Hour, so its first (Hare) begins 45 degrees
+// back: { count: 12, startDeg: -45, names: ['Hare', 'Heron', 'Owl', ...] }. Round i of a layer of N blocks is i / N turns.
+// Every block's cellInfo has `hour` (1..count) and `hourName` ('' without names); so has every quarter (its middle's).
 import { PROFILE } from '../core/profile.js';
 import { LAYERS, wrapI, cellKey, ringOfCell } from '../core/layout.js';
 import { hash2i } from '../core/util.js';
@@ -43,6 +49,18 @@ function allowed(r, a) {
   if (o.decks) { const L0 = Math.min(LAYERS.length - 1, a.qL * QL), L1 = Math.min(LAYERS.length - 1, a.qL * QL + QL - 1); if (LAYERS[L1].d1 < o.decks[0] || LAYERS[L0].d0 > o.decks[1]) return false; }
   return true;
 }
+const HOURS = PROFILE.hours || {}, HCOUNT = Math.max(1, Math.round(HOURS.count || 12));
+const HSTART = typeof HOURS.startDeg === 'number' ? HOURS.startDeg / 360 : typeof HOURS.start === 'number' ? HOURS.start : 0;
+// The Hour (1..count) a point lies in, from its angle round the drum in turns (round i of a layer of N blocks: i / N).
+export function hourAt(turn) { const f = (((turn - HSTART) % 1) + 1) % 1; return Math.min(HCOUNT, Math.floor(f * HCOUNT + 1e-9) + 1); }
+export function hourName(h) { return HOURS.names && HOURS.names[h - 1] ? HOURS.names[h - 1] : ''; }
+// What a region's weight(q) is given: the quarter's band, address, rings, decks and Hour (its middle's)
+function quarterFacts(a, band) {
+  const rings = []; for (let j = ROWS[a.qj][0]; j <= ROWS[a.qj][1]; j++) { const g = ringOfCell(j); if (rings.indexOf(g) < 0) rings.push(g); }
+  const L0 = Math.min(LAYERS.length - 1, a.qL * QL), L1 = Math.min(LAYERS.length - 1, a.qL * QL + QL - 1), hour = hourAt(a.qi / qRound(a.qL));
+  return { band, qL: a.qL, qi: a.qi, qj: a.qj, rings, decks: [LAYERS[L0].d0, LAYERS[L1].d1], hour, hourName: hourName(hour) };
+}
+const tilt = (r, f) => { if (typeof r.weight !== 'function') return 1; let v = 1; try { v = +r.weight(f); } catch (e) { console.error('[regions] ' + r.id + '.weight: ' + (e && e.message)); } return isFinite(v) && v > 0 ? v : 0; };
 const pins = new Map();
 for (const p of PROFILE.pinned || []) { const a = quarterAddr(p.at[0], p.at[1], p.at[2]); pins.set(a.qL + ':' + a.qi + ':' + a.qj, p); }
 
@@ -57,8 +75,9 @@ export function quarterOf(L, i, j) {
     const pin = pins.get(key);
     if (pin && regionById(pin.region)) region = regionById(pin.region);
     else {
-      // a region may be kept to some rings or decks (region.only: { rings: [1, 2, 8, 9], decks: [16, 45] }): elsewhere its share is nothing
-      const w = (r) => (allowed(r, a) ? Math.max(0, r.share[band] || 0) : 0);
+      // a region may be kept to some rings or decks (region.only: { rings: [1, 2, 8, 9], decks: [16, 45] }): elsewhere its share is
+      // nothing; and tilted (region.weight(q), multiplied into its share)
+      const f = quarterFacts(a, band), w = (r) => (allowed(r, a) ? Math.max(0, r.share[band] || 0) * tilt(r, f) : 0);
       let total = 0; for (const r of REGIONS) total += w(r);
       const wt = total > 0 ? w : (r) => Math.max(0, r.share[band] || 0); if (!(total > 0)) for (const r of REGIONS) total += wt(r);
       let x = hash2i(a.qL * 131 + 7, a.qi * 977 + a.qj * 53 + 11) * (total || 1); region = REGIONS[0];
@@ -70,9 +89,21 @@ export function quarterOf(L, i, j) {
   // a quarter may have a look of its own over its region's (PROFILE.quarterLooks, by the quarter's name), and lamp hours
   const ql = name && PROFILE.quarterLooks ? PROFILE.quarterLooks[name] : null;
   const look = ql ? mergeLook(region.fullLook, ql) : region.fullLook;
-  q = { key, qL: a.qL, qi: a.qi, qj: a.qj, band, region, name, look, lamps: ql && ql.lamps ? ql.lamps : region.lamps || null };
+  const hour = hourAt(a.qi / qRound(a.qL));
+  q = { key, qL: a.qL, qi: a.qi, qj: a.qj, band, region, name, look, hour, hourName: hourName(hour), lamps: ql && ql.lamps ? ql.lamps : region.lamps || null };
   qcache.set(key, q);
   return q;
+}
+// The look a block is built in: its quarter's, with PROFILE.blockLook(info) over it where that gives one. The same
+// merged object comes back for the same pair, so blocks sharing a block look share their paint and prop caches.
+const blooks = new WeakMap(), NO_LOOK = {};
+export function blockLookOf(info, qlook) {
+  if (typeof PROFILE.blockLook !== 'function') return qlook;
+  let bl = null; try { bl = PROFILE.blockLook(info); } catch (e) { console.error('[regions] blockLook: ' + (e && e.message)); }
+  if (!bl || typeof bl !== 'object') return qlook;
+  const base = qlook || NO_LOOK; let m = blooks.get(base); if (!m) { m = new WeakMap(); blooks.set(base, m); }
+  let o = m.get(bl); if (!o) { o = mergeLook(qlook, bl); m.set(bl, o); }
+  return o;
 }
 // A block of each kind of region, for the cab's list: the nearest quarter of that kind to a cell, and the block at its middle.
 export function nearestOfRegion(regionId, from) {
@@ -97,3 +128,21 @@ export function nearestOfRegion(regionId, from) {
 export function regionList(region, name, fallback) { const v = region && region.names ? region.names[name] : null; return v && v.length ? v : fallback; }
 // a list that may be given whole or by band: { low: [...], middle: [...], high: [...] }
 export function byBand(v, band) { return v && !Array.isArray(v) && (v.low || v.middle || v.high) ? (v[band] || v.middle || v.low || v.high) : v; }
+// A choice a mix may give as one name ('felts'), a list of names (each as likely), or a weighted list
+// ([['felts', 3], ['refectory', 1]]): as a weighted list, or null.
+export function weightList(v) {
+  if (!v) return null;
+  if (typeof v === 'string') return [[v, 1]];
+  if (!Array.isArray(v) || !v.length) return null;
+  const out = []; for (const e of v) { if (typeof e === 'string') out.push([e, 1]); else if (Array.isArray(e) && typeof e[0] === 'string') out.push([e[0], e[1] === undefined ? 1 : Math.max(0, +e[1] || 0)]); }
+  return out.length ? out : null;
+}
+// One of a weighted list, by a seed alone (the same seed, the same choice): the way a block takes its centre and its hall.
+export function pickMix(v, seed) {
+  const list = weightList(v); if (!list) return null;
+  let t = 0; for (const e of list) t += e[1];
+  if (!(t > 0)) return list[0][0];
+  let x = (((seed >>> 0) * 2654435761 >>> 0) % 100003) / 100003 * t;
+  for (const e of list) { x -= e[1]; if (x <= 0 && e[1] > 0) return e[0]; }
+  return list[list.length - 1][0];
+}

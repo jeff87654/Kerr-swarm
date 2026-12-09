@@ -71,7 +71,7 @@ async function buildTalk(s, lot, plan, game, tick) {
       L.spot(quiet ? 'sit' : 'sittalk', px, kind === 0 || kind === 2 || quiet ? 0.44 : 0.46, pq, look, { tags: ['room', 'talkroom', quiet ? 'quiet' : 'chat'] });
     }
     if (quiet) { L.prop('plant', cx, 0, cqk, 0, { kind: 'fern', size: 1.1, pot: C.yew }); }
-    L.lamp('bulb', cx, H - 0.7, cqk, { clip, power: 0.75, K: 2800, range: Math.max(3.2, rad * 2.2) });
+    L.lamp('bulb', cx, H - 0.7, cqk, { clip, lampFlag: !night, power: night ? 0.45 : 0.75, K: 2800, range: Math.max(3.2, rad * 2.2) });
     L.furniture(() => { g.mat('cast', C.black); L.cyl(cx, H - 0.72, cqk, 0.2, 0.06, { segs: 12, r1: 0.06 }); g.mat('felt', felt[k + 1]); L.cyl(cx, H - 0.76, cqk, 0.22, 0.04, { segs: 12 }); });
   }
   await T();
@@ -87,7 +87,7 @@ async function buildTalk(s, lot, plan, game, tick) {
   const bp = dp + side * 1.05;
   L.sign({ kind: 'chalk', title: quiet ? 'THE QUIET ROOM' : night ? 'TALKROOM · NIGHTS' : 'TALKROOM', lines: book }, bp, 1.55, -0.03, [0, -1], { w: 0.55, h: 0.75 });
   const card = pickBy(lot.seed, 'card', quiet ? INNER_CARD_QUIET : INNER_CARD);
-  L.sign({ kind: 'plate', text: card, palette: [C.oat, C.black] }, dp, 2.45, qi - 0.07, [0, -1], { w: 1.5, h: 0.2 });
+  L.sign({ kind: 'label', text: card, palette: [C.oat, C.black] }, dp, 2.45, qi - 0.07, [0, -1], { w: 1.3, h: 0.12 });
   L.lamp('bulb', dp, H - 0.3, qi * 0.55, { clip, power: 0.18, K: 2600, range: 1.6 });
   await T();
 

@@ -8,12 +8,12 @@ import { registerLot, say } from '../../city/lots.js';
 import { FELT } from '../../places/street_parts.js';
 import { shadeHex, mixHex } from '../../core/util.js';
 import { centre, shell, passPlan, passAndKitchen, stallRun, lidWall, slate, eatAt, custom, find, fmt, bellAt, pipeAt, CA, ST, T, FH, CH, GLZ, seating, inHall, choose, trisOf, testHook, runs, freeOf } from './lots_centre_kit.js';
-import * as WD from './lots_centre_words.js';
+import { AGAIN, ASK, AUNTS, BAY, COLOURS, COUNTER, GIN, GUEST, LIDS, MEAL, PETITION, ROTA, ROUND, SLATES, STEP, STEP_OFF, STEW, STEW_PRICE, STEW_SHUT } from './lots_centre_words.js';
 
 // the block choir's night and colours, from the block's seed: about half the choirs sing on a night the guest is here
 export function choirOf(C) {
   const nights = ['Wednesday', 'Friday', 'Saturday', 'Tuesday', 'Monday', 'Wednesday', 'Sunday', 'Friday', 'Saturday'];
-  const col = WD.COLOURS[(C.lot.seed >>> 3) % WD.COLOURS.length];
+  const col = COLOURS[(C.lot.seed >>> 3) % COLOURS.length];
   return { weekday: nights[(C.lot.seed >>> 5) % nights.length], colours: col[0], c1: col[1], c2: col[2], n: 20 + ((C.lot.seed >>> 7) % 41) };
 }
 
@@ -55,7 +55,7 @@ async function buildFacing(s, lot, plan, game, tick) {
   g.mat('felt', kind === 'felt' ? felt0 : mixHex(CA.oatmeal, felt1, 0.25)); C.box(startU, 0.004, mq - 0.9, endU, 0.012, mq + 0.9, { faces: 'Y' }); s.flush({ tier: 's' });
   const trolU = [P.pc + 2.6, startU + 6.5, endU - 3.0].filter((u) => u > startU + 2 && u < endU - 2);
   for (let i = 0; i < trolU.length; i++) C.prop('hall.trolley', trolU[i], 0, mq + (i % 2 ? 0.9 : -0.9), 0, {});
-  const pairs = (WD.SLATES[kind === 'peal' ? 'any' : kind] || []).concat(WD.SLATES.any), pa = pairs[lot.seed % pairs.length], pb = pairs[(lot.seed >>> 4) % pairs.length];
+  const pairs = (SLATES[kind === 'peal' ? 'any' : kind] || []).concat(SLATES.any), pa = pairs[lot.seed % pairs.length], pb = pairs[(lot.seed >>> 4) % pairs.length];
   slate(C, startU + 0.9, mq, 1, pa, true);
   slate(C, endU - 0.4, mq, -1, pb, false);
   if (tick) await tick();
@@ -141,22 +141,22 @@ async function ringCounter(X, tick) {
   X.stools = stools;
   // a ring of opal globes over the counter, and one long light
   for (let u = u0 + 0.8; u < u1 - 0.5; u += 1.6) for (const q of [q0 + 0.3, q1 - 0.3]) C.prop('lots-halls.globe', u, CH, q, 0, { drop: 1.1, r: 0.12 });
-  C.light(u0 + 0.6, 2.4, qm, { to: [u1 - 0.6, 2.4, qm], type: 'tube', K: 3300, power: 2.2, range: 6.5, radius: 1.6 });
+  C.light(u0 + 0.6, 2.4, qm, { to: [u1 - 0.6, 2.4, qm], type: 'tube', K: 3300, power: 2.2, range: 6.5, radius: 1.6, lamp: false });          // open all hours: it never dims
   if (tick) await tick();
 }
 
 // What a guest can do here, what is heard, and when.
 function uses(X) {
   const { C, kind, choir, P, mq, startU, endU, lids } = X, { s, L, D, W, info, lot } = C, F = C.F, pk = C.pick;
-  const ask = WD.ASK[kind] || WD.ASK.peal, key = 'hall:' + info.key, gv = { weekday: choir.weekday, colours: choir.colours, n: String(choir.n), block: info.name };
+  const ask = ASK[kind] || ASK.peal, key = 'hall:' + info.key, gv = { weekday: choir.weekday, colours: choir.colours, n: String(choir.n), block: info.name };
   // seats: stand back up into the middle
   for (const st of X.seats) { st.standQ = st.side ? mq + 1.1 : mq - 1.1; }
   const allSeats = X.seats.concat(X.stools || []);
   for (const st of (X.stools || [])) { st.standQ = st.q - Math.cos(st.a) * 0.6; st.standU = st.u - Math.sin(st.a) * 0.6 * C.dir; }
   let bayTold = false;
   const sit = seating(C, allSeats, { onSit: async (gm, st) => {
-    if (kind === 'felt' && !bayTold && st.side !== undefined) { bayTold = true; await say(gm, 'Your bay', [pk(31, WD.BAY)]); }
-    else if (st.y > 0.2 && st.y < 0.35 && kind === 'ringside') await say(gm, 'The counter', [pk(33, WD.COUNTER)]);
+    if (kind === 'felt' && !bayTold && st.side !== undefined) { bayTold = true; await say(gm, 'Your bay', [pk(31, BAY)]); }
+    else if (st.y > 0.2 && st.y < 0.35 && kind === 'ringside') await say(gm, 'The counter', [pk(33, COUNTER)]);
   } });
   const guestSeat = () => sit.pick((st) => (st.side === 0 ? 0 : 6) + Math.abs(st.u - P.pc) * 0.4 + (st.tier ? 0 : 1.5));
   const choirNow = (gm) => kind === 'peal' && gm.clock && gm.clock.dayName && gm.clock.dayName() === choir.weekday && gm.clock.hours >= 18.4 && gm.clock.hours < 19.3;
@@ -167,20 +167,20 @@ function uses(X) {
     if (roundOn || (roundDone === dd && !force)) return; roundOn = true; roundDone = dd;
     if (choirLoop && choirLoop.set) choirLoop.set({ vol: 0.75 });
     pipeAt(gm, C, X.stepU || W - 3, 1.4, D / 2, 65, { length: 2.2, vol: 0.45 });
-    if (gm.ui && gm.ui.card) gm.ui.card({ kicker: info.hall + ' · the ' + info.name + ' choir', title: 'The round before supper', text: F(WD.ROUND[0], gv), dur: 9 });
+    if (gm.ui && gm.ui.card) gm.ui.card({ kicker: info.hall + ' · the ' + info.name + ' choir', title: 'The round before supper', text: F(ROUND[0], gv), dur: 9 });
     custom(gm, 'Sing it back');
     setTimeout(() => {
       if (choirLoop && choirLoop.set) choirLoop.set({ vol: 0.12 });
       for (let i = 0; i < 9; i++) C.sfx(gm, i % 3 ? 'lid-up' : 'cutlery', startU + (endU - startU) * ((i * 37) % 9) / 9, 1.0, i % 2 ? 2.4 : D - 2.4, { vol: 0.35, delay: i * 0.07 });
-      if (gm.ui) gm.ui.toast(F(WD.ROUND[1], gv), { kind: 'info', dur: 6 });
+      if (gm.ui) gm.ui.toast(F(ROUND[1], gv), { kind: 'info', dur: 6 });
       roundOn = false;
     }, 32000);
   };
   // the pass: supper on guest-right, and what each quarter offers a guest besides
   C.interact({ u: P.pc, q: D - 1.25, y: 1.15, radius: 2.0, kind: 'talk', prompt: 'Ask at the pass', onUse: async (gm) => {
     const hr = gm.clock ? gm.clock.hours : C.hr; custom(gm, 'Guest-right'); custom(gm, 'Lids');
-    if (kind === 'ringside' && hr < 6) { await say(gm, info.hall, WD.STEW_SHUT); return; }
-    const eaten = gm.flags[key], lines = eaten ? [pk(41, WD.AGAIN)] : [F(pk(11, ask)), pk(13, WD.GUEST)];
+    if (kind === 'ringside' && hr < 6) { await say(gm, info.hall, STEW_SHUT); return; }
+    const eaten = gm.flags[key], lines = eaten ? [pk(41, AGAIN)] : [F(pk(11, ask)), pk(13, GUEST)];
     if (choirNow(gm) && !eaten) lines.push('Tonight is the choir’s night. Lids stay on until the round ends.');
     await say(gm, C.V.first, lines);
     if (kind === 'peal' && !gm.flags['carillon-part']) {
@@ -197,7 +197,7 @@ function uses(X) {
   } });
   // the menu board beside the pass
   const mb = P.pass[1] + 0.85, dish = info.dish[0].charAt(0).toUpperCase() + info.dish[0].slice(1);
-  const menu = [dish + '  ' + WD.MEAL, 'Whatever the aunts made  ' + WD.AUNTS, 'Gin, after six  ' + WD.GIN].concat(kind === 'ringside' ? ['Night stew, from midnight  1.50'] : []).concat(['Free on guest-right']);
+  const menu = [dish + ' ' + MEAL.toFixed(2), 'Whatever the aunts made ' + AUNTS, 'Gin, after six ' + GIN].concat(kind === 'ringside' ? ['Night stew, from midnight ' + STEW_PRICE.toFixed(2)] : []).concat(['Free on guest-right']);
   C.sign({ kind: 'board', title: C.dayName, lines: menu, palette: [CA.board, CA.cream, CA.gold] }, mb, 1.7, D - T - 0.03, -1, { w: 1.05, h: 0.95 });
   C.interact({ u: mb, q: D - 1.1, y: 1.6, radius: 1.5, prompt: 'Read the board', onUse: (gm) => { if (gm.audio) gm.sfx('chalk', { vol: 0.3 }); if (gm.ui && gm.ui.card) gm.ui.card({ kicker: info.hall, title: (gm.clock && gm.clock.dayName ? gm.clock.dayName() : C.dayName) + ' · ' + dish, text: info.dish[1] + ' ' + menu.slice(1).join(' · ') + '.', dur: 8 }); } });
   return { sit, round, choirNow, setChoir: (l) => { choirLoop = l; }, gv, menu };
@@ -211,7 +211,7 @@ function more(X, U) {
   C.interact({ u: T + 0.9, q: D / 2, y: 1.6, radius: 2.4, wide: true, prompt: 'Count the lids', onUse: async (gm) => {
     if (gm.audio) gm.sfx('lid-down', { vol: 0.4 });
     const miss = lids.home < lids.pegs ? 'Chalked under the board: missing ' + lids.missing.join(', ') + (lids.pegs - lids.home > lids.missing.length ? ' and ' + (lids.pegs - lids.home - lids.missing.length) + ' more' : '') + '.' : 'Every peg has its lid tonight. Somebody has chalked a small bell beside the count.';
-    await say(gm, 'The lid wall', [F(WD.LIDS[0], lidV), F(WD.LIDS[1], lidV), miss]);
+    await say(gm, 'The lid wall', [F(LIDS[0], lidV), F(LIDS[1], lidV), miss]);
     find(gm, 'carillon-lids'); custom(gm, 'Lids home'); custom(gm, 'Lids');
   } });
   // the answer slates: read one line and its answer, and chalk one of your own
@@ -227,17 +227,17 @@ function more(X, U) {
   C.interact({ u: endU - 0.4, q: mq, y: 1.2, radius: 1.6, prompt: 'Read the far slate', onUse: readSlate(X.pb, 2) });
   // the step (peal), the quiet end (felt)
   if (!X.ring) C.interact({ u: W - T - X.stepD + 0.4, q: D / 2, y: 1.0, radius: 2.2, wide: true, prompt: kind === 'peal' ? 'Look at the choir step' : 'Look at the quiet end', onUse: async (gm) => {
-    if (kind === 'felt') { await say(gm, 'The quiet end', ['Two armchairs, a lamp, and the felt three deep on the wall. A card: "No round in this hall. Read, or doze, or talk to your bay."', pk(37, WD.BAY)]); return; }
-    if (U.choirNow(gm)) { await say(gm, 'The choir step', [F(WD.STEP[0], U.gv), 'The ' + info.name + ' choir is filing down into the stalls in ' + choir.colours + '.']); U.round(gm, true); return; }
+    if (kind === 'felt') { await say(gm, 'The quiet end', ['Two armchairs, a lamp, and the felt three deep on the wall. A card: "No round in this hall. Read, or doze, or talk to your bay."', pk(37, BAY)]); return; }
+    if (U.choirNow(gm)) { await say(gm, 'The choir step', [F(STEP[0], U.gv), 'The ' + info.name + ' choir is filing down into the stalls in ' + choir.colours + '.']); U.round(gm, true); return; }
     if (gm.audio) pipeAt(gm, C, X.stepU, 1.4, D / 2 + 1.0, 65, { length: 1.2, vol: 0.4 });
-    await say(gm, 'The choir step', [F(WD.STEP[0], U.gv), F(pk(39, WD.STEP_OFF), U.gv), F(WD.STEP[1], U.gv)]);
+    await say(gm, 'The choir step', [F(STEP[0], U.gv), F(pk(39, STEP_OFF), U.gv), F(STEP[1], U.gv)]);
   } });
   // the block board over the kitchen door: the rota, what is posted, the petition
   if (P.door !== null) {
-    const forN = 120 + (lot.seed % 640), agN = 30 + ((lot.seed >>> 4) % 220), rota = WD.ROTA.slice(0, 4).map((r, i) => r + ', ' + C.given(70 + i));
+    const forN = 120 + (lot.seed % 640), agN = 30 + ((lot.seed >>> 4) % 220), rota = ROTA.slice(0, 4).map((r, i) => r + ', ' + C.given(70 + i));
     C.interact({ u: P.door, q: D - 1.0, y: 2.3, radius: 1.8, prompt: 'Read the block board', onUse: async (gm) => {
       if (gm.audio) gm.sfx('paper', { vol: 0.35 });
-      const pet = WD.PETITION[kind] || WD.PETITION.peal;
+      const pet = PETITION[kind] || PETITION.peal;
       await say(gm, info.name + '’s board', ['Rota: ' + rota.join('; ') + '.', ...pet.map((l) => F(l, { for: fmt(forN), against: fmt(agN), family: C.person(77).split(' ')[1] })), info.pride || 'Pinned in the corner: a drawing of the hall by a child, with every lid a different colour.']);
     } });
   }
@@ -247,7 +247,7 @@ function more(X, U) {
     C.interact({ u: u0 - 0.5, q: D / 2, y: 1.1, radius: 1.8, kind: 'talk', prompt: 'Ask at the counter', onUse: async (gm) => {
       const hr = gm.clock ? gm.clock.hours : C.hr, night = hr < 6;
       custom(gm, 'Guest-right'); custom(gm, 'Lids');
-      await say(gm, C.V.first, night ? [pk(51, WD.STEW)] : gm.flags['hall:' + info.key] ? [pk(41, WD.AGAIN)] : [F(pk(11, WD.ASK.ringside)), pk(13, WD.GUEST)]);
+      await say(gm, C.V.first, night ? [pk(51, STEW)] : gm.flags['hall:' + info.key] ? [pk(41, AGAIN)] : [F(pk(11, ASK.ringside)), pk(13, GUEST)]);
       if (gm.audio) bellAt(gm, C, u0 + 1.0, 1.2, D / 2, 84, { size: 'hand', vol: 0.35 });
       eatAt(gm, C, night ? 'Night stew at the counter of ' + info.hall + ', ' + info.name + '.' : 'You lift the lid at the counter of ' + info.hall + ', ' + info.name + '.');
       const st = U.sit.pick((x) => (x.y > 0.2 && x.y < 0.35 ? 0 : 50) + Math.abs(x.u - u0) * 0.3 + Math.abs(x.q - D / 2) * 0.3); if (st) U.sit.sitAt(gm, st);

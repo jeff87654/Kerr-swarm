@@ -29,8 +29,7 @@ about 4712 (`TH()` in `setting.js`).
 | `hazels` | the Hazels | 6 / 18 / 16 | dim, quiet | `cell=1:12:3` | 3.6 |
 | `ups` | the Ups | 0 / 0 / 64 | elders, allotted | `cell=49:0:3` | 3.7 |
 
-The design's tilts by Ring and Hour (Doorsteps twice as thick in even Rings, Crew Rows in Wolf, Hazels in Ring One,
-Heron and Badger, and so on) are not given: a region's share is by band only.
+The design's tilts by Ring and Hour are each region's `weight(q)` (see "The Hours, tilts and looks" below).
 
 ### Pinned quarters (sections 6, 8, 9)
 
@@ -146,18 +145,31 @@ rule, Knotnight. `PROFILE.customs` is `['lids']` only.
 | `doorsteps` | `shift: -2, shiftShare: 0.4` | 70% all night | commuters on the last glides; lit all night near the platforms |
 | `crewrows` | `shift: 8, shiftShare: 0.3` | 45% all night; cups and doors in the sound 00:00 to 05:00 | "nobody keeps ordinary hours for long" (the eight hours are a guess) |
 
-## For whoever comes next: engine options on their way
+## The Hours, tilts and looks
 
-The engine is gaining these; Sorrel's design wants each of them.
-- **A region's `weight: (q) => number`** (with `q.hour` 1..12 and the ring) to tilt its share. The design's tilts
-  (section 3): bonedecks x1.3 in Hare and Lark; doorsteps x2 in even Rings (most on the Low decks) and x1.5 in Fox;
-  crewrows x2 in Wolf; benches x1.5 in Ring Seven, Moth and Lark; hazels x1.5 in Ring One, Heron and Badger. Mind the
-  meridian: this drum's round 0 is the middle of Heron, so `q.hour` must be counted the same way (see Addresses).
-- **`PROFILE.blockLook: (info) => look`** for the Hours' colours block by block (`info.hour`): rails, bands, banners
-  and the clubroom's two banners. The twelve Hours' pairs are in `setting.js` (`HOURS`, first colour of each) and in
-  Round the Clock's `content/hours.json`.
-- **Region-aware NOTICES, STAIR_LINES and COURT_CARDS**: the regions' own notices are in design section 3 (eight
-  each). The drum-wide lists in `content_city.js` mix them for now.
+- **The Hours.** `PROFILE.hours` is `HOURS` in `looks.js`: `{ count: 12, startDeg: -45, names: [Hare ... Lark] }`.
+  Hare begins 45 degrees anti of round 0, so round 0 is the middle of Heron, as in Addresses, and the Hours run
+  spinward in the docs' order. Checked: the home 0:0:3 is Heron, 1:11:3 is Bee, the Chalk Stair (0:81:12) is Hare as
+  the docs place the inn, Flute Row (34:42:12) Moth, Robe Hook (55:16:8) Otter.
+- **The tilts** (design section 3) are `weight(q)` on five regions in `regions.js`: bonedecks x1.3 in Hare and Lark;
+  doorsteps x2 in the even Rings on the Low decks and x1.5 in Fox; crewrows x2 in Wolf; benches x1.5 in Ring Seven,
+  Moth and Lark; hazels x1.5 in Ring One, Heron and Badger. Arcades and Ups have none. A quarter spans three Rings
+  (rows of j 1 to 4, 5 to 8, 9 to 12, 13 to 17), so a Ring factor counts for the part of the quarter's Rings it
+  matches (`ringTilt`): Ring Seven is a third of two rows. The even Rings come out alike in every row, so the
+  Doorsteps' tilt thickens them on the Low decks everywhere rather than ring by ring; quarters are too coarse along
+  the axis to do better. Hours count whole. Quarter counts before and after (900 quarters): crewrows in Wolf 6 to 10,
+  doorsteps in Fox 6 to 12 (all doorsteps 92 to 112), hazels in Heron 12 to 15 and Badger 10 to 13, benches in Moth
+  16 to 17; x1.3 is within the noise (bonedecks in Hare 10 to 13, Lark 15 to 13).
+- **Each Hour's colour** (`hourLook` in `looks.js`, `PROFILE.blockLook`): the first colour of the Hour's pair on the
+  court rail (and so the notice pillars, which take the rail's tint) and on the mosaic bands across the street floor
+  at every bay. That is all: the design says "rails, bands, banners and cloth only", and doors, runners, fronts and
+  shops stay the region's. The Crew Rows keep Wolf's crimson rails, as their streets are drawn, and take their Hour
+  on the bands. Banners belong to the clubroom (not built yet: its two banners, the Hour's and the overhead Hour's
+  upside down, want `info.hour` and `HOUR_PAIRS`); cloth is people's (the Hour accents in `setting.js` PEOPLE).
+  One object per region and Hour (84 at most), cached, as the engine wants.
+- **Region notices**: each region's `names.NOTICES` is its own list in `content_notices.js`, the design's eight for
+  that kind of quarter made short, then five the whole drum shares (lids, guests, things lent, a lid on the step,
+  Knotnight). `STAIR_LINES` and `FAMILY` stay drum-wide: the design gives no region its own.
 - **Islands in the Hollow's lakes**: done (see Landmarks: Bench Island is a plinth in the pool).
 
 Not used: a weighted `centre` list (every region's centre is `lidhall`; its six forms are by region), lamp spans with

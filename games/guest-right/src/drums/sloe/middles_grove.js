@@ -10,6 +10,7 @@ import { sign } from '../../world/signs.js';
 import { prop } from '../../world/props.js';
 import { SL } from './lots_centre_props.js';
 import { MIDDLE_PROPS } from './middles_props.js';
+import { middleLog } from './lots_centre_kit.js';
 import { STAKES, LISTENER, GROVE_LOOK, GROVE_LIGHT, RAKE } from './middles_words.js';
 
 const NUM = ['NINE', 'FOUR', 'ELEVEN', 'TWENTY-TWO', 'SIX', 'THIRTEEN'];
@@ -21,6 +22,7 @@ function dseg(x, z, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.m
 function strip(g, a, b, w, y) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), th = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); g.at((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2, th); g.box(-L / 2, 0, -w / 2, L / 2, 0.03, w / 2); g.pop(); }
 
 registerMiddle('grove', async (s, c) => {
+  const done = middleLog(s, c, 'grove');
   const { info, game, tick, r, g, CX, CZ, TOP, CLIP, R2, say } = c;
   const rid = info.region ? info.region.id : 'hushed', night = rid === 'night', small = rid === 'woodtable' || rid === 'talking' || rid === 'mill' || rid === 'unsigned';
   const pad = 1.1, IB = [R2[0] + pad, R2[1] + pad, R2[2] - pad, R2[3] - pad];
@@ -113,6 +115,7 @@ registerMiddle('grove', async (s, c) => {
   s.ambient({ box: [GA[0], 0, GA[1], GA[2], TOP, GA[3]], sky: night ? '#8a8a70' : '#e8f0d8', ground: '#6b5a48', power: night ? 0.25 : 0.7, soft: 1.6 });
   s.zoneBox({ id: info.key + ':grove', place: 'sloe-grove', box: [GA[0], -0.5, GA[1], GA[2], TOP, GA[3]], name: info.name + ' grove', sub: night ? 'a dim grove · keep to the bark' : 'walk it silent · keep to the bark', ambience: 'quiet', reverb: 'hall',
     env: { exposure: 0.82, bloom: 0.07, warmth: night ? 0.3 : 0.12 }, headroom: Math.max(3, TOP - 1), sky: true, skyTop: TOP + 0.5, cell: info.key });
+  s.flush({ tier: 's', cast: true }); done();
   await tick();
 });
 

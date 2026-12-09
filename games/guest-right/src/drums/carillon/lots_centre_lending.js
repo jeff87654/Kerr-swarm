@@ -6,8 +6,8 @@
 import { registerLot, say } from '../../city/lots.js';
 import { FELT } from '../../places/street_parts.js';
 import { shadeHex, mixHex } from '../../core/util.js';
-import { centre, shell, passPlan, passAndKitchen, stallRun, lidWall, eatAt, custom, find, fmt, bellAt, CA, ST, T, FH, CH, GLZ, seating, inHall, choose, trisOf, testHook, runs, freeOf } from './lots_centre_kit.js';
-import * as WD from './lots_centre_words.js';
+import { centre, shell, passPlan, passAndKitchen, stallRun, lidWall, eatAt, custom, find, fmt, bellAt, CA, ST, T, FH, CH, GLZ, seating, inHall, choose, trisOf, testHook, runs, freeOf, signs } from './lots_centre_kit.js';
+import { AGAIN, ASK, COPY, FORTY, GUEST, LATE, LEND_BOARD, LEND_RULE, LENT, LIDS, LOANS, TERRACES, THINGS } from './lots_centre_words.js';
 
 const SH = 0.62;                    // the shelves' depth
 const DOROTA = [
@@ -40,7 +40,7 @@ async function buildLending(s, lot, plan, game, tick) {
   if (tick) await tick();
   if (C.k) await passAndKitchen(C, P, { enamel: CA.slate, tile: CA.cream, kdado: CA.primrose, kfloor: '#5a6470' }, tick);
   else { C.block(P.pass[0], 0, D - 0.75, P.pass[1], 0.94, D - T, 'wood', CA.umber, { bevel: 0.01 }); C.spot('counter', P.pc, 0, D - 0.4, Math.PI, { tags: ['hall', 'cook', 'pass'] }); }
-  const so = { wood: CA.umber, top: '#ad9272', cushion: f1, set: 0.4, mat: CA.oatmeal };
+  const so = { wood: CA.umber, top: '#ad9272', cushion: f1, set: 0.3, mat: CA.oatmeal };
   for (const rn of side0) await stallRun(C, 0, rn[0], rn[1], so, tick);
   for (const rn of side1) await stallRun(C, 1, rn[0], rn[1], Object.assign({ tiers: [1] }, so), tick);
   const lids = lidWall(C, { rows: 9, q0: 1.0, q1: D - SH - 1.0 });
@@ -63,6 +63,7 @@ async function shelves(X, tick) {
     C.box(r[0], H - 0.04, q0 - 0.04, r[1], H, q1);
     for (let i = 0; i < n; i++) bays.push({ u0: r[0] + i * bw, u1: r[0] + (i + 1) * bw, n: ++bay });
     C.solid(r[0], 0, q0, r[1], H, q1);
+    s.flush({ tier: 's', cast: true }); if (tick) await tick(); g.mat('wood', shadeHex(CA.umber, 0.92));
   }
   s.flush({ tier: 's', cast: true });
   // the tags: a cream card on the front edge of the second board of every bay
@@ -122,7 +123,7 @@ async function dress(X, tick) {
   C.light(desksU0 + 2.0, 2.4, 6.75, { K: 3600, power: 1.2, range: 6.5, type: 'point' });
   if (tick) await tick();
   // lamps: pendants in primrose over the stalls, tube lights down the middle and along the shelves
-  for (const rn of X.side0) for (let u = rn[0] + 1.2; u < rn[1] - 0.4; u += 2.48) for (const t of [0, 1]) { const tq = t ? ST.fTable : ST.bTable; C.prop('lots-halls.pendant', u + t * 1.24, CH, C.q(0, (tq[0] + tq[1]) / 2), 0, { drop: 0.85, shade: CA.primrose }); }
+  for (const rn of X.side0) for (let u = rn[0] + 1.2; u < rn[1] - 0.4; u += 3.1) for (const t of [0, 1]) { const tq = t ? ST.fTable : ST.bTable; C.prop('lots-halls.pendant', u + t * 1.24, CH, C.q(0, (tq[0] + tq[1]) / 2), 0, { drop: 0.85, shade: CA.primrose }); }
   for (const rn of X.side1) for (let u = rn[0] + 1.2; u < rn[1] - 0.4; u += 3.72) C.prop('lots-halls.pendant', u, CH, C.q(1, (ST.fTable[0] + ST.fTable[1]) / 2), 0, { drop: 0.85, shade: CA.primrose });
   const segs = []; { const len = desksU0 - 1.5, n = Math.max(1, Math.ceil(len / 16)); for (let i = 0; i < n; i++) segs.push([1.5 + i * len / n, 1.5 + (i + 1) * len / n]); }
   for (const sg of segs) C.light(sg[0] + 0.6, 2.5, qm, { to: [sg[1] - 0.6, 2.5, qm], type: 'tube', K: 3300, power: 1.8, range: 7.5, radius: 1.0 });
@@ -130,9 +131,9 @@ async function dress(X, tick) {
   // the signs: the lending board over the counter, the counter's rule at the hatches, the late list on the shelf end
   const out = 900 + (C.lot.seed % 600), due = 30 + ((C.lot.seed >>> 3) % 60), late = 3 + ((C.lot.seed >>> 6) % 14), lidsHome = Math.min(400, 388 + ((C.lot.seed >>> 9) % 13));
   X.board = { out, due, late, lidsHome };
-  C.sign({ kind: 'board', title: 'The lending board', lines: C.F(WD.LEND_BOARD, { out: fmt(out), due: String(due), late: String(late), lids: String(lidsHome) }).split(' · '), palette: [CA.board, CA.cream, CA.primrose] }, (cu0 + cu1) / 2, 2.35, D - T - SH - 0.02, -1, { w: 1.5, h: 0.9 });
+  C.sign({ kind: 'board', title: 'The lending board', lines: C.F(LEND_BOARD, { out: fmt(out), due: String(due), late: String(late), lids: String(lidsHome) }).split(' · '), palette: [CA.board, CA.cream, CA.primrose] }, (cu0 + cu1) / 2, 2.35, D - T - SH - 0.02, -1, { w: 1.5, h: 0.9 });
   C.sign({ kind: 'plate', text: 'Lids to the left hatch, loans to the right', lines: ['Pots count as loans until they are washed'] }, (P.pass[1] + cu0) / 2, 1.5, D - T - SH - 0.03, -1, { w: 1.0, h: 0.24 });
-  X.lateWho = [WD.THINGS[C.lot.seed % WD.THINGS.length], C.given(91), WD.TERRACES[(C.lot.seed >>> 2) % WD.TERRACES.length]];
+  X.lateWho = [THINGS[C.lot.seed % THINGS.length], C.given(91), TERRACES[(C.lot.seed >>> 2) % TERRACES.length]];
   X.lateU = desksU0 - 0.9; C.sign({ kind: 'notice', title: 'Overdue, and named with love', lines: ['One ' + X.lateWho[0] + ', ' + X.lateWho[1] + ',', X.lateWho[2] + ' terrace.'] }, X.lateU, 1.55, D - T - SH - 0.02, -1, { w: 0.5, h: 0.62 });
   if (tick) await tick();
 }
@@ -148,11 +149,11 @@ function uses(X) {
   // the left hatch: supper
   C.interact({ u: P.pc, q: D - 1.25, y: 1.15, radius: 1.8, kind: 'talk', prompt: 'Ask at the pass', onUse: async (gm) => {
     const eaten = gm.flags[key];
-    const lines = dorota ? (eaten ? [pk(43 + (gm.flags.halls_eaten || 0), DOROTA_AGAIN)] : DOROTA.slice(0, 4)) : (eaten ? [pk(41, WD.AGAIN)] : [F(pk(11, WD.ASK.lending)), pk(13, WD.GUEST)]);
+    const lines = dorota ? (eaten ? [pk(43 + (gm.flags.halls_eaten || 0), DOROTA_AGAIN)] : DOROTA.slice(0, 4)) : (eaten ? [pk(41, AGAIN)] : [F(pk(11, ASK.lending)), pk(13, GUEST)]);
     await say(gm, C.V.first, lines);
     eatAt(gm, C, 'You lift the lid at ' + info.hall + ', ' + info.name + '.');
     custom(gm, 'Guest-right'); custom(gm, 'Lids');
-    if (dorota && !gm.flags['carillon-thanks']) { gm.flags['carillon-thanks'] = true; if (gm.ui) gm.ui.toast('You can sign EAT and THANK YOU.', { kind: 'gain', dur: 5 }); }
+    if (dorota && !gm.flags['carillon-thanks']) { gm.flags['carillon-thanks'] = true; signs(gm); if (gm.ui) gm.ui.toast('You can sign EAT and THANK YOU.', { kind: 'gain', dur: 5 }); }
     const st = guestSeat(); if (st) sit.sitAt(gm, st);
   } });
   // the right hatch: borrow something, or bring it back; the forty-hands sheet
@@ -164,28 +165,28 @@ function uses(X) {
     if (gm.inv && gm.inv.has('forty-sheet')) opts.push({ label: 'Bring back the forty hands', sub: 'when they are in your hands', value: 'back' });
     const lent = gm.flags['carillon-lent'] || null;
     if (lent) opts.push({ label: 'Bring back the ' + lent, value: 'return' });
-    else for (const l of WD.LOANS.slice(0, 4).concat(WD.LOANS[4 + (lot.seed % 3)])) opts.push({ label: l[1], sub: l[2], value: 'l:' + l[0] });
+    else for (const l of LOANS.slice(0, 4).concat(LOANS[4 + (lot.seed % 3)])) opts.push({ label: l[1], sub: l[2], value: 'l:' + l[0] });
     opts.push({ label: 'Just looking', value: '' });
     const v = await choose(gm, keeper + ', the keeper', 'Card, please. What will it be?', opts);
     if (!v) return;
     if (gm.audio) C.sfx(gm, 'clunk', cu0 + 0.45, 1.05, cq0 + 0.27, { vol: 0.4 });          // the stamp
-    if (v === 'forty') { await say(gm, keeper, [WD.FORTY, 'Stamped. Back by Sunday, or when they are in your hands. Whichever is sooner, which is never.']); gm.inv.give('forty-sheet'); custom(gm, 'The forty hands'); custom(gm, 'Lent things come back'); return; }
+    if (v === 'forty') { await say(gm, keeper, [FORTY, 'Stamped. Back by Sunday, or when they are in your hands. Whichever is sooner, which is never.']); gm.inv.give('forty-sheet'); custom(gm, 'The forty hands'); custom(gm, 'Lent things come back'); return; }
     if (v === 'back') { const k = await choose(gm, keeper, 'Are they in your hands?', [{ label: 'Yes', value: 'y' }, { label: 'Not yet', value: '' }]); if (k) { gm.inv.take('forty-sheet'); await say(gm, keeper, ['Show me THANK YOU, then. Good. Back on the shelf it goes, for the next guest.']); custom(gm, 'Lent things come back'); } return; }
     if (v === 'return') { gm.flags['carillon-lent'] = null; await say(gm, keeper, ['Back, and before Sunday. The board goes down by one. You would be surprised how much that pleases everybody.']); custom(gm, 'Lent things come back'); return; }
-    const l = WD.LOANS.find((x) => 'l:' + x[0] === v); if (!l) return;
+    const l = LOANS.find((x) => 'l:' + x[0] === v); if (!l) return;
     gm.flags['carillon-lent'] = l[1].replace(/^(A|An|The) /, '').toLowerCase();
-    await say(gm, keeper, [pk(97, WD.LENT), l[2]]);
+    await say(gm, keeper, [pk(97, LENT), l[2]]);
     custom(gm, 'Lent things come back'); custom(gm, 'Nobody is selling');
   } });
   // the board, the late list, the shelves, the copy desks, the lid wall
-  C.interact({ u: (cu0 + cu1) / 2 + 2.2, q: cq0 - 0.6, y: 2.0, radius: 1.6, prompt: 'Read the lending board', onUse: (gm) => say(gm, 'The lending board', [C.F(WD.LEND_BOARD, { out: fmt(X.board.out), due: String(X.board.due), late: String(X.board.late), lids: String(X.board.lidsHome) }), 'About 1,800 things on these shelves at three kilograms or so, five tonnes and more. New, that is 135 MWh of things that nobody in the block has to own.', WD.LEND_RULE]) });
-  C.interact({ u: X.lateU, q: D - T - SH - 0.9, y: 1.5, radius: 1.4, prompt: 'Read the late list', onUse: (gm) => say(gm, 'The late list', [F(WD.LATE[0], { thing: X.lateWho[0], who: X.lateWho[1], terrace: X.lateWho[2] }), WD.LATE[1]]) });
+  C.interact({ u: (cu0 + cu1) / 2 + 2.2, q: cq0 - 0.6, y: 2.0, radius: 1.6, prompt: 'Read the lending board', onUse: (gm) => say(gm, 'The lending board', [C.F(LEND_BOARD, { out: fmt(X.board.out), due: String(X.board.due), late: String(X.board.late), lids: String(X.board.lidsHome) }), 'About 1,800 things on these shelves at three kilograms or so, five tonnes and more. New, that is 135 MWh of things that nobody in the block has to own.', LEND_RULE]) });
+  C.interact({ u: X.lateU, q: D - T - SH - 0.9, y: 1.5, radius: 1.4, prompt: 'Read the late list', onUse: (gm) => say(gm, 'The late list', [F(LATE[0], { thing: X.lateWho[0], who: X.lateWho[1], terrace: X.lateWho[2] }), LATE[1]]) });
   const b = X.bays[(lot.seed >>> 2) % X.bays.length];
   C.interact({ u: (b.u0 + b.u1) / 2, q: D - T - SH - 0.7, y: 1.3, radius: 1.5, prompt: 'Look at the shelves', onUse: (gm) => say(gm, 'The shelves', ['Every thing on a numbered tag, every tag in the keeper’s book. Bay ' + b.n + ': ' + pk(b.n, ['two step ladders and a note: "the tall one is out to the Fiadh naming"', 'the big pots, nested, the biggest out till Friday as usual', 'blankets mended in four places and warm in all of them', 'folding tables for namings, ten seats each', 'hand lamps on a rail, charged, a tag on each', 'toys too big for the toy library: a rocking horse, a spinball net, a theatre with felt curtains']) + '.']) });
-  C.interact({ u: X.desksU0 + 2.0, q: 6.75, y: 1.0, radius: 2.2, wide: true, prompt: 'Look at the copy desks', onUse: (gm) => say(gm, 'The copy desks', [pk(61, WD.COPY), pk(62, WD.COPY)]) });
+  C.interact({ u: X.desksU0 + 2.0, q: 6.75, y: 1.0, radius: 2.2, wide: true, prompt: 'Look at the copy desks', onUse: (gm) => { const i = (lot.seed >>> 5) % COPY.length; return say(gm, 'The copy desks', [COPY[i], COPY[(i + 1) % COPY.length]]); } });
   C.interact({ u: T + 0.9, q: D / 2 - 0.4, y: 1.6, radius: 2.4, wide: true, prompt: 'Count the lids', onUse: async (gm) => {
     if (gm.audio) gm.sfx('lid-down', { vol: 0.4 });
-    await say(gm, 'The lid wall', [F(WD.LIDS[0], { pegs: fmt(lids.pegs) }), F(WD.LIDS[1], { home: fmt(lids.home) })]);
+    await say(gm, 'The lid wall', [F(LIDS[0], { pegs: fmt(lids.pegs) }), F(LIDS[1], { home: fmt(lids.home) })]);
     custom(gm, 'Lids home'); custom(gm, 'Lids');
   } });
   // Treacleloft: a cup knocked off a 0.75 m table lands back towards anti

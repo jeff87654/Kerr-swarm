@@ -73,7 +73,7 @@ async function buildHalf(s, lot, plan, game, tick0) {
     const qe = u < uD; C.prop('sloe.pendant', u, 3.2, rn[2], 0, { drop: qe ? 1.0 : 0.85, shade: mill ? '#55605a' : qe ? C.felt[pi % C.felt.length] : C.cloth[pi % C.cloth.length], glow: mill ? '#fff2dc' : '#ffd29a' });
   }
   const rowsL = [[u0, u1, qs[0]], [u0, Math.max(u0 + 4, pa - 1.3), qs[1]]].concat(u1 - pb > 6 ? [[pb + 1.3, u1, qs[1]]] : []);
-  tableLights(C, rowsL, { color: warm(mill ? 3800 : 3100), power: !open ? 0.8 : meal ? 3.4 : 2.6, range: 5.5, seg: 30, y: 2.05 });
+  tableLights(C, rowsL, { color: warm(mill ? 4200 : 3100), power: !open ? 0.8 : mill ? 3.8 : meal ? 3.4 : 2.6, range: 5.5, seg: 30, y: 2.05 });
   await tick();
 
   // ---- the drape: a ceiling track across the room at uD, felt in pleats, drawn back at each aisle
@@ -125,16 +125,16 @@ async function buildHalf(s, lot, plan, game, tick0) {
     C.interact({ u: fw - 0.9, q: 3.9, y: 0.9, radius: 1.8, prompt: 'Look at the chalk wall', onUse: (gm) => say(gm, 'The chalk wall', C.pick(57, CHALK_WALL)) });
     C.spot('stand', fw - 0.6, 0, 3.2, Math.PI / 2, { tags: ['kids', 'play', 'hall'] }); C.spot('stand', fw - 0.6, 0, 4.8, Math.PI / 2, { tags: ['kids', 'play', 'hall'] });
   } else {
-    // ear wool on pegs by the court end's first bay, an apron rail beside them
-    const b0 = C.bays[0], eu = Math.max(1.0, b0.u0 - 1.8);
-    C.prop('sloe.earwool', eu, 1.3, T + 0.03, 0, { box: true }, { noCollide: true });
-    g.mat('wood', '#55605a'); C.box(eu - 0.3, 1.26, T, eu + 0.35, 1.3, T + 0.26); C.box(eu + 0.6, 1.62, T, eu + 1.9, 1.66, T + 0.06);
-    g.mat('brushed', '#a9a39a'); for (let i = 0; i < 6; i++) C.box(eu - 0.3 + i * 0.13, 1.5, T, eu - 0.28 + i * 0.13, 1.52, T + 0.08);
-    g.mat('knit', '#e6e0d0'); for (let i = 0; i < 6; i += 1 + (i % 2)) C.box(eu - 0.32 + i * 0.13, 1.4, T + 0.05, eu - 0.26 + i * 0.13, 1.5, T + 0.09);
-    g.mat('weave', '#5f5044'); for (let i = 0; i < 4; i++) C.box(eu + 0.7 + i * 0.3, 0.8, T + 0.04, eu + 0.92 + i * 0.3, 1.62, T + 0.08);
+    // ear wool on pegs on the court-end wall by the way in, an apron rail beside them
+    const eq = 2.4, w0 = T;
+    C.prop('sloe.earwool', w0 + 0.13, 1.3, eq, Math.PI / 2, { box: true }, { noCollide: true });
+    g.mat('wood', '#55605a'); C.box(w0, 1.26, eq - 0.3, w0 + 0.26, 1.3, eq + 0.35); C.box(w0, 1.62, eq + 0.6, w0 + 0.06, 1.66, eq + 1.9);
+    g.mat('brushed', '#a9a39a'); for (let i = 0; i < 6; i++) C.box(w0, 1.5, eq - 0.3 + i * 0.13, w0 + 0.08, 1.52, eq - 0.28 + i * 0.13);
+    g.mat('knit', '#e6e0d0'); for (let i = 0; i < 6; i += 1 + (i % 2)) C.box(w0 + 0.05, 1.4, eq - 0.32 + i * 0.13, w0 + 0.09, 1.5, eq - 0.26 + i * 0.13);
+    g.mat('weave', '#5f5044'); for (let i = 0; i < 4; i++) C.box(w0 + 0.04, 0.8, eq + 0.7 + i * 0.3, w0 + 0.08, 1.62, eq + 0.92 + i * 0.3);
     s.flush({ tier: 's' });
-    C.sign({ kind: 'chalk', title: 'EAR WOOL', lines: ['FREE TO GUESTS'] }, eu, 1.85, T + 0.02, [0, 1], { w: 0.6, h: 0.32 });
-    C.interact({ u: eu, q: 0.9, y: 1.3, radius: 1.4, prompt: 'Look at the ear wool', onUse: (gm) => say(gm, 'Ear wool', C.pick(59, EAR_HOOKS)) });
+    C.sign({ kind: 'chalk', title: 'EAR WOOL', lines: ['FREE TO GUESTS'] }, w0 + 0.02, 1.85, eq, [1, 0], { w: 0.6, h: 0.32 });
+    C.interact({ u: w0 + 0.8, q: eq, y: 1.3, radius: 1.4, prompt: 'Look at the ear wool', onUse: (gm) => say(gm, 'Ear wool', C.pick(59, EAR_HOOKS)) });
   }
   blockBoard(C, { u: T + 0.06, q: D - 2.4, face: [1, 0], palette: [SL.slate, SL.chalk, mill ? '#e0a040' : SL.lichen] });
   feltPanels(C, T, C.bays.map((b) => [b.u0 - 0.3, b.u1 + 0.3]).concat([[uD - 2, W]]), { cols: C.felt, batten: post, y0: 1.2, y1: 2.8 });

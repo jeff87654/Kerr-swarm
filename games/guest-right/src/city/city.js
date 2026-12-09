@@ -12,7 +12,7 @@ import { LAYERS, HOME, BLOCK_Z, FRAME_Z0, J_MIN, J_MAX, cellKey, cellSeed, cellC
 import { Rng } from '../core/util.js';
 import { BLOCK_FIRST, BLOCK_LAST, BLOCK_WHOLE, AVENUE_LAST, STREET_LAST, STREET_FIRST, FAMILY, GIVEN, HALL_DISHES, BLOCK_PRIDE, WORDS } from '../core/content.js';
 import { PROFILE } from '../core/profile.js';
-import { quarterOf } from './regions.js';
+import { quarterOf, hourAt, hourName, blockLookOf } from './regions.js';
 
 // Blocks that have names already (the profile's `named`): in Chervil, Candlewick and the neighbours its signs point to;
 // in any drum, the home block and whatever else its writers named. `built: true` marks a block made by hand.
@@ -21,6 +21,13 @@ for (const n of PROFILE.named || []) NAMED[cellKey(n.at[0], n.at[1], n.at[2])] =
 // "<cook>'s Hall" in Chervil; a drum's profile gives its own patterns ({cook}, {block}, {avenue}, {street}).
 const CENTRE_NAMES = PROFILE.centreNames || ["{cook}'s Hall"];
 
+// Joins a block's name may not make (a region's names.avoid, else the profile's content.avoid): each a RegExp tested on
+// the whole name, a string the name may not contain (any case), or a pair [first, last] that may not be joined.
+function avoider(list) {
+  if (!Array.isArray(list) || !list.length) return null;
+  return (name, first, last) => list.some((a) => (a instanceof RegExp ? a.test(name) : typeof a === 'string' ? name.toLowerCase().indexOf(a.toLowerCase()) >= 0 : Array.isArray(a) ? (a[0] === first && a[1] === last) : false));
+}
+const AVOID0 = avoider(PROFILE.content && PROFILE.content.avoid);
 const RINGS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 const BAND_NAMES = { low: 'the Low decks', middle: 'the Middle decks', high: 'the High decks' };
 const cache = new Map();
@@ -38,7 +45,13 @@ export function cellInfo(L, i, j) {
   // the first half of a name steps through its list with the address, so no block shares a name with any of its eight neighbours
   const step = (n) => { let k = i * 7 + j * 13 + L * 11; for (const d of [6, 7, 13, 20]) if (d % n === 0) k = i * 3 + j * 5 + L * 11; return ((k % n) + n) % n; };
   const whole = r.chance(0.3), last = pick(BL);
-  const gen = whole ? BW[step(BW.length)] : BF[step(BF.length)] + last;
+  let gen = whole ? BW[step(BW.length)] : BF[step(BF.length)] + last;
+  // a join the drum forbids is made again with another last half (or another whole name), from a draw of its own
+  const avoid = RN.avoid ? avoider(RN.avoid) : AVOID0;
+  if (avoid && !nm.name && avoid(gen, whole ? gen : BF[step(BF.length)], whole ? '' : last)) {
+    const r2 = new Rng(seed ^ 0x6a09e667);
+    for (let k = 0; k < 24; k++) { const w2 = whole ? BW[r2.i(0, BW.length - 1)] : null, l2 = whole ? '' : BL[r2.i(0, BL.length - 1)], g2 = whole ? w2 : BF[step(BF.length)] + l2; if (!avoid(g2, whole ? g2 : BF[step(BF.length)], l2)) { gen = g2; break; } }
+  }
   const av = pick(SF) + ' ' + pick(AL), stn = pick(SF) + ' ' + pick(SL);
   const cook = pick(GI) + ' ' + pick(FA), dish = pick(HD), pride = pick(BP), cpat = CNM[seed % CNM.length];
   const ctr = cellCentre(L, i, j);
@@ -50,9 +63,13 @@ export function cellInfo(L, i, j) {
     d0: ly.d0, d1: ly.d1, decks: ly.n, rho0: ly.rho0, g: ly.g, band: ly.band, bandName: BAND_NAMES[ly.band], ring: ringOfCell(j), ringName: RINGS[ringOfCell(j) - 1],
     x: ctr.x, z: ctr.z, pitch: ly.pitch, style: r.i(0, 5), people: 2400 + r.i(0, 1200),
   };
+  // the drum's Hour the block lies in (PROFILE.hours)
+  c.hour = hourAt(c.i / ly.N); c.hourName = hourName(c.hour);
   c.hall = nm.hall || cpat.replace('{cook}', c.cook).replace('{first}', c.cook.split(' ')[0]).replace('{block}', c.name).replace('{avenue}', c.avenue).replace('{street}', c.street);
   c.address = 'decks ' + c.d0 + ' to ' + c.d1 + ' · Ring ' + c.ringName;
   c.sub = (c.quarter ? c.quarter + ' · ' : '') + c.address + ' · ' + c.g.toFixed(2) + ' g';
+  // the look it is built in: its quarter's, with PROFILE.blockLook(c) over it where that gives one
+  c.look = blockLookOf(c, quarter.look);
   cache.set(key, c);
   return c;
 }

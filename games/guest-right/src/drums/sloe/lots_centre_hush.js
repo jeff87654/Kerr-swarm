@@ -41,6 +41,7 @@ async function buildHush(s, lot, plan, game, tick0) {
     fascia: { text: info.hall.toUpperCase(), sub: night ? 'breakfast 20:00 · dinner 07:30' : 'no sound but spoons', palette: [SL.slate, SL.chalk, night ? '#c9a23e' : SL.lichen] } }, tick);
   await tick();
 
+  C.lap('shell');
   // ---- the tables: five long ones in a long lot, three rows of shorter ones in a short lot
   const two = W >= 76, rows = [], seats = [], gaps = [];
   const pa = C.pass[0] - 1.3, pb = C.pass[1] + 1.3, u0 = 4.2, u1 = W - 2.4;
@@ -58,12 +59,13 @@ async function buildHush(s, lot, plan, game, tick0) {
     for (const rr of [[u0, pa], [pb, u1]]) if (rr[1] - rr[0] > 4) runs.push([rr[0], rr[1], qs[2]]);
   }
   // about three hundred places laid at a meal, whatever the size of the room (the budget is in the bowls)
-  const est = runs.reduce((n, rn) => n + 2 * Math.floor((rn[1] - rn[0] - 0.15) / 0.62), 0), laidF = Math.min(laid, 270 / Math.max(1, est));
+  const est = runs.reduce((n, rn) => n + 2 * Math.floor((rn[1] - rn[0] - 0.15) / 0.64), 0), laidF = Math.min(laid, 230 / Math.max(1, est));
   for (const rn of runs) {
-    const st = await longTable(C, rn[0], rn[1], rn[2], { top: night ? '#4a3e34' : SL.bark, bench: night ? '#3a3229' : '#6b5a4b', slate: true, pitch: 0.62, laid: laidF, sitShare: !open ? 0 : meal ? 0.95 : 0.3, mats: night ? ['#3a3a34', '#4a4f6b'] : [SL.oat, '#b8b8a8'], tags: night ? ['night'] : ['hush'], props: open ? 5 : 0 }, tick);
+    const st = await longTable(C, rn[0], rn[1], rn[2], { top: night ? '#4a3e34' : SL.bark, bench: night ? '#3a3229' : '#6b5a4b', slate: true, pitch: 0.64, laid: laidF, sitShare: !open ? 0 : meal ? 0.95 : 0.3, mats: night ? ['#3a3a34', '#4a4f6b'] : [SL.oat, '#b8b8a8'], tags: night ? ['night'] : ['hush'], props: open ? 5 : 0 }, tick);
     for (const x of st) seats.push(x);
     rows.push(rn);
   }
+  C.lap('tables');
   // a child's slate held up across one table, the elder alone at the end of another
   if (open && seats.length > 20) {
     const kid = seats[(C.salt * 3) % Math.min(60, seats.length)];
@@ -78,6 +80,7 @@ async function buildHush(s, lot, plan, game, tick0) {
   tableLights(C, rows, { color: warm(2700), power: !open ? 0.7 : meal ? 3.4 : 2.4, range: 5.0, seg: 26, y: 2.0 });
   await tick();
 
+  C.lap('lights');
   // ---- the pass, the kitchen behind it, the slate rail
   const RAIL = night ? NIGHT_RAIL : HUSH_RAIL, rail = C.pick(11, RAIL).map(C.F);
   await pass(C, { panel: night ? SL.night : SL.yew, enamel: night ? '#1f2622' : SL.yew, ktile: night ? '#8a9284' : SL.birch, kdado: SL.slate, kfloor: night ? '#3a3229' : SL.bark, quiet: true, bed: 'quiet', place, rail: open ? rail : ['SHUT', night ? 'BREAKFAST 20:00' : 'BREAKFAST 07:00', 'NO SOUND BUT SPOONS'] }, tick);
@@ -89,6 +92,7 @@ async function buildHush(s, lot, plan, game, tick0) {
   const nh = 14 + (C.salt % 3) * 4, empt = !open ? 0 : meal ? Math.round(nh * 0.6) : Math.round(nh * 0.2), hu = C.pass[0] - 1.9;
   C.prop('sloe.hooks', hu, 1.15, D - T - 0.01, Math.PI, { n: Math.min(10, nh), seed: open ? (meal ? 2 : 7) : 99 }, { noCollide: true });
   C.prop('sloe.hooks', hu, 1.75, D - T - 0.01, Math.PI, { n: Math.min(10, nh), seed: open ? (meal ? 4 : 9) : 99 }, { noCollide: true });
+  C.lap('pass');
   // felt on both long walls above the dado; low sideboards along the back with the bowls stacked and a pot of tea
   const fcols = night ? [SL.night, '#26302b', SL.yew] : C.felt;
   feltPanels(C, T, C.bays.map((b) => [b.u0 - 0.3, b.u1 + 0.3]), { cols: fcols, batten: night ? SL.night : SL.yew });
@@ -102,14 +106,15 @@ async function buildHush(s, lot, plan, game, tick0) {
     C.prop('sloe.cup', u + 0.75, 0.86, D - T - 0.3, 0, { glaze: '#cfc6b0' }, { noCollide: true }); } }
   await tick();
 
+  C.lap('walls');
   // ---- the way in: the wanderers' board and the block board on the court-end wall, soft soles in pairs by the door
   const wbKey = 'sloe.wb:' + info.key, iwb = 3.2;
   const chalked = (gm) => !!(gm.flags && gm.flags[wbKey]);
   const names = []; { let j = C.salt; for (let i = 0; i < 6; i++, j += 5) names.push(DRUM_NAMES[j % DRUM_NAMES.length].toUpperCase()); }
   names.splice(1 + (C.salt % 3), 0, C.V.FROM); names.splice(4, 0, C.V.FROM);
   if (chalked(game)) names.push(C.V.FROM + '  (yours)');
-  g.mat('wood', SL.frame); C.box(T, 0.6, iwb - 0.75, T + 0.05, 2.5, iwb + 0.75, { bevel: 0.01 }); s.flush({ tier: 's' });
-  C.sign({ kind: 'board', title: C.pick(13, WB_TITLE), lines: names.slice(-7), palette: [SL.slate, SL.chalk, SL.chalk] }, T + 0.06, 1.55, iwb, [1, 0], { w: 1.3, h: 1.7 });
+  g.mat('wood', SL.frame); C.box(T, 0.84, iwb - 0.56, T + 0.05, 2.26, iwb + 0.56, { bevel: 0.01 }); s.flush({ tier: 's' });
+  C.sign({ kind: 'board', title: C.pick(13, WB_TITLE), lines: names.slice(-7), palette: [SL.slate, SL.chalk, SL.chalk] }, T + 0.06, 1.55, iwb, [1, 0], { w: 1.0, h: 1.3 });
   C.prop('sloe.chalktin', 0.55, 0.9, iwb + 0.85, 0, {}, { noCollide: true });
   g.mat('wood', SL.yew); C.box(T + 0.02, 0.86, iwb + 0.65, T + 0.45, 0.9, iwb + 1.05); s.flush({ tier: 's' });
   C.interact({ u: T + 0.8, q: iwb, y: 1.4, radius: 1.5, prompt: (gm) => (chalked(gm) ? 'Read the wanderers\' board' : 'Chalk your drum'), onUse: (gm) => {
@@ -124,6 +129,7 @@ async function buildHush(s, lot, plan, game, tick0) {
   s.flush({ tier: 'd' });
   await tick();
 
+  C.lap('boards');
   // ---- things to do
   const S = seating(C, seats, { eye: 1.14,
     onSit: (gm) => { if (open) note(gm, C.F(C.pick(19 + Math.floor((gm.time || 0) / 7), HUSH_EAT))); },
@@ -154,6 +160,7 @@ async function buildHush(s, lot, plan, game, tick0) {
   C.interact({ u: near0[0] + 1.6, q: near0[2] - 0.95, y: 0.95, radius: 1.5, prompt: 'Read the slates by the bowls', onUse: (gm) => { if (gm.journal) gm.journal.custom('A held slate'); return say(gm, 'Slates by the bowls', [four.join(' · '), open ? 'Each is propped against the ledge facing across the table, so the person opposite can read it. A slate held up is read before anybody answers.' : 'The slates are wiped and stacked at the end of the ledge, the chalk in its tin.']); } });
   C.interact({ u: hu, q: D - 0.8, y: 1.5, radius: 1.4, prompt: 'Look at the lid hooks', onUse: (gm) => { if (gm.journal) gm.journal.custom('Lids on hooks'); const n = Math.min(10, nh) * 2; return say(gm, 'The lid hooks', [C.F(C.pick(41, HOOKS)).replace(/\{n\}/g, n).replace(/\{e\}/g, Math.min(n, empt)).replace(/\{k\}/g, 3 + C.salt % 17)]); } });
 
+  C.lap('uses');
   // ---- light, sound, walkways, the zone
   C.light({ at: [C.uC[0] + 0.8, 2.4, 0.9], to: [C.uC[1] - 0.8, 2.4, 0.9], type: 'tube', color: night ? '#c8b8a0' : '#e8ecdc', power: night && !open ? 0.6 : 1.6, range: 6, lamp: true, radius: 0.8, clip: C.clip });
   C.lamp('sconce', W - 0.5, 2.3, D / 2, { face: [-1, 0], K: 3000, power: 0.5, clip: C.clip });

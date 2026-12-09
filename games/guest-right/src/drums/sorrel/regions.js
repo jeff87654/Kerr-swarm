@@ -1,13 +1,20 @@
 // Sorrel's seven kinds of quarter (content/drums/sorrel.md, section 3), with their looks, word lists, mixes, courts,
 // people and sound. Ids are the design's: arcades, bonedecks, doorsteps, crewrows, benches, hazels, ups.
-// Shares are the design's by band. Its Ring and Hour tilts (Doorsteps twice as thick in the even Rings, Crew Rows in
-// Wolf, and so on) cannot be given: the engine draws a quarter's region by band only, and has no Hours (see KEYS.md).
+// Shares are the design's by band, tilted by Ring and Hour as its table says (weight(q), README "A region's share
+// tilted"). A quarter spans three Rings, so a Ring's factor counts for the part of the quarter's Rings it is: a
+// quarter touching Ring Seven among three is half as thick again for a third of it. Hours count whole (the quarter's
+// middle). Each region also has its own notices (content_notices.js).
 // Lot keys a mix names that nobody has built yet fall back to the plain shop, room, special or hall (KEYS.md):
 //   centre.lidhall; special.ballhall, special.guestinn, special.remakeyard, special.clubroom, special.warmfloor;
 //   room.hourboard, room.knotlarder, room.wheelroom; shop.gincellar, shop.lidsmith, shop.hourdish; middles pearwall,
 //   dimwood, spinpitch.
 import { ARCADES, BONEDECKS, DOORSTEPS, CREWROWS, BENCHES, HAZELS, UPS } from './looks.js';
+import { NOTICES_ARCADES, NOTICES_BONEDECKS, NOTICES_DOORSTEPS, NOTICES_CREWROWS, NOTICES_BENCHES, NOTICES_HAZELS, NOTICES_UPS } from './content_notices.js';
 import { HAZEL_FIRST, HAZEL_LAST, DISHES_BONEDECKS, DISHES_DOORSTEPS, DISHES_CREWROWS, DISHES_BENCHES, DISHES_HAZELS, DISHES_UPS } from './content_city.js';
+
+// A Ring tilt for a quarter: factor f over the part of its Rings that are in the set, 1 over the rest.
+const ringTilt = (q, set, f) => { const n = q.rings.length; let k = 0; for (const r of q.rings) if (set.indexOf(r) >= 0) k++; return n ? 1 + (f - 1) * k / n : 1; };
+const inHours = (q, names, f) => (names.indexOf(q.hourName) >= 0 ? f : 1);
 
 // rooms a block keeps: [use, sign, sub]
 const R = {
@@ -42,7 +49,7 @@ const arcades = {
     'the Sixty-Five', 'Second Lid', 'Pewterings'],
   tags: ['ordinary', 'washing'],
   look: ARCADES,
-  names: { centreNames: ['{block} Mill Hall', '{block} Mill Hall', 'The {avenue} Mill Hall'] },
+  names: { NOTICES: NOTICES_ARCADES, centreNames: ['{block} Mill Hall', '{block} Mill Hall', 'The {avenue} Mill Hall'] },
   mix: {
     rooms: [R.clinic, R.office, R.laundry, R.choir, R.nursery, R.hourboard, R.knotlarder, R.knotlarder, R.wheelroom],
     xl: [['school', 3], ['baths', 2], ['ballhall', 1.4], ['reading', 1.5], ['playhall', 1.2], ['remakeyard', 0.6]],
@@ -68,12 +75,13 @@ const bonedecks = {
   id: 'bonedecks', name: 'the Bone Decks', map: '#c8b860',
   blurb: 'Families raising children near full weight: pear doors, chalk on every floor, outgrown shoes on the landings and the Morning\'s slate in every lobby.',
   share: { low: 34, middle: 6, high: 0 },
+  weight: (q) => inHours(q, ['Hare', 'Lark'], 1.3),                                   // design: ×1.3 in Hare and Lark
   quarters: ['Full Weight Row', 'Bone Day', 'Hazelby', 'Birchgreen', 'Ashcote', 'Larchley', 'Yewhill', 'Poplar End', 'Aspen Over', 'Crabgill',
     'Walnutworth', 'Cherryings', 'Hand\'s Width', 'Let Out Twice', 'the Fold', 'Second Seam', 'Outgrown', 'Little Heavy', 'Scooter Hill', 'Sugar Bun',
     'Comb Toffee', 'School Gate'],
   tags: ['children', 'school'],
   look: BONEDECKS,
-  names: { HALL_DISHES: DISHES_BONEDECKS, centreNames: ['{block} Mill Hall', 'The {street} Mill Hall'] },
+  names: { HALL_DISHES: DISHES_BONEDECKS, NOTICES: NOTICES_BONEDECKS, centreNames: ['{block} Mill Hall', 'The {street} Mill Hall'] },
   mix: {
     rooms: [R.nursery, R.nursery, R.clinicBone, R.office, R.laundry, R.hourboard, R.hourboard, R.knotlarder],
     xl: [['school', 5], ['ballhall', 3], ['playhall', 1.2], ['baths', 1]],
@@ -104,6 +112,7 @@ const doorsteps = {
   id: 'doorsteps', name: 'the Doorsteps', map: '#8f969a',
   blurb: 'Swappers, commuters, lodgers and innkeepers over the station rings: luggage on the steps, every drum\'s colours on lent curtains, lamps on all night.',
   share: { low: 20, middle: 6, high: 0 },
+  weight: (q) => (q.band === 'low' ? ringTilt(q, [2, 4, 6, 8], 2) : 1) * inHours(q, ['Fox'], 1.5),   // ×2 in the even Rings on the Low decks; ×1.5 in Fox
   quarters: ['the Doorstep', 'the Swap', 'the Early', 'the Tables', 'Chalk Stair', 'Three to a Cab', 'Landing', 'Kettle On', 'Refuge Cake', 'First Glide',
     'Last Glide', 'Platform Five', 'Both Ways', 'Luggage Row', 'Firby', 'Spruceley', 'Saltcote', 'Poplarings', 'Mulberry Over', 'Figgill',
     'Oliveworth', 'Two Bottles'],
@@ -111,7 +120,7 @@ const doorsteps = {
   look: DOORSTEPS,
   // lit all night near the platforms (section 2): the lamps hold most of their level through the lamp-night
   lamps: [{ from: 23, to: 6.5, level: 0.7 }],
-  names: { HALL_DISHES: DISHES_DOORSTEPS, centreNames: ['{block} Mill Hall', 'The {avenue} Mill Hall', '{block} Mill Hall'] },
+  names: { HALL_DISHES: DISHES_DOORSTEPS, NOTICES: NOTICES_DOORSTEPS, centreNames: ['{block} Mill Hall', 'The {avenue} Mill Hall', '{block} Mill Hall'] },
   mix: {
     rooms: [R.letters, R.worlds, R.clinic, R.laundry, R.laundry, R.hourboard, R.wheelroom],
     xl: [['guestinn', 3], ['market', 2], ['baths', 2], ['workshops', 1.5], ['ballhall', 0.8], ['remakeyard', 0.5]],
@@ -144,13 +153,14 @@ const crewrows = {
   id: 'crewrows', name: 'the Crew Rows', map: '#b05060',
   blurb: 'The back crews\' families: doors in sixes, a sled boot on the step for out and both for home, Wolf\'s crimson on every rail, the loudest choirs.',
   share: { low: 14, middle: 12, high: 6 },
+  weight: (q) => inHours(q, ['Wolf'], 2),                                             // ×2 in Wolf
   quarters: ['Sixes', 'Still Side', 'Dose Board', 'Crew Pot', 'Six to a Pot', 'Long Sled', 'Panel End', 'Jacket Row', 'Moat Steps', 'Howl', 'the Bruise',
     'Wolfhurst', 'Fir Combe', 'Pineworth', 'Spruce End', 'Crabgill', 'Hornbeam Hill', 'Elmcote', 'Boxley', 'Bronze Six', 'Turnover', 'Seven Weeks Out'],
   tags: ['crews', 'sixes'],
   look: CREWROWS,
   // the whitest light in the drum, and some of it kept up through the night for the crews on sled-watch time
   lamps: [{ from: 23, to: 6.5, level: 0.45 }],
-  names: { HALL_DISHES: DISHES_CREWROWS, centreNames: ['{block} Mill Hall', 'The {avenue} Mill Hall'] },
+  names: { HALL_DISHES: DISHES_CREWROWS, NOTICES: NOTICES_CREWROWS, centreNames: ['{block} Mill Hall', 'The {avenue} Mill Hall'] },
   mix: {
     rooms: [R.wheelroom, R.wheelroom, R.clinicDose, R.hourboard, R.letters, R.laundry, R.knotlarder],
     xl: [['baths', 3], ['workshops', 2], ['remakeyard', 1.5], ['school', 1]],
@@ -188,12 +198,13 @@ const benches = {
   id: 'benches', name: 'the Benches', map: '#4f7ab0',
   blurb: 'The makers and menders: chairs waiting with tickets on their arms, algae blue cloth drying over your head, a lamp in every bench window.',
   share: { low: 6, middle: 20, high: 4 },
+  weight: (q) => ringTilt(q, [7], 1.5) * inHours(q, ['Moth', 'Lark'], 1.5),          // ×1.5 in Ring Seven, Moth and Lark
   quarters: ['Blue Street', 'Cuff Lane', 'Flute Row', 'Lampwrights\' Arcade', 'Liftwrights\' Row', 'the Chair Hospital', 'Last Table', 'Crates', 'Test Wall',
     'Offcut', 'Webbing', 'Re-sprung', 'Hem Weight', 'Lining', 'Seconds Bench', 'Elmworth', 'Ashworth', 'Boxhurst', 'Walnut Den', 'Mapleings',
     'Hornbeam Gill', 'Old Casing'],
   tags: ['makers', 'menders'],
   look: BENCHES,
-  names: { HALL_DISHES: DISHES_BENCHES, centreNames: ['{block} Mill Hall', 'The {street} Mill Hall', '{block} Lid Wall'] },
+  names: { HALL_DISHES: DISHES_BENCHES, NOTICES: NOTICES_BENCHES, centreNames: ['{block} Mill Hall', 'The {street} Mill Hall', '{block} Lid Wall'] },
   mix: {
     rooms: [R.office, R.laundryDye, R.clinic, R.wheelroom, R.wheelroom, R.hourboard, R.knotlarder],
     xl: [['remakeyard', 5], ['workshops', 3], ['market', 2]],
@@ -223,6 +234,7 @@ const hazels = {
   id: 'hazels', name: 'the Hazels', map: '#5e6650',
   blurb: 'Blocks that gave their light to a dim wood and their Hollow turns away: felt in the arcades, slate underfoot, lit like a cloudy evening.',
   share: { low: 6, middle: 18, high: 16 },
+  weight: (q) => ringTilt(q, [1], 1.5) * inHours(q, ['Heron', 'Badger'], 1.5),       // ×1.5 in Ring One, Heron and Badger
   quarters: ['Hazeldim', 'Stillwood', 'Birchdim', 'Yewdim', 'Larchdim', 'Hollydim', 'Aspendim', 'Beechdim', 'Pinedim', 'Cedardim', 'Firdim', 'Fernshaw',
     'Cloudy Evening', 'Second Birch', 'Low Light', 'Owl\'s Hush', 'River Room', 'Felt Hung', 'the Shady Front', 'Early to Bed', 'Lovage Was Right',
     'Nobody Speaks'],
@@ -230,7 +242,7 @@ const hazels = {
   look: HAZELS,
   // early to bed: the lamps come halfway down at eight, when the woods go dark
   lamps: [{ from: 20, to: 23, level: 0.55 }],
-  names: { BLOCK_FIRST: HAZEL_FIRST, BLOCK_LAST: HAZEL_LAST, HALL_DISHES: DISHES_HAZELS, centreNames: ['{block} Mill Hall', 'The {street} Mill Hall'] },
+  names: { BLOCK_FIRST: HAZEL_FIRST, BLOCK_LAST: HAZEL_LAST, HALL_DISHES: DISHES_HAZELS, NOTICES: NOTICES_HAZELS, centreNames: ['{block} Mill Hall', 'The {street} Mill Hall'] },
   mix: {
     rooms: [R.notes, R.letters, R.clinic, R.choirQuiet, R.hourboard, R.knotlarder, R.knotlarder],
     xl: [['reading', 3], ['baths', 1.5], ['garden', 1.5], ['theatre', 1.5]],
@@ -265,7 +277,7 @@ const ups = {
     'Bayhurst', 'Myrtle Green'],
   tags: ['elders', 'allotted'],
   look: UPS,
-  names: { HALL_DISHES: DISHES_UPS, centreNames: ['{block} Mill Hall', '{block} Tea Hall', 'The {avenue} Mill Hall'] },
+  names: { HALL_DISHES: DISHES_UPS, NOTICES: NOTICES_UPS, centreNames: ['{block} Mill Hall', '{block} Tea Hall', 'The {avenue} Mill Hall'] },
   mix: {
     rooms: [R.clinicUps, R.tea, R.choirElders, R.notes, R.hourboardUps, R.hourboardUps, R.knotlarder],
     xl: [['dancehall', 3], ['baths', 2], ['reading', 2], ['garden', 2]],

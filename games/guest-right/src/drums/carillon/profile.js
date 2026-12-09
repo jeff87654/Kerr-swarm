@@ -24,7 +24,7 @@ export const profile = {
   title: { kicker: 'A hall drum on Bell Row', sub: 'Three nights in Carillon' },
   titleSpawn: ['home', 1, 19.6],
   words: {
-    centre: 'hall', theCentre: 'the hall', centres: 'halls',
+    centre: 'hall', theCentre: 'the hall', centres: 'halls', centreSign: 'THE HALL',
     centreBoast: 'two sides that face, and a lid for every seat',
     centreToday: 'Today', centrePrompt: 'Ask at the pass', guest: 'guest',
     station: 'Station Ring Two', stationSub: 'the glide platform, the Ledger, the guest desk',

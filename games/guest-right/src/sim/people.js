@@ -86,6 +86,8 @@ export function createPeople(game) {
   const clockNow = () => nowMin(game);
   const hourNow = () => game.clock.hours;
   const dayNow = () => game.clock.day;                 // day 4 and after: no festival, an ordinary day
+  // the hour by a person's own clock: a region's people may keep other hours (region.people.shift)
+  const hourOf = (p) => (p.shift ? (hourNow() + p.shift + 48) % 24 : hourNow());
 
   // ------------------------------------------------------------------ what the player can see
   const eye = { x: 0, y: 0, z: 0 };
@@ -175,7 +177,7 @@ export function createPeople(game) {
     return true;
   }
   function occupy(p, s, cat, place) {
-    const hour = hourNow(), day = dayNow();
+    const hour = hourOf(p), day = dayNow();
     releaseSpot(p); takeSpot(p, s);
     p.cat = cat; p.state = 'spot'; p.route = null; p.goal = null; p.spotT = p.t; p.ball = null; p.circle = null;
     if (place) { p.x = s.x; p.z = s.z; p.y = s.pp.floor; p.yaw = s.pp.face; p.snap = 0; } else p.snap = 1;
@@ -222,7 +224,7 @@ export function createPeople(game) {
     leaveSpot(p);
     p.state = 'away'; p.route = null;
     if (toFi && toFi !== p.fi) { moveToFrame(p, toFi); p.backAt = clockNow() + 2; return; }
-    const h = hourNow();
+    const h = hourOf(p);                               // (by their own clock: a day-sleeper's night is by day)
     const night = h >= 23 || h < 6.4;
     p.backAt = clockNow() + (night ? (((6.5 - (h < 12 ? h : h - 24)) * 60) + Math.random() * 90) : 15 + Math.random() * 120);
     if (p.kind === 'crowd') p.backAt = clockNow() + 1e6;
@@ -374,7 +376,7 @@ export function createPeople(game) {
     // time to go?
     if (p.directed) return;
     const pose = p.pose;
-    if (pose === 'eat' && !isMeal(hourNow()) && now < p.until - 10) p.until = now + 5 + Math.random() * 10;
+    if (pose === 'eat' && !isMeal(hourOf(p)) && now < p.until - 10) p.until = now + 5 + Math.random() * 10;
     if (s.pp.blocked) { leaveSpot(p); think(p); return; }
     if (now >= p.until && p.t - p.spotT > p.minReal) { if (p.kind === 'crowd' && p.pin) { p.until = now + 30; return; } leaveSpot(p); think(p); }
   }
@@ -433,10 +435,17 @@ export function createPeople(game) {
     // each city block that is loaded brings its own people, up to what the machine can carry
     return Math.round(clamp((spots * 0.72 + fi.pathLen / 7.5) * M.density, 0, Math.min(1500, 900 + 200 * (fi.managed || 0))));
   }
+  // In a frame of the city, the region of one of its spots chosen by a seed: whoever is made for the frame as a whole
+  // (not by a block as it loads) lives somewhere in it, and keeps that region's hours and dress.
+  function regionIn(fi, seed) {
+    if (!fi.frame || !fi.frame.city || fi.frame.layer === undefined || !fi.spots.length) return null;
+    const s = fi.spots[(seed >>> 0) % fi.spots.length]; const c = cellAt(fi.frame.layer, s.x, s.z);
+    try { return quarterOf(c.L, c.i, c.j).region || null; } catch (e) { return null; }
+  }
   function populate(fi) {
     const want = M.cleared ? 0 : targetCount(fi);
     let anon = fi.people.filter((p) => p.kind === 'anon');
-    while (anon.length < want) { const p = newPerson(fi, 'anon', hashStr(fi.id + ':' + M.nextId) ^ (M.nextId * 2654435761), null, null); anon.push(p); }
+    while (anon.length < want) { const seed = hashStr(fi.id + ':' + M.nextId) ^ (M.nextId * 2654435761); const p = newPerson(fi, 'anon', seed, null, null, regionIn(fi, seed ^ 0x2c1b3c6d)); anon.push(p); }
     if (anon.length > want) {
       anon.sort((a, b) => (a.state === 'away' ? 0 : 1) - (b.state === 'away' ? 0 : 1) || (seenBy(a) ? 1 : 0) - (seenBy(b) ? 1 : 0));
       for (let i = 0; i < anon.length - want; i++) removePerson(anon[i]);
@@ -462,7 +471,8 @@ export function createPeople(game) {
       const mag = only ? null : activeMagnet(fi, day, hour, M.magnets);
       const Wt = wantsFor(p, p.shift ? (hour + p.shift + 48) % 24 : hour, day, fi, mag);
       let tot = 0; for (const k in Wt) tot += Wt[k];
-      if (M.rng.next() < Wt.away / (tot || 1)) { p.state = 'away'; p.backAt = now + Math.random() * (hour >= 23 || hour < 6.4 ? 400 : 60); return; }
+      const ownH = p.shift ? (hour + p.shift + 48) % 24 : hour;
+      if (M.rng.next() < Wt.away / (tot || 1)) { p.state = 'away'; p.backAt = now + Math.random() * (ownH >= 23 || ownH < 6.4 ? 400 : 60); return; }
       Wt.away = 0;
       let placed = false;
       for (let tries = 0; tries < 4 && !placed; tries++) {
@@ -578,13 +588,13 @@ export function createPeople(game) {
       for (const ln of e.lines) {
         const two = Array.isArray(ln); if (two && !b) continue;
         const key = two ? ln[0] : ln; if (chat.recent.indexOf(key) >= 0 || key === chat.last) continue;
-        pool.push({ ln, w: 1 + score });
+        pool.push({ ln, w: 1 + score, g: e.group });
       }
     }
     if (!pool.length) return null;
     let sum = 0; for (const q of pool) sum += q.w; let u = Math.random() * sum;
-    for (const q of pool) { u -= q.w; if (u <= 0) return q.ln; }
-    return pool[pool.length - 1].ln;
+    for (const q of pool) { u -= q.w; if (u <= 0) return q; }
+    return pool[pool.length - 1];
   }
   function anchorFor(p) {
     if (p.anchorFn) return p.anchorFn;
@@ -622,7 +632,7 @@ export function createPeople(game) {
       if (ln.t >= ln.dur || ln.p.state === 'away' || ln.p.frame !== player.frame) {
         bubbleOff(ln.p); ln.p.talking = 0; ln.p.chatLock = false;
         if (a.queue.length && a.queue[0].p.state !== 'away') { const nx = a.queue.shift(); a.gap = 0.35; a.pending = nx; a.cur = { t: -1, dur: 0, text: '', p: ln.p, ci: 0 }; }
-        else { if (a.listener) a.listener.chatLock = false; c.active = null; c.next = 5 + Math.random() * 9; }
+        else { if (a.listener) a.listener.chatLock = false; for (const q of a.queue) q.p.chatLock = false; c.active = null; c.next = 5 + Math.random() * 9; }
       }
       if (a.pending) { a.gap -= dt; if (a.gap <= 0) { const nx = a.pending; a.pending = null; a.cur = sayLine(nx.p, nx.text, nx.dur); a.cur.listener = nx.listener; } }
       return;
@@ -642,11 +652,21 @@ export function createPeople(game) {
     let b = null;
     if (a.spot) for (const o of a.spot.pp.nbr) if (o.taken && o.taken !== a && o.taken.state === 'spot' && !o.taken.talkingToPlayer) { b = o.taken; break; }
     if (!b) for (const o of cands) if (o !== a && Math.hypot(o.x - a.x, o.z - a.z) < 2.6) { b = o; break; }
-    const ln = chatterFor(a, b); if (!ln) { c.next = 8; return; }
+    const pick = chatterFor(a, b); if (!pick) { c.next = 8; return; }
+    const ln = pick.ln;
     const durOf = (t) => 1.7 + t.length / 13;
     chat.last = Array.isArray(ln) ? ln[0] : ln; chat.recent.push(chat.last); if (chat.recent.length > 18) chat.recent.shift();
     const act = { queue: [], listener: b, gap: 0, pending: null };
-    if (Array.isArray(ln)) { act.cur = sayLine(a, ln[0], durOf(ln[0])); act.cur.listener = b; act.queue.push({ p: b, text: ln[1], dur: durOf(ln[1]), listener: a }); if (b) b.chatLock = true; }
+    if (Array.isArray(ln) && ln.length > 2) {
+      // a group: three or four lines spoken round a table or a ring (up to the entry's `group` speakers, else one a line,
+      // at most four); with fewer people near, the ones there take the lines in turn, down to a pair
+      const want = Math.max(2, Math.min(4, pick.g || ln.length, ln.length)), who = [a, b];
+      const free = (o) => o && o !== a && who.indexOf(o) < 0 && o.state === 'spot' && !o.talkingToPlayer && !o.chatLock;
+      if (a.spot) for (const o of a.spot.pp.nbr) if (who.length < want && free(o.taken)) who.push(o.taken);
+      for (const o of cands) if (who.length < want && free(o) && Math.hypot(o.x - a.x, o.z - a.z) < 3.2) who.push(o);
+      act.cur = sayLine(a, ln[0], durOf(ln[0])); act.cur.listener = b;
+      for (let k = 1; k < ln.length; k++) { const p = who[k % who.length]; act.queue.push({ p, text: ln[k], dur: durOf(ln[k]), listener: who[(k - 1) % who.length] }); p.chatLock = true; }
+    } else if (Array.isArray(ln)) { act.cur = sayLine(a, ln[0], durOf(ln[0])); act.cur.listener = b; act.queue.push({ p: b, text: ln[1], dur: durOf(ln[1]), listener: a }); if (b) b.chatLock = true; }
     else { act.cur = sayLine(a, ln, durOf(ln)); act.cur.listener = b; }
     c.active = act;
   }

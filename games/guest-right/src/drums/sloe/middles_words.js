@@ -78,7 +78,7 @@ export const PLATE = ['LONGER THAN ITS PLAYER. THEY ALL ARE.', 'LONGER THAN ITS 
 export const EAR_BELL = ['Cold brass, and inside it, very faint, the street.', 'Cold brass, and inside it, very faint, the street. And somebody laughing three doors down.', 'Cold brass, and inside it, very faint, the street, as if it had been kept.', 'Cold brass, and inside it, very faint, the street, and under that the long note of the drum turning.'];
 export const BLOW = [
   'You fill your chest and blow. The long horn answers with a note you feel in your feet, and somebody on a balcony claps.',
-  'A note comes out, low and enormous, and the court looks round as one. A child shouts AGAIN!',
+  'A note comes out, low and enormous, and the court looks round as one. A child shouts AGAIN, AGAIN.',
   'You blow. It takes a moment for ten metres of brass to decide, then the note arrives, and the whole court has heard it.',
   'The horn takes your breath and gives back a note like a door in a very large house. Two people on the bench nod: not bad, for a wanderer.',
 ];

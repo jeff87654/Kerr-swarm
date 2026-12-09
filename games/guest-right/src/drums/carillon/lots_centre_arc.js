@@ -4,8 +4,8 @@
 // the pass that flashes when food is up. No music and no bell: chairs, cups, laughter. Signed lines are shown, not voiced.
 import { registerLot, say } from '../../city/lots.js';
 import { shadeHex, mixHex } from '../../core/util.js';
-import { centre, shell, passPlan, passAndKitchen, slate, eatAt, custom, CA, T, FH, CH, GLZ, seating, inHall, choose, trisOf, testHook, wrap } from './lots_centre_kit.js';
-import * as WD from './lots_centre_words.js';
+import { centre, shell, passPlan, passAndKitchen, slate, eatAt, custom, CA, T, FH, CH, GLZ, seating, inHall, choose, trisOf, testHook, wrap, signs } from './lots_centre_kit.js';
+import { AGAIN, ARC_ASK, ARC_BOARD, ARC_CARD, ARC_SAID, ARC_SIGNED, ARC_SLATE, GUEST } from './lots_centre_words.js';
 
 const HW = 2.75, TD = 0.75, CHAIR = 0.5;          // half the inner width, the table's depth, the chair's set-back
 
@@ -57,7 +57,7 @@ async function buildArc(s, lot, plan, game, tick) {
     if (k % 8 === 4) { g.mat('slate', CA.board); C.box(tu - 0.13, 0.76, tq - 0.13, tu + 0.13, 0.775, tq + 0.13); g.mat('paint', CA.glove); C.box(tu + 0.1, 0.775, tq - 0.1, tu + 0.12, 0.785, tq - 0.02); }
     else if ((k * 5 + C.salt) % 9 < 5) C.prop('lots-halls.place', tu, 0.76, tq, a + Math.PI, { mat: CA.glove, glaze: CA.cream, lid: GLZ[(k + C.salt) % GLZ.length] });
     if (k % 12 === 6) C.prop('lots-halls.jug', tu + fq * 0.3, 0.76, tq - du * 0.3, 0, { glaze: CA.glove });
-    k++; if (k % 40 === 0 && tick) await tick();
+    k++; if (k % 20 === 0 && tick) await tick();
   }
   s.flush({ tier: 'd' });
   // servers inside the U
@@ -98,7 +98,7 @@ function uses(X) {
     const eaten = gm.flags[key];
     X.flashFor(4.5);
     if (gm.audio) { C.sfx(gm, 'plate', P.pc, 1.0, D - 0.6, { vol: 0.35 }); C.sfx(gm, 'cutlery', P.pc, 1.0, D - 0.6, { vol: 0.3, delay: 0.4 }); }
-    await say(gm, C.V.first + ', signing, and writing it on the slate for you', eaten ? [pk(41, WD.AGAIN)] : [F(pk(17, WD.ARC_ASK)), pk(13, WD.GUEST)]);
+    await say(gm, C.V.first + ', signing, and writing it on the slate for you', eaten ? [pk(41, AGAIN)] : [F(pk(17, ARC_ASK)), pk(13, GUEST)]);
     eatAt(gm, C, 'The lamp by the pass flashes and a bowl comes down the U to you at ' + info.hall + ', ' + info.name + '.');
     custom(gm, 'Guest-right'); custom(gm, 'Lids');
   };
@@ -108,20 +108,20 @@ function uses(X) {
     onUse: (gm) => serve(gm) });
   // at the pass: you are shown to a seat and served
   C.interact({ u: P.pc, q: D - 1.4, y: 1.15, radius: 2.0, kind: 'talk', prompt: 'Ask at the pass', onUse: async (gm) => {
-    await say(gm, C.V.first, ['(written on a pad, held up) ' + WD.ARC_BOARD, pk(19, WD.ARC_SAID)]);
+    await say(gm, C.V.first, ['(written on a pad, held up) ' + ARC_BOARD, pk(19, ARC_SAID)]);
     const st = guestSeat(); if (st) sit.sitAt(gm, st);
     await serve(gm);
   } });
   // the slate at the open end: learn THANK YOU
   C.interact({ u: uA - 0.9, q: qc, y: 1.2, radius: 1.6, prompt: 'Read the slate', onUse: async (gm) => {
     if (gm.audio) gm.sfx('chalk', { vol: 0.3 });
-    await say(gm, 'The slate', [WD.ARC_SLATE]);
+    await say(gm, 'The slate', [ARC_SLATE]);
     if (gm.flags['carillon-thanks']) return;
     const v = await choose(gm, 'The slate', 'Learn the sign?', [{ label: 'Learn THANK YOU', value: 'y' }, { label: 'Not now', value: '' }]);
-    if (v) { gm.flags['carillon-thanks'] = true; await say(gm, 'Somebody at the end seat, signing', ['A flat hand, fingertips to the chin, then out and down towards the person you thank. She does it slowly twice, then watches you do it, and nods once: near enough.']); if (gm.ui) gm.ui.toast('You can sign THANK YOU.', { kind: 'gain', dur: 5 }); custom(gm, 'The forty hands'); }
+    if (v) { gm.flags['carillon-thanks'] = true; signs(gm, ['thank_you']); await say(gm, 'Somebody at the end seat, signing', ['A flat hand, fingertips to the chin, then out and down towards the person you thank. She does it slowly twice, then watches you do it, and nods once: near enough.']); if (gm.ui) gm.ui.toast('You can sign THANK YOU.', { kind: 'gain', dur: 5 }); custom(gm, 'The forty hands'); }
   } });
-  C.interact({ u: T + 0.9, q: qc - HW - 1.6, y: 1.6, radius: 1.8, prompt: 'Read the board', onUse: (gm) => say(gm, info.hall, [WD.ARC_BOARD, 'Underneath, smaller: "The bowl is ' + C.V.dish + ' today. ' + C.V.line + '"', 'And smaller still, in pencil: "2.3 kW of lamps, 13.7 kWh a day, 0.005 kWh a head. We counted."']) });
-  C.interact({ u: P.pass[1] + 0.7, q: D - 1.0, y: 1.5, radius: 1.4, prompt: 'Read the card', onUse: (gm) => say(gm, 'The interpreter’s card', [WD.ARC_CARD, 'On the back: "Any other night, write on the slates. Somebody will always read it back."']) });
+  C.interact({ u: T + 0.9, q: qc - HW - 1.6, y: 1.6, radius: 1.8, prompt: 'Read the board', onUse: (gm) => say(gm, info.hall, [ARC_BOARD, 'Underneath, smaller: "The bowl is ' + C.V.dish + ' today. ' + C.V.line + '"', 'And smaller still, in pencil: "2.3 kW of lamps, 13.7 kWh a day, 0.005 kWh a head. We counted."']) });
+  C.interact({ u: P.pass[1] + 0.7, q: D - 1.0, y: 1.5, radius: 1.4, prompt: 'Read the card', onUse: (gm) => say(gm, 'The interpreter’s card', [ARC_CARD, 'On the back: "Any other night, write on the slates. Somebody will always read it back."']) });
   return { sit };
 }
 
@@ -152,9 +152,9 @@ function sound(X, U) {
     // standing in the middle of the U
     const u = C.p2u(w[0]), mid = u > uA + 0.5 && u < uE && Math.abs(w[1] - qc) < HW - 0.4 && !U.sit.isSeated(gm);
     inMid = mid ? inMid + 1 : 0;
-    if (inMid >= 6 && tt - told > 60 && !gm.busy) { told = tt; inMid = 0; say(gm, 'A server, signing', [pk(23 + signedN++, WD.ARC_SIGNED.slice(0, 1).concat(['Go round. The middle is ours.', 'You are standing in everybody’s view of everybody.']))]); }
+    if (inMid >= 6 && tt - told > 60 && !gm.busy) { told = tt; inMid = 0; say(gm, 'A server, signing', [pk(23 + signedN++, ARC_SIGNED.slice(0, 1).concat(['Go round. The middle is ours.', 'You are standing in everybody’s view of everybody.']))]); }
     // seated, now and then a signed line across the U
-    if (U.sit.isSeated(gm) && !gm.busy && meal && Math.floor(tt) % 45 === 0 && gm.ui) gm.ui.toast('Across the U, signed: ' + WD.ARC_SIGNED[(Math.floor(tt / 45) + C.salt) % WD.ARC_SIGNED.length], { kind: 'info', dur: 6 });
+    if (U.sit.isSeated(gm) && !gm.busy && meal && Math.floor(tt) % 45 === 0 && gm.ui) gm.ui.toast('Across the U, signed: ' + ARC_SIGNED[(Math.floor(tt / 45) + C.salt) % ARC_SIGNED.length], { kind: 'info', dur: 6 });
   });
 }
 

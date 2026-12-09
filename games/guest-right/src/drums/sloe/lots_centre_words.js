@@ -153,15 +153,15 @@ export const CHOOSE_END = ['Quiet end or talking end?', 'Which end?', 'Sit where
 
 // ---- the loud table (unsigned quarters): a stage, a horn rack, the dishes shouted from the pass
 export const SHOUTS = [
-  '{DISH}! TWO MORE AT THE STAGE END! WHO HAS THE LADLE?',
-  '{DISH}, HOT, MIND THE AUNTS!',
-  'SECONDS AT THE PASS FOR ANYONE WHO CAN HEAR THIS!',
-  'TABLE THREE, YOUR {DISH} IS GOING COLD AND SO IS MY PATIENCE!',
-  'WHO ORDERED THE TUBA PLAYER A BOWL? HE IS NOT HUNGRY, HE IS A TUBA PLAYER!',
-  'LAST OF THE {DISH}! LAST! I MEAN IT THIS TIME!',
+  '{DISH}. TWO MORE AT THE STAGE END. WHO HAS THE LADLE?',
+  '{DISH}, HOT, MIND THE AUNTS.',
+  'SECONDS AT THE PASS FOR ANYONE WHO CAN HEAR THIS.',
+  'TABLE THREE, YOUR {DISH} IS GOING COLD AND SO IS MY PATIENCE.',
+  'WHO ORDERED THE TUBA PLAYER A BOWL? HE IS NOT HUNGRY, HE IS A TUBA PLAYER.',
+  'LAST OF THE {DISH}. LAST. I MEAN IT THIS TIME.',
 ];
 export const LOUD_ASK = [
-  ['A WANDERER! SIT ANYWHERE! SHOUT IF YOU WANT MORE!', 'Today it is {dish}. {line}'],
+  ['A WANDERER. SIT ANYWHERE. SHOUT IF YOU WANT MORE.', 'Today it is {dish}. {line}'],
   ['You came from the quiet side? Welcome back to the noise. Guests eat free.', '{Dish}. Shout for seconds; we do.'],
   ['Sit by the stage if you like it loud. Sit by the door if you like it very loud.', 'Today: {dish}.'],
   ['From {from}? Then you can shout. Everybody can, here.', 'It is {dish} today, and there is plenty.'],
@@ -219,7 +219,7 @@ export const TEA_RAIL = [
   ['TEA', 'MILK, SLOE, OR STRONG', 'SUPPER AT SIX: {DISH}'],
 ];
 export const TEA_ASK = [
-  ['Sit down, sit down. A guest! Somebody move the cushions. Tea first, then you tell us everything.', 'Supper later is {dish}. {line}'],
+  ['Sit down, sit down. A guest. Somebody move the cushions. Tea first, then you tell us everything.', 'Supper later is {dish}. {line}'],
   ['You are from {from}? Say something in your own voice. Go on. We like voices here.', 'The first pot is ours. Supper is {dish}.'],
   ['Tea or talk? Both. Sit.', 'At six it is {dish}. {line}'],
   ['We were all wardens and rakers once. Now we talk. Sit down and be talked at.', 'Supper: {dish}.'],

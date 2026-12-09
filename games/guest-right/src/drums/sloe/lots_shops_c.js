@@ -5,6 +5,7 @@
 import { registerLot, say, note } from '../../city/lots.js';
 import { Rng, shadeHex } from '../../core/util.js';
 import { frameOf, shell, windowBed, buy } from '../../places/lots_shops_food_kit.js';
+import { nearLoop } from '../../places/lots_rooms_kit.js';
 import { C, where, SHOP_HOURS, within, hourOf, dayName, pickBy, givenOf, custom, has, give, persist, palOf, feltOf, sfx, meter, slateSign, feltWalls,
   slateL } from './lots_shops_kit.js';
 import { CUT_PRICE, QUIET_WINDOW, QUIET_WHY, PICTURES, QUIET_CUT, QUIET_SLATES, QUIET_HELD, LOUD_WINDOW, LOUD_TALK, LOUD_NEWS, LOUD_HELD, LOUD_CUT,
@@ -20,7 +21,7 @@ async function buildCut(s, lot, plan, game, tick0, loud) {
   const open = () => within(hourOf(game), hours) && !(loud && dayName(game) === 'Friday' && hourOf(game) >= 19.5), openNow = open();
   const SH = shell(s, F, lot, { floor: loud ? ['tile', '#d8d0c0'] : ['felt', shadeHex(felt[0], 1.05)], wall: pal.wall, wallMat: 'plaster', dado: { h: 1.0, mat: loud ? 'tile' : 'wood', tint: loud ? '#2f5a52' : pal.dado }, skirt: pal.plinth,
     frame: pal.frame, plinth: pal.plinth, awning: pal.awning, sign: pal.sign, doorLx: bs * r.f(0.4, iw - 1.6), beam: C.bark, felt, awningOn: loud,
-    pipeSide: bs, pipe: loud ? C.brass : '#7a7e80', frieze: loud ? C.vermilion : felt[1], glow: { sky: openNow ? '#efe8da' : '#a0a2a8', ground: '#7a7266', power: (openNow ? 0.24 : 0.08) * (loud ? 1.1 : 0.75) } });
+    pipeSide: bs, pipe: loud ? C.brass : '#7a7e80', frieze: loud ? C.vermilion : felt[1], glow: { sky: openNow ? '#efe8da' : '#a0a2a8', ground: '#7a7266', power: (openNow ? 0.24 : 0.13) * (loud ? 1.1 : 0.75) } });
   const doorLx = SH.doorLx, clip = SH.clip;
   const kname = givenOf(lot.seed, loud ? 'barber' : 'cut'), who = { name: kname, colour: loud ? '#e8b890' : '#c8d0c8' };
   await tick();
@@ -40,7 +41,7 @@ async function buildCut(s, lot, plan, game, tick0, loud) {
   const chairs = [];
   for (let i = 0; i < n; i++) {
     const q = q0 + i * step; chairs.push(q);
-    F.prop(s, 'sloe.sh-cutchair', cLx, 0, q, -bs * Math.PI / 2, { pad: loud ? '#8a3a30' : C.moss, metal: loud ? '#c0c4c4' : C.black, cloth: loud ? '#e8e4dc' : felt[i % 3] });
+    F.prop(s, 'sloe.sh-cutchair', cLx, 0, q, -bs * Math.PI / 2, { pad: loud ? '#8a3a30' : C.moss, metal: loud ? '#c0c4c4' : C.black, cloth: loud ? '#e8e4dc' : felt[i % 3] }, openNow ? undefined : { noSpots: true });
   }
   F.draw(s, 'furniture', (g) => {
     for (const q of chairs) {
@@ -54,7 +55,7 @@ async function buildCut(s, lot, plan, game, tick0, loud) {
       g.mat('felt', loud ? '#3a3632' : '#5a5048'); for (let k = 0; k < 6; k++) g.ball(cLx + bs * (0.1 + (k % 3) * 0.12) - 0.05, 0.003, q - 0.2 + (k * 0.37) % 0.5, 0.05, 0.004, 0.04, { segs: 5, rings: 1, bottom: 0 });
     }
   });
-  for (let i = 0; i < n; i += 2) { const q = (chairs[i] + (chairs[i + 1] || chairs[i])) / 2; F.lamp(s, 'bulb', cLx + bs * 0.4, H - 0.7, q, { clip, power: openNow ? 0.7 : 0.07, K: loud ? 3600 : 3000, range: 3.2 });
+  for (let i = 0; i < n; i += 2) { const q = (chairs[i] + (chairs[i + 1] || chairs[i])) / 2; F.lamp(s, 'bulb', cLx + bs * 0.4, H - 0.7, q, { clip, power: openNow ? 0.7 : 0.2, K: loud ? 3600 : 3000, range: 3.2 });
     F.prop(s, 'shops-food.shade', cLx + bs * 0.4, H, q, 0, { L: 0.65, col: loud ? '#e8e4dc' : C.slate, inner: '#fbefd6' }); }
   await tick();
 
@@ -63,8 +64,8 @@ async function buildCut(s, lot, plan, game, tick0, loud) {
   F.prop(s, 'bench', bxL, 0, bq0 + bL / 2, -bs * Math.PI / 2, { w: +bL.toFixed(1), back: true, wood: loud ? '#6a4a34' : C.bark }, { noSpots: true });
   const seats = [];
   for (let k = 0; k < Math.floor(bL / 0.6); k++) seats.push(bq0 + 0.3 + k * 0.6);
-  for (const q of seats) F.spot(s, 'sit', bs * (iw - 0.34), 0.46, q, -bs * Math.PI / 2, { tags: ['shop', loud ? 'barber' : 'haircut', 'wait', loud ? 'chat' : 'quiet'] });
-  if (loud) { for (let k = 0; k < 2; k++) { const q = bq0 + bL + 0.5 + k * 0.7; if (q < bq - 1.4) F.prop(s, 'chair', bs * (iw - 0.5), 0, q, -bs * Math.PI / 2 + bs * 0.3, { wood: '#6a4a34' }); } }
+  if (openNow) for (const q of seats) F.spot(s, 'sit', bs * (iw - 0.34), 0.46, q, -bs * Math.PI / 2, { tags: ['shop', loud ? 'barber' : 'haircut', 'wait', loud ? 'chat' : 'quiet'] });
+  if (loud) { for (let k = 0; k < 2; k++) { const q = bq0 + bL + 0.5 + k * 0.7; if (q < bq - 1.4) F.prop(s, 'chair', bs * (iw - 0.5), 0, q, -bs * Math.PI / 2 + bs * 0.3, { wood: '#6a4a34' }, openNow ? undefined : { noSpots: true }); } }
   else F.draw(s, 'detail', (g) => { for (let k = 0; k < 3; k++) { g.push(); g.move(bs * (iw - 0.15), 0.62, bq0 + 0.3 + k * 0.5); g.rotY(-bs * Math.PI / 2); slateL(g, 0, 0, 0, 0.2, 0.15, { frame: C.birchWood, cord: felt[k], seed: k }); g.pop(); } });
   F.lamp(s, 'bulb', bs * (iw - 1.0), H - 0.5, bq0 + bL / 2, { clip, power: openNow ? 0.35 : 0.05, K: 2800, range: 2.8 });
   const boardLx = bs * Math.min(0.6, iw * 0.15);
@@ -92,11 +93,11 @@ async function buildCut(s, lot, plan, game, tick0, loud) {
       F.prop(s, 'table', mx, 0, mq, 0, { w: 0.8, d: 0.8, round: true, wood: '#6a4a34' });
       F.draw(s, 'detail', (g) => { g.mat('cast', '#c0c4c4', { rough: -0.3 }); g.cyl(mx, 0.74, mq, 0.13, 0.42, { segs: 12 }); g.mat('cast', C.black); g.cyl(mx, 1.16, mq, 0.06, 0.04, { segs: 8 }); g.box(mx + 0.12, 0.85, mq - 0.01, mx + 0.18, 0.87, mq + 0.01);
         g.mat('glaze', '#e8e4dc'); for (let k = 0; k < 4; k++) { const a = k * 1.6 + 0.4; g.cyl(mx + Math.cos(a) * 0.3, 0.74, mq + Math.sin(a) * 0.3, 0.035, 0.08, { segs: 8 }); } });
-      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.3, cx = mx + Math.cos(a) * 0.95, cq = mq + Math.sin(a) * 0.95; F.prop(s, 'chair', cx, 0, cq, Math.atan2(mx - cx, mq - cq), { wood: '#6a4a34' }); }
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.3, cx = mx + Math.cos(a) * 0.95, cq = mq + Math.sin(a) * 0.95; F.prop(s, 'chair', cx, 0, cq, Math.atan2(mx - cx, mq - cq), { wood: '#6a4a34' }, openNow ? undefined : { noSpots: true }); }
     } else {
       F.prop(s, 'sloe.sh-mat', mx, 0, mq, 0, { col: felt[1] });
       F.prop(s, 'table', mx, 0, mq, 0, { w: 0.9, d: 0.55, h: 0.42, wood: C.birchWood });
-      for (const dq of [-0.85, 0.85]) F.prop(s, 'sloe.sh-armchair', mx, 0, mq + dq, dq < 0 ? 0 : Math.PI, { felt: felt[dq < 0 ? 0 : 2], wood: C.bark });
+      for (const dq of [-0.85, 0.85]) F.prop(s, 'sloe.sh-armchair', mx, 0, mq + dq, dq < 0 ? 0 : Math.PI, { felt: felt[dq < 0 ? 0 : 2], wood: C.bark }, openNow ? undefined : { noSpots: true });
       F.draw(s, 'detail', (g) => { for (let k = 0; k < 3; k++) { g.push(); g.move(mx - 0.25 + k * 0.22, 0.42 + k * 0.002, mq + (k % 2) * 0.06); g.rotX(-Math.PI / 2); slateL(g, 0, -0.08, 0, 0.2, 0.15, { frame: C.birchWood, lines: k, seed: k + 3 }); g.pop(); } });
       F.prop(s, 'plant', mx + bs * 0.75, 0, mq, 0, { kind: 'fern', size: 0.9, pot: C.yew });
     }
@@ -139,7 +140,8 @@ async function buildCut(s, lot, plan, game, tick0, loud) {
     persist(gm);
   };
   const ITEMS = [{ id: 'cut', name: 'A cut', price: 1.2, desc: 'Twenty minutes in the chair, at the drum\'s four kilowatt-hours an hour, and the cloth washed after.' },
-    { id: 'trim', name: 'A trim', price: 0.6, desc: 'Ten minutes. Ears, neck, the front.' }];
+    { id: 'trim', name: 'A trim', price: 0.6, desc: 'Ten minutes. Ears, neck, the front.' },
+    { id: 'child', name: 'A child\'s cut', price: 0.6, desc: 'Children 0.60, on the board on the box seat.', when: () => false }];
   F.interact(s, cLx + bs * 0.3, 1.0, chairs[0], { radius: 1.1, prompt: () => (open() ? (loud ? 'Sit in the chair and be talked at' : 'Sit in the chair') : 'An empty chair'), onUse: async (gm) => {
     if (!open()) { await say(gm, lot.name, [CUT_CLOSED[loud ? 'unsigned' : 'hushed']]); return; }
     const slate = has(gm, 'sloe-lent-slate');
@@ -184,8 +186,7 @@ async function buildCut(s, lot, plan, game, tick0, loud) {
 
   s.zoneBox({ id: lot.id, place: loud ? 'sloe-barber' : 'sloe-haircut', box: [lot.x0, -0.5, lot.z0, lot.x1, H, lot.z1], name: lot.name, sub: info.name + ' · ' + (loud ? 'we talk the whole time' : 'no conversation'), ambience: loud ? 'arcade' : 'quiet', reverb: loud ? 'tile' : 'felt', cell: info.key });
   if (openNow) {
-    const w = F.L(bs * (iw - 0.8), bq0 + bL / 2);
-    if (loud) s.loop('murmur', w[0], 1.3, w[1], { vol: 0.55, radius: 6 });
+    if (loud) nearLoop({ s, P: F.L }, 'murmur', bs * (iw - 0.8), 1.3, bq0 + bL / 2, (h) => (within(h, hours) ? 0.55 : 0), { radius: 6 });
     s.every((dt, gm) => { if (Math.random() < dt * (loud ? 0.5 : 0.3)) sfx(gm, s, F, 'scissors', cLx, 1.3, chairs[Math.floor(Math.random() * n)], { vol: loud ? 0.35 : 0.5 });
       if (loud && Math.random() < dt * 0.04) sfx(gm, s, F, 'laugh', bxL, 1.2, bq0 + bL / 2, { vol: 0.5 });
       if (!loud && Math.random() < dt * 0.03) sfx(gm, s, F, 'chalk', cLx, 1.0, chairs[0], { vol: 0.35 }); });

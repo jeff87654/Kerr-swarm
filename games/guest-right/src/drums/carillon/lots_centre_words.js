@@ -80,7 +80,7 @@ export const GUEST = [
   'Free on guest-right. The lid stays on until it reaches you.',
   'A guest eats free at any hall in the drum. Lid on: in this air it is cold before you have said thank you.',
   'Free on guest-right. The lid goes back on its peg after, the number is on the rim.',
-  'Guests eat free. Everybody else pays two point six, and nobody minds.',
+  'Guests eat free. Everybody else pays one fifty, and nobody minds.',
 ];
 export const AGAIN = [
   'Back again. Sit where you like. The slates will find you.',
@@ -119,7 +119,7 @@ export const ROUND = [
 ];
 
 // The menu board: "<Day> · <dish> <price> · Whatever the aunts made 0.5 · Gin, after six 0.18 · Free on guest-right"
-export const MEAL = 2.6, GIN = 0.18, AUNTS = 0.5, STEW_PRICE = 1.5;
+export const MEAL = 1.5, GIN = 0.18, AUNTS = 0.5, STEW_PRICE = 1.5;
 
 // The lid wall (the `carillon-lids` find, `Lids home`).
 export const LIDS = [

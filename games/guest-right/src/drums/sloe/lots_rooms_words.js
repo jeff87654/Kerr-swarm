@@ -33,7 +33,7 @@ export const KETTLE = 'THE KETTLE DOES NOT WHISTLE.';
 export const OVERHEARD = [
   [['A sister', 'You wrote it in red. Red is for shouting, Maj.'], ['Maj', 'I was shouting.']],
   [['A man rehearsing', 'Friends. Neighbours. The stair lamp.'], ['A man rehearsing', 'No. Friends. The stair lamp, which some of you have strong feelings about.']],
-  [['A grandmother', 'Ninety-one. Ninety-one! Sing it louder, I cannot hear you, I am ninety-one.']],
+  [['A grandmother', 'Ninety-one. Ninety-one. Sing it louder, I cannot hear you, I am ninety-one.']],
   [['A child', 'I AM SHOUTING BECAUSE I AM ALLOWED.'], ['A father', 'You are. Ten more minutes of it, and then the arcade.']],
   [['The block office', 'We have had a slate about your herbs.'], ['A neighbour', 'Which slate.'], ['The block office', 'All of them.']],
   [['Two friends', 'So I said it. Out loud, in the hall.'], ['Two friends', 'You did not.'], ['Two friends', 'I wrote it. Large.']],

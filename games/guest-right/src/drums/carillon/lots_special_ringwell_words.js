@@ -20,7 +20,7 @@ export function ruleLines(u, V, pct) {
     [
       'Every wheel turns along the axis. A bell swung round the drum would go with the floor on one stroke and against it on the next: the tenor passes the bottom at about ' + u.toFixed(1) + ' m/s, the floor here runs at ' + Math.round(V) + ' m/s, and 2 × ' + u.toFixed(1) + ' ÷ ' + Math.round(V) + ' is ' + pct.toFixed(1) + '% of its weight, gained and lost every stroke.',
       'Swung spinward, a bell would weigh ' + pct.toFixed(1) + '% more on one stroke and ' + pct.toFixed(1) + '% less on the other. The ringer would feel it in the rope and the band would hear it in the striking. So the frame runs fore and aft, and nothing changes.',
-      'Along the axis a bell weighs the same both ways. Round the drum it would gain 2u ÷ V of its weight one way and lose it the other: here ' + pct.toFixed(1) + '%, with the tenor at ' + u.toFixed(1) + ' m/s and the floor at ' + Math.round(V) + '. Every frame in Carillon is hung this way.',
+      'Along the axis a bell weighs the same both ways. Round the drum it would gain 2u ÷ V of its weight one way and lose it the other: here ' + pct.toFixed(1) + '%, with the tenor at ' + u.toFixed(1) + ' m/s and the floor going round at ' + Math.round(V) + ' m/s. Every frame in Carillon is hung this way.',
       'A bell going round with the drum is heavier than a bell going against it, by ' + pct.toFixed(1) + '% at this deck. Fore and aft it is the same bell both strokes, which is the whole of the rule.',
     ],
     [
@@ -250,8 +250,8 @@ export const TREBLE_OUT = [
   'The treble settles on its stay. "Come on Thursday," says the captain, "and bring your arms."',
 ];
 export const CHANGE_SAID = {
-  '2 to 3': ['2 to 3.', 'Two to three.'], '4 to 5': ['4 to 5.', 'Four to five.'], '3 to 2': ['3 to 2.', 'Three to two.'],
-  '5 to 4': ['5 to 4.', 'Five to four.'], 'Rounds': ['Rounds next.', 'Rounds.'], 'Stand': ['Stand next.', 'Stand.'],
+  '2 to 3': ['Two to three.', 'Two to three, now.'], '4 to 5': ['Four to five.', 'Four to five, now.'], '3 to 2': ['Three to two.', 'Three to two, now.'],
+  '5 to 4': ['Five to four.', 'Five to four, now.'], 'Rounds': ['Rounds next.', 'Rounds.'], 'Stand': ['Stand next.', 'Stand.'],
 };
 export const CALL_OPEN = [
   'The captain hands you the chalk. "You call. Read it off the slate, or make your own. A call is a bell following another."',

@@ -55,21 +55,48 @@ function helpers(side) {
 }
 
 // Build both walls' pictures from the profile (land.js has filled in the defaults): returns { front, back, uniforms, paint }
+// a colour ('#rrggbb' or [r, g, b] bytes) as sRGB bytes
+const bytesOf = (c) => { if (Array.isArray(c)) return c; const s = String(c || '#ffffff').replace('#', ''), n = parseInt(s.length === 3 ? s.split('').map((h) => h + h).join('') : s, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const linOf = (c) => bytesOf(c).map((v) => Math.pow(v / 255, 2.2));
+const MAX_BANDS = 16, MAX_CHARTS = 4;
+
 export function createWalls(spec) {
   const sides = { front: sideOf('front', spec.front), back: sideOf('back', spec.back) };
+  // bands and charts go to the shader as numbers (sharp close to, filtered far off); paint() draws on the canvas
+  const bandV = [], bandC = [], chartV = [], cells = [];
   for (const k of ['front', 'back']) {
-    const side = sides[k], w = side.spec;
-    for (const b of w.bands) band(side, b.from || 0, b.to !== undefined ? b.to : 1500, b.color || '#ffffff', b.x || null);
-    for (const c of Array.isArray(w.chart) ? w.chart : w.chart ? [w.chart] : []) chart(side, c);
+    const side = sides[k], w = side.spec, ws = k === 'back' ? 1 : -1;
+    for (const b of w.bands) {
+      if (bandV.length >= MAX_BANDS) { console.warn('[hollow] walls: at most ' + MAX_BANDS + ' bands in all'); break; }
+      const h0 = b.from || 0, h1 = b.to !== undefined ? b.to : 1500, x = b.x || null, c = linOf(b.color || '#ffffff');
+      bandV.push(new THREE.Vector4(Math.min(h0, h1), Math.max(h0, h1), x ? x[0] : 0, x ? x[1] : 0)); bandC.push(new THREE.Vector4(c[0], c[1], c[2], ws));
+    }
+    for (const o of Array.isArray(w.chart) ? w.chart : w.chart ? [w.chart] : []) {
+      if (chartV.length >= MAX_CHARTS * 4) { console.warn('[hollow] walls: at most ' + MAX_CHARTS + ' charts in all'); break; }
+      const rows = o.rows || 1, cs = o.colors || ['#888888'], cols = o.cols || cs.length, fr = o.frame ? linOf(o.frame) : [0, 0, 0];
+      chartV.push(new THREE.Vector4((o.x || 0) / LAND.R, o.w || 1400, o.h || 600, o.y !== undefined ? o.y : 30),
+        new THREE.Vector4(rows, cols, o.gap !== undefined ? o.gap : 8, o.border !== undefined ? o.border : 16),
+        new THREE.Vector4(fr[0], fr[1], fr[2], o.frame ? 1 : 0), new THREE.Vector4(ws, cells.length, 0, 0));
+      for (let i = 0; i < rows * cols; i++) cells.push(bytesOf(cs[i % cs.length]));
+    }
     if (typeof w.paint === 'function') { try { w.paint(side.ctx, helpers(side)); } catch (e) { console.error('[hollow] wall paint (' + k + '): ' + (e && e.stack ? e.stack : e)); } }
     side.ctx.setTransform(1, 0, 0, 1, 0, 0);
     side.tex.needsUpdate = true;
   }
+  const nb = bandV.length, nc = chartV.length / 4;
+  while (bandV.length < MAX_BANDS) { bandV.push(new THREE.Vector4()); bandC.push(new THREE.Vector4(0, 0, 0, 9)); }
+  while (chartV.length < MAX_CHARTS * 4) chartV.push(new THREE.Vector4(0, 0, 0, 9));
+  const cdat = new Uint8Array(Math.max(1, cells.length) * 4); cells.forEach((c, i) => { cdat[i * 4] = c[0]; cdat[i * 4 + 1] = c[1]; cdat[i * 4 + 2] = c[2]; cdat[i * 4 + 3] = 255; });
+  const ctex = new THREE.DataTexture(cdat, Math.max(1, cells.length), 1, THREE.RGBAFormat, THREE.UnsignedByteType);
+  ctex.minFilter = ctex.magFilter = THREE.NearestFilter; ctex.generateMipmaps = false; ctex.colorSpace = THREE.NoColorSpace; ctex.needsUpdate = true;
   const v3 = (c) => new THREE.Vector3(c[0], c[1], c[2]), v4 = (w) => new THREE.Vector4(w.green, w.windows, w.lit, 0);
   const uniforms = {
     tWallF: { value: sides.front.tex }, tWallB: { value: sides.back.tex },
     uWallCF: { value: v3(spec.front.color) }, uWallCB: { value: v3(spec.back.color) },
     uWallF: { value: v4(spec.front) }, uWallB: { value: v4(spec.back) },
+    uWBand: { value: bandV }, uWBandC: { value: bandC }, uWBandN: { value: nb },
+    uWChart: { value: chartV }, uWChartN: { value: nc }, tWChartC: { value: ctex },
+    uWallPix: { value: 0.0012 },
   };
   return {
     front: sides.front, back: sides.back, uniforms,

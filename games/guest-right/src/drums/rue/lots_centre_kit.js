@@ -215,6 +215,15 @@ export function tubeLights(C, rows, o) {
     const len = rw[1] - rw[0]; if (len < 1) continue;
     const n = Math.max(1, Math.round(len / (o.seg || 26)));
     for (let i = 0; i < n; i++) { const a = rw[0] + len * i / n + 0.4, b = rw[0] + len * (i + 1) / n - 0.4; C.light({ at: [a, o.y || 2.4, rw[2]], to: [b, o.y || 2.4, rw[2]], type: 'tube', color: o.color, power: o.power || 2.4, range: o.range || 5.5, radius: 0.6, lamp: true, clip: C.clip }); }
+    // the battens themselves, hung on rods: a lit strip every few metres along the row
+    if (o.fixture) {
+      const y = (o.y || 2.4) + 0.06, q = rw[2], top = C.H || 3.3, on = (o.power || 2.4) > 0.8;
+      for (let u = rw[0] + 0.6; u + 1.5 <= rw[1]; u += o.fixture) {
+        C.g.mat('brushed', '#d8d6d0'); C.box(u, y, q - 0.09, u + 1.5, y + 0.07, q + 0.09); C.box(u + 0.2, y + 0.07, q - 0.008, u + 0.21, top, q + 0.008); C.box(u + 1.29, y + 0.07, q - 0.008, u + 1.3, top, q + 0.008);
+        C.g.mat('diffuser', '#fff6e8', { emissive: on ? 2.6 : 0.25, lamp: true }); C.box(u + 0.03, y - 0.012, q - 0.07, u + 1.47, y, q + 0.07, { faces: 'y' });
+      }
+      C.s.flush({ tier: 'd' });
+    }
   }
 }
 

@@ -161,3 +161,22 @@ export function paintSign(spec, defaults) {
   const p2 = pal.map((c) => dye(c)); if (spec.palette && p2.every((c, i) => c === pal[i])) return spec;
   return Object.assign({}, spec, { palette: p2 });
 }
+
+// ---- Words a drum gives a shared lot (PROFILE.specialNames, src/drums/README.md "Specials by another name"): while
+// the lot is built, every sign's text and every zone's name and sub say them. list: [[from, to, whole], ...], longest
+// first; a pair marked whole swaps only a text that is exactly `from`.
+export const SWAP = { list: null };
+export function setWordSwap(list) { SWAP.list = list && list.length ? list : null; }
+export function swapWords(t) {
+  if (!SWAP.list || typeof t !== 'string' || !t) return t;
+  for (const p of SWAP.list) { if (p[2]) { if (t === p[0]) return p[1]; } else if (t.indexOf(p[0]) >= 0) t = t.split(p[0]).join(p[1]); }
+  return t;
+}
+// a sign's spec with its words swapped (the spec itself when nothing changes)
+export function swapSign(spec) {
+  if (!SWAP.list || !spec) return spec;
+  const o = {}; let ch = false;
+  for (const k of ['text', 'title', 'sub']) if (typeof spec[k] === 'string') { const v = swapWords(spec[k]); if (v !== spec[k]) { o[k] = v; ch = true; } }
+  if (Array.isArray(spec.lines)) { const l2 = spec.lines.map((x) => swapWords(x)); if (l2.some((x, i) => x !== spec.lines[i])) { o.lines = l2; ch = true; } }
+  return ch ? Object.assign({}, spec, o) : spec;
+}

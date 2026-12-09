@@ -8,6 +8,7 @@ import { Frame, flatToRender, cylToRender } from '../core/drum.js';
 import { Colliders } from '../sim/collide.js';
 import { wrapPi, hexLin } from '../core/util.js';
 import { LIGHT, LF } from '../render/lights.js';
+import { SWAP, swapWords } from './look.js';
 
 const CHUNK = 28;                 // metres (bigger chunks mean fewer draw calls, which is what costs here)
 const FAR_STRUCT = 340, FAR_FURNITURE = 75, FAR_DETAIL = 38;
@@ -267,6 +268,7 @@ export class Scope {
   //   sky: true (open to the sunline or an atrium's luminous ceiling: turns on sky shadows) })
   zoneBox(z) {
     const b = z.box; z.frame = this.frame; z.scope = this;
+    if (SWAP.list) { z.name = swapWords(z.name); z.sub = swapWords(z.sub); }        // a shared special by the drum's name for it
     z.x0 = Math.min(b[0], b[3]); z.x1 = Math.max(b[0], b[3]); z.y0 = Math.min(b[1], b[4]); z.y1 = Math.max(b[1], b[4]); z.z0 = Math.min(b[2], b[5]); z.z1 = Math.max(b[2], b[5]);
     z.vol = (z.x1 - z.x0) * (z.y1 - z.y0) * (z.z1 - z.z0);
     this.world.zones.push(z); return z;

@@ -38,6 +38,8 @@ export const profile = {
   look: { ... },                            // the drum's base colours: src/world/look.js
   regions: [ ... ], pinned: [ ... ],        // below
   quarterLooks: { 'Rosemarch': { ... } },   // a look (and lamps) for one quarter, over its region's: below
+  blockLook: (info) => look | null,         // a look for one block, over its quarter's: below
+  hours: { count: 12, startDeg: 0, names: [...] },   // the drum's Hours round the circumference: below
   named: [{ at: [0, 0, 3], name: 'Hammerfold', avenue: 'Anvil Row', street: 'Quench Street', hall: '...', cook: '...', dish: ['...', '...'] }],
   centreNames: ["{cook}'s Hall"],           // what a block's centre is called: {cook} {first} {block} {avenue} {street}
   mix: { rooms, xl, l, trades, court, centre, xlChance }, plan: { courtHalf, courtBack, decks },      // drum-wide; a region's overrides
@@ -85,7 +87,7 @@ pinned: [{ at: [0, 0, 3], region: 'forge', name: 'Hammerfold Quarter' }],      /
 ```
 
 Any of `rooms`, `xl`, `l`, `court` may be given by band instead: `{ low: [...], middle: [...], high: [...] }`.
-`cellInfo(L, i, j)` (`src/city/city.js`) carries `quarter`, `region`, `regionId` and `look` for every block.
+`cellInfo(L, i, j)` (`src/city/city.js`) carries `quarter`, `region`, `regionId`, `look`, `hour` and `hourName` for every block.
 While a block is being built, the look is its region's: `LOOK.region` (`src/world/look.js`) is the region itself, for
 a lot that wants to know where it stands.
 
@@ -106,6 +108,9 @@ A span may carry `days: [3]` (days of the drum's calendar, 1 for the first) to h
 Outside the spans the drum's own lamp hours hold. The level eases in as the player walks into the region. It dims
 everything the lamps light, so day-sleepers' streets can be dark at noon and lit at 03:00.
 
+A drum that keeps the `halls` custom but whose centre is not a long table gives `WORDS.centreSign` (the street
+signposts' line for it, in capitals: the default is THE LONG TABLE) beside `WORDS.centre`.
+
 A mix's `centre` may be one kind or a weighted list (`centre: [['bench', 89], ['crewhall', 1]]`): each block takes
 one by its address.
 
@@ -113,6 +118,30 @@ A single quarter may have a look of its own over its region's: `quarterLooks: { 
 street: { ... }, lamps: [{ from: 20, to: 6, level: 1 }] } }` at the top of the profile, keyed by the quarter's name
 (one of its region's `quarters`, or a `pinned` name). It is laid over the region's look exactly as a region's look is
 laid over the drum's, and its `lamps` (if any) replace the region's lamp hours in that quarter.
+
+**The Hours.** `hours: { count: 12, start: 0, names: ['Hare', 'Heron', ...] }` cuts the drum's circumference into
+`count` equal wedges (default 12), numbered 1 to `count` spinward. Hour 1 begins `start` turns spinward of round 0,
+the home meridian (a fraction of a turn: -0.125 is 45 degrees back; or give `startDeg` in degrees instead). Round i of
+a layer of N blocks lies at i / N turns, whatever the layer. Sorrel's round 0 is the middle of Heron, its second
+Hour of 30 degrees, so it gives `{ count: 12, startDeg: -45, names: [...] }`. Every block's `cellInfo` has `hour`
+and `hourName` ('' without `names`); so does every quarter (its middle's). A drum that says nothing has twelve Hours
+from round 0.
+
+**A region's share tilted.** `weight: (q) => number` on a region is multiplied into its share for each quarter (after
+`only`). `q` is `{ band, qL, qi, qj, rings: [1, 2, 3], decks: [d0, d1], hour, hourName }`: the quarter's band, its
+address, the rings and decks it covers and the Hour its middle lies in. `weight: (q) => (q.hourName === 'Wolf' ? 2 : 1)`
+makes a region twice as thick in Wolf; `(q) => (q.rings.includes(7) ? 1.5 : 1)` half as thick again in quarters that
+touch Ring Seven. It must be cheap and depend on `q` alone (no clock, no randomness): the city is the same every
+visit only if it is. Return 0 to keep the region out; a region without `weight` is unchanged.
+
+**A look for one block.** `blockLook: (info) => look or null` at the top of the profile is given each block's
+`cellInfo` (with `hour`, `region`, `quarter`, `ring` and the rest) and its result is laid over the region's and the
+quarter's look for that block, the same way: it is `info.look`, the look the block's streets, court and lots are
+built in. Return null for the blocks it leaves alone. Return the same object for the same look (make the twelve
+Hours' looks once, not one per call): blocks given the same object share one merged look and its caches. Sorrel puts
+each Hour's colour on its doors and runners: `blockLook: (info) => HOUR_LOOKS[info.hour - 1]`, each
+`{ fin: [...], street: { runner: [...] } }`. Its colours also count as the look's own for the paint (below), so in the
+shared lots Chervil's colours may be dyed toward them.
 
 A region's `names` may also carry `NOTICES` (the notice pillars in its streets and courts) and `STAIR_LINES` (what is
 pinned to its residents' stair doors), in the shapes of `content`'s; `FAMILY` names its doors as well as its people.
@@ -729,12 +758,19 @@ Colours are `'#rrggbb'` or `[r, g, b]` bytes unless a field says linear (`[r, g,
   surf }`. `false` for no walks.
 - `water: [...]`: the bodies of water, each `{ kind, name, edge, ... }`. `edge` is 'beach', 'grass' or 'bank' (no
   beach), 'quay' or 'stone' (a stone edge). The name is used on pavilion plates and in messages ("the lake").
-  - `lake`, `pond`: `x, z, rx, rz` (or `r`), `wobble` (0.55, 0.3 for a pond), `fine`, `wscale`, `islands: [{ x, z,
-    rx, rz | r, h, kind }]`. An island stands out of the water with a beach (or the lake's own edge) round it and
-    rises to `h` metres (1.5) above the bank; `kind` is the ground on it (a wood, a lawn).
+  - `lake`, `pond`: `x, z, rx, rz` (or `r`), `wobble` (0.55, 0.3 for a pond), `fine`, `wscale`.
+  - Any body but the sea may have `islands: [{ x, z, rx, rz | r, kind, shore, top, h }]` (an oval). `shore` is how it
+    meets the water:
+    - 'beach' (in a lake or pond, unless said otherwise): it rises gently from a beach (or the body's own edge) to `h`
+      metres (1.5) above the bank; `kind` is the ground on it (a wood, a lawn).
+    - 'stone' (in a pool, mirror, canal or river, unless said otherwise): a built platform, level at `top` metres
+      (0.7) above the water, of `kind` ('quay'), with a crisp edge; `h` (0) lets the middle rise gently by that much.
+    - 'none': as 'stone', but the ground is `kind` (the floor's own ground if left out) right to the water: a lawn or
+      a wood with a crisp waterline.
   - Any body may have `causeways: [{ from: [x, z], to: [x, z], width: 10, kind: 'quay', top: 0.7 }]`: a straight
-    raised way across the water, level at `top` metres above it, of its own kind of ground. Run it a little past the
-    shore at both ends.
+    raised way across the water, level at `top` metres above it, of its own kind of ground, with crisp sides. Run it a
+    little past the shore at both ends (or into an island). A jetty is a causeway from an island or the shore out to
+    where it stops.
   - `canal`, `river`: `from: [x, z], to: [x, z]` (straight), or `x` (along the drum, from `z0` to `z1`), or `z` (right
     round the drum). `width` (14 for a canal, 36 for a river); a river also `wander` (110 m) and `wscale` (700).
   - `pool`, `mirror`: `rect: [x0, z0, x1, z1]` with `corner` (radius), or `disc: [x, z, r]`. A mirror is shallow.
@@ -797,8 +833,20 @@ planted lip on each terrace. A drum that says nothing gets Chervil's stone. Fiel
 - `paint(ctx, w)`: draw your own picture (below).
 
 Paint covers the windows and the planting where it lies. From the middle of the floor, 1.9 km away, a swatch 30 m
-across is the least that reads; letters want to be 100 m high or more. The picture is 1024 pixels across the whole wall,
-about 2.9 m a pixel, so fine lines blur.
+across is the least that reads; letters want to be 100 m high or more.
+
+Bands and charts are worked out by the shader for each pixel, not drawn into a picture: their edges stay sharp
+standing right under them, and far off each pixel shows the average of what it covers, so thin bands fade evenly
+into the wall instead of shimmering into rings. The same goes for the windows, the terrace lips and the planting.
+A band still wants a width for its distance to be seen as a band: one pixel spans about 2 m of wall per kilometre
+away (on a screen 720 pixels high; 1.4 m at 1080), so from the middle of the floor, about 2 km off, a pixel is 3 to
+4 m of wall. A band narrower than that shows only as a fainter line (a 2 m band there is at about half strength);
+10 m or more reads as a band of its colour from anywhere on the floor. Up to 16 bands and 4 charts in all, on the
+two walls together.
+
+What `paint` draws is a picture 1024 pixels across the whole wall, about 2.9 m a pixel, so its fine lines blur; it is
+filtered too, so it never shimmers, but close to it is soft. Close to any wall (within a few hundred metres) a fine
+plaster grain shows over the paint.
 
 A landmark builder draws its own picture with a canvas: in the profile as `paint`, or from a feature or any module once
 the Hollow is built, with `game.hollow.walls.paint('front' | 'back', (ctx, w) => { ... })`. `ctx` is a 2D canvas
@@ -814,7 +862,8 @@ game.hollow.walls.paint('back', (ctx, w) => {
 });
 ```
 
-`w` also has `w.band(h0, h1, color, [x0, x1])` and `w.chart({...})` as in the profile, and `w.canvas`. Each call
+`w` also has `w.band(h0, h1, color, [x0, x1])` and `w.chart({...})`, which paint into the picture (so they blur
+like it: for sharp ones put them in the profile), and `w.canvas`. Each call
 uploads the picture again, so paint once, not every frame. Ochre's two walls would be
 `walls: { front: { material: 'render', chart: { rows: 4, cols: 8, colors: [...] } }, back: { material: 'limewash', green: 0 } }`.
 
@@ -827,6 +876,16 @@ How narrow a band can be and still show unbroken depends on the ring: at least 2
 420 m, 32 m out to 1.6 km (narrower ones break into dashes on the coarser rings). Past that you see the far bank, the
 picture of the whole floor at about 9 m a pixel: a band under about 18 m wide blurs or steps there. Wobbly edges are
 drawn as before.
+
+Water is drawn the same way. The beach or stone band round a body has a straight edge on the land side, and its
+other edge is the waterline. The waterline itself is straight because the ground is drawn as a plane sloping
+through the water level for a few metres either side of it (3 m near you, as wide as the ring's cells further off).
+Islands with a 'stone' or 'none' shore and causeways have crisp edges and crisp waterlines in the same way. Paths
+and their kerbs (`paths.edge`) are drawn with straight edges too. Two limits:
+- A causeway narrower than about 6 m never reaches its full `top`: its sloping sides meet in a low ridge, which is
+  what you walk on (Sorrel's 4 m jetty stands about 0.4 m out of the water).
+- A causeway or island narrower than the ring's cells (8 m from 100 m to 420 m away, 32 m beyond) breaks up on that
+  ring, as a narrow area does.
 
 ### Ground at some hours
 

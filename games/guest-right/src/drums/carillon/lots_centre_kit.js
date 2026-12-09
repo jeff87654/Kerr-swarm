@@ -330,5 +330,7 @@ export function testHook(C, extra) {
   Object.assign(H[C.lot.id], extra || {});
 }
 export function custom(gm, t) { if (gm.journal && gm.journal.custom) gm.journal.custom(t); }
+// Signs learnt are kept where room.hands keeps them, so the journal count agrees: { thank_you: true, eat: true, ... }.
+export function signs(gm, list = ['thank_you', 'eat']) { const f = gm.flags || (gm.flags = {}); const o = f.carillon_signs || (f.carillon_signs = {}); for (const k of list) o[k] = true; }
 export function find(gm, id) { if (gm.journal && gm.journal.find) gm.journal.find(id); }
 export function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }

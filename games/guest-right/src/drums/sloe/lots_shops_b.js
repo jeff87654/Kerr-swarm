@@ -5,7 +5,8 @@
 import { registerLot, say, note } from '../../city/lots.js';
 import { Rng, shadeHex } from '../../core/util.js';
 import { frameOf, shell, windowBed, buy } from '../../places/lots_shops_food_kit.js';
-import { C, where, SHOP_HOURS, within, hourOf, dayName, hourWord, pickBy, givenOf, has, give, persist, palOf, feltOf, sfx, meter,
+import { nearLoop } from '../../places/lots_rooms_kit.js';
+import { C, where, SHOP_HOURS, within, hourOf, dayName, hourWord, pickBy, givenOf, has, give, persist, custom, palOf, feltOf, sfx, meter,
   slateSign, tubeL, bellL } from './lots_shops_kit.js';
 import { HORN_CARD, HORN_TUNE, HORN_PASSPORT, HORNWRIGHT, HORN_HOUR, HORN_HIRE, HORN_TRY } from './lots_shops_words.js';
 
@@ -29,7 +30,7 @@ async function buildHorn(s, lot, plan, game, tick0) {
   const bronze = r.chance(0.35), brass = bronze ? '#a8763e' : C.brass;
   const SH = shell(s, F, lot, { floor: rid === 'unsigned' ? ['wood', '#6a4a34'] : pal.floor, wall: pal.wall, wallMat: 'plaster', dado: { h: 1.1, mat: 'wood', tint: C.bark }, skirt: pal.plinth,
     frame: pal.frame, plinth: pal.plinth, awning: pal.awning, sign: pal.sign, doorLx: bs * r.f(0.5, iw - 1.4), beam: C.bark, felt, awningOn: rid === 'unsigned',
-    pipeSide: bs, pipe: brass, frieze: rid === 'unsigned' ? C.vermilion : felt[0], glow: { sky: openNow ? '#f0e2c0' : '#a09a90', ground: '#7a6040', power: openNow ? 0.24 : 0.08 } });
+    pipeSide: bs, pipe: brass, frieze: rid === 'unsigned' ? C.vermilion : felt[0], glow: { sky: openNow ? '#f0e2c0' : '#a09a90', ground: '#7a6040', power: openNow ? 0.24 : 0.13 } });
   const doorLx = SH.doorLx, clip = SH.clip;
   const kname = givenOf(lot.seed, 'horn'), who = { name: kname, colour: '#e0c890' }, player = { name: 'A player', colour: '#c8b8a0' };
   await tick();
@@ -47,7 +48,7 @@ async function buildHorn(s, lot, plan, game, tick0) {
   const tq0 = 1.0, tq1 = bq - 0.35, tL = Math.max(3, tq1 - tq0), tw = -bs * (iw - 0.12);
   F.prop(s, 'sloe.sh-tubes', tw, 0, (tq0 + tq1) / 2, bs * Math.PI / 2, { len: +tL.toFixed(1), rows: 6, seed: lot.seed % 13 }, { tint: bronze ? [0.9, 0.78, 0.66] : undefined });
   F.prop(s, 'shops-food.shade', -bs * (iw - 1.0), H, (tq0 + tq1) / 2, 0, { L: 0.9, col: C.black, inner: '#fbefd6' });
-  F.lamp(s, 'bulb', -bs * (iw - 1.0), H - 0.95, (tq0 + tq1) / 2, { clip, power: openNow ? 0.6 : 0.06, K: 3000, range: 3.6 });
+  F.lamp(s, 'bulb', -bs * (iw - 1.0), H - 0.95, (tq0 + tq1) / 2, { clip, power: openNow ? 0.6 : 0.2, K: 3000, range: 3.6 });
   // the hire card and the tuning card on the tube wall's front end; the hire slate by the door
   slateSign(s, F, 'TUNED IN THIS AIR', ['in old air it would', 'play ten notes flat'], bs * (iw - 0.01), 1.75, 0.95, -bs * Math.PI / 2, 0.55, 0.62);
   await tick();
@@ -152,7 +153,7 @@ async function buildHorn(s, lot, plan, game, tick0) {
     ];
     const it = await buy(gm, F, lot.name, HORN_CARD, items, who, W.band);
     if (!it) return;
-    if (it.id === 'cup-s' || it.id === 'cup-d') { note3(gm, s, F, 'horn-note', mtLx, 1.4, mtq, { note: it.id === 'cup-s' ? 64 : 48, dur: 1.2, vol: 0.7 }); await say(gm, who, [it.id === 'cup-s' ? 'Bright. You will want it for the Bellow\'s answer, not the Bellow.' : 'Deep. That one sounds like a door shutting a long way off. People like it here.']); return; }
+    if (it.id === 'cup-s' || it.id === 'cup-d') { custom(gm, 'The mouthpiece'); note3(gm, s, F, 'horn-note', mtLx, 1.4, mtq, { note: it.id === 'cup-s' ? 64 : 48, dur: 1.2, vol: 0.7 }); await say(gm, who, [it.id === 'cup-s' ? 'Bright. You will want it for the Bellow\'s answer, not the Bellow.' : 'Deep. That one sounds like a door shutting a long way off. People like it here.']); return; }
     await say(gm, who, [pickBy(lot.seed + it.price * 100, 'hire', HORN_HIRE), 'Chalked on the hire slate under your name. ' + (dayName(gm) === 'Friday' ? 'Bring it to the Din by eight.' : 'Band night is Friday.')]);
     gm.flags['sloe.hired'] = it.id; persist(gm);
   } });
@@ -168,7 +169,7 @@ async function buildHorn(s, lot, plan, game, tick0) {
 
   s.zoneBox({ id: lot.id, place: 'sloe-hornwright', box: [lot.x0, -0.5, lot.z0, lot.x1, H, lot.z1], name: lot.name, sub: info.name + ' · horns hired by the metre · mouthpieces turned', ambience: 'shop', reverb: 'room', cell: info.key });
   if (openNow) {
-    const lw = F.L(laLx, laq); s.loop('hum-lamp', lw[0], 1.0, lw[1], { vol: 0.25, radius: 4 });
+    nearLoop({ s, P: F.L }, 'hum-lamp', laLx, 1.0, laq, (h) => (within(h, [9, 21]) ? 0.25 : 0), { radius: 4 });
     let t = 6 + r.f(0, 10);
     s.every((dt, gm) => { t -= dt; if (t > 0) return; const tune = hornState(gm, rid) === 'tuning'; t = tune ? 1.5 + Math.random() * 2.5 : 18 + Math.random() * 20;
       const n = [45, 46, 48, 50, 53, 57][Math.floor(Math.random() * 6)];

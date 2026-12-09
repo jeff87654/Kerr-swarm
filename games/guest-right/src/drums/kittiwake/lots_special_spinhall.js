@@ -10,7 +10,7 @@ import { local, meter, tell, toast } from '../../places/lots_market_kit.js';
 import { Rng, mixHex, shadeHex } from '../../core/util.js';
 import { KW, LININGS, pick, someone, firstOf, regionOf, deckOf, lookNow, within, hourOf, found, custom, tally, bump, sfx, mover, shellFront, windows, rightSign, spinSign } from './lots_special_kit.js';
 import { stand, hoop, scarves, ballNet, kitRoom, wallFigures } from './lots_special_spinhall_parts.js';
-import { SPIN_NAMES, ELEVENS, RIVALS, RULE, STANDS, throwLines, COACH, KIT, OLD_MEN, RALLY_END, CLOSED, slateOf, throwCall, AIM_OFF, NEUTRAL, BALLS_SHUT } from './lots_special_spinhall_words.js';
+import { SPIN_NAMES, ELEVENS, RIVALS, RULE, STANDS, throwLines, COACH, KIT, OLD_MEN, RALLY_END, CLOSED, slateOf, throwCall, AIM_OFF, NEUTRAL, BALLS_SHUT, TEA } from './lots_special_spinhall_words.js';
 
 const H = 7.0, HOOPY = 3.05, REL = 2.0, BR = 0.11;
 
@@ -34,22 +34,22 @@ registerLot('special.spinhall', async (s, lot, plan, game, tick) => {
     // ---------------- the eleven, its colours, the visitors ----------------
     const home = pick(seed, 2, ELEVENS[rg]), coach = someone(r);
     const c1 = rg === 'league' ? [KW.goldfinch, KW.greenfinch, KW.kingfisher, KW.robin, KW.jay][seed % 5] : rg === 'shed' ? [KW.robin, KW.kingfisher, KW.goldfinch][seed % 3] : LININGS[seed % LININGS.length];
-    const c2 = [KW.under, KW.wingtip, KW.goldfinch, KW.greenfinch][(seed >> 2) % 4] === c1 ? KW.under : [KW.under, KW.wingtip, KW.goldfinch, KW.greenfinch][(seed >> 2) % 4];
+    const c2 = [KW.under, KW.wingtip, KW.goldfinch, KW.greenfinch][(seed >>> 2) % 4] === c1 ? KW.under : [KW.under, KW.wingtip, KW.goldfinch, KW.greenfinch][(seed >>> 2) % 4];
     const cols = [c1, c2];
-    const away = RIVALS.filter((e) => e !== home)[(seed >> 4) % 5];
+    const away = RIVALS.filter((e) => e !== home)[(seed >>> 4) % 5];
     const awayCols = [LININGS[(seed + 3) % LININGS.length] === c1 ? KW.jay : LININGS[(seed + 3) % LININGS.length], KW.chalk];
     const nm = pick(seed, 1, SPIN_NAMES[rg]);
     // ---------------- the plan ----------------
     const ss = spinSign(L), rs = rightSign(L);
-    const ex = W - 36 > 6 ? W - 36 : 0, sideLo = ex ? ((seed >> 1) & 1) === 0 : false;
+    const ex = W - 36 > 6 ? W - 36 : 0, sideLo = ex ? ((seed >>> 1) & 1) === 0 : false;
     const a0 = ex && sideLo ? ex : 0, a1 = ex && !sideLo ? W - ex : W, pc = (a0 + a1) / 2;
     const sb = ex ? (sideLo ? [0, ex] : [W - ex, W]) : null;
-    const lay = (seed >> 3) % 3;
+    const lay = (seed >>> 3) % 3;
     const qF = D >= 35 ? 5.0 : 4.4, qA = qF + 1.0, qB = D - 1.6, HW = 11, SF = 12.2;
     const nRows = rg === 'league' ? 3 : 2;
     const pHeavy = pc + ss * SF, pAnti = pc - ss * SF;            // the front edges of the two stands
     const qH = qA + 1.5, qH2 = qB - 1.5, dT = 10;                 // the near and far hoops, the throw's length
-    const u = [11, 12, 13, 14][(seed >> 5) % 4];
+    const u = [11, 12, 13, 14][(seed >>> 5) % 4];
     const hv = Math.pow(1 + u / dk.V, 2), lt = Math.pow(1 - u / dk.V, 2);
     // the kit room: a front corner (heavy side or anti) or the back corner of the heavy side; in a wide lot the side bay
     let kit;
@@ -83,7 +83,7 @@ registerLot('special.spinhall', async (s, lot, plan, game, tick) => {
     await T();
     // the pitch: a painted ground, the heavy touchline broad in the eleven's colour, the anti line thin and white, the
     // halfway line, the throw marks for the near hoop (white along the axis, robin spinward, kingfisher anti)
-    const ground = mixHex(KW.ash, rg === 'league' ? KW.greenfinch : rg === 'shed' ? KW.slate : KW.kingfisher, 0.16);
+    const ground = mixHex(KW.ash, rg === 'league' ? KW.greenfinch : rg === 'shed' ? KW.slate : KW.kingfisher, rg === 'common' ? 0.2 : 0.3);
     s.structure(() => {
       g.mat('paint', ground, { rough: 0.1 }); L.box(pc - HW - 0.6, 0, qA - 0.6, pc + HW + 0.6, 0.004, qB + 0.6, { faces: 'Y' });
       g.mat('paint', KW.under);
@@ -115,17 +115,30 @@ registerLot('special.spinhall', async (s, lot, plan, game, tick) => {
     });
     await T();
     // banners on the wall behind each stand: the eleven's colours behind the heavy stand, long stripes
+    const wHeavy = ss > 0 ? a1 - 0.17 : a0 + 0.17, wAnti = ss > 0 ? a0 + 0.17 : a1 - 0.17;
+    const wallAt = (hi) => (hi ? a1 === W : a0 === 0);
     s.deco(() => {
-      const bw = (p, dir, cA, n0) => {
+      const bw = (p, dir, cA, n0, heavy) => {
+        const span = standEnd(heavy) - qA - 3;
         for (let k = 0; k < n0; k++) {
-          const q0 = qA + 2 + k * ((standEnd(dir === -ss) - qA - 4) / n0), q1 = q0 + 2.2;
-          for (let b = 0; b < 4; b++) { g.mat('weave', cA[b % 2], { sway: 0.2 }); L.sheet([p, 5.6 - b * 0.55, q0], [p, 5.6 - b * 0.55, q1], [p, 5.05 - b * 0.55, q1], [p, 5.05 - b * 0.55, q0], { nu: 2, nv: 1 }); }
+          const q0 = qA + 1.5 + span * (k + 0.5) / n0 - 1.1, q1 = q0 + 2.2;
+          for (let b = 0; b < 5; b++) { g.mat('weave', cA[b % 2]); L.box(p - 0.015, 5.7 - (b + 1) * 0.5, q0, p + 0.015, 5.7 - b * 0.5, q1); }
+          g.mat('cast', KW.wingtip); L.box(p - 0.04, 5.68, q0 - 0.1, p + 0.04, 5.76, q1 + 0.1);
         }
       };
-      const wHeavy = ss > 0 ? a1 - 0.14 : a0 + 0.14, wAnti = ss > 0 ? a0 + 0.14 : a1 - 0.14;
-      const wallAt = (hi) => (hi ? a1 === W : a0 === 0);
-      if (wallAt(ss > 0)) bw(wHeavy, -ss, cols, rg === 'league' ? 4 : 2);
-      if (rg === 'league' && wallAt(ss < 0)) bw(wAnti, ss, awayCols, 1);
+      // on the lot's own side walls, so in a wide hall they hang across the side bay, still on the heavy side
+      bw(ss > 0 ? W - 0.17 : 0.17, -ss, cols, rg === 'league' ? 4 : 3, true);
+      if (rg !== 'common') bw(ss > 0 ? 0.17 : W - 0.17, ss, awayCols, rg === 'league' ? 2 : 1, false);
+    });
+    // the heavy side is painted: the wall behind the heavy stand in the eleven's colour from the dado to 2.7 m, and a
+    // band of it round the other walls; in a Common hall a band of the block's lining colour
+    s.structure(() => {
+      const band = rg === 'common' ? lining : c1;
+      if (wallAt(ss > 0)) { g.mat('paint', c1); L.box(wHeavy - 0.01, 1.2, qA, wHeavy + 0.01, 2.7, standEnd(true)); }
+      g.mat('paint', band);
+      if (wallAt(ss < 0)) L.box(wAnti - 0.01, 2.45, 0.4, wAnti + 0.01, 2.7, D - 0.4);
+      if (wallAt(ss > 0)) { L.box(wHeavy - 0.01, 2.45, 0.4, wHeavy + 0.01, 2.7, qA); L.box(wHeavy - 0.01, 2.45, standEnd(true), wHeavy + 0.01, 2.7, D - 0.4); }
+      L.box(0.4, 2.45, D - 0.18, W - 0.4, 2.7, D - 0.16);
     });
     await T();
     T0.lap('stands');
@@ -209,6 +222,7 @@ registerLot('special.spinhall', async (s, lot, plan, game, tick) => {
     const tblHi = kitFront ? kit.p0 < W / 2 : ss < 0;
     const sl = slateOf(rg, home, seed);
     L.sign({ kind: 'chalk', title: sl[0], lines: sl[1] }, tblHi ? W - 0.22 : 0.22, 1.9, qF / 2 + 0.1, [tblHi ? -1 : 1, 0], { w: 2.1, h: 1.35 });
+    await T();
     const stDepth = nRows * 0.95;
     L.sign({ kind: 'plate', text: STANDS[0], lines: [STANDS[1], STANDS[2] + ' ' + STANDS[3]] }, pHeavy + ss * stDepth / 2, Math.max(0.55, hs.top - 0.3), qA + 0.55, [0, -1], { w: Math.min(1.7, stDepth - 0.2), h: 0.5 });
     await T();
@@ -245,6 +259,30 @@ registerLot('special.spinhall', async (s, lot, plan, game, tick) => {
         }
       });
       await T();
+    }
+    // Common quarters: it is a school hall by day, so wall bars on the back wall either side of the far hoop
+    if (rg === 'common') {
+      s.furniture(() => {
+        for (const c of [pc - 5.6, pc + 5.6]) {
+          g.mat('wood', KW.ash, { rough: -0.05 });
+          for (const e of [-1.2, 1.2]) L.box(c + e - 0.05, 0, D - 0.42, c + e + 0.05, 2.7, D - 0.2);
+          for (let y = 0.25; y < 2.6; y += 0.24) L.tube([[c - 1.15, y, D - 0.32], [c + 1.15, y, D - 0.32]], 0.022, { segs: 6 });
+        }
+      });
+      L.solid(pc - 6.9, 0, D - 0.45, pc - 4.3, 2.7, D - 0.15); L.solid(pc + 4.3, 0, D - 0.45, pc + 6.9, 2.7, D - 0.15);
+    }
+    // Shed quarters: the tea trolley for the change, an urn and a row of lidded bulbs
+    if (rg === 'shed') {
+      const tp = pc - ss * 8, tq = qF - 1.6;
+      s.furniture(() => {
+        g.mat('cast', KW.mist, { rough: -0.1 }); L.box(tp - 0.55, 0.15, tq - 0.3, tp + 0.55, 0.2, tq + 0.3); L.box(tp - 0.55, 0.8, tq - 0.3, tp + 0.55, 0.85, tq + 0.3);
+        for (const [dp, dq] of [[-0.5, -0.25], [0.5, -0.25], [-0.5, 0.25], [0.5, 0.25]]) L.box(tp + dp - 0.02, 0.05, tq + dq - 0.02, tp + dp + 0.02, 0.85, tq + dq + 0.02);
+        g.mat('cast', KW.robin); L.cyl(tp - 0.25, 0.85, tq, 0.16, 0.45, { segs: 12 });
+        g.mat('cast', KW.wingtip); L.cyl(tp - 0.25, 1.3, tq, 0.05, 0.06, { segs: 8 });
+        for (let k = 0; k < 6; k++) { g.mat('cane', KW.chalk); L.cyl(tp + 0.05 + (k % 3) * 0.16, 0.85, tq - 0.1 + Math.floor(k / 3) * 0.2, 0.045, 0.12, { segs: 8 }); g.mat('paint', KW.jay); L.cyl(tp + 0.05 + (k % 3) * 0.16, 0.97, tq - 0.1 + Math.floor(k / 3) * 0.2, 0.048, 0.02, { segs: 8 }); }
+      });
+      L.solid(tp - 0.6, 0, tq - 0.35, tp + 0.6, 1.0, tq + 0.35);
+      L.spot('stand', tp + 0.9, 0, tq, -Math.PI / 2, { tags: ['spinhall', 'tea'] });
     }
     T0.lap('bay');
 
@@ -323,7 +361,7 @@ registerLot('special.spinhall', async (s, lot, plan, game, tick) => {
     };
     const drawTrail = (th) => {
       const pts = th.pts; if (pts.length < 2) return null;
-      return mover(L, [pts[0][0], pts[0][1], pts[0][2]], (G, Hh) => { G.mat('plain', TRAIL[th.k], { rough: 0.3 }); for (const v of pts) Hh.box(v[0] - 0.035, v[1] - 0.035, v[2] - 0.035, v[0] + 0.035, v[1] + 0.035, v[2] + 0.035); }, { radius: 12, far: 80 });
+      return mover(L, [pts[0][0], pts[0][1], pts[0][2]], (G, Hh) => { G.mat('paint', TRAIL[th.k], { rough: 0.2 }); for (const v of pts) Hh.box(v[0] - 0.05, v[1] - 0.05, v[2] - 0.05, v[0] + 0.05, v[1] + 0.05, v[2] + 0.05); }, { radius: 12, far: 80 });
     };
     const say = (gm, text, dur) => { if (gm.ui && gm.ui.subtitle) gm.ui.subtitle(firstOf(coach), text, dur || 2.6); };
     const crowd = open && (mode === 'match' || mode === 'training' || mode === 'school');
@@ -366,7 +404,6 @@ registerLot('special.spinhall', async (s, lot, plan, game, tick) => {
       rally = { i: 0, t: 0, aimed, list: [0, 1, 2].map((k) => throwOf(k, aimed)) };
       say(gm, aimed ? 'Same three. Aimed off this time.' : 'Three throws: along the axis, spinward, anti. Watch the near hoop.', 3.2);
     };
-    if (typeof window !== 'undefined') (window.__spinDbg = window.__spinDbg || {})[info.key] = { P: (p, q) => L.P(p, q), pc, qH, qF, qA, qB, ss, D, W, sb, lay, mode, V: dk.V, g: dk.g, u };   // DEBUG-REMOVE
     T0.lap('rally');
 
     // ---------------- things to do ----------------
@@ -384,6 +421,7 @@ registerLot('special.spinhall', async (s, lot, plan, game, tick) => {
     act(pc + ss * 5.4, 1.2, qF + 0.5, 1.4, 'Stand at the end with the neutrals', (gm) => { custom(gm, 'The heavy stand'); toast(gm, pick(seed, 10, NEUTRAL)); });
     act(pS, 1.6, D - 1.4, 2.0, 'Read the scoring slate', (gm) => toast(gm, 'The scoring slate, 4 m of it: IN under the green mark, ' + tally(gm, keyIn) + '; OUT under the red, ' + tally(gm, keyOut) + '. Rallies thrown in Kittiwake this visit: ' + tally(gm, 'kw.spin.rallies') + '.'));
     if (!open) act(pc, 1.0, (qA + qB) / 2, 3.0, 'Look round the hall', (gm) => toast(gm, pick(seed, 11, CLOSED)));
+    if (rg === 'shed') act(pc - ss * 8, 1.0, qF - 1.6, 1.4, 'Look at the tea trolley', (gm) => { custom(gm, 'Lids'); toast(gm, open ? pick(seed, 12, TEA) : 'The trolley is chained to the rail and the urn is cold. Tea at the change, says a card, and not before.'); });
 
     L.loop(open ? (mode === 'school' ? 'kids' : 'murmur') : 'air', pc, 2, D / 2, { vol: open ? (mode === 'match' ? 0.4 : 0.22) : 0.06, radius: 34 });
     L.s.zoneBox({ id: lot.id, place: 'kittiwake-spinhall', box: [lot.x0, -0.5, lot.z0, lot.x1, H, lot.z1], name: nm[0].charAt(0) + nm[0].slice(1).toLowerCase(), sub: info.name + ' · ' + home + ' · ' + (open ? (mode === 'match' ? 'match tonight v ' + away : mode === 'school' ? 'schools' : mode === 'training' ? 'training' : 'open') : 'shut'), ambience: open ? 'hall' : 'quiet', reverb: 'arcade', cell: info.key, headroom: H - 0.4, env: { autoMax: 1.5, autoKey: 0.15 } });

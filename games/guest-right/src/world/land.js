@@ -244,14 +244,22 @@ function waterOf(w, i) {
 // Dry ground cut out of a body of water: its islands (a lake's or pond's, and the hard core of a sea's) and causeways
 // (causeways: [{ from: [x, z], to: [x, z], width: 10, kind: 'quay', top: 0.7 }]). Each stands above the water with a
 // shore round it; b.lift(x, z) says how far inside one a point is, for landAt to raise the ground there.
+// An island's shore: 'beach' (the water's own beach or edge round it, rising gently: a lake's or pond's default), or
+// 'stone' / 'none' (a crisp edge straight out of the water, `top` metres up: of 'quay' stone, or of the island's own kind;
+// the default in pools, mirrors, canals and rivers). Causeways always have a crisp edge.
 function dryCuts(b, w) {
   const cuts = [];
-  if (b.kind === 'lake' || b.kind === 'pond') for (const q of w.islands || []) cuts.push({ e: 1, x: q.x, z: q.z, rx: q.rx || q.r || 40, rz: q.rz || q.r || 40, h: q.h !== undefined ? q.h : 1.5, k: q.kind ? kindOf(q.kind) : null });
-  if (b.kind === 'sea') for (const q of w.islands || []) cuts.push({ e: 1, x: q.x, z: q.z, rx: (q.r || 120) * 0.5, rz: (q.r || 120) * 0.5, h: q.h !== undefined ? q.h : 2, k: q.kind ? kindOf(q.kind) : null });
+  if (b.kind !== 'sea') for (const q of w.islands || []) {
+    const shore = q.shore || (b.kind === 'lake' || b.kind === 'pond' ? 'beach' : 'stone'), crisp = shore !== 'beach';
+    if (shore !== 'beach' && shore !== 'stone' && shore !== 'none') warn('an island\'s shore is beach, stone or none, not "' + shore + '"');
+    const k = crisp ? kindOf(q.kind || (shore === 'stone' ? 'quay' : BASE.name)) : q.kind ? kindOf(q.kind) : null;
+    cuts.push({ e: 1, x: q.x, z: q.z, rx: q.rx || q.r || 40, rz: q.rz || q.r || 40, h: q.h !== undefined ? q.h : crisp ? 0 : 1.5, top: q.top !== undefined ? q.top : 0.7, k, crisp });
+  }
+  if (b.kind === 'sea') for (const q of w.islands || []) cuts.push({ e: 1, x: q.x, z: q.z, rx: (q.r || 120) * 0.5, rz: (q.r || 120) * 0.5, h: q.h !== undefined ? q.h : 2, top: 0.7, k: q.kind ? kindOf(q.kind) : null, crisp: false });
   for (const c of w.causeways || []) {
     if (!c.from || !c.to) continue;
     const ax = c.from[0], az = c.from[1], ex = wrapX(c.to[0] - ax), ez = c.to[1] - az;
-    cuts.push({ e: 0, ax, az, ex, ez, l2: ex * ex + ez * ez || 1, hw: (c.width || 10) / 2, top: c.top !== undefined ? c.top : 0.7, k: kindOf(c.kind || 'quay') });
+    cuts.push({ e: 0, ax, az, ex, ez, l2: ex * ex + ez * ez || 1, hw: (c.width || 10) / 2, top: c.top !== undefined ? c.top : 0.7, h: 0, k: kindOf(c.kind || 'quay'), crisp: true });
   }
   if (!cuts.length) return;
   // metres inside cut c (+ inside)
@@ -260,10 +268,10 @@ function dryCuts(b, w) {
     const px = wrapX(x - c.ax), pz = z - c.az, t = clamp((px * c.ex + pz * c.ez) / c.l2, 0, 1), qx = px - c.ex * t, qz = pz - c.ez * t;
     return c.hw - Math.sqrt(qx * qx + qz * qz);
   };
-  const f0 = b.f, m = b.m;
+  const f0 = b.f, m = b.m; b.f0 = f0;             // (the water without its islands and causeways)
   b.f = (x, z) => { let d = f0(x, z); for (let i = 0; i < cuts.length; i++) { const s = -inCut(cuts[i], x, z) / m; if (s < d) d = s; } return d; };
   // the deepest cut a point is in: LIFT = { s: metres inside, c: the cut }, or s < 0
-  b.lift = (x, z) => { LIFT.s = -1; LIFT.c = null; for (let i = 0; i < cuts.length; i++) { const s = inCut(cuts[i], x, z); if (s > LIFT.s) { LIFT.s = s; LIFT.c = cuts[i]; } } return LIFT; };
+  b.lift = (x, z) => { LIFT.s = -1e9; LIFT.c = null; for (let i = 0; i < cuts.length; i++) { const s = inCut(cuts[i], x, z); if (s > LIFT.s) { LIFT.s = s; LIFT.c = cuts[i]; } } return LIFT; };
 }
 const LIFT = { s: -1, c: null };
 const WATERS = (has('water') ? (P0.water || []) : WATER0).map(waterOf).filter(Boolean);
@@ -402,7 +410,8 @@ export const HOLLOW = {
   reserve: P0.reserve || null,                          // [{ x, z, r, name }]: no pavilion stands inside these
   pavilion: Object.assign({ tints: ['#2f6f73', '#8a2f3c', '#33407a', '#6b7a3a', '#5b3a6e', '#a8412b'], stone: '#c9bda6', roof: '#efe5d1', columns: '#2f3a36', lantern: '#ffe9c0' }, P0.pavilion || {}),
   features: P0.features || [],
-  hardEdges: AREAS.some((a) => a.hard) || GREENS.some((g) => g.hard),   // straight-edged shapes: the ground rings draw them as overlays
+  // straight-edged shapes (and the shores of water, which are crisp too): the ground rings draw them as overlays
+  hardEdges: !LEGACY && (AREAS.some((a) => a.hard) || GREENS.some((g) => g.hard) || WATERS.length > 0),
   timed: TIMED,                                       // areas and greens laid only at some hours: [{ ...shape, k: kind, at: { from, to, days } }]
   walls: wallsOf(P0.walls),                             // the end walls' paint: { front, back } (src/places/hollow_walls.js), or null
   waterLook: Object.assign({ body: [0.012, 0.045, 0.05], shallow: [0.1, 0.26, 0.27], deep: [0.012, 0.06, 0.12], bedShallow: [210, 205, 180], bedDeep: [70, 110, 110] }, P0.waterLook || {}),
@@ -434,7 +443,7 @@ function variantOf(k, x, z) {
   return (hash2i(ia, ib, 91 + S) * n) | 0;
 }
 
-const out = { biome: 0, h: 0, shade: 0, tree: 0, wet: 0, pd: 99, vr: 0, body: -1, hk: -1, hd: -1e9, ub: -1 };
+const out = { biome: 0, h: 0, hr: 0, shade: 0, tree: 0, wet: 0, pd: 99, vr: 0, body: -1, hk: -1, hd: -1e9, ub: -1 };
 // What is at (x, z): fills and returns a shared object { biome, h (height in m), shade (0..1 variation), tree (tree density 0..1),
 // wet (1 in water), pd (distance to the nearest walk's middle), vr (which tint of a striped kind), body (index of the water body
 // whose water or shore this is, else -1) }. The object is reused by the next call: copy what you need.
@@ -493,10 +502,12 @@ export function landAt(x, z) {
   // the foot of each end wall: a paved band
   if (WALL && dEnd < WALL.depth) { biome = WALL.k.id; tree = 0; h *= dEnd / WALL.depth; hk = -1; }
   // the water
+  let hr = NaN;                                               // the height the ground rings draw, where it differs from h
   if (NW) {
     let wb = null, lk = -Infinity;
     const nw = bin ? bin.w.length : NW;
     for (let q = 0; q < nw; q++) { const b = WATERS[bin ? bin.w[q] : q]; if (!LEGACY && (Math.abs(z - b.cb[1]) > b.cb[3] || Math.abs(wrapX(x - b.cb[0])) > b.cb[2])) continue; const f = b.f(x, z); if (!wb || f / b.shore > lk / wb.shore) { wb = b; lk = f; } }
+    const land0 = biome, hl0 = h;                          // the ground and its height before the water
     if (wb && lk > -wb.shore) {
       o.body = wb.i;
       if (lk > 0) { biome = BIOME.LAKE; tree = 0; h = LAND.WATER - 0.15 - Math.min(wb.maxDepth, lk * wb.depthK); o.wet = 1; hk = -1; }
@@ -505,8 +516,47 @@ export function landAt(x, z) {
     // dry ground near water stays above it, so the water's sheet never shows through a dip in a field
     if (wb && !LEGACY && lk <= 0) {
       const dm = -lk * wb.m; if (dm < 130) { const fl = LAND.WATER + 0.3 - Math.max(0, dm - 55) * 0.045; if (h < fl) h = fl; }
-      // islands rise from their shore; a causeway's top is level, of its own kind
-      if (wb.lift) { const L = wb.lift(x, z); if (L.s > 0) { const c = L.c; if (c.e) { const fl2 = LAND.WATER + wb.bank + Math.min(c.h, L.s * 0.03); if (h < fl2) h = fl2; if (c.k && lk < -wb.beach) { biome = c.k.id; tree = treeOf(c.k, n2); } } else { const top = LAND.WATER + c.top; h = L.s > 1.5 ? top : lerp(h, top, L.s / 1.5); biome = c.k.id; tree = 0; hk = -1; } } }
+      // islands with a beach rise gently from their shore
+      if (wb.lift) { const L = wb.lift(x, z); if (L.s > 0 && !L.c.crisp) { const c = L.c, fl2 = LAND.WATER + wb.bank + Math.min(c.h, L.s * 0.03); if (h < fl2) h = fl2; if (c.k && lk < -wb.beach) { biome = c.k.id; tree = treeOf(c.k, n2); } } }
+    }
+    if (wb && !LEGACY) {
+      // Crisp shores. The rings draw the ground on a grid (2 m near, 8 m and 32 m further), and the water is a flat sheet, so
+      // a waterline follows the grid's triangles unless the drawn height runs straight through the water level: within LBr
+      // metres of the line it is drawn as a plane sloping through it, and the line comes out where it really is.
+      const dm = -lk * wb.m, LBr = Math.max(3, EDGE_M);        // metres from the waterline (+ on the dry side)
+      // the plane through the line, rising to hi at lb metres up; under the water it runs on as far again, then steeper
+      // until it meets the bed (a change of slope shows only as shading; a step would show as a line along the grid)
+      const plane = (d, lb, hi) => LAND.WATER + (d >= -lb ? (hi - LAND.WATER) * d / lb : (LAND.WATER - hi) + 0.5 * (d + lb));
+      if (dm > -LBr - 12 && dm < LBr) {
+        // the plane meets the ground as it would stand LBr metres up the shore
+        const le = -LBr / wb.m, hT = Math.max(LAND.WATER + 0.3, le > -wb.shore ? lerp(hl0, LAND.WATER + wb.bank, smoothstep(0, 1, (le + wb.shore) / wb.shore)) : hl0);
+        const p = plane(dm, LBr, hT); hr = dm >= 0 ? p : Math.max(h, p);
+      }
+      // the beach or quay band: its edge on the land side is drawn by the rings' overlay, straight; the band runs on 1 m
+      // under the water, so its other edge is the waterline itself
+      if (wb.beachK >= 0) {
+        const s = Math.min((lk + wb.beach) * wb.m, 1 + dm);
+        if (s > -EDGE_M && (s > 0 || (hd <= 0 && s > hd))) { hk = wb.beachK; hd = s; ub = lk <= 0 ? land0 : -1; }
+      }
+      // crisp islands and causeways: level tops of their own kind, with an edge drawn by the overlay and a waterline as above
+      // (the drawn top bevels down to the water over LBr metres; what you walk on over 3 m)
+      if (wb.lift) {
+        const L = wb.lift(x, z), c = L.c, s = L.s;
+        if (c && c.crisp && s > -2.5 * Math.max(LBr, EDGE_M)) {
+          // the side runs down at one slope through the waterline until it meets the bed (or the land, where it is higher)
+          const top = LAND.WATER + c.top + (c.h ? Math.min(c.h, Math.max(0, s - LBr) * 0.03) : 0), h0 = h, r0 = hr === hr ? hr : h;
+          // (the drawn side must be wider than the grid's cells for the line to come out straight, so a jetty narrower than
+          // twice that is drawn and walked as a low ridge, under its full top)
+          const lbH = 3, lbR = LBr;
+          // (where this shape is itself the nearest shore, its own side wins over the shore's plane worked out above)
+          // (the bed beside a shape standing in the water is the water's, not the shore the shape makes)
+          const hb = wb.f0 && wb.f0(x, z) > 0 ? Math.min(h0, LAND.WATER) : h0, rb = Math.abs(dm - s) < 0.5 ? hb : r0;
+          if (s > 0) { h = s >= lbH ? top : Math.max(plane(s, lbH, top), Math.min(h0, top)); hr = s >= lbR ? top : Math.max(plane(s, lbR, top), Math.min(rb, top)); }
+          else { h = Math.max(hb, plane(s, lbH, top)); hr = Math.max(rb, plane(s, lbR, top)); }
+          if (s > 0) { biome = c.k.id; tree = c.e && s > 4 ? treeOf(c.k, n2) : 0; o.wet = 0; o.body = wb.i; hk = c.k.id; hd = s; ub = c.k.id; }
+          else if (s > -EDGE_M && (hd <= 0 || hk === wb.beachK)) { hk = c.k.id; hd = s; ub = -1; }
+        }
+      }
     }
   }
   // paths cut through everything but water and paving
@@ -517,7 +567,7 @@ export function landAt(x, z) {
     else if (pd < PFADE) tree *= (pd - PW) / 2.9;
   }
   if (KB[biome].tints) o.vr = variantOf(KB[biome], x, z);
-  o.biome = biome; o.h = h; o.tree = tree; o.hk = hk; o.hd = hd; o.ub = hd > 0 ? ub : -1;
+  o.biome = biome; o.h = h; o.hr = hr === hr ? hr : h; o.tree = tree; o.hk = hk; o.hd = hd; o.ub = hd > 0 && hk >= 0 ? ub : -1;
   return o;
 }
 export function heightAt(x, z) { return landAt(x, z).h; }
