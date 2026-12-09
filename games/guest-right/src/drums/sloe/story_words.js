@@ -9,7 +9,7 @@ export const THREADS = [
     steps: [
       'Sign in at the guest desk under the Slate',
       'Take the felt bag up to the silent wood. Aud Brennan keeps the old yews, six till six, not Saturdays',
-      "Take Aud's slate to a hornwright. There are two in every unsigned block, round the Din and the station",
+      "Take Aud's slate to a hornwright. The nearest to Rowanfall is in Fallen Birch, in the Rollers mill quarter; the unsigned blocks round the Din have two each",
       "Be in the Pump Hall's gallery before six in the morning, and ask Goran for bronze",
       'Give the hornwright the bronze bush',
       'Fetch the new mouthpiece from the hornwright, after four',
@@ -28,7 +28,7 @@ export const THREADS = [
       'The count on the Long Slate, Saturday at three',
       "The naming in Rowanfall's court, Saturday at five",
     ],
-    later: [3, 4, 5] },
+    later: [1, 3, 4, 5] },
   { id: 'sloe-loud', title: 'The rest of us',
     text: 'Femke says the hush is a few hundred woods and a lot of breakfasts, and the rest of Sloe is making felt and arguing about rent. Go and hear the rest of it.',
     steps: [

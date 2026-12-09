@@ -107,3 +107,82 @@ export const ASLEEP = [
   'Curtains drawn, chairs up, a ribbon on the kettle. Breakfast is at four in the afternoon.',
   'Quiet. The club opens at 16:00, when the crews wake. The map waits in the dark.',
 ];
+
+// ---- the numbers, worked for this deck: n = { deck, r, V, g, lap (km), km (since the founding), laps, pct, hm }
+export function deckNumbers(dk, seed) {
+  const lap = 2 * Math.PI * dk.r / 1000, u = 1.35, pct = 200 * u / dk.V;
+  const km = Math.round((3000 + (seed % 6000)) / 10) * 10, laps = Math.round(km / lap);
+  const s = lap * 1000 / u, hm = Math.floor(s / 3600) + ' h ' + String(Math.round((s % 3600) / 60)).padStart(2, '0');
+  return { deck: dk.deck, r: dk.r, V: dk.V, g: dk.g, lap: lap.toFixed(1), km: km.toLocaleString('en-GB'), laps, pct: pct.toFixed(1), hm, u };
+}
+// the tally board (a chalk sign)
+export function tallyLines(n) {
+  return ['SINCE THE FOUNDING: ' + n.km + ' KM', 'THIS DECK RIGHT ROUND: ' + n.lap + ' KM', 'WALKED ROUND: ' + n.laps + ' TIMES'];
+}
+// the plate by the map, and what the keeper adds when you read it (`home-lighter`)
+export function plateLines(n) {
+  return ['Walk spinward and you weigh a little more; walk home anti and a little less.',
+    'At 1.35 m/s on deck ' + n.deck + ' it is ' + n.pct + ' in 100 each way. You come home lighter than you went.'];
+}
+export function plateMore(n) {
+  return [
+    'The floor here goes round at ' + Math.round(n.V) + ' m/s. Walk with it and you go round a little faster than the floor, so you press a little harder on it. Walk against it and you press a little less.',
+    'Two times your pace over the floor\'s speed: 2 × 1.35 over ' + Math.round(n.V) + '. Lower decks are slower, so the club on deck 20 feels it more than a club on deck 300.',
+    'A walker of 70 kg comes home ' + (0.7 * Number(n.pct)).toFixed(1) + ' kg lighter than she went. She puts it back on at tea.',
+    'Nobody can feel it. Everybody says they can. The club has voted that they can.',
+  ];
+}
+export const MAP = [
+  'The whole deck, unrolled along the wall: every street of the round, and the routes taped over it in the members\' colours. A red pin says YOU ARE HERE.',
+  'The map runs right round the deck. Where the tape crosses the edge on the right it carries on from the edge on the left, which confuses guests for about a week.',
+  'Pins at the ends of the routes, a ribbon of tape for each walker. Older tape has gone pale. Some of it is older than the keeper.',
+  'Pencilled on the map, very small, are the benches. Somebody has counted them: one every thirty metres, near enough.',
+];
+export const BOOK_PROMPT = 'Sign the book';
+export const BOOK = [
+  'Guests may walk with us on Sundays. Bring shoes you trust.',
+  'Sign here, and say how far. Guests in blue. Members in their own colours.',
+  'Visitors: write where you came from. We will tape you a route home.',
+  'A guest page: "Name · from · how far · shoes". Most guests leave the last one blank.',
+];
+export function walkCalls(n) {
+  return [
+    ['Out of the door, spinward. Heavier by ' + n.pct + ' in 100.', 'Spinward first, while the legs are fresh.', 'Out and spinward. Feel that. You cannot.', 'Spinward, past the lifts.'],
+    ['Past the lifts and the long benches.', 'A quarter round. Shoes still good.', 'Past the school end. Wave.', 'A quarter. Somebody always wants to stop here.'],
+    ['Halfway. Tea at the halfway bench.', 'Halfway round: ' + (Number(n.lap) / 2).toFixed(1) + ' km. Tea.', 'Halfway, and the tea. Ten minutes and not one more.', 'The halfway bench. Everybody sits.'],
+    ['Turning for home, anti. Lighter by ' + n.pct + ' in 100.', 'Home is anti. Your feet will thank you, very slightly.', 'Anti now, and lighter. Not so you would notice.', 'The long way home, anti.'],
+    ['Home. ' + n.lap + ' km, ' + n.hm + ' at a walking pace.', 'Back, and lighter than you went.', 'In through the door, shoes off, kettle on.', 'Home. Write it up before the lamps go down.'],
+  ];
+}
+export function walkDone(n, k) {
+  return [
+    'Your route is taped on the map in blue. ' + n.lap + ' km right round deck ' + n.deck + '; the club would have taken ' + n.hm + '. Guests signed this visit: ' + k + '.',
+    'Taped in blue, pinned at both ends. The keeper writes your kilometres on the board: ' + n.lap + '. You came home ' + n.pct + ' in 100 lighter.',
+    'A blue route, right round. "That is ' + n.lap + ' km on the board," says the keeper, "and the club\'s ' + (n.laps + 1) + 'th time round, if we count guests. We count guests."',
+    'Blue tape, two pins, one line in the book. "Come on a Sunday and do it with your feet," says the keeper.',
+  ];
+}
+export const BEANS = [
+  'Our lamps are kept low and the saving lights this tub. Beans: 31 pods this year. Eaten: none. Admired: all.',
+  'The tub of beans under its lamp, the brightest thing in the room. A card: "Paid for by the dim. Do not water, Arne waters."',
+  'Runner beans up strings to the ceiling. A tally of pods on the tub in pencil, and under it: "Not for eating. For looking at."',
+  'The bean lamp is on its own switch with a card over it: "NEVER". The beans have never been in the dark.',
+];
+export const SHOES = [
+  'The shoe bench: lasts in three sizes, polish, a box of laces, and a card: "Mend before you walk, not after."',
+  'Shoes in pairs under the bench, laces tied together, each pair tagged with a name and a distance.',
+  'A last with a half-mended shoe on it, the new sole pinned and waiting. A brush, a tin, a rag gone black.',
+  'Polish, brushes, a jar of tacks, and a card: "Club shoes for guests. Size on the heel. Bring them back."',
+];
+export const CHAIR = [
+  'The good chair, by the tea table. An old member asleep in it, shoes off, a blanket over her knees. Nobody wakes her.',
+  'The good chair. The member in it has walked the deck round more times than anybody here and says so when awake.',
+  'The good chair, its arms worn pale. Asleep in it, a man with a route pin in his lapel.',
+  'The good chair: a card on the back says "Members of thirty years". The one in it is breathing very evenly.',
+];
+export const TEA = [
+  'Mismatched chairs round a long table, a kettle, a tin of biscuits, and cups with names on.',
+  'The tea table: every cup different, every chair different, one teapot. A rota on the wall says whose turn it is.',
+  'A kettle on the table, warm. Walkers back from the round sit shoes off, telling each other how far.',
+  'The tea is 0.1 kWh a pot, in a tin with a slot. The tin is usually over.',
+];

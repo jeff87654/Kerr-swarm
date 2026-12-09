@@ -207,11 +207,13 @@ export const PEOPLE_BY_REGION = {
   // knitwear in rose and lilac, a towel over a shoulder after six (the shawl)
   suppers: { tops: ['#d48a8f', '#b3a3c8', '#9a90a0', '#eef3f1', '#2a3452', '#c8bcc6', '#e0a8ac', '#a898b8', '#b88a5c'], shawl: 0.22, patch: 0.45,
     garment: { short: 0.4, long: 0.2, skirt: 0.24, none: 0.16 } },
-  // morning grey and cold white, cardigans, sleep masks pushed up on the forehead in the afternoon (the hat)
+  // morning grey and cold white, cardigans, sleep masks pushed up on the forehead in the afternoon (the hat); up at five
+  // and in bed by nine, two and a half hours ahead of the drum
   mornings: { tops: ['#dfe5e8', '#eef3f1', '#868c94', '#c8d0d4', '#b0b6bc', '#2a3452', '#9aa0a8'], bottoms: ['#868c94', '#5e6670', '#2a3452', '#9a90a0'],
     hats: ['#dfe5e8', '#868c94', '#5e6670'], hat: 0.14, shift: 2.5, shiftShare: 0.85, garment: { short: 0.2, long: 0.5, skirt: 0.18, none: 0.12 }, dyed: 0.03 },
-  // canvas aprons, vermilion scarves, rope gloves tucked in a belt
-  fairyards: { tops: ['#9a90a0', '#d1473b', '#b88a5c', '#2a3452', '#c8bcc6', '#868c94', '#121a24'], aprons: ['#b88a5c', '#c8a070', '#a07850'], apron: 0.45, shift: -2, shiftShare: 0.7,
+  // canvas aprons, vermilion scarves, rope gloves tucked in a belt; shifted seven hours so the courts are busy in the
+  // morning and empty from half past three, when the crews go up to the fairs (back for supper at half eleven)
+  fairyards: { tops: ['#9a90a0', '#d1473b', '#b88a5c', '#2a3452', '#c8bcc6', '#868c94', '#121a24'], aprons: ['#b88a5c', '#c8a070', '#a07850'], apron: 0.45, shift: 7, shiftShare: 0.65,
     kerchief: 0.45, linings: ['#d1473b', '#e8c46a'], satchel: 0.05, garment: { short: 3, long: 0.6, skirt: 0.8, none: 2 },
     hairStyles: { short: 0.24, tied: 0.2, long: 0.1, bun: 0.08, cropped: 0.18, bald: 0.06, cap: 0.08, scarf: 0.2 } },
   // night ink and green end, smocks with colour on the cuffs, a slate under the arm

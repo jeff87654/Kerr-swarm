@@ -125,7 +125,7 @@ const loft = {
     'Long Cord', 'Wingfold'],
   tags: ['flying', 'sleeves'],
   look: LOFT,
-  names: { HALL_DISHES: DISHES_LOFT, centreNames: ['{block} Loft', '{block} Loft', "{first}'s Loft", 'The {street} Loft'], NOTICES: NOTICES_LOFT, STAIR_LINES: STAIRS_LOFT },
+  names: { centreSign: 'THE LOFT', centre: 'loft', HALL_DISHES: DISHES_LOFT, centreNames: ['{block} Loft', '{block} Loft', "{first}'s Loft", 'The {street} Loft'], NOTICES: NOTICES_LOFT, STAIR_LINES: STAIRS_LOFT },
   mix: {
     rooms: [R.turndesk, R.shoes, R.clinic, R.nursery, R.choir],
     xl: [['cordhall', 8], ['school', 2], ['baths', 1], ['workshops', 1]],

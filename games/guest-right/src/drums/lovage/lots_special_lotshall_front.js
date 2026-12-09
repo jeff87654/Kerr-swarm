@@ -45,7 +45,7 @@ export function hallFront(L, o) {
   // the fascia over the middle of the front
   L.sign({ kind: 'fascia', text: o.nm[0], sub: o.nm[1], palette: [ink, LV.ivory, LV.gilt] }, mid, LOT_H - 0.42, -0.085, [0, -1], { w: Math.min(7.5, (b - a) * 0.4), h: 0.5, glow: o.phase === 'swept' ? 0.5 : 1.2 });
   // the two great slates either side of the middle, lit hard from above
-  const sw = Math.min(3.2, (b - a) / 2 - 2.6), sh = 1.5, sy = 0.62 + sh / 2, sl = slateLines(o.cat, o.ringName, o.hm, o.S);
+  const sw = Math.min(4.2, (b - a) / 2 - 2.6), sh = 1.75, sy = 0.62 + sh / 2, sl = slateLines(o.cat, o.ringName, o.hm, o.S);
   const rsB = rightSignBack(L), slates = [mid - rsB * (sw / 2 + 1.0), mid + rsB * (sw / 2 + 1.0)];      // the night's lots on the reader's left, the hours on the right
   if (sw > 1.6) {
     s.structure(() => { for (const pc of slates) { g.mat('wood', ink); L.box(pc - sw / 2 - 0.08, sy - sh / 2 - 0.1, -0.14, pc + sw / 2 + 0.08, sy + sh / 2 + 0.08, -0.05); g.mat('wood', shadeHex(ink, 1.3)); L.box(pc - sw / 2 - 0.08, sy - sh / 2 - 0.1, -0.24, pc + sw / 2 + 0.08, sy - sh / 2 - 0.04, -0.05); } });

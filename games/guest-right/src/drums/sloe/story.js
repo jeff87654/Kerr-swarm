@@ -94,7 +94,7 @@ function stops(game) {
   const c = game.city, cab = game.cab; if (!c || !c.stop || !cab) return;
   try {
     cab.addStop(Object.assign(c.stop(OLD_RAKES), { name: 'Old Rakes', sub: 'the talking High · deck 352 · Aud Brennan, 352·9', when: (g) => !!(F(g)['sloe.invited'] || F(g)['sloe.aud']) }));
-    cab.addStop(Object.assign(c.stop(ROLLERS), { name: 'Rollers', sub: 'a mill block · the nearest hornwright to Rowanfall', when: (g) => has(g, 'sloe-bore-slate') || has(g, 'sloe-bronze-bush') || !!F(g)['sloe.turning'] }));
+    cab.addStop(Object.assign(c.stop(ROLLERS), { name: 'Fallen Birch', sub: 'Rollers, a mill quarter · the hornwright nearest Rowanfall', when: (g) => has(g, 'sloe-bore-slate') || has(g, 'sloe-bronze-bush') || !!F(g)['sloe.turning'] }));
   } catch (e) { err(e); }
 }
 

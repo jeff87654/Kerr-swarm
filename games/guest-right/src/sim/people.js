@@ -186,16 +186,59 @@ export function createPeople(game) {
   function occupy(p, s, cat, place) {
     const hour = hourOf(p), day = dayNow();
     releaseSpot(p); takeSpot(p, s);
-    p.cat = cat; p.state = 'spot'; p.route = null; p.goal = null; p.spotT = p.t; p.ball = null; p.circle = null;
+    p.cat = cat; p.state = 'spot'; p.route = null; p.goal = null; p.spotT = p.t; p.ball = null; p.circle = null; p.orbit = null;
     if (place) { p.x = s.x; p.z = s.z; p.y = s.pp.floor; p.yaw = s.pp.face; p.snap = 0; } else p.snap = 1;
     p.vx = p.vz = 0; p.spd = 0;
     p.pose = poseForSpot(p, s, hour, day);
-    const stay = cat === 'cast' || cat === 'work' && p.kind === 'cast' ? 60 + Math.random() * 60 : stayFor(p, s, cat, hour);
+    const stay = cat === 'cast' || cat === 'work' && p.kind === 'cast' ? 60 + Math.random() * 60 : s.orbit && s.orbit.stay ? s.orbit.stay * (0.6 + 0.8 * Math.random()) : stayFor(p, s, cat, hour);
     p.until = clockNow() + (place ? stay * (0.25 + 0.75 * Math.random()) : stay);
     p.minReal = 10 + Math.random() * 10;
     if (p.carry !== 'cane') p.carry = null;
     if (p.pose === 'play') setupPlay(p, s);
     if (p.pose === 'dance') { p.circle = { cx: s.x + Math.sin(s.pp.face) * 1.2, cz: s.z + Math.cos(s.pp.face) * 1.2, r: 1.2, a: Math.atan2(s.x - (s.x + Math.sin(s.pp.face) * 1.2), s.z - (s.z + Math.cos(s.pp.face) * 1.2)), w: 0.35 }; }
+  }
+  // Orbits (Scope.spot's o.orbit): { cx, cz, rx, rz } an ellipse (rx along x), or path: [[x, z], ...] a closed loop;
+  // speed (m/s, default 1.3), dir (1: the angle from +z toward +x grows; -1 the other way), lane (each person keeps
+  // a lane up to this far either side, default 0.5), pose (default 'glide'; 'walk' or 'run' for feet), hours ([from,
+  // to], or a list of them) / days: when it goes round (otherwise the spot is an ordinary one), stay (minutes on it,
+  // instead of the spot type's)
+  function orbitOn(o) {
+    if (!o.hours && !o.days) return true;
+    const h = hourNow(), inR = (r) => r[0] <= r[1] ? h >= r[0] && h < r[1] : h >= r[0] || h < r[1];
+    if (o.hours && !(Array.isArray(o.hours[0]) ? o.hours.some(inR) : inR(o.hours))) return false;
+    if (!o.days) return true;
+    let dn = null; try { dn = game.clock.dayName ? game.clock.dayName() : null; } catch (e) { dn = null; }
+    const d = dayNow(); return o.days.some((x) => x === d || x === dn);
+  }
+  function orbitPath(o) {
+    if (o._len) return o;
+    const P = o.path, cum = [0]; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; cum.push(cum[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+    o._cum = cum; o._len = cum[P.length] || 1; return o;
+  }
+  function moveOrbit(p, s, dt) {
+    const o = s.orbit, dir = o.dir === -1 ? -1 : 1;
+    let st = p.orbit;
+    if (!st || st.s !== s) {
+      st = p.orbit = { s, lane: (o.lane === undefined ? 0.5 : o.lane) * (p.r1 * 2 - 1), sp: (o.speed || 1.3) * (0.85 + 0.3 * p.r2), a: 0, d: 0 };
+      if (o.path) { orbitPath(o); let bd = 1e9; for (let i = 0; i < o.path.length; i++) { const q = o.path[i], d = Math.hypot(q[0] - p.x, q[1] - p.z); if (d < bd) { bd = d; st.d = o._cum[i]; } } }
+      else st.a = Math.atan2((p.x - o.cx) / (o.rx || 1), (p.z - o.cz) / (o.rz || 1));
+    }
+    let x, z;
+    if (o.path) {
+      const P = o.path, L = o._len; st.d = ((st.d + dir * st.sp * dt) % L + L) % L;
+      let i = 0; while (i < P.length - 1 && o._cum[i + 1] <= st.d) i++;
+      const a = P[i], b = P[(i + 1) % P.length], seg = o._cum[i + 1] - o._cum[i] || 1, t = (st.d - o._cum[i]) / seg;
+      const nx = (b[1] - a[1]) / seg, nz = -(b[0] - a[0]) / seg;                    // the lane lies off to one side
+      x = a[0] + (b[0] - a[0]) * t + nx * st.lane; z = a[1] + (b[1] - a[1]) * t + nz * st.lane;
+    } else {
+      const rx = Math.max(0.3, o.rx + st.lane), rz = Math.max(0.3, o.rz + st.lane);
+      st.a += dir * st.sp * dt / Math.max(0.1, Math.hypot(rx * Math.cos(st.a), rz * Math.sin(st.a)));
+      x = o.cx + Math.sin(st.a) * rx; z = o.cz + Math.cos(st.a) * rz;
+    }
+    const vx = x - p.x, vz = z - p.z;
+    if (vx * vx + vz * vz > 1e-8) p.yaw = Math.atan2(vx, vz);
+    p.x = x; p.z = z; p.y = s.pp.floor; p.snap = 0; p.spd = st.sp;
+    if (!p.directed) p.override = o.pose || 'glide';
   }
   function setupPlay(p, s) {
     if (p.tag === 'run') p.circle = { cx: s.x, cz: s.z, r: 1.6 + p.r1 * 1.2, a: p.r2 * TAU, w: (2.2 + p.r3) / (1.6 + p.r1 * 1.2) * (p.r1 > 0.5 ? 1 : -1) };
@@ -209,7 +252,7 @@ export function createPeople(game) {
   }
   function leaveSpot(p) {
     if (p.ball) { const b = p.ball; if (b.holder) b.holder.ball = null; if (b.to) b.to.ball = null; }
-    p.circle = null; p.override = p.directed ? p.override : null; p.talking = 0;
+    p.circle = null; p.orbit = null; p.override = p.directed ? p.override : null; p.talking = 0;
     releaseSpot(p);
   }
   function goAway(p, toFi) {
@@ -362,6 +405,9 @@ export function createPeople(game) {
       else if (p.spd > 0.1) p.yaw = Math.atan2(vx, vz);
       if (p.pose === 'play') { p.override = 'walk'; }
     }
+    // a spot that goes round (s.orbit): skaters, a promenade, ringers walking a circle, runners on a track
+    if (s.orbit && orbitOn(s.orbit)) moveOrbit(p, s, dt);
+    else if (p.orbit) { p.orbit = null; p.override = p.directed ? p.override : null; p.snap = 1; }
     if (p.ball && p.ball.holder === p) {
       const b = p.ball, o = b.to;
       if (o.state !== 'spot' || o.ball !== b) { p.ball = null; p.tag = 'hop'; }
@@ -910,7 +956,7 @@ export function createPeople(game) {
       const tq1 = performance.now(); prof.l0 = (prof.l0 || 0) * 0.95 + (tq1 - tq0) * 0.05;
       for (const p of near1) {
         const was = p.lod; p.lod = 1; p.adt += dt;
-        const key = p.override || (p.tmpUntil > p.t ? p.tmpPose : null) || p.pose, moving = p.state === 'walk' || p.circle !== null || p.pose === 'dance';
+        const key = p.override || (p.tmpUntil > p.t ? p.tmpPose : null) || p.pose, moving = p.state === 'walk' || p.circle !== null || !!p.orbit || p.pose === 'dance';
         const due = was > 1 || key !== p.poseKey || ((frameNo + p.slot) % (moving ? (p.dist < 50 ? 4 : 8) : 36)) === 0;
         if (due) { p.poseKey = key; animate(p, p.adt, was > 1 || !moving); p.adt = 0; } else shiftBones(p);
         emitParts(list, p.bones, p.body.l1, false, origin, stats);

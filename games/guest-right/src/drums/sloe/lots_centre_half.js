@@ -177,7 +177,7 @@ async function halfLife(R) {
   walkways(C, aisles, 2.4, W - 1.4, [uD]);
   if (open) scatter(C, { names: ['cutlery', 'lid-down', 'chalk', 'cup'], every: meal ? [1.0, 2.5] : [4, 8], vol: 0.2, near: 14, at: () => { const st = R.quiet[Math.floor(Math.random() * Math.max(1, R.quiet.length))] || seats[0]; return [st.u, 0.8, st.q]; } });
   if (open && meal) scatter(C, { names: ['laugh', 'cutlery', 'plate', 'pour', 'laugh'], every: [0.8, 2.2], vol: 0.3, near: 18, at: () => { const st = R.loud[Math.floor(Math.random() * Math.max(1, R.loud.length))] || seats[0]; return [st.u, 1.0, st.q]; } });
-  zone(C, 0, uD, { id: 'quiet', place, sub: mill ? 'the quiet end · the short one' : 'the quiet end · spoons only past the curtain', bed: 'quiet', reverb: 'felt', env: { exposure: 1.0, autoKey: 0.13, warmth: 0.28, bloom: 0.05 } });
+  zone(C, 0, uD, { id: 'quiet', place, sub: mill ? 'the quiet end · the short one' : 'the quiet end · spoons only past the curtain', bed: 'quiet', reverb: 'felt', sound: { babble: 0 }, env: { exposure: 1.0, autoKey: 0.13, warmth: 0.28, bloom: 0.05 } });
   zone(C, uD, W, { id: 'loud', place, sub: mill ? 'the canteen · all hours' : 'the talking end', bed: 'hall', reverb: 'room', env: { exposure: 1.0, autoKey: 0.14, warmth: mill ? 0.12 : 0.26, bloom: 0.05 } });
   endLog(C, mill ? 'canteen' : 'halfhall', seats.length + ' seats, ' + (open ? meal || 'open' : 'shut'));
   void hh;

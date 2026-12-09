@@ -138,22 +138,22 @@ export async function fourthMorning(g) {
     { s: NARR, t: 'The fourth morning. The lamps come up grey-green over the grove and barely reach white.' },
     { s: NARR, t: 'Under the door, a card from the block office. On the table the slate has been wiped and chalked again, in a hand you know from the lobby board: THE GLIDE IS AT NINE. SO IS BREAKFAST. NOBODY IS COUNTING.' },
   ], 'you');
-  let front = 'wood', lineId = 'own', lineText = '';
+  let front = 'wood', lineId = 'own', printed = '';
   if (g.ui && g.ui.choose) {
     try { front = (await g.ui.choose('The card', 'The block office keeps three fronts. Which?', CARD_FRONTS.map((c) => ({ label: c.t, value: c.id })))) || 'wood'; } catch (e) { front = 'wood'; }
     const opts = CARD_LINES.filter((c) => !c.need || c.need(Fl)).map((c) => ({ label: c.t, value: c.id }));
     opts.push({ label: 'Nothing printed. I will write it all myself.', value: 'own' });
     try { lineId = (await g.ui.choose('The card', 'On the back, a line to start you off, if you want one.', opts)) || 'own'; } catch (e) { lineId = 'own'; }
-    const L = CARD_LINES.find((c) => c.id === lineId); lineText = L ? L.t : '';
+    const L = CARD_LINES.find((c) => c.id === lineId); printed = L ? L.t : '';
   }
   Fl['sloe_front_' + front] = true; Fl['sloe_card_' + lineId] = true;
   let r = null;
   if (g.ui && g.ui.cardHome) {
     const photos = g.journal && g.journal.cards ? g.journal.cards().map((c) => c.src) : [];
-    try { r = await g.ui.cardHome({ photos, place: 'Sloe', day: day(g), title: 'A card home', sub: lineText ? 'Printed along the top: ' + lineText : 'One from every row, sent by light. Choose the front, then write.' }); } catch (e) { console.error('[sloe-story] ' + (e && e.stack ? e.stack : e)); }
+    try { r = await g.ui.cardHome({ photos, place: 'Sloe', day: day(g), title: 'A card home', sub: printed ? 'Printed along the top: ' + printed : 'One from every row, sent by light. Choose the front, then write.' }); } catch (e) { console.error('[sloe-story] ' + (e && e.stack ? e.stack : e)); }
   }
   const own = r && typeof r.text === 'string' ? r.text.trim().slice(0, 300) : '';
-  Fl.cardText = own ? (lineText ? lineText + ' ' + own : own).slice(0, 300) : lineText;
+  Fl.cardText = own || printed; Fl.cardLine = printed;
   if (g.ui && r) g.ui.toast('Your card goes by light. It will be in Spelt before you are down the stair.', { kind: 'info' });
   // the player's line on the Long Slate, kept as an answer
   const lt = lineText(g), L = lt ? SLATE_LINES.find((x) => x.t === lt) : null; if (L) Fl['sloe_line_' + L.id] = true; else if (lt) Fl.sloe_line_own = true;

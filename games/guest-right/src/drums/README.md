@@ -145,7 +145,8 @@ Outside the spans the drum's own lamp hours hold. The level eases in as the play
 everything the lamps light, so day-sleepers' streets can be dark at noon and lit at 03:00.
 
 A drum that keeps the `halls` custom but whose centre is not a long table gives `WORDS.centreSign` (the street
-signposts' line for it, in capitals: the default is THE LONG TABLE) beside `WORDS.centre`.
+signposts' line for it, in capitals: the default is THE LONG TABLE) beside `WORDS.centre`. A region whose centre
+is a different thing gives its own in its `names`: `names: { centreSign: 'THE LOFT', centre: 'loft' }`.
 
 A mix's `centre` may be one kind or a weighted list (`centre: [['bench', 89], ['crewhall', 1]]`): each block takes
 one by its address.
@@ -240,6 +241,15 @@ export const place = { id: 'sloe-lots-forge', name: 'Sloe: forge lots', order: 2
 
 A module in `places.json` must export a `place`. One that only registers lots gives it an empty `build`.
 A kind nobody registered falls back to the generic shop, room, special or hall, in the region's colours.
+
+The halls' kit (`local(s, lot)` in `src/places/lots_halls_kit.js`) works in the lot's own (p, q), whichever way the
+plan turned or mirrored the lot. Its `box` and `block` take `faces` in the lot's own terms too: `p` / `P` are the
+faces toward -p / +p, `q` / `Q` toward the front / the back, `y` / `Y` bottom and top (`x X z Z` still name the
+frame's faces, as `Geo.box` does). `{ faces: 'yqQpP' }` keeps the same faces in a lot that faces any way. A kit of
+your own over it (a `u` that runs either way along p) must swap `p` and `P` where its `u` runs against p.
+
+A flat ring made with `g.lathe` (two radii at one height) needs `{ capTop: false, capBottom: false }`: the lathe
+closes its ends by default, so without them the ring is drawn as a whole disc.
 
 ### Content
 
@@ -385,6 +395,44 @@ A named person's `look` in `CAST` (top, lining, bottom, apron, skin, hair, hairS
 always wins over the palette. `dressOf(region)` gives the merged palette; `makeLook(seed, spec, region)` dresses one
 person. People filled into a generated block dress from that block's region; the station's, the Hollow's, the
 named cast and crowds dress from the drum's own `people`.
+
+### Crowds for an event, and empty hours
+
+- **`PROFILE.magnets`**: `[{ day, from, to, place, k }]`. In those hours of that story day (`day` 0: every day) a
+  share `k` (0 to 1) of everyone in a frame that holds `place` (a place id, or a zone's id) goes there. It pulls a
+  whole frame, every block of a layer at once, so it is for the drum's few big days, not for one lot.
+- **A lot's event**: `s.event({ zone, hours, days, want, k, tags, crowd, radius })` in the lot's builder, after its
+  `zoneBox`. Between `hours` ([from, to] on the drum's clock; [20, 2] wraps) on `days` (day names or numbers,
+  default every day), up to `want` people want to be at the spots in that zone (`tags`: only spots with one of
+  these tags; otherwise every spot there but beds and posts, then standing places over its floor unless `crowd:
+  false`). People within `radius` metres (default 120) weigh it against everything else they could do: at `k` 1
+  with nobody there it pulls like the hall at lunch, and less as it fills (`want` counts everyone at those spots).
+  People whose own clock says it is night (a region's `people.shift`) stay away. `s.event({ zone, hours, days,
+  empty: true })` is the opposite: nobody is sent to that zone's spots in those hours (people may still cross it,
+  and those already there leave when their stay ends; a clock jump empties it at once). Events go with the scope.
+- **Quiet hours**: a zone's `sound` takes `babble` (0..1: the crowd's talk, the children and how much people speak)
+  and `voice`, and its `at` entries may carry them too: `sound: { at: [{ hours: [21.5, 6.5], babble: 0 }] }` is a
+  hall with no crowd talk and no voiced babble at night. (`game.audio.zoneSound(id, { babble: 0 })` does the same
+  while the game runs.)
+- **Spot tags** do the rest: a spot's tags decide what kind of thing is done there (`eat`, `read`, `board`, the
+  work tags), and the court and hall pick up whoever is free.
+
+### Spots that go round
+
+A spot may carry an orbit: whoever takes it goes round a closed path instead of standing still. For skaters, a
+promenade round a court, ringers walking a circle, runners on a track.
+
+```js
+const orbit = { cx, cz, rx: 9, rz: 6,          // an ellipse about (cx, cz), rx along x; or path: [[x, z], ...] (closed)
+  speed: 3.1, dir: 1,                          // m/s (each person 0.85 to 1.15 of it); 1: the angle from +z toward +x grows
+  lane: 0.55,                                  // each person keeps a lane up to this far either side
+  pose: 'glide',                               // 'glide' (skates: a low crouch and a side push), 'walk' or 'run'
+  hours: [[16.5, 23.5]], days: ['Friday'],     // when it goes round ([from, to] or a list); otherwise an ordinary spot
+  stay: 30 };                                  // minutes on it (instead of the spot type's)
+for (const a of angles) s.spot('stand', x(a), 0, z(a), a + Math.PI / 2, { tags: ['court', 'rink'], orbit });
+```
+
+Out of its hours the spot is an ordinary one, and someone who was going round glides back to it.
 
 ## The station
 
@@ -754,6 +802,18 @@ if (!on && tower.ringing) { tower.ringing.stop(4); tower.ringing = null; }
 
 A zone may carry a `sound`, laid over its region's and the drum's as a region's lies over the drum's. While the player
 stands in the zone, its sound is the sound; walking out crossfades back.
+
+**In a lot or a landmark**, give the room's zone a `sound` where you make it. Nothing else is needed: the engine
+reads it as the player walks in. A hush hall that keeps only a little of the crowd's babble, and a reading room with no
+murmur at all:
+
+```js
+s.zoneBox({ id: lot.id, box, name, ambience: 'hall', reverb: 'felt', sound: { babble: 0.15, bright: -0.4 } });
+s.zoneBox({ id: lot.id + '/reading', box: box2, name: 'Reading room', ambience: 'quiet', sound: { babble: 0, duck: 0.6 } });
+```
+
+`babble: 0` silences the crowd's murmur in the bed, every `murmur` and `kids` loop sounding in or near the room, and
+what the people around say. Every field:
 
 ```js
 s.zoneBox({ id, box, name, ambience: 'shop', reverb: 'felt',

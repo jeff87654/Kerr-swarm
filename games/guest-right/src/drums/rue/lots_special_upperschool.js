@@ -123,6 +123,11 @@ async function build(s, lot, plan, game, T) {
   s.furniture(() => {
     const qw = D - 0.09; g.mat('paint', RUE.white); L.box(hm - 0.6, 3.0, qw - 0.5, hm + 0.6, 3.9, qw - 0.46);
     g.mat('cast', RUE.flower); const pts = []; for (let k = 0; k <= 16; k++) { const a = k / 16 * Math.PI * 2; pts.push([hm + Math.cos(a) * 0.25, 3.05, qw - 0.78 + Math.sin(a) * 0.25]); } L.tube(pts, 0.02, { segs: 5 });
+    // wall bars along the long wall, and the two sittings' team colours hung over them
+    g.mat('wood', mixHex(RUE.maple, '#d8b27c', 0.4)); const wq0 = cq1 + 2, nb = Math.max(4, Math.floor((D - 2 - wq0) / 0.9));
+    for (let k = 0; k <= nb; k++) L.box(W - 0.3, 0, wq0 + k * 0.9 - 0.04, W - 0.22, 2.6, wq0 + k * 0.9 + 0.04);
+    for (let v = 0; v < 9; v++) L.tube([[W - 0.26, 0.25 + v * 0.28, wq0], [W - 0.26, 0.25 + v * 0.28, wq0 + nb * 0.9]], 0.018, { segs: 5 });
+    g.mat('felt', RUE.navy); L.box(W - 0.12, 3.4, wq0, W - 0.1, 5.2, wq0 + 1.2); g.mat('felt', RUE.rose); L.box(W - 0.12, 3.4, wq0 + nb * 0.9 - 1.2, W - 0.1, 5.2, wq0 + nb * 0.9);
     // the canteen bay: a hatch in the side wall, long tables and benches
     g.mat('tile', RUE.ktile); L.box(W - 0.6, 0, FB + 0.6, W - 0.1, 1.0, cq1 - 0.6); g.mat('brushed', RUE.steel, { rough: -0.4 }); L.box(W - 0.7, 1.0, FB + 0.55, W - 0.1, 1.04, cq1 - 0.55);
     for (let k = 0; k < 2; k++) { const tq = FB + 1.6 + k * (cb - 2.4) / 1; L.prop('table', hm - 1.2, 0, tq, 0, { w: Math.min(5, hw - 6), d: 0.8, h: 0.74, wood: RUE.fallow, legs: 'trestle' }); for (const sd of [-0.65, 0.65]) L.prop('bench', hm - 1.2, 0, tq + sd, 0, { w: Math.min(5, hw - 6), back: false, wood: RUE.fallow }, { noSpots: true }); }

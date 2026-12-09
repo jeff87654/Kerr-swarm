@@ -33,6 +33,22 @@ for (const x of MIRRORS) {
   GREAT.push([x + 20 * THETA, BASIN_Z]);
 }
 
+// the evening draw's crowd: from half past four the bowls' steps and the lawns beside every reach fill with rugs and
+// people (1.25 million of them), and empty again after the roar. Timed ground takes one tint to a kind and does not
+// repeat with `every`, so each shape is written out.
+const CROWD = [];
+MIRRORS.forEach((x) => {
+  CROWD.push({ kind: 'crowd', disc: [x, BASIN_Z, BOWL_R - 4], at: { from: 16.5, to: 20.75 } });
+  for (const [z0, z1] of REACHES) for (const s of [-1, 1]) {
+    CROWD.push({ kind: 'crowd', x: s > 0 ? [x + HW + 22, x + 300] : [x - 300, x - HW - 22], z: [z0 + 10, z1 - 10], at: { from: 16.5, to: 20.75 } });
+  }
+});
+// the end walls: tiers every ~47.5 m up. The front wall's Third (tier 10) to the Quarter (tier 16) are raked rows of
+// seats, "a rake of tiny grey teeth" from the far end of the floor; the back wall's tier 2 is the guests' rail, a ring of
+// sea-green cords 95 m up.
+const TIER = 47.5;
+const SEATS = [10, 11, 12, 13, 14, 15, 16].map((n) => ({ from: n * TIER - 16, to: n * TIER - 2, color: '#6e7480' }));
+
 export const HOLLOW = {
   seed: 31, relief: 0.6, base: 'lawn',
   kinds: {
@@ -50,10 +66,13 @@ export const HOLLOW = {
     flowers: { tex: 'grass', tint: [232, 196, 106], tints: [[232, 196, 106], [212, 138, 143], [238, 243, 241], [179, 163, 200], [94, 71, 117]],
       texs: ['grass', 'grass', 'grass', 'grass', 'grass'], strips: { w: 4, along: 'z' }, tree: 0, noPath: true },
     // trampled lawn inside a fair's ring; lit from far off at night (twenty small wreaths of light overhead)
-    fair: { tex: 'grass', tint: [190, 182, 146], tree: 0, glow: 210, noPath: true },
+    fair: { tex: 'grass', tint: [196, 180, 132], tree: 0, glow: 160, noPath: true },
+    tents: { tex: 'sand', tint: [209, 71, 59], tints: [[209, 71, 59], [238, 230, 210], [232, 196, 106], [238, 230, 210], [42, 52, 82]],
+      texs: ['sand', 'sand', 'sand', 'sand', 'sand'], strips: { w: 5, along: 'z' }, tree: 0, glow: 230, noPath: true },
     // the paved promenades, lamps every 30 m; from the far bank at night, eight lit lines
     promenade: { tex: 'stone', tint: [214, 206, 212], surf: 'stone', tree: 0, glow: 150, noPath: true },
     ringwalk: { tex: 'gravel', tint: [222, 212, 200], surf: 'gravel', tree: 0, glow: 90, noPath: true },
+    crowd: { tex: 'sand', tint: [128, 112, 122], tree: 0, noPath: true },
     basinring: { tex: 'stone', tint: [200, 192, 200], surf: 'stone', tree: 0, glow: 120, noPath: true },
   },
   trees: {
@@ -76,20 +95,24 @@ export const HOLLOW = {
       { kind: 'flowers', x: [HW, HW + 20], z: [z0, z1], flatten: 1, every: [Q, 0] },
       { kind: 'flowers', x: [-HW - 20, -HW], z: [z0, z1], flatten: 1, every: [Q, 0] },
     ]),
-    ...SMALL.map(([x, z]) => ({ kind: 'fair', disc: [x, z, 70], flatten: 1 })),
-    ...GREAT.map(([x, z]) => ({ kind: 'fair', disc: [x, z, 214], flatten: 1 })),
+    // each fair a ring of striped tents round trampled lawn: from the far bank, twenty rings of colour
+    ...SMALL.map(([x, z]) => ({ kind: 'tents', disc: [x, z, 72], flatten: 1 })),
+    ...SMALL.map(([x, z]) => ({ kind: 'fair', disc: [x, z, 56], flatten: 1 })),
+    ...GREAT.map(([x, z]) => ({ kind: 'tents', disc: [x, z, 214], flatten: 1 })),
+    ...GREAT.map(([x, z]) => ({ kind: 'fair', disc: [x, z, 186], flatten: 1 })),
     // eight promenades along the axis at theta 30 and 60 past every mirror, 8 m wide, through the woods as lit rides
     { kind: 'promenade', x: [30 * THETA - 4, 30 * THETA + 4], z: [50, 3700], every: [Q, 0] },
     { kind: 'promenade', x: [60 * THETA - 4, 60 * THETA + 4], z: [50, 3700], every: [Q, 0] },
     // four ring walks right round the floor
     ...[700, 1450, 2300, 3050].map((z) => ({ kind: 'ringwalk', z: [z - 3, z + 3] })),
+    ...CROWD,
   ],
   water: WATER,
   // kept still over a black floor so they hold the far bank and the line
   waterLook: { body: [0.018, 0.022, 0.03], shallow: [0.04, 0.048, 0.06], deep: [0.008, 0.01, 0.016] },
   bedShallow: [36, 36, 42], bedDeep: [18, 18, 24],
   greens: [],
-  paths: { step: 170, wander: 80, wscale: 240, skip: 0.55, width: 3, tex: 'gravel', tint: [226, 216, 204], lamps: 0.08, axis: true, round: true },
+  paths: { step: 170, wander: 80, wscale: 240, skip: 0.62, width: 2.2, tex: 'gravel', tint: [226, 216, 204], lamps: 0.08, axis: true, round: true },
   light: {
     // plain dawn is white and ramps as the docs' dawn does; the painted dusk is sunline.js's (game.hollow.sunTint)
     kNoon: 5800, kLow: 4200, tint: '#fbf8fa',
@@ -97,9 +120,15 @@ export const HOLLOW = {
     far: { tint: '#c8bcc6', mix: 0.06 },
   },
   zone: { name: 'The Hollow', sub: 'Gloaming · four mirrors, four bowls, twenty fairs', place: 'hollow' },
-  // you arrive at the front end of the First Mirror, on the station meridian, looking along the water to its bowl
-  spawn: { x: 0, z: 806, yaw: Math.PI },
+  // you arrive on the First Bowl's paved ring, on the station meridian, beside the channel, looking down the front reach
+  // of the First Mirror toward the front wall and its tiers of seats
+  spawn: { x: 16, z: 1700, yaw: 0 },
   reserve: MIRRORS.map((x, k) => ({ x, z: BASIN_Z, r: RING_R + 6, name: 'the ' + NAMES[k] + ' Bowl' })),
+  walls: {
+    front: { material: 'render', color: '#c8bcc6', green: 0.7, windows: 1, bands: SEATS },
+    back: { material: 'limewash', tint: '#dcd4dc', green: 0.9, windows: 1, lit: 1.2,
+      bands: [{ from: 2 * TIER - 8, to: 2 * TIER + 4, color: '#8fd3b6' }] },
+  },
   pavilion: { tints: ['#1d554e', '#2a3452', '#5e4775'], stone: '#c8bcc6', roof: '#121a24' },
   features: [
     // the great fairs' lamp promenades round their pavilions, and the small fairs' rings of lamps

@@ -111,7 +111,7 @@ function gallery(game, s, hall) {
     }));
     for (let x = xa + 0.6; x < xb - 0.3; x += 0.85) s.spot('sit', x, y + r.h + 0.46, r.z, 0, { tags: ['watch', 'listen', 'visitor'] });
   }
-  for (let x = X0 + 1.2; x < X1 - 1; x += 2.4) if (Math.abs(x) > 1.3) s.spot('stand', x, y, Z1 - 0.8, 0, { tags: ['watch', 'rail', 'visitor'] });
+  for (let x = X0 + 1.2; x < X1 - 1; x += 1.2) if (Math.abs(x) > 1.3) s.spot('stand', x, y, Z1 - 0.75, 0, { tags: ['watch', 'rail', 'visitor'] });
   // the front bench's seat in the middle for the player (the Gap's own prompt is in lm_pumps_gap.js)
   seat(s, -2.4, y + 0.46, -84.7, 0, 'Sit on the front bench', { eye: 1.15, pitch: -0.32 });
   // the rail: what you see from it
@@ -130,6 +130,13 @@ function gallery(game, s, hall) {
       g.mat('brushed', '#a9a79f'); g.box(dx - sx * 0.38, y + 1.0, Z0 + 0.1, dx - sx * 0.34, y + 1.12, Z0 + 0.16);
     });
     sign(s, { kind: 'plate', text: 'CREW STAIR', lines: ['down to the floor · visitors welcome'] }, dx, y + 2.55, Z0 + 0.02, { face: 'Z', w: 0.9, h: 0.3 });
+    // and its door at the foot, on the floor of the hall
+    s.furniture(() => {
+      g.mat('cast', C.brassDk); g.box(dx - 0.62, 0, -89.82, dx + 0.62, 2.32, -89.74);
+      g.mat('wood', '#4f4438'); g.box(dx - 0.52, 0, -89.74, dx + 0.52, 2.2, -89.7);
+      g.mat('brushed', '#a9a79f'); g.box(dx - sx * 0.38, 1.0, -89.7, dx - sx * 0.34, 1.12, -89.64);
+    });
+    sign(s, { kind: 'plate', text: 'CREW STAIR', lines: ['up to the Listening Gallery'] }, dx, 2.55, -89.72, { face: 'z', w: 0.9, h: 0.3 });
   }
   // felt panels between them, and the gallery's own soft light
   s.deco(() => { g.mat('felt', '#6c7b68'); for (let x = X0 + 2; x < X1 - 1; x += 3) if (Math.abs(x + 9) > 2 && Math.abs(x - 9) > 1.2 && Math.abs(x) > 6.3 && Math.abs(x) < 15.4) g.box(x - 1.2, y + 1.2, Z0, x + 1.2, y + 3.4, Z0 + 0.06, { bevel: 0.02 }); });
@@ -326,7 +333,10 @@ function people(game, s) {
   s.path([[-3, -93.4], [3, -93.4]], gy);
   s.path([[-3, -93.4], [-3.2, -88.6], [-16.9, -88.6], [-17.2, -89.5]], gy); s.path([[3, -93.4], [3.2, -88.6], [16.9, -88.6], [17.2, -89.5]], gy);
   s.path([[-16.9, -88.6], [-16.9, -83.6], [-1.4, -83.6], [0, -83.6], [1.4, -83.6], [16.9, -83.6], [16.9, -88.6]], gy);
-  s.path([[-3.2, -88.6], [0, -88.6], [3.2, -88.6]], gy); s.path([[0, -88.6], [0, -83.6]], gy);
+  s.path([[-3.2, -88.6], [0, -88.6], [3.2, -88.6]], gy);           // (no walk down the middle aisle: that is the way to the rail, kept clear)
+  // the crew stairs: from each gallery door down inside the front wall to the floor door, and on to the side walk
+  for (const sx of [-1, 1]) s.path([[sx * 17.2, GAL.y, -89.5], [sx * 17.2, GAL.y, -90.7], [sx * 17.2, 0, -90.7], [sx * 17.2, 0, -89.2], [sx * 19, 0, -80]]);
+  gapCrowd(game, s);
   magnets(game, s, [
     { day: 0, from: 5.5, to: 6.3, place: 'sloe-pumps-gallery', k: 0.3 },
     { day: 3, from: 9, to: 12, place: 'sloe-pumps-gallery', k: 0.35 },
@@ -335,4 +345,23 @@ function people(game, s) {
     { day: 0, from: 22.0, to: 23.0, place: 'sloe-pumps-lowpressure', k: 0.55 },
     { day: 0, from: 8, to: 20, place: 'sloe-pumps-gallery', k: 0.05 },
   ]);
+}
+
+// The Gap's audience: the town is asleep before half past six, so the people who come up for the change at 06:00 are
+// a crowd of their own, set on the gallery's benches and along its rail. They are set while the player is not in the
+// gallery (or when the clock jumps, as the bench's wait does behind a fade), and cleared after the change once the
+// player has gone.
+function gapCrowd(game, s) {
+  const st = { ids: null, t: 0, lastH: -1 };
+  const inGallery = (gm) => !!(gm.zone && gm.zone.place === 'sloe-pumps-gallery');
+  const clear = (gm) => { const P = gm.people; if (st.ids && P && P.byId) for (const id of st.ids) { const hd = P.byId(id); if (hd && hd.hide) hd.hide(); } st.ids = null; };
+  s.every((dt, gm) => {
+    st.t -= dt; if (st.t > 0) return; st.t = 1;
+    const h = hours(gm), jumped = st.lastH >= 0 && Math.abs(h - st.lastH) > 0.2; st.lastH = h;
+    const P = gm.people; if (!P || !P.spawnCrowd) return;
+    const on = h >= 5.6 && h < 6.25;
+    if (on && !st.ids && (jumped || !inGallery(gm))) { const ids = P.spawnCrowd(s.frame, 'sloe-pumps-gallery', 40); st.ids = ids && ids.length ? ids : null; }
+    else if (!on && st.ids && (h >= 6.4 || h < 5.5) && (jumped || !inGallery(gm))) clear(gm);
+  });
+  s.onDispose(() => clear(game));
 }

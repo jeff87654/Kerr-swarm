@@ -22,8 +22,8 @@ registerMiddle('ripple', async (s, c) => {
   s.flush({ tier: 's' });
   // the tank: a rim of sea-glass tile with a slate cap, a pale floor, the water a hand below the cap
   g.mat('tile', SQ.glass); g.lathe(CX, CZ, [[R + 0.18, 0], [R + 0.18, RIM - 0.04], [R + 0.22, RIM - 0.02]], { segs: 36, capBottom: false, capTop: false });
-  g.mat('stone', SQ.slate); g.lathe(CX, CZ, [[R + 0.24, RIM - 0.04], [R + 0.24, RIM], [R - 0.02, RIM + 0.005], [R - 0.02, RIM - 0.06]], { segs: 36, capBottom: false });
-  g.mat('tile', SQ.salt); g.lathe(CX, CZ, [[R, RIM - 0.06], [R, 0.06], [0, 0.04]], { segs: 36, capTop: false });
+  g.mat('stone', SQ.slate); g.lathe(CX, CZ, [[R + 0.24, RIM - 0.04], [R + 0.24, RIM], [R - 0.02, RIM + 0.005], [R - 0.02, RIM - 0.06]], { segs: 36, capBottom: false, capTop: false });
+  g.mat('tile', SQ.salt); g.lathe(CX, CZ, [[R, RIM - 0.06], [R, 0.06], [0, 0.04]], { segs: 36, capBottom: false, capTop: false });
   s.flush({ tier: 's', cast: true });
   g.mat('glaze', '#6fb8c2', { rough: -0.45 }); g.lathe(CX, CZ, [[R - 0.005, WY], [0, WY]], { segs: 36, capBottom: false, capTop: false });
   g.mat('paint', SQ.chalk, { emissive: 0.1 }); g.box(CX - R + 0.1, 0.061, CZ - 0.02, CX + R - 0.1, 0.065, CZ + 0.02, { faces: 'Y' });
@@ -35,12 +35,12 @@ registerMiddle('ripple', async (s, c) => {
   const px = CX - R + 0.35;
   g.mat('paint', SQ.harbour); g.box(CX - R - 0.65, 0, CZ - 0.9, CX - R - 0.45, 1.05, CZ - 0.7, { bevel: 0.01 }); g.box(CX - R - 0.65, 0, CZ + 0.7, CX - R - 0.45, 1.05, CZ + 0.9, { bevel: 0.01 });
   g.mat('brushed', SQ.zinc); g.tube([[CX - R - 0.55, 0.95, CZ - 0.8], [CX - R - 0.55, 0.95, CZ + 0.8]], 0.025, { segs: 6 });
-  g.mat('paint', SQ.coral); g.lathe(CX - R - 0.55, CZ + 1.0, [[0.24, 0.0], [0.24, 0.04], [0.04, 0.04], [0, 0.04]], { segs: 14 });
+  g.mat('paint', SQ.coral); { const wp = []; for (let k = 0; k <= 16; k++) { const a = k / 16 * Math.PI * 2; wp.push([CX - R - 0.55 + Math.cos(a) * 0.24, 0.95 + Math.sin(a) * 0.24, CZ + 0.86]); } g.tube(wp, 0.025, { segs: 5 }); g.tube([[CX - R - 0.55, 0.95, CZ + 0.86], [CX - R - 0.55 + 0.24, 0.95, CZ + 0.86], [CX - R - 0.55 + 0.24, 0.95, CZ + 1.02]], 0.02, { segs: 5 }); }
   s.flush({ tier: 's', cast: true });
   const paddle = moverAt(s, px, WY, CZ, 0, (G) => { G.mat('stone', SQ.slate); G.box(-0.03, -0.18, -0.75, 0.03, 0.12, 0.75, { bevel: 0.01 }); G.mat('brushed', SQ.zinc); G.tube([[0, 0.12, 0], [-0.9, 0.62, 0]], 0.02, { segs: 5 }); }, { radius: 1.2 });
   // the crests: arcs drawn at radii half a metre apart, scaled in between; ten of them, any three alive at once
   const arcs = [];
-  for (let k = 1; k <= Math.ceil(2 * R / 0.5); k++) { const rad = k * 0.5, m = moverAt(s, px, WY + 0.012, CZ, 0, (G) => drawArc(G, rad, CX - px, 0, R, { glow: 0.3 }), { radius: rad + 0.5, hidden: true }); arcs.push(m); }
+  for (let k = 1; k <= Math.ceil(2 * R / 0.5); k++) { const rad = k * 0.5, m = moverAt(s, px, WY + 0.05, CZ, 0, (G) => drawArc(G, rad, CX - px, 0, R, { glow: 0.3 }), { radius: rad + 0.5, hidden: true }); arcs.push(m); }
   // the warden's coral high chair and a pole with a yellow and coral pennant, to find the tank from across the court
   const wx = CX + R * 0.72, wz = CZ - R * 0.72 - 0.9;
   g.mat('paint', SQ.coral); for (const dx of [-0.28, 0.28]) for (const dz of [-0.28, 0.28]) g.box(wx + dx - 0.035, 0, wz + dz - 0.035, wx + dx + 0.035, 1.6, wz + dz + 0.035);

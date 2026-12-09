@@ -178,20 +178,8 @@ registerMiddle('skateoval', async (s, c) => {
   s.interact({ x: CX, y: 1.0, z: CZ + 0.8, radius: 1.6, prompt: 'Read the oval board', onUse: say2(c, 'The skate oval', ['At four metres a second on deck ' + info.d0 + ', the floor moves at ' + V.toFixed(1) + ': going spinward you weigh ' + hv + ' in a hundred more, going anti ' + lt + ' less.', 'Painted on the floor: HEAVY on the near side, LIGHT on the far. Anticlockwise only. Everyone falls on the heavy side once.', pick(info.seed, 37, SKATE_LOOK)]) });
   s.interact({ x: CX, y: 0.8, z: CZ - 1.0, radius: 1.6, prompt: 'Watch the skaters', onUse: say2(c, 'The skate oval', [pick(info.seed, 39, SKATE_LOOK), pick(info.seed, 41, SKATE_LOOK)]) });
   // spots on the lane: adults stand there between rounds, children play; in the evening they go round
-  const mine = new Set();
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.3, p = ell(a, (i % 3 - 1) * 0.6); mine.add(s.spot(i < 8 ? 'chat' : 'play', p[0], 0, p[1], a + Math.PI / 2, { tags: i < 8 ? ['court', 'rink', 'skate'] : ['court', 'rink', 'skate', 'run'] })); }
-  const evening = (hh) => (rid === 'shifts' ? (hh >= 1 && hh < 7) || hh >= 20 : hh >= 16.5 && hh < 23.5);
-  s.every((dt, gm) => {
-    const ppl = gm && gm.people && gm.people.all; if (!ppl) return;
-    const go = evening(gm.clock ? gm.clock.hours : 18);
-    for (const p of ppl) {
-      if (!p.spot || !mine.has(p.spot) || p.state !== 'spot') continue;
-      if (!go) { if (p.circle && p.circle.rue) { p.circle = null; p.override = null; } continue; }
-      if (!p.circle || !p.circle.rue) { const hid = String(p.id).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7), off = (hid % 3 - 1) * 0.55, a = Math.atan2((p.x - CX) / ax, (p.z - CZ) / az); p.circle = { cx: CX, cz: CZ, r: ax, a, w: (2.6 + (hid % 5) * 0.25) / ((ax + az) / 2 + off), rue: true, off }; }
-      const ci = p.circle, ra = ax + ci.off, rb = az + ci.off; ci.r = (ra * rb) / Math.hypot(rb * Math.sin(ci.a), ra * Math.cos(ci.a));
-      p.override = 'walk';
-    }
-  });
+  const orbit = { cx: CX, cz: CZ, rx: ax, rz: az, speed: 3.1, dir: 1, lane: 0.55, pose: 'glide', hours: rid === 'shifts' ? [[1, 7], [20, 24]] : [16.5, 23.5] };
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.3, p = ell(a, (i % 3 - 1) * 0.6); s.spot(i < 8 ? 'chat' : 'play', p[0], 0, p[1], a + Math.PI / 2, { tags: i < 8 ? ['court', 'rink', 'skate'] : ['court', 'rink', 'skate', 'run'], orbit }); }
   s.loop('kids', CX, 0.8, CZ, { vol: 0.12, radius: 16 });
   TM.log('skateoval', { region: rid, cell: info.key, ax: +ax.toFixed(1), az: +az.toFixed(1) });
 });

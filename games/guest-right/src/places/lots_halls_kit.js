@@ -1,7 +1,8 @@
 // The halls' kit: the lot's own coordinates and the props every hall stamps hundreds of times.
 // p runs along the hall's front from its low end, q runs inward from the front line (q = D is the back wall, the kitchen
 // lies beyond it). A local angle `a` faces (sin a, cos a) in (p, q): a = 0 faces the back wall, a = PI faces the court,
-// a = PI / 2 faces +p. Everything here works the same for a footprint mirrored or turned any way.
+// a = PI / 2 faces +p. Everything here works the same for a footprint mirrored or turned any way (a box's `faces` too:
+// p P q Q name the lot's own sides).
 import { floor, ceiling, wall, lamp, roomGlow } from '../world/kit.js';
 import { prop, defineProp } from '../world/props.js';
 import { sign } from '../world/signs.js';

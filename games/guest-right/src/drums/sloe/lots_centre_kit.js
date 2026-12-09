@@ -315,10 +315,10 @@ export function walkways(C, aisles, lo, hi, gaps) {
   if (C.k) { C.path([[C.pc, qb], [C.pc, C.D - 1.2]], { width: 1.2 }); C.path([[C.door, qb], [C.door, C.D - 0.2]], { width: 1.1 }); }
 }
 
-// A zone over part of the hall (u0 to u1): o: { id, place, name, sub, bed, reverb, env }
+// A zone over part of the hall (u0 to u1): o: { id, place, name, sub, bed, reverb, env, sound }
 export function zone(C, u0, u1, o) {
   const b = C.L.B(Math.min(C.P(u0), C.P(u1)), 0, Math.max(C.P(u0), C.P(u1)), C.D);
-  return C.s.zoneBox({ id: C.lot.id + (o.id ? ':' + o.id : ''), place: o.place, box: [b[0], -0.5, b[1], b[2], FH, b[3]], name: o.name || C.info.hall, sub: o.sub, ambience: o.bed || 'hall', reverb: o.reverb || 'felt', cell: C.info.key, env: o.env });
+  return C.s.zoneBox({ id: C.lot.id + (o.id ? ':' + o.id : ''), place: o.place, box: [b[0], -0.5, b[1], b[2], FH, b[3]], name: o.name || C.info.hall, sub: o.sub, ambience: o.bed || 'hall', reverb: o.reverb || 'felt', cell: C.info.key, env: o.env, sound: o.sound });
 }
 
 // Sounds scattered at a point while the player is near: o: { names, every: [lo, hi] seconds, vol, near, at: () => [u, y, q] }

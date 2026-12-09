@@ -147,7 +147,14 @@ export function drawArc(G, rad, cx, cz, R, o) {
   for (let i = 0; i <= N; i++) { const a = -Math.PI + 2 * Math.PI * i / N, x = Math.cos(a) * rad, z = Math.sin(a) * rad; if ((x - cx) * (x - cx) + (z - cz) * (z - cz) < (R - 0.08) * (R - 0.08)) pts.push([x, 0, z]); else if (pts.length) break; }
   if (pts.length < 3) return false;
   G.mat('glaze', o && o.tint || '#e8fbfb', { rough: -0.45, emissive: o && o.glow || 0.25 });
-  G.tube(pts, [0.035, 0.035], { segs: 4 });
+  // a ribbon, a little raised in the middle (two quads across, both windings: it is seen from above and from low down)
+  const w = 0.045;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i], b = pts[i + 1], la = Math.hypot(a[0], a[2]) || 1, lb = Math.hypot(b[0], b[2]) || 1;
+    const ai = [a[0] * (1 - w / la), 0, a[2] * (1 - w / la)], ao = [a[0] * (1 + w / la), 0, a[2] * (1 + w / la)], bi = [b[0] * (1 - w / lb), 0, b[2] * (1 - w / lb)], bo = [b[0] * (1 + w / lb), 0, b[2] * (1 + w / lb)];
+    const am = [a[0], 0.03, a[2]], bm = [b[0], 0.03, b[2]];
+    G.quad(ai, bi, bm, am); G.quad(am, bm, bi, ai); G.quad(am, bm, bo, ao); G.quad(ao, bo, bm, am);
+  }
   return true;
 }
 void mixHex;

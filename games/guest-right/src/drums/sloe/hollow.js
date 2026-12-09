@@ -47,7 +47,7 @@ export const HOLLOW = {
     // lake, and the needle floor of Aud's yews, cleared of the land's own trees for the old ones built there
     causeway: { tex: 'bark', tint: [158, 136, 110], tree: 0, noPath: true, surf: 'felt' },
     gladeisle: { tex: 'grass', tint: [236, 242, 202], tree: 0, noPath: true },
-    yewstand: { tex: 'bark', tint: [92, 76, 60], tints: [[92, 76, 60], [84, 90, 66], [100, 82, 64]], texs: ['bark', 'grass', 'bark'], strips: { patch: 6 }, tree: 0, noPath: true, surf: 'sand', cover: 1.5, canopy: [0.012, 0.03, 0.02] },
+    yewstand: { tex: 'bark', tint: [96, 78, 62], tree: 0, noPath: true, surf: 'sand', cover: 1.5, canopy: [0.012, 0.03, 0.02] },
   },
   trees: {
     holly: { like: 'shrub', crown: '#2c4230', leaf: '#9fb894', bark: '#5a5048', far: '#34503a', h: 1.4, w: 1.1 },

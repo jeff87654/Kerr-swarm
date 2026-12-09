@@ -102,19 +102,24 @@ export function oldYew(g, x, y, z, seed, size = 1) {
       g.tube([[b0[0], y0, b0[1]], [b1[0], y0 + up * 0.55, b1[1]], [b2[0], y0 + up * 0.8, b2[1]], [b3[0], y0 + up * 0.55, b3[1]]], [R0 * 0.32, R0 * 0.2, R0 * 0.1, 0.04], { segs: 6 });
     }
   }
-  // the crown: dense dark clumps over a dome, lowest at the rim
+  // the crown: a broad dark dome, an inner mass with a shell of small clumps over it, flatter on top, and a skirt of
+  // hanging masses round the rim down to head height, so the dark under it reads from outside
   {
-    for (let i = 0; i < 46; i++) {
-      const t = i / 46, a = i * 2.39996 + r() * 0.4, rim = Math.sqrt(t), d = W * (0.15 + 0.85 * rim) * (0.85 + r() * 0.2);
-      const yy = y + H * (0.92 - 0.62 * rim * rim) + (r() - 0.5) * 1.2 * size, br = (1.5 + r() * 1.1) * size * (1.15 - 0.35 * rim);
-      g.mat('grass', i % 4 === 0 ? C.yewLeaf2 : C.yewLeaf, { rough: 0.3, shade: 'foliage' });
-      g.ball(x + Math.cos(a) * d, yy, z + Math.sin(a) * d, br * 1.15, br * 0.75, br * 1.15, { segs: 7, rings: 5 });
-    }
-    // the skirt: low hanging masses round the rim, so the dark under the crown reads from outside
+    const ch = y + H * 0.56, hh = H * 0.44, tones = [C.yewLeaf, C.yewLeaf2, '#24342a'];
     g.mat('grass', C.yewLeaf, { rough: 0.3, shade: 'foliage' });
-    for (let i = 0; i < 14; i++) {
-      const a = i / 14 * PI * 2 + r() * 0.3, d = W * (0.88 + r() * 0.15), yy = y + H * (0.2 + r() * 0.12), br = (1.1 + r() * 0.6) * size;
-      g.ball(x + Math.cos(a) * d, yy, z + Math.sin(a) * d, br, br * 1.25, br, { segs: 6, rings: 4 });
+    g.ball(x, ch, z, W * 0.84, hh * 0.86, W * 0.84, { segs: 12, rings: 7, bottom: -0.55 });
+    for (let i = 0; i < 84; i++) {
+      const e = -0.3 + 1.25 * Math.sqrt((i + 0.5) / 84), a = i * 2.39996 + r() * 0.5;
+      const ce = Math.cos(Math.min(1.4, e)), se = Math.sin(Math.min(1.4, e));
+      const d = W * ce * (0.9 + r() * 0.16), yy = Math.max(y + 1.6 * size, ch + hh * se * (0.92 + r() * 0.12));
+      const br = (1.0 + r() * 0.9) * size * (1.05 - 0.25 * se);
+      g.mat('grass', tones[i % 3], { rough: 0.3, shade: 'foliage' });
+      g.ball(x + Math.cos(a) * d, yy, z + Math.sin(a) * d, br * 1.2, br * 0.72, br * 1.2, { segs: 8, rings: 5 });
+    }
+    g.mat('grass', C.yewLeaf, { rough: 0.3, shade: 'foliage' });
+    for (let i = 0; i < 20; i++) {
+      const a = i / 20 * PI * 2 + r() * 0.25, d = W * (0.86 + r() * 0.12), br = (0.9 + r() * 0.5) * size, yy = y + (1.7 + r() * 1.4) * size + br;
+      g.ball(x + Math.cos(a) * d, yy, z + Math.sin(a) * d, br * 1.1, br * 1.5, br * 1.1, { segs: 7, rings: 5 });
     }
   }
   return { r: R0, h: H, w: W, top: top * size };

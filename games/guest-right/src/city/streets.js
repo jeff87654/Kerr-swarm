@@ -157,7 +157,7 @@ export async function buildStreets(s, plan, game, tick) {
     // a board of pointers a bay in from the court
     {
       const a = arm.dir > 0 ? lines[Math.min(1, lines.length - 1)] : lines[Math.max(0, lines.length - 2)];
-      const toCourt = [P(info.name.toUpperCase() + ' COURT', 'the block court'), keeps('halls') ? P(WORDS.centreSign || 'THE LONG TABLE', info.cook.split(' ')[0] + '’s ' + (WORDS.centre || 'hall') + ' · ' + info.dish[0]) : P(WORDS.theCentre.toUpperCase(), info.dish[0]), P('CABS', 'the lift core · stairs')];
+      const toCourt = [P(info.name.toUpperCase() + ' COURT', 'the block court'), keeps('halls') ? P((info.region && info.region.names && info.region.names.centreSign) || WORDS.centreSign || 'THE LONG TABLE', info.cook.split(' ')[0] + '’s ' + ((info.region && info.region.names && info.region.names.centre) || WORDS.centre || 'hall') + ' · ' + info.dish[0]) : P(WORDS.theCentre.toUpperCase(), info.dish[0]), P('CABS', 'the lift core · stairs')];
       const away = ex.open ? [P(ex.name.toUpperCase(), axisX ? (arm.dir > 0 ? 'spinward' : 'anti') : (arm.dir > 0 ? 'toward the back' : 'toward the front'))] : [P(ex.cap === 'front' ? 'THE FRONT CAP' : ex.cap === 'back' ? 'THE BACK CAP' : 'NO WAY THROUGH', 'the street ends')];
       signBoard(s, st, a, arm.dir > 0 ? -1.6 : 1.6, arm.dir > 0 ? toCourt : away, arm.dir > 0 ? away : toCourt);
     }

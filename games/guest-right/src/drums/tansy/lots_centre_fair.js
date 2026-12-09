@@ -144,8 +144,13 @@ function life(R) {
   C.interact({ u: du0 + 1.6, q: D - 1.2, y: 1.7, radius: 1.6, prompt: 'Read the tally', onUse: (gm) => say(gm, 'The tally', ['Desks this week ' + wk.desks + ' · pairs called ' + wk.pairs + ' · sheets read against the first ' + num(wk.sheets) + ' · written out ' + wk.out + ' · disagreements found ' + wk.found + ' · found out ' + wk.fo + ' · open ' + wk.open + '.'].concat(R.called ? ['One of the pairs called is yours: a hand has added it in pencil, and a tick.'] : [])) });
   C.interact({ u: desks[2].u, q: desks[2].dq + 0.6, y: 1.0, radius: 1.2, prompt: 'Read the desk card', onUse: (gm) => say(gm, 'The desk card', [C.pick(431, DESK_CARD)]) });
   // people at the desks in hours: pairs reading, a child sent to call for a grandparent
-  for (const d of desks) if (d.used && d !== dk) { C.spot('sit', d.u, 0.46, d.hq, d.ah, { tags: ['hand', 'desks', 'elders'] }); C.spot('sit', d.u, 0.46, d.cq, d.ac, { tags: ['caller', 'desks', 'elders'] }); }
-  { C.spot('sit', dk.u, 0.46, dk.hq, dk.ah, { tags: ['hand', 'desks', 'elders', 'waiting'] }); if (info.seed % 3 === 0) C.spot('stand', desks[7].u + 0.5, 0, desks[7].cq + 0.5, Math.PI, { tags: ['child', 'caller'] }); C.spot('work', (du0 + du1) / 2, 0, D / 2 + 0.9, Math.PI / 2, { tags: ['cart', 'desks'] }); }
+  // the desks' spots stand at every hour (a block can be built before the desks open and stand past them): outside desk
+  // hours they are closed to sitters, so the desks fill at nine and two and empty at noon and five
+  const deskSpots = [];
+  for (const d of desks) if (d.used && d !== dk) deskSpots.push(C.spot('sit', d.u, 0.46, d.hq, d.ah, { tags: ['hand', 'desks', 'elders'] }), C.spot('sit', d.u, 0.46, d.cq, d.ac, { tags: ['caller', 'desks', 'elders'] }));
+  let dw = 0;
+  s.every((dt, gm) => { if ((dw -= dt) > 0 || !gm.clock) return; dw = 2; const on = hours(gm.clock.hours, gm.clock.dayName ? gm.clock.dayName() : C.day).desks; for (const sp of deskSpots) if (sp.pp) sp.pp.blocked = !on; });
+  { deskSpots.push(C.spot('sit', dk.u, 0.46, dk.hq, dk.ah, { tags: ['hand', 'desks', 'elders', 'waiting'] })); if (info.seed % 3 === 0) C.spot('stand', desks[7].u + 0.5, 0, desks[7].cq + 0.5, Math.PI, { tags: ['child', 'caller'] }); C.spot('work', (du0 + du1) / 2, 0, D / 2 + 0.9, Math.PI / 2, { tags: ['cart', 'desks'] }); }
   C.light({ at: [C.uC[0] + 0.8, 2.4, 1.0], to: [C.uC[1] - 0.8, 2.4, 1.0], type: 'tube', color: '#f4ecdc', power: open ? 1.5 : 0.4, range: 6, lamp: true, radius: 0.8, clip: C.clip });
   if (tabs.length) C.light({ at: [tabs[0] - 1, 2.2, 5.85], to: [tabs[tabs.length - 1] + 1, 2.2, 5.85], type: 'tube', color: '#ffe6c2', power: meal ? 2.8 : open ? 1.8 : 0.4, range: 6, lamp: true, radius: 0.4, clip: C.clip });
   for (const q of [2.6, D - 2.6]) C.light({ at: [du0, 2.0, q], to: [du1, 2.0, q], type: 'tube', color: '#ffe2b0', power: hh.desks ? 2.4 : open ? 1.0 : 0.3, range: 5, lamp: true, radius: 0.3, clip: C.clip });

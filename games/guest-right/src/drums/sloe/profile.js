@@ -219,7 +219,8 @@ export const profile = {
   ],
   // the story (story.js): where the cast are on the days that matter, and where everybody else drifts
   castDays: {
-    aud: [{ day: 2, from: 19.8, to: 23.5, place: 'sloe-horns' }, { day: 3, from: 9, to: 13.5, place: 'sloe-audflat' }],
+    aud: [{ day: 1, from: 6, to: 18, place: 'sloe-wood-yews' }, { day: 2, from: 6, to: 18, place: 'sloe-wood-yews' }, { day: 2, from: 19.8, to: 23.5, place: 'sloe-horns-doors' },
+      { day: 3, from: 6, to: 13.5, place: 'sloe-audflat' }, { day: 4, from: 6, to: 18, place: 'sloe-wood-yews' }],
     nkosi: [{ day: 2, from: 19.5, to: 24, place: 'sloe-horns' }],
     goran: [{ day: 1, from: 21.9, to: 24, place: 'sloe-pumps-desk' }, { day: 2, from: 0, to: 6.6, place: 'sloe-pumps-desk' }, { day: 2, from: 21.9, to: 24, place: 'sloe-pumps-desk' }, { day: 3, from: 0, to: 6.6, place: 'sloe-pumps-desk' }],
     yrsa: [{ day: 2, from: 6.8, to: 9.5, place: 'sloe-hush-hall' }, { day: 3, from: 6.8, to: 9.5, place: 'sloe-hush-hall' }, { day: 3, from: 14.5, to: 16.5, place: 'sloe-slate-counts' }],

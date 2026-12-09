@@ -46,7 +46,7 @@ export function createPavilions(game, city) {
     const s = W.scope('pav:' + key, f, { origin: [x, z] }), g = s.g;
     // a round stone floor, the enamelled top of the lift core, eight slim columns and a lantern roof
     g.mat('stone', PV.stone); g.lathe(x, z, [[3.5, y - 0.3], [3.5, y + 0.1], [3.4, y + 0.12], [0, y + 0.12]], { segs: 24 });
-    g.mat('mosaic', tint); g.lathe(x, z, [[3.1, y + 0.125], [2.7, y + 0.125]], { segs: 24 });
+    g.mat('mosaic', tint); g.lathe(x, z, [[3.1, y + 0.125], [2.7, y + 0.125]], { segs: 24, capTop: false, capBottom: false });
     s.flush({ tier: 's' });
     g.mat('paint', tint, { rough: -0.2 }); g.lathe(x, z, [[1.55, y + 0.12], [1.55, y + 0.5], [1.5, y + 0.52], [1.5, y + 2.5], [1.56, y + 2.54], [1.56, y + 2.7], [0, y + 2.75]], { segs: 20 });
     g.mat('cast', '#c8a45a'); g.lathe(x, z, [[1.57, y + 1.02], [1.57, y + 1.08]], { segs: 20 }); g.lathe(x, z, [[1.57, y + 2.42], [1.57, y + 2.5]], { segs: 20 });

@@ -338,7 +338,7 @@ registerLot('special.cordhall', async (s, lot, plan, game, tick) => {
       'A cord on the bench with a red tag: "Frayed at the hook. Not dangerous. Not coming back."',
     ])));
 
-    s.loop(open && classTime ? 'kids' : 'air', W / 2, 2, D / 2, { vol: open ? 0.25 : 0.08, radius: 30 });
+    L.loop(open && classTime ? 'kids' : 'air', W / 2, 2, D / 2, { vol: open ? 0.25 : 0.08, radius: 30 });
     L.s.zoneBox({ id: lot.id, place: 'kittiwake-cordhall', box: [lot.x0, -0.5, lot.z0, lot.x1, H, lot.z1], name: nm[0].charAt(0) + nm[0].slice(1).toLowerCase(), sub: info.name + ' · ' + Lc.toFixed(1) + ' m cords · ' + Tp.toFixed(1) + ' s over and back', ambience: open ? 'hall' : 'quiet', reverb: 'felt', cell: info.key, headroom: H - 0.4, env: { autoMax: 1.5, autoKey: 0.15 } });
   } finally { T0.done(); }
 });

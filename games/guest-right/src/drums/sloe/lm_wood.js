@@ -51,10 +51,10 @@ export const place = {
 
     // walkers on the ride and the causeway all day, silent; the shore at its turns; the wardens raking in the yews
     magnets(game, scopes[0], [
-      { day: 0, from: 7, to: 23, place: 'sloe-wood', k: 0.35 },
+      { day: 0, from: 7, to: 23, place: 'sloe-wood', k: 0.2 },
       { day: 0, from: 7, to: 23, place: 'sloe-wood-shore', k: 0.6 },
       { day: 0, from: 6, to: 18, place: 'sloe-wood-yews', k: 0.35 },
-      { day: 0, from: 8, to: 21, place: 'sloe-wood-glade', k: 0.25 },
+      { day: 0, from: 8, to: 21, place: 'sloe-wood-glade', k: 0.12 },
       { day: 0, from: 9, to: 18, place: 'sloe-wood-hedges', k: 0.2 },
     ]);
     // every zone follows the Hollow's day, dusk and night bed

@@ -61,7 +61,7 @@ async function buildHouse(s, lot, plan, game, tick0) {
   C.lap('table');
   // which chairs are kept: spread down the table
   const keptIdx = H0.kept.map((k, i) => { const side = i % 2 ? 1 : -1, idx = 6 + Math.floor((i + 1) * 40 / (H0.kept.length + 1)) + (info.seed % 3); k.seat = { side, i: idx }; return side + ':' + idx; });
-  const chairs = [];
+  const chairs = [], tableSpots = [];
   for (const sg of [-1, 1]) {
     const cq = q + sg * 0.78, a = sg < 0 ? 0 : Math.PI;
     for (let i = 0; i < 48; i++) {
@@ -77,7 +77,8 @@ async function buildHouse(s, lot, plan, game, tick0) {
         C.prop('lots-halls.place', u, 0.76, q + sg * 0.27, a + Math.PI + ((n % 5) - 2) * 0.04, { mat: TS.vellum, glaze: GLAZE[n % GLAZE.length], lid: LID[(n + 2) % LID.length] });
         // every free chair has its spot whatever the hour the hall was built (a home block is built at the start of the
         // day and stands through supper): the crowd events below fill the table at supper and leave it thin outside it
-        C.spot('sit', u, 0.46, cq, a, { tags: ['hall', 'members', 'table', 'house'] });
+        const sp = C.spot('sit', u, 0.46, cq, a, { tags: ['hall', 'members', 'table', 'house'] });
+        tableSpots.push({ sp, thin: n % 9 === 2 });
       }
       if (i % 12 === 11) await tick();
     }
@@ -87,7 +88,7 @@ async function buildHouse(s, lot, plan, game, tick0) {
   // pendants down the table; over a kept seat the lamp is not lit
   for (let u = u0 + 1.2; u < u1 - 0.6; u += 2.5) { const near = chairs.find((c) => c.kept && Math.abs(c.u - u) < 1.25); C.prop('lots-halls.pendant', u, 3.3, q, 0, { drop: 1.05, shade: near ? '#4a4038' : TS.gold }); }
   await tick();
-  return { C, chairs, hh, open, meal, place, H0, guests, signed, u0, u1, q, felt, felt2 };
+  return { C, chairs, tableSpots, hh, open, meal, place, H0, guests, signed, u0, u1, q, felt, felt2 };
 }
 
 // the door end: the guests' stools, the badges, the supper slate, the guest book; the parlour; the open kitchen
@@ -242,6 +243,15 @@ function life(R) {
   zone(C, 0, W, { place, name: info.hall, sub, bed: meal ? 'feast' : 'hall', reverb: 'felt', env: { exposure: 1.0, autoKey: 0.13, warmth: 0.38, bloom: 0.06 } });
   // supper fills the table, the rest of the day only the members' room and a few chairs (the kept seats have no spot)
   crowds(C, [{ hours: [18.4, 20.75], tag: 'members', share: 0.95, k: 8 }, { hours: [7, 9], tag: 'members', share: 0.25, k: 1.5 }, { hours: [10, 18.4], tag: 'parlour', share: 0.7, k: 1.2 }, { hours: [20.75, 23], tag: 'parlour', share: 0.8, k: 1.5 }, { hours: [20.75, 22], tag: 'members', share: 0.12, k: 1 }, { hours: [23, 6.5], empty: true }]);
+  // the table between meals: only one chair in nine is free to sit at (a cup, a paper), the rest wait for supper;
+  // after supper the hall empties down to those, and at night to nobody (the events above). Checked as the clock runs,
+  // since a home block is built once in the morning and stands all day.
+  let tw = 0;
+  s.every((dt, gm) => {
+    if ((tw -= dt) > 0 || !gm.clock) return; tw = 2;
+    const h = gm.clock.hours, sup = h >= 18.4 && h < 20.75, day = h >= 7 && h < 22;
+    for (const t of R.tableSpots) if (t.sp.pp) t.sp.pp.blocked = !(sup || (t.thin && day));
+  });
   noticePairs(C, frontSpots(C, 4, W - 7), 5);
   endLog(C, 'househall', chairs.length + ' chairs, ' + H0.kept.length + ' kept, guests ' + guests + (home ? ', home' : '') + ', ' + (meal || (open ? 'open' : 'shut')) + ', ' + (C.tagN.members || 0) + ' at table, ' + (C.tagN.parlour || 0) + ' in the members\' room');
 }

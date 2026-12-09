@@ -7,22 +7,25 @@ cast, places, discoveries, customs, items and tips in `content_world.js`, overhe
 
 ## Regions (section 3)
 
-`cell` is a block of that region near the home (go there with `game.city.go({L, i, j})`).
+`cell` is the first block `nearestOfRegion(id, { L: 1, i: 0, j: 3 })` found in the sweep (go there with
+`game.city.go({L, i, j})`). The Ballrooms have no Low share, so theirs is on layer 19.
 Shares are the design's, low / middle / high.
 
 | id | name | share | tags | cell | design |
 |---|---|---|---|---|---|
-| `suppers` | the Suppers | 44 / 28 / 4 | families, supper, washing | CELL_suppers | 3.1 |
-| `mornings` | the Mornings | 16 / 20 / 8 | earlies, bakers, quiet | CELL_mornings | 3.2 |
-| `fairyards` | the Fairyards | 28 / 8 / 0 | fairhands, tents, loud | CELL_fairyards | 3.3 |
-| `studios` | the Studios | 4 / 14 / 6 | painters, proofs, colour | CELL_studios | 3.4 |
-| `railside` | Railside | 8 / 26 / 22 | scorers, seats, regulars | CELL_railside | 3.5 |
-| `ballrooms` | the Ballrooms | 0 / 4 / 60 | dancers, elderly, teadance | CELL_ballrooms | 3.6 |
+| `suppers` | the Suppers | 44 / 28 / 4 | families, supper, washing | `cell=1:0:3` | 3.1 |
+| `mornings` | the Mornings | 16 / 20 / 8 | earlies, bakers, quiet | `cell=1:6:3` | 3.2 |
+| `fairyards` | the Fairyards | 28 / 8 / 0 | fairhands, tents, loud | `cell=1:81:3` | 3.3 |
+| `studios` | the Studios | 4 / 14 / 6 | painters, proofs, colour | `cell=1:0:7` | 3.4 |
+| `railside` | Railside | 8 / 26 / 22 | scorers, seats, regulars | `cell=1:29:3` | 3.5 |
+| `ballrooms` | the Ballrooms | 0 / 4 / 60 | dancers, elderly, teadance | `cell=19:11:3` | 3.6 |
 
 Chatter for the Mornings is tagged `earlies` and `quiet`, never `morning` (the chatter reads that as the hour). Every
 region has its own floors and lamp hours: the Mornings' lamps come up at five and go down to a quarter at nine; the
 Fairyards keep them at 0.85 till one for the crews; the Studios hold them at 0.78 all day so proofs read true; Railside
-dims them to 0.45 from five to eight (everyone is up at the dusk); the Ballrooms go to 0.3 from ten.
+dims them to 0.45 from five to eight (everyone is up at the dusk); the Ballrooms go to 0.3 from ten. People keep
+other hours too (`people.shift` in `looks.js`): the Mornings 2.5 hours ahead (85 in 100), the Fairyards 7 hours (65
+in 100: the courts empty from half past three while the crews are at the fairs), the Ballrooms an hour ahead (60 in 100).
 
 ### Pinned quarters (sections 6, 8, 9)
 
@@ -106,9 +109,11 @@ Hollow's other ids: `hollow`, `gloaming-mirror`, `gloaming-lawns`, `gloaming-gue
 Engine x runs round the floor (x = theta in degrees times 26.18), z along it. Mirrors at x = 0, 2356, 4712 (the seam),
 -2356, each in two reaches z 820 to 1580 and 2170 to 2930, 68 m wide, with 12 m channels into a pool basin of radius 96
 at z 1875, in a bowl of lawn (radius 264) with a paved ring (120). Flower stripes 34 to 54 m either side of every reach.
-Small fairs at x = mirror plus or minus 393, z 1200 and 2550 (radius 70); great fairs at x = mirror plus 524, z 1875
-(radius 214). Promenades at mirror plus 785 and 1571; ring walks at z 700, 1450, 2300, 3050. Ends: plaza 50, wood to
-600 (birch, larch), orchard to 820. Spawn at the front of the First Mirror (0, 806) looking along it to its bowl.
+Small fairs at x = mirror plus or minus 393, z 1200 and 2550 (a ring of striped tents to radius 72 round trampled
+lawn to 56); great fairs at x = mirror plus 524, z 1875 (tents to 214, lawn to 186). From 16:30 to 20:45 the bowls
+and the lawns beside every reach are laid with timed ground `crowd` (the evening draw's rugs and people). Promenades at mirror plus 785 and 1571; ring walks at z 700, 1450, 2300, 3050. Ends: plaza 50, wood to
+600 (birch, larch), orchard to 820. Spawn on the First Bowl's paved ring (16, 1700) looking down the front reach toward the front wall. The front wall
+has grey bands at tiers 10 to 16 (the seats), the back wall a sea-green band at tier 2 (the guests' rail, 95 m up).
 
 ### The painted dusk (sections 2, 7, 9)
 

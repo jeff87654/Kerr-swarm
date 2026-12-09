@@ -167,7 +167,7 @@ async function buildHush(s, lot, plan, game, tick0) {
   C.glowBox(0, 0, 0, W, 3.2, D, { sky: night ? '#9a8a74' : '#e8e4d0', ground: floorT, power: open ? 0.12 : 0.06 });
   walkways(C, aisles, 2.4, W - 1.2, gaps);
   if (open) scatter(C, { names: ['cutlery', 'cutlery', 'lid-down', 'lid-up', 'chalk', 'cup'], every: meal ? [0.5, 1.6] : [2.5, 6], vol: 0.22, near: 20, at: () => { const rn = rows[Math.floor(Math.random() * rows.length)]; return [rn[0] + Math.random() * (rn[1] - rn[0]), 0.8, rn[2]]; } });
-  zone(C, 0, W, { place, sub: night ? 'a silent hall · breakfast 20:00 · dinner 07:30' : 'a silent hall · no sound but spoons', bed: night ? 'quiet' : 'hall', reverb: 'felt', env: { exposure: 1.0, autoKey: night ? 0.11 : 0.13, warmth: 0.32, bloom: 0.06 } });
+  zone(C, 0, W, { place, sub: night ? 'a silent hall · breakfast 20:00 · dinner 07:30' : 'a silent hall · no sound but spoons', bed: night ? 'quiet' : 'hall', reverb: 'felt', sound: { babble: 0 }, env: { exposure: 1.0, autoKey: night ? 0.11 : 0.13, warmth: 0.32, bloom: 0.06 } });
   endLog(C, 'hushhall', seats.length + ' seats, ' + (open ? meal || 'open' : 'shut'));
   void FH; void r;
 }
