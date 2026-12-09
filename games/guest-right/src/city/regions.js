@@ -11,7 +11,7 @@
 //     mix: { rooms, xl, l, trades, court, centre, xlChance }, plan: { courtHalf, courtBack, decks }, people: {...}, tags: [...] }
 // A drum with no regions is all one (Chervil, as first built).
 import { PROFILE } from '../core/profile.js';
-import { LAYERS, wrapI, cellKey } from '../core/layout.js';
+import { LAYERS, wrapI, cellKey, ringOfCell } from '../core/layout.js';
 import { hash2i } from '../core/util.js';
 
 const QL = 3, QROUND = 6;
@@ -36,6 +36,12 @@ export function quarterAddr(L, i, j) {
   const qL = Math.floor(L / QL), n = qRound(qL), N = LAYERS[L].N;
   return { qL, qi: ((Math.floor(wrapI(L, i) / N * n + 0.5) % n) + n) % n, qj: rowOf(j) };
 }
+function allowed(r, a) {
+  const o = r.only; if (!o) return true;
+  if (o.rings) { let ok = false; for (let j = ROWS[a.qj][0]; j <= ROWS[a.qj][1] && !ok; j++) if (o.rings.indexOf(ringOfCell(j)) >= 0) ok = true; if (!ok) return false; }
+  if (o.decks) { const L0 = Math.min(LAYERS.length - 1, a.qL * QL), L1 = Math.min(LAYERS.length - 1, a.qL * QL + QL - 1); if (LAYERS[L1].d1 < o.decks[0] || LAYERS[L0].d0 > o.decks[1]) return false; }
+  return true;
+}
 const pins = new Map();
 for (const p of PROFILE.pinned || []) { const a = quarterAddr(p.at[0], p.at[1], p.at[2]); pins.set(a.qL + ':' + a.qi + ':' + a.qj, p); }
 
@@ -50,9 +56,12 @@ export function quarterOf(L, i, j) {
     const pin = pins.get(key);
     if (pin && regionById(pin.region)) region = regionById(pin.region);
     else {
-      let total = 0; for (const r of REGIONS) total += Math.max(0, r.share[band] || 0);
+      // a region may be kept to some rings or decks (region.only: { rings: [1, 2, 8, 9], decks: [16, 45] }): elsewhere its share is nothing
+      const w = (r) => (allowed(r, a) ? Math.max(0, r.share[band] || 0) : 0);
+      let total = 0; for (const r of REGIONS) total += w(r);
+      const wt = total > 0 ? w : (r) => Math.max(0, r.share[band] || 0); if (!(total > 0)) for (const r of REGIONS) total += wt(r);
       let x = hash2i(a.qL * 131 + 7, a.qi * 977 + a.qj * 53 + 11) * (total || 1); region = REGIONS[0];
-      for (const r of REGIONS) { x -= Math.max(0, r.share[band] || 0); if (x <= 0) { region = r; break; } }
+      for (const r of REGIONS) { const k = wt(r); if (k <= 0) continue; x -= k; region = r; if (x <= 0) break; }
     }
     const names = region.quarters;
     name = pin && pin.name ? pin.name : names.length ? names[(((a.qi * 7 + a.qj * 13 + a.qL * 11) % names.length) + names.length) % names.length] : '';

@@ -87,6 +87,10 @@ Any of `rooms`, `xl`, `l`, `court` may be given by band instead: `{ low: [...], 
 While a block is being built, the look is its region's: `LOOK.region` (`src/world/look.js`) is the region itself, for
 a lot that wants to know where it stands.
 
+A region may be kept to part of the drum: `only: { rings: [1, 2, 8, 9], decks: [16, 45] }` (either or both). Its
+share counts only in quarters that touch one of those rings (a quarter is four or five blocks along: rings 1 to 3,
+3 to 5, 5 to 7, 7 to 9) and overlap those decks; elsewhere the other regions divide the band between them.
+
 Floors differ too: a look's `street` may set `floor` (the street floor's material; Chervil's is `'terrazzo'`),
 `runnerMat` (the runner's; `'pattern'`), `courtFloor` (the court's; `'terrazzo'`) and `surf` (the footstep surface
 of the street: `'tile'`, `'stone'`, `'wood'`, `'metal'`, `'felt'` and the others the README's Sound section lists).

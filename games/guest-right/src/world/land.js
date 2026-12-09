@@ -108,6 +108,13 @@ function inArea(a, x, z) {
   let dx = wrapX(x - a.cx), dz = z - a.cz;
   if (a.ex) dx -= a.ex * Math.round(dx / a.ex);
   if (a.ez) dz -= a.ez * Math.round(dz / a.ez);
+  // far outside an area the edge's wobble cannot matter: do not work the noise out for it (it is most of the cost)
+  if (a.wobble) {
+    const m = 0.55 * Math.abs(a.wobble);
+    if (a.t === 1) { const R = a.r + m; if (dx * dx + dz * dz > R * R) return -1; }
+    else if (a.t === 2) { const R = 1 + m / Math.min(a.rx, a.rz), ux = dx / a.rx, uz = dz / a.rz; if (ux * ux + uz * uz > R * R) return -1; }
+    else if (a.hx - Math.abs(dx) + m <= 0 || a.hz - Math.abs(dz) + m <= 0) return -1;
+  }
   const w = a.wobble ? (pn(x, z, a.ws, 77 + S) - 0.5) * a.wobble : 0;
   if (a.t === 1) { const d = Math.sqrt(dx * dx + dz * dz), R = a.r + w; return d < R ? 1 - d / R : -1; }
   if (a.t === 2) { const R = 1 + w / Math.min(a.rx, a.rz), d = Math.sqrt((dx / a.rx) * (dx / a.rx) + (dz / a.rz) * (dz / a.rz)); return d < R ? 1 - d / R : -1; }
