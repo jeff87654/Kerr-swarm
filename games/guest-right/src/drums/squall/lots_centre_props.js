@@ -4,6 +4,8 @@ import { defineProp } from '../../world/props.js';
 import { shadeHex, mixHex } from '../../core/util.js';
 
 const ZINC = '#8f9a9c', DEEP = '#13212a', SALT = '#eef1ec';
+// importing this names the props below (a module that only defines props still needs a name to import)
+export const PROPS = ['squall.table', 'squall.bench', 'squall.bowl', 'squall.nine', 'squall.jug', 'squall.lids', 'squall.board', 'squall.rack', 'squall.robe', 'squall.coil', 'squall.drawers', 'squall.jar', 'squall.clock', 'squall.gong', 'squall.pram', 'squall.highchair', 'squall.float', 'squall.cress'];
 
 // A long table for the Mill: a zinc frame on splayed legs, a scrubbed top. p: { len, top, frame, w }
 defineProp('squall.table', (g, p) => {

@@ -170,6 +170,14 @@ export function atlasQuad(s, R, x, y, z, w, h, face, o = {}) {
   else g.quad([x, y - hh, z - hw], [x, y - hh, z + hw], [x, y + hh, z + hw], [x, y + hh, z - hw], { uv });
   s.flush({ tier: o.tier || 's', cast: false });
 }
+// A chalk slate on a wall in our own hand, big enough to read: a board painted at 300 px a metre and put on a quad.
+export function chalkNote(s, game, key, title, lines, x, y, z, w, h, face, o = {}) {
+  const B = chalkBoard(game, key, Math.min(1024, Math.round(w * 300)), Math.min(1024, Math.round(h * 300)), title, lines, o);
+  if (!B) return null;
+  const g = s.g, fx = face === 'X' ? 1 : face === 'x' ? -1 : 0, fz = face === 'Z' ? 1 : face === 'z' ? -1 : 0;
+  atlasQuad(s, B, x + fx * 0.006, y, z + fz * 0.006, w, h, face, { emissive: o.emissive || 0.04 });
+  return B;
+}
 // A ceiling quad facing down (-y) over [x0, x1] x [z0, z1] at height y, the picture's top toward -z.
 export function atlasCeil(s, r, x0, z0, x1, z1, y, o = {}) {
   if (!r) return;

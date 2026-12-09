@@ -17,6 +17,8 @@ function hours(h) {
   if (h >= 7 && h < 9) return { meal: 'breakfast', open: true, share: 0.25 };
   return { meal: null, open: h >= 6.5 && h < 23, share: h >= 20.75 && h < 23 ? 0.2 : 0, late: h >= 22 };
 }
+const UNITS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], TENS = { 8: 'Eighty', 9: 'Ninety', 7: 'Seventy' };
+const numWord = (n) => (TENS[Math.floor(n / 10)] ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + UNITS[n % 10] : '') : String(n));
 const WOODS = ['#7a5a3a', '#5e4430', '#9a7650', '#6b4a32', '#b08a5a', '#4a3a2a'];
 const PADS = [null, '#8c4a4f', '#26392b', '#34466e'];
 
@@ -43,6 +45,7 @@ async function buildHouse(s, lot, plan, game, tick0) {
     bay: { w: 2.8, gap: 1.2, h: 2.55 }, post: '#5a3a30', band: felt,
     fascia: { text: info.hall.toUpperCase(), sub: 'supper at half past six · guests on stools', palette: [TS.rose, TS.cream, TS.gold] } }, tick);
 
+  C.lap('shell');
   // felt between the windows and along the back, as in every house hall
   for (let u = 6; u < W - 9; u += 3.2) { const bk = C.k && u + 2.6 > C.pass[0] - 0.4 && u < C.pass[1] + 0.4; if (!bk) { g.mat('felt', (Math.round(u) % 2 ? felt : felt2)); C.box(u, 1.15, D - T - 0.025, u + 2.6, 2.75, D - T, { bevel: 0.008 }); } }
   s.flush({ tier: 's' });
@@ -55,6 +58,7 @@ async function buildHouse(s, lot, plan, game, tick0) {
   s.flush({ tier: 's', cast: true });
   C.solid(u0, 0.3, q - hd, u1, 0.76, q + hd, { surf: 'wood' });
   await tick();
+  C.lap('table');
   // which chairs are kept: spread down the table
   const keptIdx = H0.kept.map((k, i) => { const side = i % 2 ? 1 : -1, idx = 6 + Math.floor((i + 1) * 40 / (H0.kept.length + 1)) + (info.seed % 3); k.seat = { side, i: idx }; return side + ':' + idx; });
   const chairs = [];
@@ -64,7 +68,7 @@ async function buildHouse(s, lot, plan, game, tick0) {
       const u = u0 + pitch * (i + 0.5), n = i * 2 + (sg > 0 ? 1 : 0), key = sg + ':' + i, isKept = keptIdx.includes(key);
       const k = n % 5, wood = WOODS[Math.floor(n / 5) % 6], pad = PADS[Math.floor(n / 30) % 4];
       C.prop('tansy.chair', u, 0, cq + (n % 3 - 1) * 0.02, a + ((n * 7) % 5 - 2) * 0.03, { k, wood, seat: pad });
-      g.mat('cast', '#c9a24e', { rough: -0.3 }); C.box(u - 0.05, 0.84, cq + sg * 0.215, u + 0.05, 0.875, cq + sg * 0.218, { faces: sg < 0 ? 'z' : 'Z' });
+      g.mat('cast', '#c9a24e', { rough: -0.3 }); C.box(u - 0.05, 0.84, cq + sg * 0.215, u + 0.05, 0.875, cq + sg * 0.218, { faces: sg < 0 ? 'q' : 'Q' });
       chairs.push({ u, q: cq, a, n, i, side: sg, kept: isKept });
       if (isKept) {
         g.mat('weave', '#f6f2e6'); C.box(u - 0.14, 0.47, cq - 0.1, u + 0.1, 0.5, cq + 0.12, { bevel: 0.01 });
@@ -77,6 +81,7 @@ async function buildHouse(s, lot, plan, game, tick0) {
     }
     s.flush({ tier: 's' });
   }
+  C.lap('chairs');
   // pendants down the table; over a kept seat the lamp is not lit
   for (let u = u0 + 1.2; u < u1 - 0.6; u += 2.5) { const near = chairs.find((c) => c.kept && Math.abs(c.u - u) < 1.25); C.prop('lots-halls.pendant', u, 3.3, q, 0, { drop: 1.05, shade: near ? '#4a4038' : TS.gold }); }
   await tick();
@@ -94,17 +99,20 @@ async function rooms(R, tick) {
     C.prop('tansy.stool', v[0], 0, v[1], v[2], { wood: '#8a6a46', top: '#c9b08a' });
     return { u: v[0], q: v[1], a: v[2], spot: C.spot('sit', v[0], 0.62, v[1], v[2], { tags: ['hall', 'eat', 'guests', 'stool'] }) };
   });
+  await tick();
   // the badges on hooks, and the supper slate by the door, the guest book under it
   C.prop('tansy.badges', T + 0.02, 1.62, 4.6, Math.PI / 2, { n: 10, seed: C.salt });
   const slate = [info.hall, 'supper 18:30', 'tonight: ' + info.dish[0], 'guests: ' + guests + ' · seats kept: ' + H0.kept.length, 'cook: ' + info.cook];
   C.sign({ kind: 'chalk', title: slate[0], lines: slate.slice(1) }, T + 0.03, 1.55, 2.6, [1, 0], { w: 0.82, h: 1.0 });
-  C.sign({ kind: 'notice', title: info.hall, lines: slate.slice(1), hand: true, paper: '#c3cbe0' }, T + 0.03, 1.5, 3.35, [1, 0], { w: 0.32, h: 0.44 });
+  C.lap('slate'); await tick();
+  C.sign({ kind: 'notice', title: info.hall, lines: slate.slice(1), hand: true, paper: '#c3cbe0', palette: ['copy'] }, T + 0.03, 1.5, 3.35, [1, 0], { w: 0.32, h: 0.44 });
   C.prop('table', 1.0, 0, D - 2.6, Math.PI / 2, { w: 0.9, d: 0.55, h: 0.78, wood: '#5a3a26', top: '#6b4a32' });
   g.mat('paper', '#f4efe2'); C.box(0.8, 0.78, D - 2.85, 1.2, 0.8, D - 2.35); g.mat('paper', '#c3cbe0'); C.box(0.82, 0.8, D - 2.83, 1.18, 0.802, D - 2.37, { faces: 'Y' }); s.flush({ tier: 's' });
   C.sign({ kind: 'label', text: 'GUEST BOOK', palette: [TS.cream] }, 1.0, 1.05, D - 2.3, [0, -1], { w: 0.4, h: 0.08, board: false });
-  // kept seats' plates: the only names painted large enough to read
-  for (const k of H0.kept) { const ch = R.chairs.find((c) => c.side === k.seat.side && c.i === k.seat.i); if (!ch) continue; k.ch = ch; C.sign({ kind: 'plate', text: k.name.toUpperCase(), lines: ['elected ' + k.years + ' years ago · away · kept'] }, ch.u, 0.7, ch.q + ch.side * 0.24, [0, ch.side], { w: 0.22, h: 0.09 }); }
+  C.lap('door');
   await tick();
+  // kept seats' plates: the only names painted large enough to read
+  for (const k of H0.kept) { const ch = R.chairs.find((c) => c.side === k.seat.side && c.i === k.seat.i); if (!ch) continue; k.ch = ch; C.sign({ kind: 'plate', text: k.name.toUpperCase(), lines: ['elected ' + k.years + ' years ago · away · kept'] }, ch.u, 0.7, ch.q + ch.side * 0.24, [0, ch.side], { w: 0.22, h: 0.09 }); C.lap('plate'); await tick(); }
   // the parlour between the table and the kitchen: an old member being read to, the copy shelf
   const pu0 = u1 + 1.6, pu1 = W - 8.2;
   if (pu1 - pu0 > 4) {
@@ -115,7 +123,7 @@ async function rooms(R, tick) {
     C.prop('table', pu, 0, D - 2.4, 0, { w: 0.6, d: 0.6, h: 0.6, wood: '#5a3a26', top: '#6b4a32', round: true });
     C.prop('lots-halls.tablelamp', pu + 0.1, 0.6, D - 2.4, 0, { shade: '#f2dcb0' });
     if (R.open) { C.spot('sit', pu - 0.9, 0.44, D - 3.4, Math.PI / 2 + 0.5, { tags: ['elders', 'readto', 'house'] }); C.spot('sit', pu + 0.9, 0.44, D - 3.6, -Math.PI / 2 - 0.4, { tags: ['reader', 'house'] }); }
-    g.mat('wood', '#5a3a26'); C.box(pu - 1.4, 0, D - T - 0.35, pu + 1.4, 1.9, D - T, { faces: 'zxXY' }); g.mat('wood', '#3a2a1e'); for (let y = 0.4; y < 1.9; y += 0.42) C.box(pu - 1.35, y, D - T - 0.34, pu + 1.35, y + 0.02, D - T - 0.02);
+    g.mat('wood', '#5a3a26'); C.box(pu - 1.4, 0, D - T - 0.35, pu + 1.4, 1.9, D - T, { faces: 'qpPY' }); g.mat('wood', '#3a2a1e'); for (let y = 0.4; y < 1.9; y += 0.42) C.box(pu - 1.35, y, D - T - 0.34, pu + 1.35, y + 0.02, D - T - 0.02);
     for (let i = 0; i < 24; i++) { g.mat('paper', i % 4 === 1 ? '#c3cbe0' : '#efe7d4'); const y = 0.42 + Math.floor(i / 6) * 0.42, uu = pu - 1.25 + (i % 6) * 0.42; C.box(uu, y, D - T - 0.3, uu + 0.32, y + 0.05 + (i % 3) * 0.03, D - T - 0.05); }
     s.flush({ tier: 's' }); C.solid(pu - 1.4, 0, D - T - 0.35, pu + 1.4, 1.9, D - T);
     C.sign({ kind: 'label', text: 'FOR THE SPARE · LEAVE PAPERS HERE', palette: [TS.cream] }, pu, 1.98, D - T - 0.02, [0, -1], { w: 1.4, h: 0.1, board: false });
@@ -141,6 +149,8 @@ async function rooms(R, tick) {
     }
     if (R.rings.length) C.light({ at: [pu + 4.5, 2.3, D / 2], to: [pu1 - 0.5, 2.3, D / 2], type: 'tube', color: '#ffd9a0', power: R.open ? 1.6 : 0.4, range: 6, lamp: true, radius: 0.4, clip: C.clip });
   }
+  C.lap('members');
+  await tick();
   // the open kitchen at the far end: an island facing the table, the range and the hood against the end wall
   const ku = W - 6.4;
   C.prop('counter', ku, 0, D / 2, -Math.PI / 2, { w: 6.0, d: 0.8, h: 0.92, body: TS.rose, top: '#c9c2b4' });
@@ -161,8 +171,9 @@ async function rooms(R, tick) {
 
 registerLot('centre.househall', async (s, lot, plan, game, tick0) => {
   const R = await buildHouse(s, lot, plan, game, tick0), tick = R.C.tk(tick0), C = R.C;
-  await rooms(R, tick);
+  await rooms(R, tick); C.lap('kitchen');
   await pass(C, { panel: '#5a3a30', enamel: TS.rose, ktile: TS.cream, kdado: TS.rose, kfloor: '#8a6a50', bed: 'hall', place: R.place, kname: 'The scullery', rail: ['Scullery', 'plates back here', 'lids on the rack', 'rim down'], rackBoard: '#e1d2b6' }, tick);
+  C.lap('pass'); await tick();
   life(R);
 });
 
@@ -175,15 +186,16 @@ function life(R) {
   // the cook at the island, Pilar at home
   C.interact({ u: R.ku - 0.9, q: D / 2, y: 1.15, radius: 2.0, kind: 'talk', prompt: open ? 'Talk to the cook' : 'Look at the kitchen', onUse: async (gm) => {
     if (!open || hh.late) return say(gm, info.hall, C.pick(311, HOUSE_SHUT));
-    const first = !gm.flags['hall:' + info.key], h = gm.clock ? gm.clock.hours : C.hr;
-    if (!first) return say(gm, info.cook, [C.turn(gm, 313, home ? PILAR.concat(COOK_AGAIN) : COOK_AGAIN)]);
+    const first = !gm.flags['hall:' + info.key], h = gm.clock ? gm.clock.hours : C.hr, fn = fromName(gm);
+    const where = fn ? 'Where\'ve you slept. ' + fn + '? Then you\'ve not eaten.' : 'Where\'ve you slept. Walking? Then you\'ve not eaten.';
+    const M = (l) => C.F(l.replace('{Members}', numWord(H0.members)).replace('{where}', where));
+    if (!first) return say(gm, info.cook, [M(C.turn(gm, 313, home ? PILAR.concat(COOK_AGAIN) : COOK_AGAIN))]);
     if (h < 18.5 && !meal) return say(gm, info.cook, ['Supper\'s at half past six. Come back hungry. Don\'t come back early, I\'ll put you to work.', home ? 'You\'re ours, room seven. Your stool\'s by the door.' : 'A seat\'s half a kay to book, from outside the house. Book it at the slate.']);
     if (!home && !gm.flags[booked()]) {
       if (gm.wallet && !gm.wallet.spend(HOUSE_SEAT_PRICE, 'A seat at ' + info.hall)) return say(gm, info.cook, ['Short? Then sit anyway. The house pays. You can write it down as owed, and we will both forget.']);
       gm.flags[booked()] = true; note(gm, 'A seat at ' + info.hall + ' tonight: ' + HOUSE_SEAT_PRICE + ' kWh, to the house.', 'spend');
     }
-    const fn = fromName(gm), where = fn ? '"Where\'ve you slept? ' + fn + '? Then you\'ve not eaten."' : '"Where\'ve you slept? Walking? Then you\'ve not eaten."';
-    await say(gm, info.cook, C.pick(317, COOK_FIRST).map((l) => C.F(l.replace('{where}', where))));
+    await say(gm, info.cook, C.pick(317, COOK_FIRST).map(M));
     if (home) say(gm, info.cook, [PILAR[3]]);
     eaten(C, gm, 'You eat at ' + info.hall + ', ' + info.name + ', on a guest\'s stool.');
     journal(gm, null, 'Lids off when it reaches you');

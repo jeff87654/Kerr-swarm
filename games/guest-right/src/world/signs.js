@@ -13,11 +13,35 @@ export async function loadSignFonts() {
   if (!document.fonts || !document.fonts.load) return;
   const want = ['italic 600 48px ' + SERIF, '600 48px ' + SERIF, '400 48px ' + SERIF, 'italic 400 48px ' + SERIF, '600 48px ' + CAPS, '500 48px ' + CAPS, '400 24px ' + SANS, '600 24px ' + SANS, '600 48px ' + HAND, '500 48px ' + HAND];
   try { await Promise.race([Promise.all(want.map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* fall back to system fonts */ }
-  // the first use of a face costs a few milliseconds: pay it now, not while a block is being built
-  try {
-    const c = document.createElement('canvas'); c.width = 64; c.height = 32; const ctx = c.getContext('2d', { willReadFrequently: true });
-    for (const f of FACES) { ctx.font = f.replace('$', REF); ctx.measureText('Warm 0.5 · AZ'); ctx.save(); ctx.scale(0.3, 0.3); ctx.fillText('Warm 0.5 · AZ', 0, 60); ctx.restore(); }
-  } catch (e) { /* no canvas: nothing to warm */ }
+  try { warmSigns(); } catch (e) { console.error('[signs] warming failed: ' + e); }
+}
+// The first sign of each kind in a page cost 10 to 40 ms more than the rest (a face's first use, the painter's code not
+// yet compiled, glyphs never drawn at that size). Pay that behind the loading screen: every face, one sign of every kind
+// through its own painter, then the glyphs at the ladder of sizes signs use most, smallest first, while `budget` lasts.
+function warmSigns(budget = 450) {
+  if (typeof document === 'undefined') return;
+  const t0 = performance.now(), c = document.createElement('canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
+  c.width = 64; c.height = 32;
+  for (const f of FACES) { ctx.font = f.replace('$', REF); ctx.measureText('Warm 0.5 · AZ'); ctx.save(); ctx.scale(0.3, 0.3); ctx.fillText('Warm 0.5 · AZ', 0, 60); ctx.restore(); }
+  const lines = ['Warm bread|0.5', 'A bowl of broth · 0.12', 'Mornings, early', 'bring the bulb back'];
+  const specs = [{ kind: 'fascia', text: 'Warm Bread', sub: 'a loaf and a bowl · 0.5', emblem: 'loaf' }, { kind: 'fascia', text: 'Warm Bread', font: 'caps', sub: 'lids on' }, { kind: 'fascia', text: 'Warm Bread', font: 'hand' },
+    { kind: 'hanging', text: 'The Warm Lid', emblem: 'cup' }, { kind: 'chalk', title: 'Today', lines }, { kind: 'poster', title: 'A warm evening', lines, motif: 'dawn' },
+    { kind: 'notice', title: 'Warm notice', lines }, { kind: 'notice', title: 'Warm notice', hand: true, lines }, { kind: 'street', text: 'Warm Row', sub: 'the lift core' },
+    { kind: 'plate', text: 'Warmley', lines: ['16 · 71'] }, { kind: 'label', text: 'Warm water', lines: ['free'] }, { kind: 'board', title: 'Warm board', lines },
+    { kind: 'banner', text: 'Warm Day' }, { kind: 'letters', text: 'Warm Room' }, { kind: 'letters', text: 'Warm Room', font: 'caps' }];
+  for (const sp of specs) {
+    const K = KIND[sp.kind], ppm = Math.min(K.ppm * 0.85, 820 / Math.max(K.w, K.h), Math.sqrt(260000 / (K.w * K.h))), W = Math.round(K.w * ppm), H = Math.round(K.h * ppm);
+    c.width = W; c.height = H; K.paint(sp)(ctx, W, H); ctx.getImageData(0, 0, 1, 1);
+  }
+  const order = ['500 $px ' + CAPS, '600 $px ' + CAPS, '400 $px ' + SANS, '500 $px ' + HAND, 'italic 600 $px ' + SERIF, '600 $px ' + HAND, '600 $px ' + SERIF];
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ·,.:|';
+  c.width = 256; c.height = 64; let n = 0;
+  for (let rung = 36; rung <= 72 && performance.now() - t0 < budget; rung++) {
+    const k = 2 ** (rung / 12) / REF;
+    for (const f of order) { ctx.font = f.replace('$', REF); ctx.save(); ctx.scale(k, k); ctx.fillText(abc, 0, 50); ctx.restore(); n++; }
+    ctx.getImageData(0, 0, 1, 1);
+  }
+  if (typeof location !== 'undefined' && /[?&]signlog\b/.test(location.search)) console.log('[signs] warmed ' + specs.length + ' kinds and ' + n + ' glyph sizes in ' + (performance.now() - t0).toFixed(0) + ' ms');
 }
 
 // ---- Text ----
@@ -42,10 +66,11 @@ function fit(ctx, text, font, size, maxW, min = 8) {
   return s;
 }
 function measure(ctx, text) { return refWidth(ctx, cur.f, text) * cur.s / REF; }
-// Glyphs are rasterised afresh for every size they are drawn at, so the size they are drawn at is rounded (to a whole
-// pixel, to half a pixel under 16 px): the glyphs of one size are drawn once and reused by every sign after. Where they
-// go is not rounded: only each glyph's own size moves, by less than one part in thirty.
-function drawScale() { const s = cur.s, q = s < 16 ? Math.round(s * 2) / 2 : Math.round(s); return Math.max(0.5, q) / REF; }
+// Glyphs are rasterised afresh (about 0.1 ms each) for every size they are drawn at, so the size they are drawn at is
+// rounded to a ladder of twelve sizes an octave: the glyphs of one size are drawn once and reused by every sign after,
+// and the signs built at start-up have drawn most of them before the first block is. Where the glyphs go is not rounded
+// (widths, fitting and spacing use the exact size): only each glyph's own size moves, by 3 per cent at most.
+function drawScale() { const s = Math.max(1, cur.s); return 2 ** (Math.round(Math.log2(s) * 12) / 12) / REF; }
 function fill(ctx, text, x, y) {
   const k = drawScale(); ctx.font = cur.f;
   if (k === 1) { ctx.fillText(text, x, y); return; }
@@ -84,20 +109,22 @@ function grain(ctx, w, h, seed, amt = 0.06, n = 900) {
   }
   ctx.putImageData(img, 0, 0);
 }
-// A chalkboard's haze: sixty faint ellipses, which the canvas fills at about 80 microseconds each. The haze depends only on
-// the board's title and size, and boards with the same title recur from block to block, so it is drawn once on a canvas
-// of its own and kept (the Rng is moved on just as if it had been drawn, so what follows it comes out the same).
+// A chalkboard's haze: sixty faint ellipses (1 to 4 per cent white), which the canvas fills at about 80 microseconds each.
+// It is drawn once for each board size in four variants, on a canvas of its own, and kept; a board takes the variant its
+// title picks. The board's own Rng is moved on just as if the haze had been drawn with it, so its writing comes out the
+// same; the haze itself is one of the four (as faint and as random as a haze of its own, but not that one).
 const HAZE = new Map(); let hazePx = 0;
 function haze(ctx, w, h, r, title) {
   const m = ctx.getTransform(), W = ctx.canvas.width, H = ctx.canvas.height;
-  const draw = (c) => { for (let i = 0; i < 60; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.012 + 0.03 * r.next()).toFixed(3) + ')'; c.beginPath(); c.ellipse(r.f(0, w), r.f(0, h), r.f(20, 120), r.f(6, 30), r.f(0, 3), 0, 7); c.fill(); } };
-  if (m.b !== 0 || m.c !== 0 || typeof document === 'undefined') { draw(ctx); return; }
-  const key = title + '|' + w + '|' + h + '|' + m.a + '|' + m.d + '|' + m.e + '|' + m.f + '|' + W + 'x' + H;
+  const draw = (c, q) => { for (let i = 0; i < 60; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.012 + 0.03 * q.next()).toFixed(3) + ')'; c.beginPath(); c.ellipse(q.f(0, w), q.f(0, h), q.f(20, 120), q.f(6, 30), q.f(0, 3), 0, 7); c.fill(); } };
+  if (m.b !== 0 || m.c !== 0 || typeof document === 'undefined') { draw(ctx, r); return; }
+  for (let i = 0; i < 360; i++) r.next();
+  const v = hashStr(title) & 3, key = v + '|' + w + '|' + h + '|' + m.a + '|' + m.d + '|' + m.e + '|' + m.f + '|' + W + 'x' + H;
   let cv = HAZE.get(key);
-  if (cv) { for (let i = 0; i < 360; i++) r.next(); HAZE.delete(key); HAZE.set(key, cv); }
+  if (cv) { HAZE.delete(key); HAZE.set(key, cv); }
   else {
     cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const c = cv.getContext('2d', { willReadFrequently: true }); c.setTransform(m.a, 0, 0, m.d, m.e, m.f); draw(c);
+    const c = cv.getContext('2d', { willReadFrequently: true }); c.setTransform(m.a, 0, 0, m.d, m.e, m.f); draw(c, new Rng(hashStr('haze ' + v)));
     HAZE.set(key, cv); hazePx += W * H;
     while (hazePx > 6e6 && HAZE.size > 1) { const [k0, c0] = HAZE.entries().next().value; HAZE.delete(k0); hazePx -= c0.width * c0.height; }
   }

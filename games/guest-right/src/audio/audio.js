@@ -19,9 +19,11 @@ import { createReverb, ROOM_IDS } from './reverb.js';
 import { createVoice, TIMBRES } from './voice.js';
 import { LOOPS, BED_IDS, createBed, bedWarmJobs } from './beds.js';
 import { CUES, createCue, warmMusic } from './music.js';
-import { bedFor, resolveReverb, resolveSurface, resolveVoice, drumSound, setDrumSound, musicStyle } from './drumsound.js';
+import { bedFor, resolveReverb, resolveSurface, resolveVoice, drumSound, setDrumSound, musicStyle, zoneSoundOf, inHours, onDays } from './drumsound.js';
 import { LAYER_KINDS, layerWarmJobs } from './layers.js';
 import { noteNumber, bellBuffer, bellLength, hornBuffer, pealRows, HORN_LENGTHS } from './bells.js';
+import { createTune, TUNE_VOICES } from './tune.js';
+import { createInstruments } from './instruments.js';
 import { quarterOf, REGIONS } from '../city/regions.js';
 import { parseKey } from '../core/layout.js';
 
@@ -109,6 +111,10 @@ export function createAudio(game, options) {
   let whereKey = null;         // what where() was last given
   const regionCache = new Map();
   let voiceStyle = resolveVoice(null);
+  let zone = null;             // the zone the player stands in (systems.js passes it to ambience), and its sound now
+  let zoneSnd = null;
+  const zoneOver = new Map();  // zoneSound() for an id the world does not hold (the dev page, tests)
+  let babbleK = 1, loopDuckK = 1, duckNow = { music: 0, sfx: 0, voice: 0, loops: 0 };
   let timeCheck = 0;
   let wantMusic = null;        // { id, o }
   const params = {};           // music params, live
@@ -170,9 +176,12 @@ export function createAudio(game, options) {
         dry: ctx.createGain(), wet: ctx.createGain(),
         duck: ctx.createGain(), wduck: ctx.createGain(),
         vol: ctx.createGain(), wvol: ctx.createGain(),
+        zd: ctx.createGain(), wzd: ctx.createGain(),     // a zone's duck; sounds played with through: true go round it
       };
-      b.dry.connect(b.duck); b.duck.connect(b.vol); b.vol.connect(master);
-      b.wet.connect(b.wduck); b.wduck.connect(b.wvol); b.wvol.connect(roomIn);
+      if (name === 'amb') { b.dry.connect(b.duck); b.wet.connect(b.wduck); }
+      else { b.dry.connect(b.zd); b.zd.connect(b.duck); b.wet.connect(b.wzd); b.wzd.connect(b.wduck); }
+      b.duck.connect(b.vol); b.vol.connect(master);
+      b.wduck.connect(b.wvol); b.wvol.connect(roomIn);
       bus[name] = b;
     }
 
@@ -207,7 +216,9 @@ export function createAudio(game, options) {
     }
     // apply what was asked for before the context existed
     reverb.set(wantRoom, 0.01);
-    if (wantBed !== 'none') startBed(wantBed, 0.5);
+    if (zone) zoneSnd = zoneSoundNow();                 // the clock may have moved past a zone's timed babble meanwhile
+    if (zoneSnd) { duckNow = { music: -1, sfx: -1, voice: -1, loops: -1 }; applyZoneMix(0.05); }
+    if (wantBed !== 'none' || zoneSnd) startBed(wantBed, 0.5);
     if (wantMusic) startMusic(wantMusic.id, wantMusic.o);
     for (const L of loops) if (!L.started) startLoop(L);
   }
@@ -377,7 +388,7 @@ export function createAudio(game, options) {
     return v;
   }
 
-  // Play a buffer as a voice. o: { pos, vol, rate, delay, send, bus, radius }
+  // Play a buffer as a voice. o: { pos, vol, rate, delay, send, bus, radius, through (past a zone's duck) }
   function playBuffer(buf, o) {
     if (!buf) return;
     const now = ctx.currentTime;
@@ -390,7 +401,7 @@ export function createAudio(game, options) {
     const g = ctx.createGain();
     const level = Math.max(0, o.vol);
     g.gain.value = level;
-    const b = bus[o.bus || 'sfx'];
+    const b = bus[o.bus || 'sfx'], dIn = o.through ? b.duck : b.dry, wIn = o.through ? b.wduck : b.wet;
     const send = o.send === undefined ? 1 : o.send;
     let head = src;
     if (o.pos) {
@@ -405,16 +416,16 @@ export function createAudio(game, options) {
       head.connect(g);
       const p = makePanner(radius);
       placePanner(p, x, y, z, now, false);
-      g.connect(p); p.connect(b.dry);
+      g.connect(p); p.connect(dIn);
       if (send > 0) {
         const w = ctx.createGain(); w.gain.value = wetFor(d, radius, send);
-        g.connect(w); w.connect(b.wet);
+        g.connect(w); w.connect(wIn);
       }
     } else {
-      src.connect(g); g.connect(b.dry);
+      src.connect(g); g.connect(dIn);
       if (send > 0) {
         const w = ctx.createGain(); w.gain.value = WET * send;
-        g.connect(w); w.connect(b.wet);
+        g.connect(w); w.connect(wIn);
       }
     }
     src.start(t);
@@ -432,7 +443,7 @@ export function createAudio(game, options) {
     // exact: a note of an instrument, played at the pitch asked for (everything else varies a little each time)
     const pitch = (p.pitch || 1) * (p.exact ? 1 : 1 + (rnd() - 0.5) * 0.06);
     const vol = d.gain * (p.vol === undefined ? 1 : p.vol) * (p.exact ? 1 : 1 + (rnd() - 0.5) * 0.24);
-    playBuffer(buf, { pos: p.pos, vol, rate: pitch, delay: p.delay, send: d.send === undefined ? 1 : d.send, bus: 'sfx', radius: p.radius });
+    playBuffer(buf, { pos: p.pos, vol, rate: pitch, delay: p.delay, send: d.send === undefined ? 1 : d.send, bus: 'sfx', radius: p.radius, through: p.through });
   }
 
   function ui(name) {
@@ -450,23 +461,23 @@ export function createAudio(game, options) {
   const peals = [];
 
   // a chain for something sounding at pos (in listener space: an array, a function that returns one, or nothing)
-  function tonalChain(pos, radius, send) {
-    const b = bus.sfx, g = ctx.createGain();
+  function tonalChain(pos, radius, send, through) {
+    const b = bus.sfx, g = ctx.createGain(), dIn = through ? b.duck : b.dry, wIn = through ? b.wduck : b.wet;
     const P = { posFn: typeof pos === 'function' ? pos : null, pos: Array.isArray(pos) ? pos : null, radius, send, g, panner: null, lp: null, wet: null };
     P.wet = ctx.createGain();
     if (P.posFn || P.pos) {
       P.lp = ctx.createBiquadFilter(); P.lp.type = 'lowpass'; P.lp.Q.value = 0.5; P.lp.frequency.value = 20000;
       P.panner = makePanner(radius);
-      g.connect(P.lp); P.lp.connect(P.panner); P.panner.connect(b.dry);
-      P.wet.gain.value = 0; g.connect(P.wet); P.wet.connect(b.wet);
+      g.connect(P.lp); P.lp.connect(P.panner); P.panner.connect(dIn);
+      P.wet.gain.value = 0; g.connect(P.wet); P.wet.connect(wIn);
       placeLoop(P, ctx.currentTime, false);
     } else {
-      g.connect(b.dry); P.wet.gain.value = WET * send; g.connect(P.wet); P.wet.connect(b.wet);
+      g.connect(dIn); P.wet.gain.value = WET * send; g.connect(P.wet); P.wet.connect(wIn);
     }
     return P;
   }
 
-  function soundNote(buf, t, rate, vol, dest, own, peal) {
+  function soundNote(buf, t, rate, vol, dest, own, owner) {
     let live = 0;
     for (let i = 0; i < tonals.length; i++) if (!tonals[i].cut) live++;
     if (live >= MAX_TONAL) {
@@ -483,7 +494,7 @@ export function createAudio(game, options) {
     const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
     const g = ctx.createGain(); g.gain.value = Math.max(0, vol);
     src.connect(g); g.connect(dest); src.start(t);
-    const v = { src, g, start: t, end: t + buf.duration / rate + 0.05, cut: false, own, peal: peal || null };
+    const v = { src, g, start: t, end: t + buf.duration / rate + 0.05, cut: false, own, owner: owner || null };
     tonals.push(v);
     return v;
   }
@@ -509,7 +520,7 @@ export function createAudio(game, options) {
     const kind = p.size === 'hand' ? 'hand' : 'tower', mm = clamp(Math.round(m), 24, 108);
     const rate = Math.pow(2, (m - mm) / 12) * (p.pitch || 1);
     const t = ctx.currentTime + Math.max(0, p.delay || 0) + 0.002;
-    const own = tonalChain(p.pos, p.radius || (kind === 'hand' ? 1.5 : 6), p.send === undefined ? 1 : p.send);
+    const own = tonalChain(p.pos, p.radius || (kind === 'hand' ? 1.5 : 6), p.send === undefined ? 1 : p.send, p.through);
     soundNote(bellBuffer(eng, mm, kind, p.muffled), t, rate, (p.vol === undefined ? 1 : p.vol) * BELL_GAIN[kind], own.g, own);
     return t;
   }
@@ -521,27 +532,40 @@ export function createAudio(game, options) {
     if (!ready) return null;
     const p = o || {}, m = noteNumber(note);
     if (m === null) { warn('horn: no note ' + note); return null; }
-    const kind = p.kind === 'reed' ? 'reed' : p.kind === 'slide' ? 'slide' : 'horn', mm = clamp(Math.round(m), 24, 100);
-    const rate = Math.pow(2, (m - mm) / 12) * (p.pitch || 1);
+    const kind = p.kind === 'reed' ? 'reed' : p.kind === 'slide' ? 'slide' : 'horn';
     const t = ctx.currentTime + Math.max(0, p.delay || 0) + 0.002;
-    const want = clamp(p.length || 1.5, 0.2, 6);
+    const own = tonalChain(p.pos, p.radius || 3, p.send === undefined ? 0.9 : p.send, p.through);
+    pitchedNote(kind, m, t, p.length || 1.5, p.vol === undefined ? 1 : p.vol, own.g, own, null, p);
+    return t;
+  }
+
+  // One pitched note into dest at context time t. voice: 'bell' | 'hand-bell' | 'horn' | 'reed' | 'slide'; d: the
+  // held length of a horn, reed or slide (0.2 to 6 s: the next longer rendered note, let go at that time).
+  // own: a chain the note frees when it ends; owner: a peal or a tune that stops it. o: { pitch, muffled, from, glide }
+  function pitchedNote(voice, m, t, d, vol, dest, own, owner, o) {
+    const x = o || {};
+    if (voice === 'bell' || voice === 'hand-bell' || voice === 'tower') {
+      const kind = voice === 'hand-bell' ? 'hand' : 'tower', mb = clamp(Math.round(m), 24, 108);
+      return soundNote(bellBuffer(eng, mb, kind, x.muffled), t, Math.pow(2, (m - mb) / 12) * (x.pitch || 1), vol * BELL_GAIN[kind], dest, own, owner);
+    }
+    const kind = voice === 'reed' ? 'reed' : voice === 'slide' ? 'slide' : 'horn', mm = clamp(Math.round(m), 24, 100);
+    const rate = Math.pow(2, (m - mm) / 12) * (x.pitch || 1);
+    const want = clamp(d || 1.5, 0.2, 6);
     let L = HORN_LENGTHS[HORN_LENGTHS.length - 1];
-    for (const x of HORN_LENGTHS) if (x >= want - 0.02) { L = x; break; }
-    const own = tonalChain(p.pos, p.radius || 3, p.send === undefined ? 0.9 : p.send);
-    const v = soundNote(hornBuffer(eng, mm, L, kind), t, rate, (p.vol === undefined ? 1 : p.vol) * HORN_GAIN[kind], own.g, own);
-    // the held length asked for: the next longer note, let go at that time
+    for (const h of HORN_LENGTHS) if (h >= want - 0.02) { L = h; break; }
+    const v = soundNote(hornBuffer(eng, mm, L, kind), t, rate, vol * HORN_GAIN[kind], dest, own, owner);
     if (L > want + 0.05) {
       const rel = kind === 'reed' ? 0.04 : 0.08;
       v.g.gain.setTargetAtTime(0, t + want, rel);
       v.src.stop(t + want + rel * 8); v.end = Math.min(v.end, t + want + rel * 8 + 0.05);
     }
-    const from = p.from !== undefined ? p.from : kind === 'slide' ? -2 : 0;
+    const from = x.from !== undefined ? x.from : kind === 'slide' ? -2 : 0;
     if (from) {
-      const gl = p.glide || 0.18;
+      const gl = x.glide || 0.18;
       v.src.playbackRate.setValueAtTime(rate * Math.pow(2, from / 12), t);
       v.src.playbackRate.linearRampToValueAtTime(rate, t + gl);
     }
-    return t;
+    return v;
   }
 
   // peal(o): a ring of bells ringing rounds or a method from one place. Returns { stop(fade), playing(), row() }.
@@ -565,7 +589,7 @@ export function createAudio(game, options) {
     }
     const row = p.row || n * 0.26;
     const H = {
-      p, notes, n, kind, rows, pending, chain: tonalChain(p.pos, p.radius || 8, p.send === undefined ? 1 : p.send),
+      p, notes, n, kind, rows, pending, chain: tonalChain(p.pos, p.radius || 8, p.send === undefined ? 1 : p.send, p.through),
       beat: row / n, open: p.gap === undefined ? 1 : p.gap, r: 0, t: ctx.currentTime + 0.25 + Math.max(0, p.delay || 0),
       vol: (p.vol === undefined ? 1 : p.vol) * BELL_GAIN[kind], done: false, stopped: false, endAt: 0,
     };
@@ -580,7 +604,7 @@ export function createAudio(game, options) {
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + Math.max(0.02, f));
     H.endAt = t + Math.max(0.02, f) + 0.1;
     // its notes stop with it, so they free their voices at once
-    for (const v of tonals) if (v.peal === H) { try { v.src.stop(H.endAt); } catch (e) { /* ignore */ } v.end = Math.min(v.end, H.endAt + 0.05); v.cut = true; }
+    for (const v of tonals) if (v.owner === H) { try { v.src.stop(H.endAt); } catch (e) { /* ignore */ } v.end = Math.min(v.end, H.endAt + 0.05); v.cut = true; }
   }
 
   function tickPeals(now) {
@@ -623,6 +647,38 @@ export function createAudio(game, options) {
     }
   }
 
+  // tune(o): several voices playing a tune together, from one place or several. Returns { stop(fade), tempo(bpm),
+  // playing(), beat() }. o: { voice, notes: [[note, beats, velocity?], ...], bpm, parts: [{ voice, notes, vol, transpose,
+  // pos, vowel }], pos (or at), vol, radius, send, delay, loop, legato (0.9), beatsPerBar (4), through,
+  // onBeat(beat, bar, beatInBar), onNote(part, index, note, beats), onEnd() }. Voices: tune.js TUNE_VOICES.
+  const tunes = [];
+  function tune(o) {
+    const dead = { stop() {}, tempo: () => 0, playing: () => false, beat: () => 0 };
+    if (!ready) return dead;
+    let T;
+    try { T = createTune(tuneEnv, o); } catch (e) { warn('tune: ' + e.message); return dead; }
+    tunes.push(T);
+    return T.handle;
+  }
+  const tuneEnv = {
+    get ctx() { return ctx; }, rnd, warn, noteNumber,
+    chain: (pos, radius, send, through) => tonalChain(pos, radius, send, through),
+    place: (c, now) => { if (c.posFn) placeLoop(c, now, true); },
+    free: (c, now) => garbage.push({ t: now + 0.1, nodes: [c.g, c.lp, c.panner, c.wet] }),
+    note: (voice, m, t, d, vol, dest, owner, o) => pitchedNote(voice, m, t, d, vol, dest, null, owner, o),
+    instruments: (outs) => createInstruments(eng, outs, musicStyle().timbre),
+  };
+  function tickTunes(now) {
+    for (let k = tunes.length - 1; k >= 0; k--) {
+      const T = tunes[k];
+      T.tick(now);
+      if ((T.stopped || T.done) && now > T.endAt) {
+        for (const v of tonals) if (v.owner === T) { v.end = Math.min(v.end, now); v.cut = true; try { v.src.stop(now + 0.02); } catch (e) { /* ignore */ } }
+        T.free(now); tunes.splice(k, 1);
+      }
+    }
+  }
+
   // warmBells(notes, o): render a ring's bells in idle moments before it is first rung (o: { size, muffled })
   function warmBells(notes, o) {
     const p = o || {}, kind = p.size === 'hand' ? 'hand' : 'tower', list = (notes || RING12).map(noteNumber).filter((m) => m !== null);
@@ -656,7 +712,7 @@ export function createAudio(game, options) {
   function footstep(surface, o) {
     if (!ready) return;
     const p = o || {};
-    const sf = resolveSurface(surface, region);
+    const sf = resolveSurface(surface, region, zoneSnd);
     const s = SURFACES.indexOf(sf) >= 0 ? sf : 'stone';
     const g = clamp(p.g === undefined ? 1 : p.g, 0.03, 1);
     const w = Math.pow((g - 0.03) / 0.97, 0.7);
@@ -682,9 +738,10 @@ export function createAudio(game, options) {
     const def = LOOPS[name];
     const L = {
       name, def, started: false, stopped: false,
-      vol: p.vol === undefined ? 1 : p.vol, radius: p.radius || 4, param: p.param === undefined ? 0.5 : p.param, pitch: 1,
+      vol: p.vol === undefined ? 1 : p.vol, radius: p.radius || (def && def.radius) || 4, param: p.param === undefined ? 0.5 : p.param, pitch: 1,
       posFn: typeof p.pos === 'function' ? p.pos : null, pos: Array.isArray(p.pos) ? p.pos : null,
       out: null, gain: null, panner: null, lp: null, wet: null, inst: null,
+      people: p.people !== undefined ? !!p.people : name === 'murmur' || name === 'kids', through: !!p.through,
     };
     const handle = {
       stop(fade) { stopLoop(L, fade === undefined ? 0.5 : fade); },
@@ -695,7 +752,7 @@ export function createAudio(game, options) {
         if (typeof s.param === 'number') L.param = s.param;
         if (L.started && !L.stopped) {
           const t = ctx.currentTime;
-          L.gain.gain.setTargetAtTime(L.vol * (def.gain || 1), t, 0.05);
+          L.gain.gain.setTargetAtTime(loopLevel(L), t, 0.05);
           if (L.inst.set) L.inst.set({ param: L.param, pitch: L.pitch }, t);
         }
       },
@@ -715,24 +772,24 @@ export function createAudio(game, options) {
     if (L.started || L.stopped) return;
     const t = ctx.currentTime;
     const def = L.def;
-    const b = bus[def.bus || 'sfx'];
+    const b = bus[def.bus || 'sfx'], dIn = L.through ? b.duck : b.dry, wIn = L.through ? b.wduck : b.wet;
     L.out = ctx.createGain();
     L.gain = ctx.createGain();
     L.gain.gain.setValueAtTime(0, t);
-    L.gain.gain.setTargetAtTime(L.vol * (def.gain || 1), t, 0.08);
+    L.gain.gain.setTargetAtTime(loopLevel(L), t, 0.08);
     L.out.connect(L.gain);
     const send = def.send === undefined ? 0.8 : def.send;
     const positional = !!(L.posFn || L.pos);
     if (positional) {
       L.lp = ctx.createBiquadFilter(); L.lp.type = 'lowpass'; L.lp.Q.value = 0.5; L.lp.frequency.value = 20000;
       L.panner = makePanner(L.radius);
-      L.gain.connect(L.lp); L.lp.connect(L.panner); L.panner.connect(b.dry);
+      L.gain.connect(L.lp); L.lp.connect(L.panner); L.panner.connect(dIn);
       L.wet = ctx.createGain(); L.wet.gain.value = 0;
-      L.gain.connect(L.wet); L.wet.connect(b.wet);
+      L.gain.connect(L.wet); L.wet.connect(wIn);
       L.send = send;
       placeLoop(L, t, false);
     } else {
-      L.gain.connect(b.dry);
+      L.gain.connect(dIn);
       L.wet = ctx.createGain(); L.wet.gain.value = WET * send;
       L.gain.connect(L.wet); L.wet.connect(b.wet);
     }
@@ -743,6 +800,12 @@ export function createAudio(game, options) {
       L.inst = { stop() {} };
     }
     L.started = true;
+  }
+
+  // a loop's level: its own, less a zone's babble (murmur, kids, or a loop played with people: true) and a zone's duck of
+  // the ambience loops (water, fountains, air; not those played with through: true)
+  function loopLevel(L) {
+    return L.vol * (L.def.gain || 1) * (L.people ? babbleK : 1) * (L.def.bus === 'amb' && !L.through ? loopDuckK : 1);
   }
 
   function placeLoop(L, t, smooth) {
@@ -776,15 +839,22 @@ export function createAudio(game, options) {
 
   // ------------------------------------------------------------ ambience beds
 
-  // o: { fade, cell (the block key of the zone, or null outside the city), region (a region object, instead of cell) }
-  // Without either, the player is somewhere no region owns (a cab, a landmark): only the drum's own choices apply.
+  // o: { fade, cell (the block key of the zone, or null outside the city), region (a region object, instead of cell),
+  // zone (the zone itself: its `sound` is laid over the region's) }
+  // Without cell or region, the player is somewhere no region owns (a cab, a landmark): only the drum's own choices apply.
+  // Without zone, the zone the player stands in (game.zone) is meant; zone: null for none.
   function ambience(id, o) {
     const f = o && typeof o.fade === 'number' ? o.fade : 2;
+    zone = o && o.zone !== undefined ? o.zone || null : (game && game.zone) || null;
+    zoneSnd = zoneSoundNow();
     where(o && o.region !== undefined ? o.region : o && o.cell !== undefined ? o.cell : null);
+    restyle();
+    applyZoneMix(f);
     const want = BED_IDS.indexOf(id) >= 0 ? id : 'none';
     if (id && id !== 'none' && want === 'none') warn('unknown ambience ' + id);
-    const key = want === 'none' ? 'none' : bedFor(want, region, clockNow()).key;
-    if (want === wantBed && (!ready || (bed && bed.key === key) || (!bed && want === 'none'))) return;
+    const spec = want === 'none' && !zoneSnd ? null : bedFor(want, region, clockNow(), zoneSnd);
+    const key = spec ? spec.key : 'none', builds = !!spec && (want !== 'none' || spec.bed !== 'none' || spec.add.length > 0);
+    if (want === wantBed && (!ready || (bed && bed.key === key) || (!bed && !builds))) return;
     wantBed = want; wantBedFade = f;
     if (ready) startBed(want, f);
   }
@@ -804,9 +874,82 @@ export function createAudio(game, options) {
     whereKey = w || null;
     if (r === region) return region;
     region = r;
-    voiceStyle = resolveVoice(region);
-    if (voiceSynth) voiceSynth.style(voiceStyle);
+    restyle();
     return region;
+  }
+
+  // how people speak here: the drum's, the region's and the zone's voice
+  function restyle() {
+    const v = resolveVoice(region, zoneSnd);
+    if (v.talk === voiceStyle.talk && v.pitch === voiceStyle.pitch && v.range === voiceStyle.range) return;
+    voiceStyle = v;
+    if (voiceSynth) voiceSynth.style(voiceStyle);
+  }
+
+  // ------------------------------------------------------------ the sound of a zone
+
+  // the zone's sound now: what zoneSound() last set (laid over the zone's own `sound`), or its own
+  function zoneSoundNow() {
+    if (!zone) return null;
+    const over = zone.soundNow !== undefined ? zone.soundNow : zoneOver.get(zone.id);
+    return timedZone(zoneSoundOf(over !== undefined ? over : zone.sound || null, zone.id));
+  }
+  // a zone's `at` entries may carry `babble` and `voice` as well: the ones that match the clock are laid over it now
+  // ({ at: [{ hours: [21.5, 6.5], babble: 0 }] }: no crowd talk, children or voiced babble at night)
+  const timedZones = new WeakMap();
+  function timedZone(z) {
+    if (!z || !Array.isArray(z.at) || !z.at.some((e) => e && (e.babble !== undefined || e.voice))) return z;
+    const when = clockNow(); let key = '', babble = z.babble, voice = z.voice;
+    z.at.forEach((e, k) => {
+      if (!e || (e.babble === undefined && !e.voice) || (e.hours && !(when && inHours(when.hours, e.hours))) || !onDays(when, e.days)) return;
+      key += k + ','; if (typeof e.babble === 'number') babble = clamp(e.babble, 0, 1); if (e.voice) voice = Object.assign({}, voice, e.voice);
+    });
+    if (!key) return z;
+    let m = timedZones.get(z); if (!m) timedZones.set(z, m = new Map());
+    let o = m.get(key); if (!o) { o = Object.assign({}, z, { babble, voice, key: z.key + '@' + key }); m.set(key, o); }
+    return o;
+  }
+
+  // zoneSound(id, sound, fade): change a zone's sound while the game runs. sound is laid over the zone's own `sound`
+  // ({ babble: 0 } keeps the rest); null goes back to its own. If the player stands in it, the change fades in over
+  // fade seconds (default 1.5); otherwise it waits for them. id: the zone's id, or the zone itself.
+  function zoneSound(id, s, f) {
+    const fade = typeof f === 'number' ? Math.max(0.02, f) : 1.5;
+    const list = [];
+    if (id && typeof id === 'object') list.push(id);
+    else { const W = game && game.world; if (W && Array.isArray(W.zones)) for (const q of W.zones) if (q.id === id) list.push(q); }
+    const merged = (z) => (s ? Object.assign({}, z && z.sound, s) : undefined);
+    if (list.length) for (const z of list) { if (s) z.soundNow = merged(z); else delete z.soundNow; }
+    else if (s) zoneOver.set(id, merged(null)); else zoneOver.delete(id);
+    if (zone && (list.indexOf(zone) >= 0 || zone.id === id)) refreshZone(fade);
+  }
+
+  function refreshZone(f) {
+    zoneSnd = zoneSoundNow();
+    restyle();
+    applyZoneMix(f);
+    if (askedRoom !== 'none') room(askedRoom, f);
+    if (!ready) return;
+    const spec = wantBed === 'none' && !zoneSnd ? null : bedFor(wantBed, region, clockNow(), zoneSnd);
+    const key = spec ? spec.key : 'none', builds = !!spec && (wantBed !== 'none' || spec.bed !== 'none' || spec.add.length > 0);
+    if ((bed && bed.key !== key) || (!bed && builds)) startBed(wantBed, f);
+  }
+
+  // a zone's duck and babble: buses and loops follow, smoothly over about f seconds
+  function applyZoneMix(f) {
+    const d = zoneSnd ? zoneSnd.duck : null, n = typeof d === 'number' ? d : 0, o = d && typeof d === 'object' ? d : {};
+    const amt = (k, dflt) => clamp(typeof o[k] === 'number' ? o[k] : dflt, 0, 1);
+    const want = { music: amt('music', n), sfx: amt('sfx', n), voice: amt('voice', 0), loops: amt('loops', n) };
+    const bk = zoneSnd ? zoneSnd.babble : 1;
+    if (!ready) { babbleK = bk; loopDuckK = 1 - want.loops; return; }
+    if (want.music === duckNow.music && want.sfx === duckNow.sfx && want.voice === duckNow.voice && want.loops === duckNow.loops && bk === babbleK) return;
+    duckNow = want; babbleK = bk; loopDuckK = 1 - want.loops;
+    const t = ctx.currentTime, tc = Math.max(0.01, f / 3);
+    for (const name of ['music', 'sfx', 'voice']) {
+      const g = 1 - want[name];
+      for (const p of [bus[name].zd.gain, bus[name].wzd.gain]) { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.setTargetAtTime(g, t, tc); }
+    }
+    for (const L of loops) if (L.started && !L.stopped) { const p = L.gain.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.setTargetAtTime(loopLevel(L), t, tc); }
   }
 
   // the drum's clock, for sounds that keep hours (null where there is none, as on the dev page)
@@ -829,7 +972,9 @@ export function createAudio(game, options) {
       garbage.push({ t: t + f + 0.3, nodes: [old.out, old.wet] });
       bed = null;
     }
-    if (id === 'none') return;
+    if (id === 'none' && !zoneSnd) return;
+    const spec = bedFor(id, region, clockNow(), zoneSnd);
+    if (id === 'none' && spec.bed === 'none' && !spec.add.length) return;
     const out = ctx.createGain();
     out.gain.setValueAtTime(0, t);
     out.gain.linearRampToValueAtTime(1, t + Math.max(0.05, f));
@@ -837,25 +982,25 @@ export function createAudio(game, options) {
     const wet = ctx.createGain(); wet.gain.value = WET * 0.5;
     out.connect(wet); wet.connect(bus.amb.wet);
     let inst;
-    const spec = bedFor(id, region, clockNow());
     const built = voiceStyle.pitch !== 1 ? Object.assign({}, spec, { vpitch: voiceStyle.pitch }) : spec;
     try { inst = createBed(eng, id, out, built); } catch (e) { warn('bed ' + id + ': ' + e.message); inst = { stop() {} }; }
     bed = { id, key: spec.key, spec, out, wet, inst };
   }
 
-  function room(id) {
+  function room(id, f) {
     askedRoom = id;
-    const mapped = resolveReverb(id, region);
+    const mapped = resolveReverb(id, region, zoneSnd);
     wantRoom = ROOM_IDS.indexOf(mapped) >= 0 ? mapped : ROOM_IDS.indexOf(id) >= 0 ? id : 'none';
-    if (ready) reverb.set(wantRoom, 1);
+    if (ready) reverb.set(wantRoom, typeof f === 'number' ? f : 1);
   }
 
   // a timed bed (layers that keep hours, quarters that sleep by day) is checked against the clock every few seconds
   function checkTime(now) {
     if (now < timeCheck) return;
     timeCheck = now + 3;
+    if (zone && zoneSnd && Array.isArray(zoneSnd.at) && zoneSoundNow() !== zoneSnd) { refreshZone(3); return; }
     if (!bed || !bed.spec || !bed.spec.timed) return;
-    const key = bedFor(bed.id, region, clockNow()).key;
+    const key = bedFor(bed.id, region, clockNow(), zoneSnd).key;
     if (key !== bed.key) startBed(bed.id, 3);
   }
 
@@ -986,6 +1131,7 @@ export function createAudio(game, options) {
       }
     }
     tickPeals(now);
+    tickTunes(now);
     tickTonals(now);
     reverb.update(now);
     checkTime(now);
@@ -1012,15 +1158,16 @@ export function createAudio(game, options) {
   // debug(): what the drum's sound is doing now. The bed asked for and the one built, the region, the mix of each
   // kind of sound, brightness, level, the extra layers, the room, the voices and the music's style.
   function debugNow() {
-    const spec = wantBed === 'none' ? null : bed && bed.id === wantBed ? bed.spec : bedFor(wantBed, region, clockNow());
+    const spec = bed ? bed.spec : wantBed === 'none' && !zoneSnd ? null : bedFor(wantBed, region, clockNow(), zoneSnd);
     const st = musicStyle();
     return {
-      ready, bed: bed ? bed.id : 'none', asked: wantBed, fading: fading.length, tonal: tonals.filter((v) => !v.cut).length, peals: peals.length, built: spec ? spec.bed : 'none', key: spec ? spec.key : 'none',
+      ready, bed: bed ? bed.id : 'none', asked: wantBed, fading: fading.length, tonal: tonals.filter((v) => !v.cut).length, peals: peals.length, tunes: tunes.length, built: spec ? spec.bed : 'none', key: spec ? spec.key : 'none',
       region: region ? region.id : null, where: whereKey, mix: spec && spec.mix ? Object.assign({}, spec.mix) : null,
       bright: spec ? spec.bright : 0, level: spec ? spec.level : 1,
       layers: spec ? spec.add.map((L) => L.kind + (L.character || L.machine || L.water || L.pattern || L.crowd || L.cue ? ':' + (L.character || L.machine || L.water || L.pattern || L.crowd || L.cue) : '') + (L.level !== undefined ? '@' + L.level : '')) : [],
       room: reverb ? reverb.id : wantRoom, roomAsked: askedRoom, voice: Object.assign({}, voiceStyle),
-      steps: SURFACES.reduce((o, sf) => { const m = resolveSurface(sf, region); if (m !== sf) o[sf] = m; return o; }, {}),
+      steps: SURFACES.reduce((o, sf) => { const m = resolveSurface(sf, region, zoneSnd); if (m !== sf) o[sf] = m; return o; }, {}),
+      zone: zone ? zone.id : null, zoneSound: zoneSnd ? { bed: zoneSnd.as || null, babble: zoneSnd.babble, duck: Object.assign({}, duckNow), changed: !!(zone && (zone.soundNow !== undefined || zoneOver.has(zone.id))) } : null,
       music: { cue: cue ? cue.id : null, shift: st.shift, mode: st.deg.join(','), tempo: st.tempo.slice(), wander: st.wander },
       clock: clockNow(),
     };
@@ -1037,7 +1184,7 @@ export function createAudio(game, options) {
   // for the dev page and tests: hear another drum's sound (undefined goes back to this drum's own)
   function drumSoundSet(sd) {
     setDrumSound(sd);
-    voiceStyle = resolveVoice(region);
+    voiceStyle = resolveVoice(region, zoneSnd);
     if (voiceSynth) voiceSynth.style(voiceStyle);
     if (ready && wantBed !== 'none') startBed(wantBed, wantBedFade);
     return drumSound();
@@ -1045,12 +1192,14 @@ export function createAudio(game, options) {
 
   return {
     unlock, update, play, loop, ambience, where, reverb: room, music, musicParam, voice, footstep, ui, setVolumes, duck,
-    bell, horn, peal, warmBells, noteNumber,
+    bell, horn, peal, tune, warmBells, noteNumber, zoneSound,
+    // the loops playing now, where they are from the listener (tools/audio-drum.mjs --zone renders them again offline)
+    liveLoops: () => loops.filter((L) => !L.stopped).map((L) => ({ name: L.name, vol: L.vol, param: L.param, radius: L.radius, people: L.people, through: L.through, pos: L.posFn ? L.posFn().slice(0, 3) : L.pos ? L.pos.slice(0, 3) : null })),
     drumSound: drumSoundSet,
     names: Object.keys(SFX).concat(Object.keys(LOOPS), Object.keys(PITCHED)),
     lists: {
       sfx: Object.keys(SFX), loops: Object.keys(LOOPS), beds: BED_IDS.slice(), reverbs: ROOM_IDS.slice(),
-      pitched: Object.keys(PITCHED), cues: Object.keys(CUES), ui: Object.keys(UI_SFX), surfaces: SURFACES.slice(), timbres: TIMBRES.slice(), layers: LAYER_KINDS.slice(),
+      pitched: Object.keys(PITCHED), voices: TUNE_VOICES.slice(), work: Object.keys(LOOPS).filter((k) => LOOPS[k].work), cues: Object.keys(CUES), ui: Object.keys(UI_SFX), surfaces: SURFACES.slice(), timbres: TIMBRES.slice(), layers: LAYER_KINDS.slice(),
     },
     get context() { return ctx; },
     get ready() { return ready; },

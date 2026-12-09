@@ -141,7 +141,7 @@ async function start(opts) {
     await nextFrame();
   }
 
-  console.log('[boot] sign atlas ' + (atlas.usage().permanent * 100).toFixed(0) + '% full, ' + atlas.count + ' signs');
+  { const u = atlas.usage(); console.log('[boot] sign atlas: ' + atlas.count + ' signs take ' + (u.permanent * u.of).toFixed(1) + ' of ' + u.of + ' pages, ' + (u.free * u.of).toFixed(1) + ' free for the blocks round you'); }
   // --- start position
   const spawns = game.spawns;
   const sp = spawns[P.at] || spawns.start || Object.values(spawns)[0];

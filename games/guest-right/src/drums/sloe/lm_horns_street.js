@@ -8,8 +8,9 @@ import { sign } from '../../world/signs.js';
 import { Rng } from '../../core/util.js';
 import { ST, DECK, C, BAYS, baffleGeo } from './lm_horns_parts.js';
 import { SIGNS, STALLS, STALL_TALK } from './lm_horns_words.js';
-import { PI, tick, say, toast, choose, sfx, find, custom, flag, hours, dayNo, within, atlasCeil, ownMesh } from './lm_horns_kit.js';
+import { PI, tick, say, toast, choose, sfx, find, custom, flag, hours, dayNo, within, atlasCeil, ownMesh, chalkNote } from './lm_horns_kit.js';
 
+const Q_OW = 0.8;
 const CLIP = [ST.x0 - 0.5, -0.5, ST.z0 - 0.3, ST.x1 + 0.5, ST.h + 0.2, ST.z1 + 0.3];
 // the gallery slabs, with the stair holes at alternate ends (45 and 47 open at the anti end, 46 at the spinward end)
 const SLAB = { 1: [7.8, ST.x1], 2: [ST.x0, 132.4], 3: [7.8, ST.x1] };
@@ -23,7 +24,7 @@ export async function buildStreet(ctx) {
   // ---- the long walls behind the galleries, and the two ends
   for (const sd of [-1, 1]) wall(s, ST.x0, sd * ST.z1, ST.x1, sd * ST.z1, 0, ST.h, { tint: C.wash, t: 0.25, dado: { h: 1.1, mat: 'tile', tint: C.verDk } });
   wall(s, ST.x1, ST.z0, ST.x1, ST.z1, 0, ST.h, { tint: C.washDk, t: 0.3, skirt: false });
-  wall(s, ST.x0, ST.z0, ST.x0, ST.z1, 0, ST.h, { tint: C.wash, t: 0.25, openings: [{ at: 11.2, w: 1.6, h: 2.4 }], dado: { h: 1.1, mat: 'tile', tint: C.verDk } });
+  wall(s, ST.x0, ST.z0, ST.x0, ST.z1, 0, ST.h, { tint: C.wash, t: 0.25, openings: [{ at: 12 - Q_OW, w: 2 * Q_OW, h: 2.4 }], dado: { h: 1.1, mat: 'tile', tint: C.verDk } });
   await tick();
   // ---- galleries on decks 45, 46 and 47
   for (let k = 1; k <= 3; k++) {
@@ -145,8 +146,8 @@ function lights(ctx) {
 // ---------------------------------------------------------------------------------------------------------------
 function banners(ctx) {
   const { s, f } = ctx, g = s.g;
-  sign(s, { kind: 'banner', text: SIGNS.banner, palette: [C.vermilion, '#f3e3b0', C.brass] }, 9.5, 10.4, 0, { face: 'x', w: 15, h: 2.3, double: true });
-  s.deco(() => { g.mat('cast', C.brass); g.tube([[9.5, 11.6, -8.4], [9.5, 11.6, 8.4]], 0.03, { segs: 6 }); });
+  sign(s, { kind: 'banner', text: SIGNS.banner, palette: [C.vermilion, '#f3e3b0', C.brass] }, 15.5, 6.75, 0, { face: 'x', w: 14, h: 1.9, double: true });
+  s.deco(() => { g.mat('cast', C.brass); g.tube([[15.5, 7.75, -8.4], [15.5, 7.75, 8.4]], 0.03, { segs: 6 }); });
   sign(s, { kind: 'banner', text: SIGNS.cloth, palette: [C.bloom, '#f3e3b0', C.vermilion] }, 34, 4.45, -ST.gal + 0.02, { face: 'Z', w: 8, h: 0.85 });
   sign(s, { kind: 'banner', text: SIGNS.earlies, palette: ['#e8e2d2', '#2e3438', '#8a9a84'] }, 84, 12.45, ST.gal - 0.02, { face: 'z', w: 7, h: 0.8 });
   sign(s, { kind: 'banner', text: SIGNS.earliesAnswer, palette: [C.vermilion, '#f3e3b0', C.brass] }, 84, 4.45, ST.gal - 0.02, { face: 'z', w: 6.4, h: 0.8 });
@@ -162,7 +163,7 @@ function banners(ctx) {
     g.mat('wood', '#8a6a4a'); g.box(cx - 0.27, 1.5, cz + 0.32, cx + 0.27, 1.56, cz + 0.34); g.box(cx - 0.27, 1.3, cz + 0.32, cx + 0.27, 1.36, cz + 0.34);
   });
   sign(s, { kind: 'plate', text: SIGNS.complaints, palette: ['#2a1c14', '#f3e3b0'] }, cx, 1.9, cz + 0.34, { face: 'Z', w: 0.62, h: 0.16 });
-  sign(s, { kind: 'chalk', text: SIGNS.quietHour }, cx, 0.95, cz + 0.34, { face: 'Z', w: 0.7, h: 0.3 });
+  chalkNote(s, ctx.game, 'sloe-horns.quiethour', null, [SIGNS.quietHour], cx, 0.95, cz + 0.34, 0.78, 0.3, 'Z', { max: 60 });
   s.interact({ x: cx, y: 1.4, z: cz + 0.8, radius: 1.2, prompt: 'Read the complaints box', onUse: (gm) => { sfx(gm, 'knock', f, cx, 1.4, cz + 0.3); return say(gm, 'The complaints box', ['COMPLAINTS. The slot has been nailed over with four nails and two slats, a long time ago, by somebody who meant it.', 'Under it, chalked and chalked again: QUIET HOUR 3 TO 4 A.M. (TRY IT)']); } });
 }
 
@@ -196,7 +197,7 @@ function stallUse(ctx, key, x, z, sd) {
   const { s, f } = ctx, T = STALL_TALK[key], y = 1.25;
   let k = 0;
   const talk = (gm) => { const line = T.lines[k++ % T.lines.length]; return say(gm, T.who, [line]); };
-  const coat = (gm) => (gm.flags && gm.flags['sloe-horns_coat'] ? ' Lining out, I see. Good.' : '');
+  const coat = (gm) => (gm.flags && gm.flags['sloe.horns.coat'] ? ' Lining out, I see. Good.' : '');
   if (key === 'buns') {
     s.interact({ x, y, z, radius: 1.6, prompt: 'Buy at the bun stall', onUse: async (gm) => {
       const v = await choose(gm, T.who, '"BUNS. NOODLES. What will it be?"' + coat(gm), [
@@ -206,7 +207,7 @@ function stallUse(ctx, key, x, z, sd) {
       const price = v === 'noodles' ? 0.4 : v === 'loud' ? 0.5 : 0.6, what = v === 'noodles' ? 'Noodles' : v === 'loud' ? 'Louder noodles' : 'A bun';
       if (gm.wallet && !gm.wallet.spend(price, what)) { toast(gm, 'Not enough in your wallet.'); return; }
       sfx(gm, 'plate', f, x, y, z);
-      if (v === 'sing') { sfx(gm, 'cheer', f, x, y + 0.5, z, { vol: 0.5 }); flag(gm, 'sloe-horns_sang'); toast(gm, 'You sing. Badly, in the wrong key, and loud enough. Two buns, and the stall keeper joins in for the last line.', 'gain'); }
+      if (v === 'sing') { sfx(gm, 'cheer', f, x, y + 0.5, z, { vol: 0.5 }); flag(gm, 'sloe.horns.sang'); toast(gm, 'You sing. Badly, in the wrong key, and loud enough. Two buns, and the stall keeper joins in for the last line.', 'gain'); }
       else if (v === 'loud') toast(gm, 'The same noodles. The keeper shouts LOUDER ONES as he hands them over, and that is the half a hundredth.');
       else toast(gm, v === 'noodles' ? 'Noodles in a paper cone, eaten standing up, shouted at.' : 'A sticky bun. You could have had two if you had sung.');
     } });

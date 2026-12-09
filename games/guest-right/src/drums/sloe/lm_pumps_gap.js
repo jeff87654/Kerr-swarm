@@ -9,7 +9,7 @@
 // 17 has a tick, once a turn, and has had for nine years. The score is how many rods it took. Flag sloe.tick.
 import { PI, PUMPS, GAL, C, toast, find, hours, sfx, say, flag, dutySet } from './lm_pumps_parts.js';
 import { sign } from '../../world/signs.js';
-import * as WD from './lm_pumps_words.js';
+import { ROD_17, ROD_SOUNDS, W_GAP_BELL, W_GAP_STOP, W_GAP_TOAST, W_WAIT_TOAST, W_WAIT_TOO_LATE, tickFound } from './lm_pumps_words.js';
 
 const BELL_AT = 5 + 59.5 / 60, CHANGE_AT = 6;
 
@@ -38,7 +38,7 @@ function gap(game, s, f, hall) {
     run.t += dt;
     if (run.stage === 'bell') {
       gm.audio && gm.audio.bell(84, { pos: pos(0.6, 1.3, -83.0), size: 'hand', vol: 1.0 });
-      toast(gm, WD.W_GAP_BELL); run.stage = 'wait'; run.t = 0; hall.gap = false;
+      toast(gm, W_GAP_BELL); run.stage = 'wait'; run.t = 0; hall.gap = false;
     } else if (run.stage === 'wait') {
       // hold the clock at the hour while the change runs, so the desk clock says 06:00 through it
       if (hours(gm) >= CHANGE_AT || run.late || run.t > 4) {
@@ -49,7 +49,7 @@ function gap(game, s, f, hall) {
         for (const z of [-60, 0, 60]) sfx(gm, 'clunk', f, 0, 2, z, { vol: 0.8 });
         const t0 = run;
         hall.drive = () => t0.stage === 'cut' ? Math.max(0, 1 - t0.t / 3) ** 1.6 : t0.stage === 'still' ? 0 : t0.stage === 'up' ? Math.min(1, t0.t / 4) ** 1.4 : 1;
-        toast(gm, WD.W_GAP_STOP);
+        toast(gm, W_GAP_STOP);
       }
     } else if (run.stage === 'cut' && run.t >= 3) { run.stage = 'still'; run.t = 0; }
     else if (run.stage === 'still' && run.t >= 1.4) {
@@ -62,7 +62,7 @@ function gap(game, s, f, hall) {
       if (gm.clock) gm.clock.paused = false;
       if (inHall(gm)) {
         sfx(gm, 'applause', f, 0, GAL.y + 0.5, -86, { vol: 0.7 });
-        toast(gm, WD.W_GAP_TOAST);
+        toast(gm, W_GAP_TOAST);
         flag(gm, 'sloe.gap'); find(gm, 'sloe-gap');
       }
       run = null;
@@ -80,13 +80,13 @@ function gap(game, s, f, hall) {
       if (!gm.ui || !gm.clock) return;
       gm.busy++;
       try {
-        const pick = await gm.ui.choose(null, WD.W_WAIT_TOO_LATE, [{ label: 'Wait till a little before six', value: 'wait' }, { label: 'Just sit for a while', value: 'sit' }]);
+        const pick = await gm.ui.choose(null, W_WAIT_TOO_LATE, [{ label: 'Wait till a little before six', value: 'wait' }, { label: 'Just sit for a while', value: 'sit' }]);
         if (pick !== 'wait') return;
         if (gm.ui.fade) await gm.ui.fade(true, 0.8);
         gm.clock.skipTo(5 + 58 / 60);
         last = hours(gm);
         if (gm.ui.fade) await gm.ui.fade(false, 1.0);
-        toast(gm, WD.W_WAIT_TOAST);
+        toast(gm, W_WAIT_TOAST);
       } finally { gm.busy--; }
     } });
   // the set on duty also changes if nobody was here at six (lamps and board follow the hour)
@@ -116,13 +116,13 @@ function rods(game, s, f, hall) {
       for (let i = 0; i < 5; i++) setTimeout(() => sfx(gm, 'knock', f, p.x - p.sx * 1.25, 1.72, p.z, { vol: 0.35, pitch: 1.6 }), 300 + i * 625);
       if (!found) {
         found = true;
-        await say(gm, null, [WD.ROD_17, WD.tickFound(tried.size)]);
+        await say(gm, null, [ROD_17, tickFound(tried.size)]);
         flag(gm, 'sloe.tick');
         if (gm.flags) gm.flags['sloe.rods'] = tried.size;
-      } else toast(gm, WD.ROD_17);
+      } else toast(gm, ROD_17);
       return;
     }
-    toast(gm, 'Pump ' + p.n + '. ' + WD.ROD_SOUNDS[p.n % WD.ROD_SOUNDS.length] + (first && !found ? ' (' + tried.size + (tried.size === 1 ? ' rod' : ' rods') + ' tried)' : ''));
+    toast(gm, 'Pump ' + p.n + '. ' + ROD_SOUNDS[p.n % ROD_SOUNDS.length] + (first && !found ? ' (' + tried.size + (tried.size === 1 ? ' rod' : ' rods') + ' tried)' : ''));
   };
   for (const p of PUMPS) s.interact({ x: p.sx * 8.75, y: 1.5, z: p.z - 1.85, radius: 1.0, prompt: 'Put your ear to the rod on pump ' + p.n, onUse: rodAt(p) });
   // the crew's chalk board by the desk: the test for new hands

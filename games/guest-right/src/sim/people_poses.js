@@ -470,7 +470,6 @@ export function emitItems(p, list, byName, origin, stats) {
       eulerYXZ(p.yaw + (it.r ? it.r[0] : 0), it.r ? it.r[1] : 0, it.r ? it.r[2] : 0, _R);
       let sx = sy, sz = sy, syy = sy;
       if (it.cane) { syy = Math.max(0.3, (y - p.y) / 0.87); }
-      if (syy > 3 || sy > 3) { window.__big = (window.__big || 0) + 1; if (window.__big < 12) console.log('[bigitem] ' + it.k + ' syy ' + syy.toFixed(2) + ' sy ' + sy.toFixed(2) + ' y ' + y.toFixed(2) + ' p.y ' + p.y.toFixed(2) + ' pose ' + p.pose + ' state ' + p.state + ' sit ' + p.sit + ' frame ' + (p.frame && p.frame.id) + ' kind ' + p.kind); }
       emitOne(pm, _R, sx, syy, sz, x, y, z, it.col || ITEM_COL[it.k], origin);
     } else {
       const bi = bone * 12; for (let k = 0; k < 9; k++) _Rb[k] = Bm[bi + k];

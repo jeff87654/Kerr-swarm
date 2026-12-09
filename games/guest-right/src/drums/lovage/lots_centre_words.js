@@ -63,4 +63,36 @@ export const ROTA = {
   turn: ['You take a turn washing up, chalked under a name that has had it three weeks running. The block thanks you in chalk.', 'You put your name down for the kettle. Somebody adds a line under it: A GUEST. LOVELY.'],
   again: ['Your name is on the board in chalk. Nobody has rubbed it out. That is a kind of welcome.'],
 };
+// ---- the Lot Room (section 5): the block's own small sale, run by retired clerks
+export const LOTS = [
+  ['Back room, deck {d1}, 9 m², 0.9 a day', 'Back room, deck {d1}, 11 m², a window on the court, 1.1 a day', 'Half a store room, deck {d2}, shelves stay, 0.4 a day', 'Back room over the bakery, deck {d2}, warm, 0.8 a day'],
+  ['The court\'s light, Thursday evenings, a month', 'The court\'s light, Sunday mornings, a month', 'The tub tree\'s first pick, this year', 'The court bench by the lamp, Friday nights, a season'],
+  ['A chair, 112 years, remade', 'A clock from a house that has gone, keeps time, chimes wrong', 'Eleven lidded cups, odd lids, one cracked', 'A cane with a brass ferrule, very quiet', 'A dresser, green lacquer, two drawers stick', 'A kettle that has boiled for four households'],
+  ['Hollow plot, the night before the holiday, lake side', 'Hollow plot, first noon tomorrow, resold, the owners have a cold', 'Two Hollow hours, Saturday dawn, by the orchard', 'A Hollow plot for the holiday eve, near the bandstand'],
+];
+export const LOT_PRICE = ['reserve 3', 'reserve 0.5', 'no reserve', 'reserve 12', 'reserve 1', 'sealed only'];
+export const GONE = ['gone at 4.2, to the block', 'gone at 0.9, to deck {d2}', 'gone at 16, to a wedding party', 'gone at 2.5, to a lady with a hat', 'withdrawn, the owner wept', 'gone at 7, to a cousin of nobody'];
+export const CALLER = {
+  ask: ['I called the Ring Seven hall for 38 years. Now I call chairs. Chairs are kinder.', 'We may bid here. It isn\'t the drum\'s sale. I still don\'t. You get out of the way of it.'],
+  more: ['Going once, going twice. The breath before gone is the whole job. Anybody can count.', 'Thirty-one years a clerk and I have never bought an hour of the Hollow. I have sold about a million.', 'In the big halls the gong is the size of a cartwheel. Ours is the size of a saucer. It falls the same.', 'The chalker writes faster than I talk. I used to think that was a compliment to her.', 'Please do not ask the chalker what she would buy. She has been asked.'],
+};
+export const BALL = ['It lands a hand anti of the slot. The basket stands there for that reason.', 'The ball drops past the terrace, curves a hand anti, and goes into the basket with a knock. A child cheers as if it were hers.', 'You let go over the slot. It falls in a long lean and lands where the basket was set for, a hand anti of plumb.', 'Down it goes, five metres, and lands a hand anti in the basket. The chalker adds a stroke.'];
+export const BALL_PLATE = 'Basket set {cm} cm anti of plumb, for deck {deck}. Do not move it. Do not lean on it either.';
+export const SHUT_LR = ['The benches are stacked, the board wiped grey. In a corner of it: VIEWING FROM TEN. SALE AT HALF SIX. A CLERK DOES NOT BID.', 'Shut. A cloth over the gong. Somebody has chalked a single lot at the bottom of the board and rubbed it out again.'];
+export const VIEWING = ['Viewing, ten till half six. The lots stand on plinths with their tickets. Look, do not sit, especially on the chair.', 'The viewing floor: a chair on a plinth, a clock, a dresser with a drawer that sticks, all ticketed in chalk.'];
+export const LOTROOM_NOTES = ['A clerk does not bid. Not by a cousin, not by a friend, not in a joke. The Clerks\' Rule, kept 900 years.', 'Callers\' school, Tuesdays: breath, pace and the fall. Bring a glass of water and somebody patient.', 'Choir of the Clerks: we sing in numbers. Thursdays. Applause at the fall only.', 'Board painter retiring after 52 years. Every gilt figure on Auction Walk is his. Party Friday. No bidding.', 'Wanted: someone to sit with Nan on Thursday nights. She likes cards and she cheats. 3 kays the hour.'];
+export const RETIRED = ['Thirty-eight years calling the Ring Seven hall. Now it\'s chairs and back rooms. Chairs don\'t argue.', 'Home at six past the bakers, chalk on my cuffs. The baker thinks I\'m a teacher. I let her.', 'Going at twelve. Going. Gone, to the lady with the hat. That\'s how you do it: the breath before gone.', 'We sit at the back and say what it should have gone for. We are always right. We are never asked.'];
+
+// ---- the Garden Hall (section 5): a pooled garden for the High decks
+export const GARDEN = {
+  board: ['Subscribers this year: 20 households, 4.8 kays a day each. In place of 20 gardens behind doors.'],
+  leaf: ['Lit for twelve hours. It smells of the noon.', 'You crush a lemon leaf between finger and thumb. Lit for twelve hours, it smells of the noon, and then of your hand all afternoon.', 'The leaf is warm. It smells of the noon and of somebody\'s grandmother\'s kitchen.'],
+  dark: ['The bed is dark now, the panels down to walk light. The leaves smell fainter in the dark, or you think they do.'],
+  gardener: ['Twenty households, one garden. Everybody gets the tomatoes and nobody gets the light under their door. Some of them mind.', 'The lemon fruits all year at this light. I pick on Mondays. The subscribers argue on Tuesdays.', 'Ninety-six kays a day, this bed. Same as twenty little gardens. Less dusting.', 'Don\'t touch the tomatoes. That one is somebody\'s. I don\'t know whose. Everyone\'s, he would say.'],
+  tea: ['Lidded tea, 0.15. The cups have the hall\'s mark on the lid, a lemon in gilt.', 'Tea at three, the dance at half past, and nobody mentions the Allotment Question till the cake.', 'Lemon in it? It is off the bed. Everyone\'s lemon, so you may.'],
+  sit: ['A cane chair by the bed, its pair empty. The walk is at ordinary light and the bed beside you at overcast noon. It is like sitting at the edge of a field.', 'You sit. Two elders across the walk are counting tomatoes, quietly, against each other.', 'The chair creaks once and settles. Somewhere a brush sweeps the walk. The slow many-voiced piece starts up from a speaker in the far wall and stops again, as if it were shy.'],
+  count: ['The tomatoes are everyone\'s. I\'ve counted. Mine is the fourth from the left.', 'Forty-one ripe, you make it. The elder in the next chair makes it forty, and says the forty-first is spoken for.', 'You count the tomatoes. A child counts them with you, out loud, and is told not to touch.'],
+  child: ['A child stands at the edge of the bed with both hands behind his back, being told not to touch the tomatoes, and not touching them very hard.'],
+  sunday: 'Sunday afternoon. The slow many-voiced piece, played on the bed\'s little stage by four people and a cello.',
+};
 export const BOOTS = ['Work boots in a row under the bench by the door, each pair with a kerchief stuffed in a toe. Their owners are asleep upstairs, or at the Gate, or on the spar.', 'Boots, kerchiefs, a folded blackout cloth. A card: TAKE THEM IF THEY ARE YOURS. THEY ARE NOT YOURS.'];

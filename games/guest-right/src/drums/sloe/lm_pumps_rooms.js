@@ -4,7 +4,7 @@
 import { floor, ceiling, wall, lamp } from '../../world/kit.js';
 import { sign } from '../../world/signs.js';
 import { PI, HALL, GAL, PUMPS, C, tick, runX, toast, find, hours, dayName, sfx, say, flag, seat, magnets, berth, crewLift, picture, dutySet, wallX } from './lm_pumps_parts.js';
-import * as WD from './lm_pumps_words.js';
+import { W_BRONZE_READ, W_BROTH, W_CASING_BOARD, W_CLOCK, W_DESK_BELL, W_DESK_LOG, W_GALLERY_DOOR, W_LIFT, W_LIFT_READ, W_LIFT_RIDE_DOWN, W_LIFT_RIDE_UP, W_LOWP, W_LOWP_TALK, W_NOODLES, W_PASSPORTS, W_RACK, W_RAIL, W_RAIL_NIGHT, W_SCHOOL, W_SCHOOL_READ, W_SCHOOL_SAT, W_TALLY, W_WAIT, W_WOOL, W_WOOL_OUT, dutyLines } from './lm_pumps_words.js';
 
 const CAPS = "'Barlow Condensed', 'Arial Narrow', sans-serif", HAND = "'Caveat', 'Segoe Script', cursive";
 const LOB = { x0: -6, x1: 6, z0: -96, z1: -90.2 };
@@ -33,7 +33,7 @@ function lobby(game, s, y, hall) {
   wall(s, LOB.x1 + 0.15, LOB.z0, LOB.x1 + 0.15, LOB.z1, y, 3.4, wo);
   berth(game, s, { x: -3, y, z: LOB.z0, id: up ? 'sloe-pumps' : 'sloe-pumps-floor', label: 'CABS', sub: up ? 'the Listening Gallery' : 'the floor · the Change Desk' });
   crewLift(game, s, { x: 3, y, z: LOB.z0, label: 'CREW LIFT', sub: up ? 'down to the floor' : 'up to the gallery', prompt: up ? 'Take the crew lift down' : 'Take the crew lift up to the gallery',
-    to: { x: 3, y: up ? 0 : GAL.y, z: -94.4, yaw: PI }, ride: up ? WD.W_LIFT_RIDE_DOWN : WD.W_LIFT_RIDE_UP, clip });
+    to: { x: 3, y: up ? 0 : GAL.y, z: -94.4, yaw: PI }, ride: up ? W_LIFT_RIDE_DOWN : W_LIFT_RIDE_UP, clip });
   // the ear wool box on the anti wall, and its tin
   const wx = LOB.x0 + 0.02, wz = -93.2;
   s.furniture(() => {
@@ -49,12 +49,12 @@ function lobby(game, s, y, hall) {
   s.ambient({ box: clip, sky: '#9aa39c', ground: '#5d5546', power: 0.08 });
   if (up) {
     // the door plate, the tally and the waiting list
-    sign(s, { kind: 'notice', title: 'The Listening Gallery', lines: splitLines(WD.W_GALLERY_DOOR, 4) }, 2.5, y + 1.6, LOB.z1 - 0.01, { face: 'z', w: 0.75, h: 0.9 });
-    s.interact({ x: 2.5, y: y + 1.5, z: LOB.z1 - 0.8, radius: 1.2, prompt: 'Read the door plate', onUse: (gm) => say(gm, null, [WD.W_GALLERY_DOOR, 'Under it, smaller: and the answer was no.']) });
-    sign(s, { kind: 'board', title: 'The tally', lines: WD.W_TALLY, palette: [C.slate, C.chalk, C.yellow] }, LOB.x1 + 0.01, y + 1.7, -91.9, { face: 'x', w: 1.5, h: 0.9 });
-    s.interact({ x: LOB.x1 - 0.7, y: y + 1.5, z: -91.9, radius: 1.2, prompt: 'Read the tally', onUse: (gm) => say(gm, null, [WD.W_TALLY.join(' · ') + '.', 'The first figure is kept in chalk and goes up by one every time the door opens for somebody new. The second has been painted.']) });
-    sign(s, { kind: 'notice', title: 'Waiting list', lines: WD.W_WAIT.slice(1).concat(['', 'Saturday: Rowan Street School, 30', 'Saturday: the Felt Mill apprentices, 12', 'Friday 06:00: four names, chalked', 'Thursday 06:00: two names']), hand: true }, LOB.x1 + 0.01, y + 1.55, -94.4, { face: 'x', w: 0.7, h: 0.95 });
-    s.interact({ x: LOB.x1 - 0.7, y: y + 1.5, z: -94.4, radius: 1.1, prompt: 'Read the waiting list', onUse: (gm) => say(gm, null, [WD.W_WAIT.join(' · ') + '.', dayName(gm) === 'Saturday' && hours(gm) < 12 ? WD.W_SCHOOL_SAT : 'The Saturday list is full of schools. The 06:00 list has a few names on it every morning, and a chalk tick against each one that came.']) });
+    sign(s, { kind: 'notice', title: 'The Listening Gallery', lines: splitLines(W_GALLERY_DOOR, 4) }, 2.5, y + 1.6, LOB.z1 - 0.01, { face: 'z', w: 0.75, h: 0.9 });
+    s.interact({ x: 2.5, y: y + 1.5, z: LOB.z1 - 0.8, radius: 1.2, prompt: 'Read the door plate', onUse: (gm) => say(gm, null, [W_GALLERY_DOOR, 'Under it, smaller: and the answer was no.']) });
+    sign(s, { kind: 'board', title: 'The tally', lines: W_TALLY, palette: [C.slate, C.chalk, C.yellow] }, LOB.x1 + 0.01, y + 1.7, -91.9, { face: 'x', w: 1.5, h: 0.9 });
+    s.interact({ x: LOB.x1 - 0.7, y: y + 1.5, z: -91.9, radius: 1.2, prompt: 'Read the tally', onUse: (gm) => say(gm, null, [W_TALLY.join(' · ') + '.', 'The first figure is kept in chalk and goes up by one every time the door opens for somebody new. The second has been painted.']) });
+    sign(s, { kind: 'notice', title: 'Waiting list', lines: W_WAIT.slice(1).concat(['', 'Saturday: Rowan Street School, 30', 'Saturday: the Felt Mill apprentices, 12', 'Friday 06:00: four names, chalked', 'Thursday 06:00: two names']), hand: true }, LOB.x1 + 0.01, y + 1.55, -94.4, { face: 'x', w: 0.7, h: 0.95 });
+    s.interact({ x: LOB.x1 - 0.7, y: y + 1.5, z: -94.4, radius: 1.1, prompt: 'Read the waiting list', onUse: (gm) => say(gm, null, [W_WAIT.join(' · ') + '.', dayName(gm) === 'Saturday' && hours(gm) < 12 ? W_SCHOOL_SAT : 'The Saturday list is full of schools. The 06:00 list has a few names on it every morning, and a chalk tick against each one that came.']) });
     s.zoneBox({ id: 'sloe-pumps-galobby', place: 'sloe-pumps-gallery', box: [LOB.x0, y - 0.5, LOB.z0, LOB.x1, top, LOB.z1], name: 'The gallery lobby', sub: 'The Pump Hall · twenty metres up', ambience: 'station', reverb: 'room', headroom: 3.4 });
   } else {
     sign(s, { kind: 'plate', text: 'THE PUMP HALL', lines: ['ring six · forty-eight pumps · ear wool by the door'] }, 2.6, y + 1.7, LOB.z1 - 0.01, { face: 'z', w: 0.9, h: 0.32 });
@@ -68,7 +68,7 @@ function wool(game, hall) {
   if (game.inv && !game.inv.has('sloe-ear-wool')) game.inv.give('sloe-ear-wool');
   hall.wool = !hall.wool;
   if (hall.bed) hall.bed.fade = 0.5;
-  toast(game, hall.wool ? WD.W_WOOL : WD.W_WOOL_OUT);
+  toast(game, hall.wool ? W_WOOL : W_WOOL_OUT);
   if (game.journal && game.journal.custom) game.journal.custom('Free wool');
 }
 
@@ -114,12 +114,12 @@ function gallery(game, s, hall) {
   // the front bench's seat in the middle for the player (the Gap's own prompt is in lm_pumps_gap.js)
   seat(s, -2.4, y + 0.46, -84.7, 0, 'Sit on the front bench', { eye: 1.15, pitch: -0.32 });
   // the rail: what you see from it
-  s.interact({ x: 0, y: y + 1.1, z: Z1 - 0.6, radius: 1.8, prompt: 'Lean on the rail', onUse: (gm) => { const h = hours(gm); say(gm, null, h >= 22 || h < 6 ? WD.W_RAIL.slice(0, 1).concat(WD.W_RAIL_NIGHT) : WD.W_RAIL); } });
+  s.interact({ x: 0, y: y + 1.1, z: Z1 - 0.6, radius: 1.8, prompt: 'Lean on the rail', onUse: (gm) => { const h = hours(gm); say(gm, null, h >= 22 || h < 6 ? W_RAIL.slice(0, 1).concat(W_RAIL_NIGHT) : W_RAIL); } });
   // on the felt wall at the back: the lift board and the school slate
-  sign(s, { kind: 'board', title: 'What the water costs', lines: WD.W_LIFT, palette: [C.slate, C.chalk, C.yellow] }, -9, y + 2.1, Z0 + 0.01, { face: 'Z', w: 3.0, h: 2.0 });
-  s.interact({ x: -9, y: y + 1.4, z: -88.9, radius: 1.8, prompt: 'Read the lift board', onUse: async (gm) => { await say(gm, null, WD.W_LIFT_READ); find(gm, 'sloe-water-lifted'); } });
-  sign(s, { kind: 'chalk', title: WD.W_SCHOOL[0], lines: WD.W_SCHOOL.slice(1).concat(['all ticked', 'a pump, with a face']) }, 9, y + 2.0, Z0 + 0.01, { face: 'Z', w: 1.5, h: 1.9 });
-  s.interact({ x: 9, y: y + 1.4, z: -88.9, radius: 1.8, prompt: 'Read the school slate', onUse: (gm) => say(gm, null, WD.W_SCHOOL_READ) });
+  sign(s, { kind: 'board', title: 'What the water costs', lines: W_LIFT, palette: [C.slate, C.chalk, C.yellow] }, -9, y + 2.1, Z0 + 0.01, { face: 'Z', w: 3.0, h: 2.0 });
+  s.interact({ x: -9, y: y + 1.4, z: -88.9, radius: 1.8, prompt: 'Read the lift board', onUse: async (gm) => { await say(gm, null, W_LIFT_READ); find(gm, 'sloe-water-lifted'); } });
+  sign(s, { kind: 'chalk', title: W_SCHOOL[0], lines: W_SCHOOL.slice(1).concat(['all ticked', 'a pump, with a face']) }, 9, y + 2.0, Z0 + 0.01, { face: 'Z', w: 1.5, h: 1.9 });
+  s.interact({ x: 9, y: y + 1.4, z: -88.9, radius: 1.8, prompt: 'Read the school slate', onUse: (gm) => say(gm, null, W_SCHOOL_READ) });
   // felt panels between them, and the gallery's own soft light
   s.deco(() => { g.mat('felt', '#6c7b68'); for (let x = X0 + 2; x < X1 - 1; x += 3) if (Math.abs(x + 9) > 2 && Math.abs(x - 9) > 1.2 && Math.abs(x) > 1.6) g.box(x - 1.2, y + 1.2, Z0, x + 1.2, y + 3.4, Z0 + 0.06, { bevel: 0.02 }); });
   for (const x of [-12, 0, 12]) s.light({ at: [x, HALL.h - 0.6, -86.5], color: [1, 0.8, 0.6], power: 1.6, range: 7, clip, radius: 0.15 });
@@ -152,8 +152,8 @@ function desk(game, s, hall) {
   s.spot('counter', 0, dy, -84.3, 0, { who: 'goran', tags: ['desk', 'pump'] });
   s.spot('work', -2.0, dy, -84.2, 0, { tags: ['desk', 'pump'] });
   s.interact({ x: 0, y: 1.3, z: -81.6, radius: 1.7, kind: 'talk', prompt: 'Talk to the keeper of the Change Desk', onUse: (gm) => gm.story && gm.story.talk('goran') });
-  s.interact({ x: 1.6, y: 1.2, z: -81.9, radius: 1.0, prompt: 'Look at the hand bell', onUse: (gm) => say(gm, null, WD.W_DESK_BELL) });
-  s.interact({ x: -1.4, y: 1.2, z: -81.9, radius: 1.0, prompt: 'Read the duty log', onUse: (gm) => say(gm, null, WD.W_DESK_LOG) });
+  s.interact({ x: 1.6, y: 1.2, z: -81.9, radius: 1.0, prompt: 'Look at the hand bell', onUse: (gm) => say(gm, null, W_DESK_BELL) });
+  s.interact({ x: -1.4, y: 1.2, z: -81.9, radius: 1.0, prompt: 'Read the duty log', onUse: (gm) => say(gm, null, W_DESK_LOG) });
   // the duty board on the front wall, chalked: it is redrawn when the set changes
   const zf = HALL.z0 + 0.21;
   sign(s, { kind: 'letters', text: 'THE CHANGE DESK', font: 'caps', palette: [C.chalk] }, 0, 6.2, zf + 0.01, { face: 'Z', w: 9, h: 1.1 });
@@ -161,14 +161,14 @@ function desk(game, s, hall) {
   const paintDuty = (set) => (ctx, w, h) => {
     ctx.fillStyle = C.slate; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = '#6b4a2f'; ctx.lineWidth = w * 0.02; ctx.strokeRect(0, 0, w, h);
     ctx.fillStyle = C.chalk; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const L = WD.dutyLines(set); ctx.font = '600 ' + Math.round(h * 0.26) + 'px ' + CAPS; ctx.fillText(L[0], w / 2, h * 0.24);
+    const L = dutyLines(set); ctx.font = '600 ' + Math.round(h * 0.26) + 'px ' + CAPS; ctx.fillText(L[0], w / 2, h * 0.24);
     ctx.font = '500 ' + Math.round(h * 0.13) + 'px ' + CAPS; ctx.fillText(L[1], w / 2, h * 0.5);
     ctx.fillStyle = '#f6d27a'; ctx.font = '500 ' + Math.round(h * 0.12) + 'px ' + HAND; ctx.fillText(L[2], w / 2, h * 0.72);
     ctx.fillStyle = C.chalk; ctx.font = '500 ' + Math.round(h * 0.09) + 'px ' + CAPS; ctx.fillText('CREWS 06 TO 14 · 14 TO 22 · 22 TO 06 · TWELVE A CREW', w / 2, h * 0.9);
   };
   hall.duty = picture(s, game, 2.8, 1.7, 160, paintDuty(hall.set), 'sloe-pumps-duty-' + hall.set, -4.8, 3.4, zf, 'Z');
   hall.paintDuty = paintDuty;
-  s.interact({ x: -4.8, y: 1.6, z: -88.6, radius: 1.8, prompt: 'Read the duty board', onUse: (gm) => say(gm, null, [WD.dutyLines(hall.set).join(' · ') + '.', 'Set A is the motors on the outer ends of the shafts, set B the inner. Each lamp over a motor is lit while its set has the main.']) });
+  s.interact({ x: -4.8, y: 1.6, z: -88.6, radius: 1.8, prompt: 'Read the duty board', onUse: (gm) => say(gm, null, [dutyLines(hall.set).join(' · ') + '.', 'Set A is the motors on the outer ends of the shafts, set B the inner. Each lamp over a motor is lit while its set has the main.']) });
   // the clock, redrawn as the minutes go
   const paintClock = (hh) => (ctx, w, h) => {
     const cx = w / 2, cy = h / 2, R = w * 0.47;
@@ -191,7 +191,7 @@ function desk(game, s, hall) {
     if (m !== shown) { shown = m; clock.redraw(paintClock(hh)); }
   });
   const label = () => { const hh = hours(game); return String(Math.floor(hh)).padStart(2, '0') + ':' + String(Math.floor((hh % 1) * 60)).padStart(2, '0'); };
-  s.interact({ x: 4.8, y: 1.6, z: -88.6, radius: 1.8, prompt: 'Read the clock', onUse: (gm) => say(gm, null, WD.W_CLOCK(label())) });
+  s.interact({ x: 4.8, y: 1.6, z: -88.6, radius: 1.8, prompt: 'Read the clock', onUse: (gm) => say(gm, null, W_CLOCK(label())) });
   s.zoneBox({ id: 'sloe-pumps-desk', place: 'sloe-pumps-desk', box: [-6.5, -0.5, HALL.z0, 6.5, 6, -80], name: 'The Change Desk', sub: 'The Pump Hall · the floor', ambience: 'station', reverb: 'hall', headroom: 20 });
   s.light({ at: [0, 5.5, -84], color: [1, 0.82, 0.6], power: 2.2, range: 9, clip, radius: 0.12 });
   s.light({ at: [0, 18.8, -86.5], type: 'spot', dir: [0, -1, 0.15], cone: [40, 20], color: [1, 0.85, 0.66], power: 5, range: 22, clip });
@@ -225,8 +225,8 @@ function casing(game, s) {
       }
     });
   }
-  s.interact({ x: CR.x0 + 1.6, y: 1.5, z: -82.8, radius: 1.8, prompt: 'Look at the racks', onUse: (gm) => say(gm, null, WD.W_RACK) });
-  s.interact({ x: CR.x0 + 1.6, y: 1.5, z: -76.6, radius: 1.8, prompt: 'Read the passports', onUse: (gm) => say(gm, null, WD.W_PASSPORTS) });
+  s.interact({ x: CR.x0 + 1.6, y: 1.5, z: -82.8, radius: 1.8, prompt: 'Look at the racks', onUse: (gm) => say(gm, null, W_RACK) });
+  s.interact({ x: CR.x0 + 1.6, y: 1.5, z: -76.6, radius: 1.8, prompt: 'Read the passports', onUse: (gm) => say(gm, null, W_PASSPORTS) });
   // the drawer cabinet on the front wall: nine drawers, bronze in the bottom one
   const dx = -29, dz = CR.z0 + 0.05;
   s.furniture(() => {
@@ -235,7 +235,7 @@ function casing(game, s) {
     g.mat('cast', '#c8a45e', { rough: -0.35 }); g.box(dx - 0.84, 0.08, dz + 0.68, dx + 0.84, 0.095, dz + 0.69);
   });
   sign(s, { kind: 'label', text: 'BRONZE', lines: ['BOTTOM DRAWER'] }, dx, 1.95, dz + 0.02, { face: 'Z', w: 0.7, h: 0.22 });
-  s.interact({ x: dx, y: 0.9, z: dz + 1.3, radius: 1.3, prompt: 'Open the bronze drawer', onUse: async (gm) => { sfx(gm, 'lid-up', s.frame, dx, 0.2, dz + 0.7); await say(gm, null, WD.W_BRONZE_READ); sfx(gm, 'lid-down', s.frame, dx, 0.2, dz + 0.7); } });
+  s.interact({ x: dx, y: 0.9, z: dz + 1.3, radius: 1.3, prompt: 'Open the bronze drawer', onUse: async (gm) => { sfx(gm, 'lid-up', s.frame, dx, 0.2, dz + 0.7); await say(gm, null, W_BRONZE_READ); sfx(gm, 'lid-down', s.frame, dx, 0.2, dz + 0.7); } });
   // the workbench, and motor B of pump 12 on a stand for rewinding (the crane's last lift)
   s.furniture(() => {
     g.mat('wood', '#6b5a48'); g.box(-27.5, 0.85, CR.z1 - 1.0, -23.0, 0.92, CR.z1 - 0.15); g.mat('cast', '#2c3038'); for (const x of [-27.4, -23.1]) g.box(x - 0.05, 0, CR.z1 - 0.95, x + 0.05, 0.85, CR.z1 - 0.2);
@@ -246,7 +246,7 @@ function casing(game, s) {
   });
   s.solid(-32.2, 0, -78.8, -29.8, 2.3, -77.2); s.solid(-27.5, 0, CR.z1 - 1.0, -23.0, 0.92, CR.z1 - 0.15);
   sign(s, { kind: 'label', text: 'PUMP 12 · MOTOR B', lines: ['REWIND · BACK IN ON TUESDAY'] }, -31, 0.45, -77.39, { face: 'Z', w: 0.9, h: 0.24 });
-  sign(s, { kind: 'notice', title: WD.W_CASING_BOARD[0], lines: WD.W_CASING_BOARD.slice(1) }, -22.7, 1.7, -82.2, { face: 'x', w: 0.6, h: 0.8 });
+  sign(s, { kind: 'notice', title: W_CASING_BOARD[0], lines: W_CASING_BOARD.slice(1) }, -22.7, 1.7, -82.2, { face: 'x', w: 0.6, h: 0.8 });
   s.spot('work', -25.2, 0, CR.z1 - 1.4, PI, { tags: ['pump', 'casing'] }); s.spot('work', -31, 0, -79.4, 0, { tags: ['pump', 'casing'] }); s.spot('browse', CR.x0 + 1.4, 0, -80.6, -PI / 2, { tags: ['pump', 'casing'] });
   for (const z of [-82, -74]) lamp(s, 'globe', -29, CR.h - 1.2, z, { K: 3400, power: 2.6, range: 11, clip, drop: 1.2, r: 0.2 });
   s.ambient({ box: clip, sky: '#a4aca6', ground: '#5d5546', power: 0.2 });
@@ -275,9 +275,9 @@ function lowPressure(game, s) {
   });
   s.solid(35.5, 0, -84.1, 36.5, 1.05, -71.9);
   s.loop('sizzle', 36, 1.3, -80, { vol: 0.35, radius: 9 }); s.loop('steam', 36, 1.5, -76, { vol: 0.2, radius: 6 });
-  sign(s, { kind: 'board', title: 'Low Pressure', lines: WD.W_LOWP, palette: [C.black, C.chalk, '#cf452c'] }, LP.x1 - 0.01, 2.6, -78, { face: 'x', w: 2.6, h: 1.4 });
-  s.interact({ x: 35.0, y: 1.3, z: -80, radius: 1.4, prompt: 'Noodles in broth, 0.96', onUse: (gm) => { if (gm.wallet && gm.wallet.spend(0.96, 'Noodles, Low Pressure')) toast(gm, WD.W_NOODLES); } });
-  s.interact({ x: 35.0, y: 1.3, z: -76, radius: 1.2, prompt: 'A cup of broth (free)', onUse: (gm) => { sfx(gm, 'cup', s.frame, 36, 1.2, -76); toast(gm, WD.W_BROTH); } });
+  sign(s, { kind: 'board', title: 'Low Pressure', lines: W_LOWP, palette: [C.black, C.chalk, '#cf452c'] }, LP.x1 - 0.01, 2.6, -78, { face: 'x', w: 2.6, h: 1.4 });
+  s.interact({ x: 35.0, y: 1.3, z: -80, radius: 1.4, prompt: 'Noodles in broth, 0.96', onUse: (gm) => { if (gm.wallet && gm.wallet.spend(0.96, 'Noodles, Low Pressure')) toast(gm, W_NOODLES); } });
+  s.interact({ x: 35.0, y: 1.3, z: -76, radius: 1.2, prompt: 'A cup of broth (free)', onUse: (gm) => { sfx(gm, 'cup', s.frame, 36, 1.2, -76); toast(gm, W_BROTH); } });
   s.spot('counter', 36.9, 0, -78, -PI / 2, { tags: ['cook', 'lowpressure'] });
   // long tables with benches, crews along them
   for (let k = 0; k < 3; k++) {
@@ -290,7 +290,7 @@ function lowPressure(game, s) {
     s.solid(24.5, 0, z - 0.45, 33.5, 0.77, z + 0.45);
     for (let x = 25.3; x < 33.2; x += 0.9) for (const sz of [-1, 1]) s.spot('sit', x, 0.46, z + sz * 0.8, sz < 0 ? 0 : PI, { tags: ['pump', 'eat', 'lowpressure'] });
   }
-  s.interact({ x: 29, y: 1.2, z: -78, radius: 2.4, prompt: 'Listen to the next table', onUse: (gm) => say(gm, null, WD.W_LOWP_TALK) });
+  s.interact({ x: 29, y: 1.2, z: -78, radius: 2.4, prompt: 'Listen to the next table', onUse: (gm) => say(gm, null, W_LOWP_TALK) });
   for (const z of [-82, -76, -70.5]) s.loop('murmur', 29, 1.4, z, { vol: 0.65, radius: 12 });
   for (const z of [-83, -78, -73]) lamp(s, 'globe', 29, LP.h - 0.9, z, { K: 2900, power: 2.4, range: 10, clip, drop: 0.9, r: 0.2 });
   s.ambient({ box: clip, sky: '#c9b89a', ground: '#6a5a44', power: 0.24 });

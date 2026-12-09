@@ -10,6 +10,7 @@
 import { clamp, pick } from './dsp.js';
 import { Inst, murmur, kids, kitchen, sizzle, steam, waterLap, fountain, shower, cabHum, platform, air, wind, choirLoop, tide, humLamp, rumble, walker, scatter, farEcho, farMusic, kiteBuf, breathBuf, creakBuf, dripBuf, wallaJobs } from './loops.js';
 import { addLayer } from './layers.js';
+import { WORK_LOOPS } from './work.js';
 
 export const LOOPS = {
   murmur: { bus: 'amb', gain: 1, send: 0.8, create: murmur },
@@ -27,6 +28,8 @@ export const LOOPS = {
   choir: { bus: 'music', gain: 0.6, send: 1, create: choirLoop },
   tide: { bus: 'amb', gain: 1, send: 0.6, create: tide },
   'hum-lamp': { bus: 'amb', gain: 1, send: 0.2, create: humLamp },
+  // small work at a bench (work.js): quiet, short-ranged, rendered when first used
+  ...WORK_LOOPS,
 };
 
 export const BED_IDS = ['none', 'station', 'arcade', 'court', 'hall', 'feast', 'shop', 'flat', 'baths', 'school',
@@ -249,7 +252,7 @@ export function createBed(eng, id, out, spec) {
 export function bedWarmJobs(eng) {
   const jobs = wallaJobs(eng);
   for (const name in LOOPS) {
-    if (name === 'choir') continue;
+    if (name === 'choir' || LOOPS[name].work) continue;
     jobs.push(() => {
       const g = eng.ctx.createGain();
       const inst = LOOPS[name].create(eng, g, { param: 0.5, pitch: 1 });

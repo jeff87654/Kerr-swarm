@@ -32,10 +32,10 @@ async function buildFair(s, lot, plan, game, tick0) {
   const C = centre(s, lot, plan, game), { g, W, D, info } = C;
   startLog(C); const tick = C.tk(tick0);
   const hh = hours(C.hr, C.day), open = hh.open, meal = hh.meal, place = 'tansy-fairhall';
-  const called = wrote(C, game, 'called'), wk = fairWeek(info, called), third = Math.max(16, W / 3);
+  const called = wrote(C, game, 'called'), wk = fairWeek(info, called), third = Math.max(16, W / 3, C.kU ? C.kU[0] + 6.8 : 0);
   const wallT = C.shop.wall || '#ece4d4', deep = C.felt[0] || TS.carbon;
   placePass(C, 5.6);
-  if (C.kU) { C.pc = Math.min(third - 3.4, C.kU[0] + 3.4); C.pass = [C.pc - 2.8, C.pc + 2.8]; }
+  C.pc = C.kU ? C.kU[0] + 3.4 : third - 3.4; C.pass = [C.pc - 2.8, C.pc + 2.8];
   await shell(C, { floor: ['carpet', shadeHex(deep, 0.9)], ceil: ['plaster', '#efe9dc'], H: 3.3, wall: { mat: 'plaster', tint: wallT }, dado: { h: 1.0, mat: 'wood', tint: '#5a4632' }, front: C.fin.tint || wallT,
     bay: { w: 3.0, gap: 1.0, h: 2.6 }, post: TS.carbon, band: TS.copy,
     fascia: { text: info.hall.toUpperCase(), sub: 'the Mill table · callers and hands · neither copy', palette: [TS.carbon, TS.cream, TS.copy] } }, tick);

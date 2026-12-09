@@ -16,7 +16,7 @@ import { sign } from '../../world/signs.js';
 import { deckRadius } from '../../core/drum.js';
 import { REGION, ST, C, COND, Q, GANTRY, RING, SCORES, ENV_STREET, ENV_QUIET } from './lm_horns_parts.js';
 import { SUB, SLIDE, CONDUCT } from './lm_horns_words.js';
-import { PI, tick, say, magnets } from './lm_horns_kit.js';
+import { PI, tick, say, magnets, chalkNote } from './lm_horns_kit.js';
 import { buildStreet } from './lm_horns_street.js';
 import { buildDoors } from './lm_horns_doors.js';
 import { buildBand, SLIDE_SPOT } from './lm_horns_band.js';
@@ -54,7 +54,7 @@ export const place = {
     Z('sloe-horns-stalls', 'sloe-horns-stalls', [ST.x0 + 7.5, -0.5, ST.gal - 0.6, 113.5, 3.6, ST.z1], 'The stalls', "The Din · the galleries' foot", 'feast', 'hall', ENV_STREET, 3.6);
     s.zoneBox({ id: 'sloe-horns-stalls', place: 'sloe-horns-stalls', box: [ST.x0 + 7.5, -0.5, ST.z0, 113.5, 3.6, -ST.gal + 0.6], name: 'The stalls', sub: "The Din · the galleries' foot", ambience: 'feast', reverb: 'hall', env: ENV_STREET, headroom: 3.6 });
     Z('sloe-horns-scores', 'sloe-horns-scores', [SCORES.x - 4.5, -0.5, 3.5, SCORES.x + 2.5, 3.6, ST.gal], 'The score chairs', 'The Din · TROMBONES 7 · TUBAS 9 · HERALDS 6', 'feast', 'hall', ENV_STREET, 3.6);
-    Z('sloe-horns-gantry', 'sloe-horns-gantry', [111.5, -0.5, -ST.gal, ST.x1, ST.h, ST.gal], "The Bellow's gantry", 'The Din · 19.8 m of tube', 'feast', 'hall', ENV_STREET, ST.h);
+    Z('sloe-horns-gantry', 'sloe-horns-gantry', [GANTRY.x0 - 6, -0.5, -ST.gal, ST.x1, ST.h, ST.gal], "The Bellow's gantry", 'The Din · 19.8 m of tube', 'feast', 'hall', ENV_STREET, ST.h);
     Z('sloe-horns-doors', 'sloe-horns-doors', [Q.lobby.x0, -0.5, Q.lobby.z0, Q.d1[1], Q.h, Q.lobby.z1], 'The three doors', 'The Din · the quiet side', 'quiet', 'felt', ENV_QUIET, Q.h);
     Z('sloe-horns-lock1', 'sloe-horns-doors', [Q.lock1[0], -0.5, -Q.hw, Q.lock1[1], Q.h, Q.hw], 'The first lock', 'Between 12 cm and 26 cm of felt', 'quiet', 'felt', ENV_QUIET, Q.h);
     Z('sloe-horns-lock2', 'sloe-horns-doors', [Q.lock2[0], -0.5, -Q.hw, Q.lock2[1], Q.h, Q.hw], 'The second lock', 'TURN YOUR COAT', 'shop', 'felt', ENV_QUIET, Q.h);
@@ -72,7 +72,7 @@ export const place = {
     game.spawns['sloe-horns'] = { frame: f, x: Q.spawn[0], y: 0, z: Q.spawn[2], yaw: PI / 2 };
     game.spawns['sloe-horns-street'] = { frame: f, x: 2.5, y: 0, z: 0, yaw: PI / 2 };
     game.spawns['sloe-horns-box'] = { frame: f, x: COND.x - 3, y: 0, z: 1.5, yaw: PI / 2 };
-    game.spawns['sloe-horns-gantry'] = { frame: f, x: 104, y: 0, z: 2.2, yaw: PI / 2 };
+    game.spawns['sloe-horns-gantry'] = { frame: f, x: 108, y: 0, z: 2.2, yaw: PI / 2 };
     console.log('[sloe-lm-horns] built in ' + (performance.now() - t0).toFixed(0) + ' ms (doors ' + ms[0] + ', street ' + ms[1] + ', band ' + ms[2] + ', play ' + ms[3] + ')');
   },
 };
@@ -87,7 +87,7 @@ function setPieces(ctx) {
   // the call card on a stand by the first trombone, and the rod
   const S = SLIDE_SPOT, cx = S.px - Math.sin(S.yaw) * 0.2 + Math.cos(S.yaw) * 1.0, cz = S.pz - Math.cos(S.yaw) * 0.2 - Math.sin(S.yaw) * 1.0;
   s.detail((g) => { g.mat('cast', C.black); g.tube([[cx, 0, cz], [cx, 1.05, cz]], 0.012, { segs: 5 }); g.box(cx - 0.02, 1.0, cz - 0.24, cx + 0.02, 1.36, cz + 0.24); });
-  sign(s, { kind: 'chalk', title: SLIDE.card[0], lines: SLIDE.card.slice(1) }, cx - 0.03, 1.18, cz, { face: 'x', w: 0.46, h: 0.34 });
+  chalkNote(s, game, 'sloe-horns.call', SLIDE.card[0], SLIDE.card.slice(1), cx - 0.03, 1.18, cz, 0.46, 0.34, 'x');
   s.interact({ x: S.x, y: 1.3, z: S.z, radius: 1.3, priority: 0.4,
     prompt: (gm) => (bandMode(gm) ? SLIDE.prompt : 'Read the call card'),
     enabled: () => !ctx.mode,

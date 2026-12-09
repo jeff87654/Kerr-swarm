@@ -25,7 +25,9 @@ export const ROWS = {
   tubas: { r: 11.0, n: 8, span: 0.82 },
 };
 export const LONGHORNS = [58, 62.5, 67, 71.5];             // x of the four long horns each side, on gallery 45
-export const GANTRY = { x0: 117, x1: 136.5, y: 2.6, tubeY: 3.6, bellX: 133.6, bellY: 8.6, bellR: 1.55 };
+// the Bellow: mouthpiece on a platform 2.6 m up, 3.3 m of straight tube, one and a half turns of coil (r 1.75) standing
+// across the street's end, and the bell over it looking back down the street: 19.8 m in all
+export const GANTRY = { x0: 124.8, x1: 132.2, y: 2.6, mouth: 131.3, tubeY: 4.15, coilX: 134.6, coilR: 1.75, bellX: 133.4, bellY: 8.1, bellR: 1.55 };
 export const RING = { x: 24, z: 0, r: 4.6 };
 export const SCORES = { x: 101, z: 7.2 };
 // the stalls: bays along the galleries' foot from x = 8 to 113, 7 m each, both sides
@@ -34,7 +36,7 @@ export const BAYS = []; for (let x = 8; x + 7 <= 113.5; x += 7) BAYS.push(x);
 // (the doors are 12, 26 and 46 cm thick; each opening is 1.6 m, two felt leaves)
 export const Q = {
   d3: [-0.46, 0], lock2: [-2.9, -0.46], d2: [-3.16, -2.9], lock1: [-5.6, -3.16], d1: [-5.72, -5.6], corr: [-8, -5.72], hw: 1.3, ow: 0.8,
-  lobby: { x0: -13, x1: -8, z0: -3.4, z1: 3.4 }, h: 3.1, spawn: [-9.4, 0, 0],
+  lobby: { x0: -13, x1: -8, z0: -3.4, z1: 3.4 }, h: 3.1, spawn: [-8.6, 0, 0],
 };
 
 // the place of a player in an arc: k of n, at radius r round the box, the arc opening toward -x (the doors)

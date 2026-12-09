@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { createPartMeshes, makeLook, makeBody, solve, shiftBones, emitParts, emitOne, CH, BONE, NBONES, bonePoint, eulerYXZ } from './people_rig.js';
 import { poseTarget, emitItems, ITEM_COL } from './people_poses.js';
-import { indexWorld, indexScope, indexSpots, unindexScope, refreshFrame, MAGNETS, castPlan, findSpot, crowdPoints, takeSpot, releaseSpot, poseForSpot, stayFor, nowMin, planRoute, activeMagnet, spotFree, isMeal, wantsFor, pickKey } from './people_mind.js';
+import { indexWorld, indexScope, indexSpots, unindexScope, refreshFrame, MAGNETS, castPlan, findSpot, crowdPoints, takeSpot, releaseSpot, poseForSpot, stayFor, nowMin, planRoute, activeMagnet, spotFree, isMeal, wantsFor, pickKey, activeEvent, findEventSpot, emptyNow, emptied } from './people_mind.js';
 import { CAST, CHATTER, PLACES } from '../core/content.js';
 import { PROFILE } from '../core/profile.js';
 import { parseKey, cellAt } from '../core/layout.js';
@@ -120,18 +120,25 @@ export function createPeople(game) {
     if (p.kind === 'cast') { thinkCast(p); return; }
     if (p.kind === 'crowd' && p.pin) { const s = findSpot(M, p, null, p.pin); if (s && goToSpot(p, s, 'magnet')) return; p.state = 'idle'; p.idleT = 5; p.pose = 'stand'; return; }
     const fi = p.fi, hour = hourNow(), day = dayNow();
-    const mag = activeMagnet(fi, day, hour, M.magnets);
-    const Wt = wantsFor(p, p.shift ? (hour + p.shift + 48) % 24 : hour, day, fi, mag);
+    const mag = activeMagnet(fi, day, hour, M.magnets), ev = lotEvents(fi, p, hour, day);
+    const Wt = wantsFor(p, p.shift ? (hour + p.shift + 48) % 24 : hour, day, fi, mag, ev);
     for (let tries = 0; tries < 4; tries++) {
       const cat = pickKey(M.rng, Wt);
       if (cat === 'away') { goAway(p); return; }
       if (cat === 'wander') { wander(p); return; }
       if (cat === 'sweep') { wander(p); if (p.state === 'walk') { p.carry = 'broom'; p.hurry = 0.42; } return; }
-      const s = cat === 'magnet' ? findSpot(M, p, null, mag.place) : findSpot(M, p, cat, null);
-      if (s && goToSpot(p, s, cat)) return;
+      const s = cat === 'magnet' ? findSpot(M, p, null, mag.place) : cat === 'event' ? findEventSpot(M, p, ev) : findSpot(M, p, cat, null);
+      if (s && goToSpot(p, s, cat === 'event' ? 'magnet' : cat)) return;
       Wt[cat] = 0;
     }
     wander(p);
+  }
+  // lots' events (Scope.event): which zones stand empty now, and the event p is most wanted at (null when there are none)
+  function lotEvents(fi, p, hour, day) {
+    if (!W.crowdEvents.length) { fi.empty = null; return null; }
+    let dn = null; try { dn = game.clock.dayName ? game.clock.dayName() : null; } catch (e) { dn = null; }
+    fi.empty = emptyNow(W, fi, hour, day, dn);
+    return activeEvent(M, fi, p, hour, day, dn);
   }
   function thinkCast(p) {
     const plan = castPlan(p.castId, dayNow(), hourNow());
@@ -468,8 +475,8 @@ export function createPeople(game) {
         occupy(p, tg.s, plan.kind === 'work' ? 'work' : 'cast', true); snapPose(p); return;
       }
       if (p.kind === 'crowd') { const s = findSpot(M, p, null, p.pin); if (s) { occupy(p, s, 'magnet', true); snapPose(p); } return; }
-      const mag = only ? null : activeMagnet(fi, day, hour, M.magnets);
-      const Wt = wantsFor(p, p.shift ? (hour + p.shift + 48) % 24 : hour, day, fi, mag);
+      const mag = only ? null : activeMagnet(fi, day, hour, M.magnets), ev = lotEvents(fi, p, hour, day);
+      const Wt = wantsFor(p, p.shift ? (hour + p.shift + 48) % 24 : hour, day, fi, mag, ev);
       let tot = 0; for (const k in Wt) tot += Wt[k];
       const ownH = p.shift ? (hour + p.shift + 48) % 24 : hour;
       if (M.rng.next() < Wt.away / (tot || 1)) { p.state = 'away'; p.backAt = now + Math.random() * (ownH >= 23 || ownH < 6.4 ? 400 : 60); return; }
@@ -479,9 +486,10 @@ export function createPeople(game) {
         const cat = pickKey(M.rng, Wt);
         if (cat === 'wander') { placeOnPath(p, only && only.nodes); placed = true; break; }
         let s = null;
-        if (only) { for (let k = 0; k < 10 && !s; k++) { const q = only.spots[(Math.random() * only.spots.length) | 0]; if (q && q.pp && q.pp.cat === cat && spotFree(q, p) && !q.pp.blocked && !(cat === 'play' && !p.body.L.child)) s = q; } }
+        if (cat === 'event') s = findEventSpot(M, p, ev);
+        else if (only) { for (let k = 0; k < 10 && !s; k++) { const q = only.spots[(Math.random() * only.spots.length) | 0]; if (q && q.pp && q.pp.cat === cat && spotFree(q, p) && !q.pp.blocked && !emptied(fi, q) && !(cat === 'play' && !p.body.L.child)) s = q; } }
         else s = cat === 'magnet' ? findSpot(M, p, null, mag.place) : findSpot(M, p, cat, null);
-        if (s && !(seenAt(fi, s.x, s.z) && Math.hypot(s.x - eye.x, s.z - eye.z) < 2.5)) { occupy(p, s, cat, true); snapPose(p); placed = true; }
+        if (s && !(seenAt(fi, s.x, s.z) && Math.hypot(s.x - eye.x, s.z - eye.z) < 2.5)) { occupy(p, s, cat === 'event' ? 'magnet' : cat, true); snapPose(p); placed = true; }
         else Wt[cat] = 0;
       }
       if (!placed) placeOnPath(p, only && only.nodes);

@@ -33,7 +33,7 @@ export function buildBand(ctx) {
   // ---- heralds, standing, trumpets raised with banners
   for (let k = 0; k < ROWS.heralds.n; k++) {
     const p = arcAt('heralds', k), yw = yawTo(p.x, p.z, COND.x, COND.z), fx = Math.sin(yw), fz = Math.cos(yw);
-    prop(s, 'sloe.din-herald', p.x + fx * 0.22, 1.5, p.z + fz * 0.22, yw, { rise: 0.62, banner: k % 2 ? C.vermilion : C.bloom }, { noCollide: true });
+    prop(s, 'sloe.din-herald', p.x + fx * 0.22, 1.5, p.z + fz * 0.22, yw, { rise: 0.42, banner: k % 2 ? C.vermilion : C.bloom }, { noCollide: true });
     s.spot('perform', p.x, 0, p.z, yw, { tags: ['band', 'herald', 'din'] });
   }
   // ---- trombones, standing, slides out toward the box; a slide-runner with a rod at each crook
@@ -97,7 +97,7 @@ function danceRing(ctx) {
   });
   for (let k = 0; k < 14; k++) { const a = k / 14 * PI * 2, rr = k % 2 ? 2.8 : 1.4; s.spot('stand', RING.x + Math.cos(a) * rr, 0, RING.z + Math.sin(a) * rr, a + PI, { tags: ['dance', 'din'] }); }
   let k = 0;
-  s.interact({ x: RING.x, y: 1.0, z: RING.z, radius: 2.6, prompt: 'Dance', onUse: (gm) => { flag(gm, 'sloe-horns_danced'); toast(gm, DANCE[k++ % DANCE.length], 'info', 7); } });
+  s.interact({ x: RING.x, y: 1.0, z: RING.z, radius: 2.6, prompt: 'Dance', onUse: (gm) => { flag(gm, 'sloe.horns.danced'); toast(gm, DANCE[k++ % DANCE.length], 'info', 7); } });
   s.interact({ x: RING.x + RING.r, y: 0.6, z: RING.z, radius: 1.3, prompt: 'Look at the ring\'s edge', onUse: (gm) => { find(gm, 'sloe-dancers-drift'); return say(gm, 'The chalk ring', [RING_EDGE]); } });
 }
 
@@ -118,41 +118,54 @@ function scoreChairs(ctx) {
 // the Bellow: 19.8 m of tube from a mouthpiece on the gantry, along trestles and up round a bend to its bell, high
 // at the far end, looking down the street
 export function bellowShape(G) {
-  const T = GANTRY, y0 = 4.15, mx = 123.3, ux = 135.2, R = 2.4, pts = [], rr = [];
-  const straight = ux - mx, arc = PI * R, total = straight + arc;
-  for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push([mx + straight * t, y0, 0]); rr.push(0.03 + 0.2 * Math.pow(t * straight / total, 1.6)); }
-  for (let i = 1; i <= 14; i++) { const a = -PI / 2 + PI * i / 14, d = straight + arc * i / 14; pts.push([ux + Math.cos(a) * R, y0 + R + Math.sin(a) * R, 0]); rr.push(0.03 + 0.32 * Math.pow(d / total, 1.6)); }
-  G.mat('cast', C.brass, { rough: -0.3 }); G.tube(pts, rr, { segs: 14 });
+  const T = GANTRY, y0 = T.tubeY, R = T.coilR, cy = y0 + R, pts = [], rr = [], total = 19.8;
+  let run = 0;
+  const push = (p) => { if (pts.length) { const q = pts[pts.length - 1]; run += Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); } pts.push(p); rr.push(0.028 + 0.2 * Math.pow(Math.min(1, run / total), 1.8)); };
+  for (let i = 0; i <= 6; i++) push([T.mouth + (T.coilX - T.mouth) * i / 6, y0, 0]);
+  // one and a half turns standing across the street, drifting 1 m toward the end wall so it clears itself
+  const N = 40;
+  for (let i = 1; i <= N; i++) { const a = -PI / 2 + 3 * PI * i / N; push([T.coilX + 1.0 * i / N, cy + Math.sin(a) * R, Math.cos(a) * R]); }
+  // from the top of the coil, over and down into the bell's throat
+  const top = pts[pts.length - 1];
+  push([top[0] - 0.25, top[1] + 0.3, top[2] * 0.4]); push([top[0] - 0.55, T.bellY, 0]);
+  G.mat('cast', C.brass, { rough: -0.3 }); G.tube(pts, rr, { segs: 12 });
   // the bell, facing anti down the street
-  G.push(); G.move(ux, y0 + 2 * R, 0); G.rotZ(PI / 2);
-  G.lathe(0, 0, [[0.35, 0], [0.45, 0.5], [0.7, 1.0], [1.1, 1.4], [T.bellR, 1.62]], { segs: 32, capTop: false, capBottom: false });
-  G.mat('cast', C.butter, { rough: -0.35 }); G.lathe(0, 0, [[T.bellR, 1.6], [T.bellR + 0.06, 1.66], [T.bellR + 0.02, 1.7]], { segs: 32 });
+  G.push(); G.move(top[0] - 0.55, T.bellY, 0); G.rotZ(PI / 2);
+  G.lathe(0, 0, [[0.24, 0], [0.32, 0.25], [0.5, 0.6], [0.9, 0.95], [T.bellR, 1.12]], { segs: 32, capTop: false, capBottom: false });
+  G.mat('cast', C.butter, { rough: -0.35 }); G.lathe(0, 0, [[T.bellR, 1.1], [T.bellR + 0.06, 1.16], [T.bellR + 0.02, 1.2]], { segs: 32 });
+  // the inside of the bell (the same profile walked backwards faces inward), darkening to the throat
+  G.mat('cast', '#6a4e22', { rough: -0.1 }); G.lathe(0, 0, [[T.bellR - 0.03, 1.12], [0.87, 0.95], [0.47, 0.6]], { segs: 32, capTop: false, capBottom: false });
+  G.mat('plain', '#140e08'); G.lathe(0, 0, [[0.47, 0.6], [0.3, 0.25], [0.0, 0.2]], { segs: 32, capTop: false, capBottom: false });
   G.pop();
-  G.mat('cast', C.brassDk); for (let i = 1; i < 12; i += 2) { const p = pts[i]; G.push(); G.move(p[0], p[1], p[2]); G.rotZ(-PI / 2); G.lathe(0, 0, [[rr[i] + 0.012, -0.04], [rr[i] + 0.012, 0.04]], { segs: 14 }); G.pop(); }
-  G.mat('cast', '#d9c48a'); G.tube([[mx - 0.12, y0, 0], [mx + 0.02, y0, 0]], [0.02, 0.03], { segs: 10 });
-  void total;
+  G.mat('cast', C.brassDk); for (let i = 2; i < 6; i += 2) { const p = pts[i]; G.push(); G.move(p[0], p[1], p[2]); G.rotZ(-PI / 2); G.lathe(0, 0, [[rr[i] + 0.012, -0.04], [rr[i] + 0.012, 0.04]], { segs: 14 }); G.pop(); }
+  G.mat('cast', '#d9c48a'); G.tube([[T.mouth - 0.12, y0, 0], [T.mouth + 0.02, y0, 0]], [0.02, 0.03], { segs: 10 });
+  // the frame the coil stands in
+  G.mat('cast', C.black);
+  for (const z of [-R - 0.25, R + 0.25]) G.box(T.coilX + 0.4, 0, z - 0.06, T.coilX + 0.52, cy + 0.2, z + 0.06);
+  G.box(T.coilX + 0.4, cy + 0.1, -R - 0.3, T.coilX + 0.52, cy + 0.22, R + 0.3);
+  G.box(T.coilX + 0.4, y0 - 0.45, -0.4, T.coilX + 0.52, y0 - 0.33, 0.4); G.box(T.coilX + 0.4, 0, -0.06, T.coilX + 0.52, y0 - 0.4, 0.06);
 }
 function gantry(ctx) {
-  const { s, game } = ctx, g = s.g, T = GANTRY;
+  const { s, game } = ctx, g = s.g, T = GANTRY, sx = T.x0 - 4.2;
   // the platform at the mouthpiece and the stair up to it
-  floor(s, 116.8, -2.0, 124.2, 2.0, T.y, 'planks', '#6a4630');
-  s.structure(() => { g.mat('paint', C.verDk); g.box(116.8, T.y - 0.35, -2.0, 124.2, T.y, 2.0, { faces: 'xXzZy' }); });
-  for (const x of [117, 120.6, 124]) for (const z of [-1.9, 1.9]) s.post(x, z, 0.1, 0, T.y);
-  s.structure(() => { g.mat('cast', C.black); for (const x of [117, 120.6, 124]) for (const z of [-1.9, 1.9]) g.box(x - 0.07, 0, z - 0.07, x + 0.07, T.y, z + 0.07); });
-  stairs(s, 112.6, 0, 0, 'X', T.y, 4.2, 1.6, { mat: 'wood', tint: '#6a4630', nosing: C.brassDk });
-  railing(s, [[116.8, -2.0], [124.2, -2.0], [124.2, 2.0], [116.8, 2.0]], T.y, { h: 1.05, tint: C.brassDk, rail: C.brass, railMat: 'cast' });
-  // trestles under the straight run
-  for (let x = 124.6; x < 135; x += 2.4) prop(s, 'sloe.trestle', x, 0, 0, PI / 2, { w: 1.3, h: 3.9 });
-  ctx.bellow = ownMesh(s, bellowShape, [0, 0, 0], { center: [130, 6, 0], radius: 12, far: 200 });
+  floor(s, T.x0, -2.0, T.x1, 2.0, T.y, 'planks', '#6a4630');
+  s.structure(() => { g.mat('paint', C.verDk); g.box(T.x0, T.y - 0.35, -2.0, T.x1, T.y, 2.0, { faces: 'xXzZy' }); });
+  const legs = [T.x0 + 0.2, (T.x0 + T.x1) / 2, T.x1 - 0.2];
+  for (const x of legs) for (const z of [-1.9, 1.9]) s.post(x, z, 0.1, 0, T.y);
+  s.structure(() => { g.mat('cast', C.black); for (const x of legs) for (const z of [-1.9, 1.9]) g.box(x - 0.07, 0, z - 0.07, x + 0.07, T.y, z + 0.07); });
+  stairs(s, sx, 0, 0, 'X', T.y, 4.2, 1.6, { mat: 'wood', tint: '#6a4630', nosing: C.brassDk });
+  railing(s, [[T.x0, -0.8], [T.x0, -2.0], [T.x1, -2.0], [T.x1, 2.0], [T.x0, 2.0], [T.x0, 0.8]], T.y, { h: 1.05, tint: C.brassDk, rail: C.brass, railMat: 'cast' });
+  prop(s, 'sloe.trestle', 133.2, 0, 0, PI / 2, { w: 1.3, h: T.tubeY - 0.25 });
+  ctx.bellow = ownMesh(s, bellowShape, [0, 0, 0], { center: [134, 6, 0], radius: 7, far: 200 });
   // the felt bung for the nights it does not play
-  ctx.bung = ownMesh(s, (G) => { G.push(); G.move(135.2 - 1.55, 8.95, 0); G.rotZ(PI / 2); G.mat('felt', '#5a5f72'); G.lathe(0, 0, [[0, -0.05], [1.45, -0.05], [1.5, 0.1], [0, 0.25]], { segs: 28 }); G.pop(); }, [0, 0, 0], { center: [133.6, 8.95, 0], radius: 2, far: 200 });
-  sign(s, { kind: 'plate', text: SIGNS.bellow[0], sub: SIGNS.bellow.slice(1).join(' · '), palette: ['#2a1c14', '#f3e3b0', C.brass] }, 112.2, 1.5, -1.5, { face: 'x', w: 2.2, h: 0.5 });
-  s.detail(() => { g.mat('wood', '#5a3a26'); g.box(112.25, 0, -1.55, 112.35, 1.25, -1.45); });
-  aim(s, [124, 12.5, -7.6], [134, 8.9, 0], 2600, 22, [112, 0, -12, 140, 16, 12]);
-  aim(s, [117, 7.6, 7.8], [120.5, 2.6, 0], 2700, 10, [110, 0, -8, 128, 12, 8]);
-  for (let k = 0; k < 3; k++) s.spot('perform', 121.2 + k * 0.9, T.y, -0.9 + k * 0.4, -PI / 2, { tags: ['band', 'bellow', 'din'] });
-  s.interact({ x: 112.8, y: 1.4, z: -1.5, radius: 1.3, prompt: 'Read the plate', onUse: (gm) => { find(gm, 'sloe-longer-than-tall'); return say(gm, 'The Bellow', ['THE BELLOW. A subcontrabass: 19.8 metres of tube, which in old air would be 11. The street is sixteen metres tall.', 'FRIDAYS AT TEN. Three players: one to blow and two to hold on.']); } });
-  s.interact({ x: 121.6, y: T.y + 1.2, z: 0, radius: 1.8, prompt: (gm) => ctx.bellowPrompt(gm), onUse: (gm) => ctx.askBellow(gm) });
+  ctx.bung = ownMesh(s, (G) => { G.push(); G.move(T.bellX - 0.05, T.bellY, 0); G.rotZ(PI / 2); G.mat('felt', '#5a5f72'); G.lathe(0, 0, [[0, -0.05], [1.45, -0.05], [1.5, 0.1], [0, 0.25]], { segs: 28 }); G.pop(); }, [0, 0, 0], { center: [T.bellX, T.bellY, 0], radius: 2, far: 200 });
+  sign(s, { kind: 'plate', text: SIGNS.bellow[0], sub: SIGNS.bellow.slice(1).join(' · '), palette: ['#2a1c14', '#f3e3b0', C.brass] }, sx - 0.4, 1.5, -1.5, { face: 'x', w: 2.2, h: 0.5 });
+  s.detail(() => { g.mat('wood', '#5a3a26'); g.box(sx - 0.35, 0, -1.55, sx - 0.25, 1.25, -1.45); });
+  aim(s, [124, 12.5, -7.6], [T.bellX, T.bellY, 0], 2600, 22, [112, 0, -12, 140, 16, 12]);
+  aim(s, [124, 7.6, 7.8], [T.mouth - 1, 2.6, 0], 2700, 10, [116, 0, -8, 136, 12, 8]);
+  for (let k = 0; k < 3; k++) s.spot('perform', T.mouth - 2.4 + k * 0.9, T.y, -0.9 + k * 0.4, PI / 2, { tags: ['band', 'bellow', 'din'] });
+  s.interact({ x: sx + 0.2, y: 1.4, z: -1.5, radius: 1.3, prompt: 'Read the plate', onUse: (gm) => { find(gm, 'sloe-longer-than-tall'); return say(gm, 'The Bellow', ['THE BELLOW. A subcontrabass: 19.8 metres of tube, which in old air would be 11. The street is sixteen metres tall.', 'FRIDAYS AT TEN. Three players: one to blow and two to hold on.']); } });
+  s.interact({ x: T.mouth - 1.0, y: T.y + 1.2, z: 0, radius: 1.8, prompt: (gm) => ctx.bellowPrompt(gm), onUse: (gm) => ctx.askBellow(gm) });
   void game; void BELLOW;
 }
 
@@ -160,13 +173,13 @@ function gantry(ctx) {
 function crowd(ctx, r) {
   const { s } = ctx;
   for (let i = 0; i < 70; i++) {
-    let x = r.f(3, 112), z = r.f(-7.2, 7.2);
+    let x = r.f(9, 112), z = r.f(-7.2, 7.2);
     if (Math.hypot(x - COND.x - 5, z) < 13.5 && x > COND.x - 2) continue;
     if (Math.hypot(x - RING.x, z) < RING.r + 0.5) continue;
     s.spot('stand', x, 0, z, yawTo(x, z, COND.x + 6, 0) + r.f(-0.5, 0.5), { tags: ['din', 'crowd', 'listen'] });
   }
   for (let i = 0; i < 12; i++) {
-    const x = r.f(6, 110), z = r.f(-6.5, 6.5); if (Math.hypot(x - COND.x - 5, z) < 13.5 && x > COND.x - 2) continue;
+    const x = r.f(12, 110), z = r.f(-6.5, 6.5); if (Math.hypot(x - COND.x - 5, z) < 13.5 && x > COND.x - 2) continue;
     for (let k = 0; k < 3; k++) { const a = k / 3 * PI * 2 + r.f(0, 1); s.spot('chat', x + Math.sin(a) * 0.65, 0, z + Math.cos(a) * 0.65, a + PI, { tags: ['din', 'chat'] }); }
   }
   for (const k of [1, 2, 3]) for (const sd of [-1, 1]) for (let x = 10; x < 132; x += k === 1 ? 4.5 : 7) {
@@ -174,9 +187,9 @@ function crowd(ctx, r) {
     s.spot('stand', x + r.f(-0.6, 0.6), 4 * k, sd * (ST.gal + 0.45), sd < 0 ? 0 : PI, { tags: ['din', 'gallery', 'listen'] });
   }
   // walkways: down the street both sides of the band, along each gallery, up the stairs, to the gantry
-  s.path([[0.4, 0], [6, 0], [20, -1.2], [36, -6], [60, -7.2], [90, -6.5], [112, -3.5], [112.6, 0]], { width: 1.6 });
-  s.path([[6, 0], [20, 1.2], [36, 6], [60, 7.2], [90, 6.5], [112, 3.5], [112.6, 0]], { width: 1.6 });
-  s.path([[112.6, 0], [116.8, 0], [120, 0]], { width: 1.2, y: GANTRY.y });
+  s.path([[0.4, 0], [6, 0], [20, -1.2], [36, -6], [60, -7.2], [90, -6.5], [112, -3.5], [GANTRY.x0 - 4.4, 0]], { width: 1.6 });
+  s.path([[6, 0], [20, 1.2], [36, 6], [60, 7.2], [90, 6.5], [112, 3.5], [GANTRY.x0 - 4.4, 0]], { width: 1.6 });
+  s.path([[GANTRY.x0 + 0.2, 0], [GANTRY.mouth - 1.5, 0]], { width: 1.2, y: GANTRY.y });
   for (const sd of [-1, 1]) {
     s.path([[6, sd * 4], [1.0, sd * 9.2], [1.0, sd * 10.6]], { width: 1.2 });
     s.path([[7.8, sd * 10.6], [139.4, sd * 10.6]], { width: 1.2, y: 4 });

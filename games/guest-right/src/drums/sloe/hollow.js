@@ -42,7 +42,12 @@ export const HOLLOW = {
     hedge: { tex: 'soil', tint: [176, 168, 150], tree: 1, trees: [['blackthorn', 1]], size: [0.75, 0.25], cover: 0.9 },
     glade: { tex: 'grass', tint: [238, 242, 204], tree: 0 },
     shore: { tex: 'grass', tint: [214, 228, 178], tree: 0.004, trees: [['birch', 1]], noPath: true },
-    yewisle: { tex: 'bark', tint: [110, 104, 90], tree: 0.95, trees: [['yew', 1]], size: [1.3, 0.5], noPath: true },
+    yewisle: { tex: 'bark', tint: [110, 104, 90], tree: 0.95, trees: [['yew', 1]], size: [1.3, 0.5], noPath: true, cover: 1.6, canopy: [0.008, 0.02, 0.014] },
+    // (the silent wood's builder, lm_wood*.js) the causeways' packed bark, the glade islands where the rides cross the
+    // lake, and the needle floor of Aud's yews, cleared of the land's own trees for the old ones built there
+    causeway: { tex: 'bark', tint: [158, 136, 110], tree: 0, noPath: true, surf: 'felt' },
+    gladeisle: { tex: 'grass', tint: [236, 242, 202], tree: 0, noPath: true },
+    yewstand: { tex: 'bark', tint: [92, 76, 60], tints: [[92, 76, 60], [84, 90, 66], [100, 82, 64]], texs: ['bark', 'grass', 'bark'], strips: { patch: 6 }, tree: 0, noPath: true, surf: 'sand', cover: 1.5, canopy: [0.012, 0.03, 0.02] },
   },
   trees: {
     holly: { like: 'shrub', crown: '#2c4230', leaf: '#9fb894', bark: '#5a5048', far: '#34503a', h: 1.4, w: 1.1 },
@@ -62,14 +67,15 @@ export const HOLLOW = {
     { kind: 'ride', x: [785 - RIDE / 2, 785 + RIDE / 2], z: [150, 3600], every: [AXIAL, 0] },
     // the yew island, Sloe's oldest yews
     { kind: 'yewisle', ellipse: [0, 1875, 110, 45], flatten: 3 },
-    // the causeways: bark on an embankment, levelled up out of the water
-    { kind: 'ride', x: [773, 797], z: [1720, 2030], flatten: 3 },
-    { kind: 'ride', x: [-797, -773], z: [1720, 2030], flatten: 3 },
+    // Aud's yews, the oldest stand in the drum, beside the axial ride 300 m from the shore (lm_wood_yews.js builds them)
+    { kind: 'yewstand', ellipse: [852, 1446, 50, 44], wobble: 7, wscale: 40 },
   ],
   water: [{
     kind: 'lake', name: 'the long lake', x: 0, z: 1875, rx: 1200, rz: 160, wobble: 0.05, fine: 0.03, edge: 'grass',
-    // the yew island, and the two causeways where the rides at x = ±785 cross: land raised across the water
-    islands: [{ x: 0, z: 1875, rx: 110, rz: 45, k: 1.7 }, { x: 785, z: 1875, rx: 9, rz: 220, k: 2.4 }, { x: -785, z: 1875, rx: 9, rz: 220, k: 2.4 }],
+    // the yew island; the glades where the rides at x = ±785 cross the lake, islands 70 m across; and the causeways, 8 m
+    // of bark on an embankment, from the public walk across the residents' shore, the water and the glade, and on
+    islands: [{ x: 0, z: 1875, rx: 110, rz: 45, k: 1.7 }, { x: 785, z: 1875, r: 35, shore: 'none', kind: 'gladeisle', top: 0.7 }, { x: -785, z: 1875, r: 35, shore: 'none', kind: 'gladeisle', top: 0.7 }],
+    causeways: [{ from: [785, 1736], to: [785, 2014], width: 8, kind: 'causeway', top: 0.7 }, { from: [-785, 1736], to: [-785, 2014], width: 8, kind: 'causeway', top: 0.7 }],
   }],
   waterLook: { body: [0.05, 0.07, 0.075], shallow: [0.14, 0.17, 0.15], deep: [0.025, 0.035, 0.045] },
   greens: GLADES,
@@ -88,5 +94,8 @@ export const HOLLOW = {
   reserve: [{ x: 0, z: 1875, r: 140, name: 'the yew island' }],
   pavilion: { tints: ['#2f3d36', '#4a4f6b', '#5f5044'], stone: '#dcdccf', roof: '#2e3438' },
   // at lamp-night only the glade lamps show: eighteen dim warm points (section 7, "Looking up")
-  features: GLADES.map((g) => ({ kind: 'lamps', x: g.x, z: g.z, n: 6, r: 30, K: 2700, power: 0.6 })),
+  features: GLADES.map((g) => ({ kind: 'lamps', x: g.x, z: g.z, n: 6, r: 30, K: 2700, power: 0.6 })).concat(
+    [785, -785].map((x) => ({ kind: 'lamps', x, z: 1875, n: 6, r: 30, K: 2700, power: 0.6 })),
+    // a talk hut on the anti edge of every glade (lm_wood_huts.js); the west lake glade's is the landmark's own
+    GLADES.map((g) => ({ kind: 'sloe-talkhut', x: g.x, z: g.z, r: g.r })), [{ kind: 'sloe-talkhut', x: -785, z: 1875, r: 35 }]),
 };

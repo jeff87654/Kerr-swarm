@@ -17,12 +17,12 @@ export function lidWall(C, o) {
   const empty = new Uint8Array(n); let k = 0;
   while (k < out) { const at = r.i(6, n - 1), run = r.i(1, 5); for (let j = 0; j < run && k < out; j++) { if (!empty[(at + j) % n]) { empty[(at + j) % n] = 1; k++; } } }
   // backing board and a brass rail under every row
-  g.mat('wood', o.board || '#6d5a44'); C.box(u0 - 0.12, y0 - 0.12, qw - f * 0.03, u1 + 0.12, y1 + 0.06, qw, { bevel: 0.01 });
+  g.mat('wood', o.board || '#6d5a44'); C.box(u0 - 0.12, y0 - 0.12, qw + f * 0.03, u1 + 0.12, y1 + 0.06, qw, { bevel: 0.01 });
   g.mat('cast', '#a8925a', { rough: -0.2 });
-  for (let rI = 0; rI < rows; rI++) { const y = y0 + rI * dy + dy * 0.12; C.box(u0, y, qw - f * 0.05, u1, y + 0.012, qw - f * 0.03); }
+  for (let rI = 0; rI < rows; rI++) { const y = y0 + rI * dy + dy * 0.12; C.box(u0, y, qw + f * 0.05, u1, y + 0.012, qw + f * 0.03); }
   C.s.flush({ tier: 's' });
   // the lids, one colour at a time (so each colour is one draw). A lid is a shallow dome toward the room, six facets.
-  const qL = qw - f * 0.052;
+  const qL = qw + f * 0.052;
   const lidAt = (i) => { const c = Math.floor(i / rows), rI = i % rows; return [u0 + (c + 0.5) * du, y0 + (rI + 0.55) * dy]; };
   const col = new Uint8Array(n); for (let i = 0; i < n; i++) col[i] = r.i(0, glazes.length - 1);
   // a lid seen face on: a flat hexagon (four triangles), turned to face the room
@@ -49,9 +49,9 @@ export function lidWall(C, o) {
   C.s.flush({ tier: 's', cast: false });
   if (o.wave) {
     const i = Math.min(n - 1, Math.floor(n * 0.37)), p = lidAt(i); wave = p;
-    g.mat('glaze', SQ.deep); const c = C.xz(p[0], qL - f * 0.004);
+    g.mat('glaze', SQ.deep); const c = C.xz(p[0], qL + f * 0.004);
     g.push(); g.move(c[0], p[1], c[1]); g.rotY(C.yaw(f < 0 ? Math.PI : 0)); g.rotX(Math.PI / 2); g.lathe(0, 0, [[rr * 1.1, 0], [rr * 0.6, rr * 0.38], [0, rr * 0.46]], { segs: 8, capBottom: false, capTop: false }); g.pop();
-    g.mat('glaze', SQ.glass, { emissive: 0.4 }); C.box(p[0] - rr * 0.6, p[1] - 0.004, qL - f * 0.03, p[0] + rr * 0.6, p[1] + 0.006, qL - f * 0.036);
+    g.mat('glaze', SQ.glass, { emissive: 0.4 }); C.box(p[0] - rr * 0.6, p[1] - 0.004, Math.min(qL + f * 0.03, qL + f * 0.036), p[0] + rr * 0.6, p[1] + 0.006, Math.max(qL + f * 0.03, qL + f * 0.036));
     C.s.flush({ tier: 's', cast: false });
   }
   return { n, rows, cols, wave, lidAt };
@@ -83,12 +83,15 @@ export function pool(C, u0, q0, u1, q1, o) {
   C.box(u0 - c, -0.05, q0 - c, u1 + c, 0.02, q0 + l, { bevel: 0.015 }); C.box(u0 - c, -0.05, q1 - l, u1 + c, 0.02, q1 + c, { bevel: 0.015 });
   C.box(u0 - c, -0.05, q0 + l, u0 + l, 0.02, q1 - l, { bevel: 0.015 }); C.box(u1 - l, -0.05, q0 + l, u1 + c, 0.02, q1 - l, { bevel: 0.015 });
   s.flush({ tier: 's' });
-  // the water: tinted panes, cut short so the drum can bend them
-  const nu = Math.max(1, Math.ceil((u1 - u0) / 8)), nq = Math.max(1, Math.ceil((q1 - q0) / 8));
+  // the water: glazed quads no longer than four metres, so the drum can bend them (as the Chervil baths draw theirs)
+  g.mat('glaze', o.tint || '#3f8f9a', { rough: -0.4 });
+  const nu = Math.max(1, Math.ceil((u1 - u0) / 4)), nq = Math.max(1, Math.ceil((q1 - q0) / 4));
   for (let i = 0; i < nu; i++) for (let j = 0; j < nq; j++) {
     const a = u0 + (u1 - u0) * i / nu, b = u0 + (u1 - u0) * (i + 1) / nu, qa = q0 + (q1 - q0) * j / nq, qb = q0 + (q1 - q0) * (j + 1) / nq;
-    C.glass(a, wy, qa, b, wy, qb, { tint: o.tint || '#6fb8c2', opacity: o.opacity === undefined ? 0.5 : o.opacity, rough: 0.03 });
+    const A = C.pt(a, wy, qa), B = C.pt(b, wy, qa), Cc = C.pt(b, wy, qb), Dd = C.pt(a, wy, qb);
+    g.quad(A, B, Cc, Dd); g.quad(A, Dd, Cc, B);
   }
+  s.flush({ tier: 's', cast: false });
   // collision: the bottom is walkable (as water), the walls keep you in
   C.solid(u0, by - 0.5, q0, u1, by, q1, { surf: 'water' });
   C.solid(u0 - 0.1, by - 0.5, q0 - 0.1, u1 + 0.1, -0.5, q0); C.solid(u0 - 0.1, by - 0.5, q1, u1 + 0.1, -0.5, q1 + 0.1);
@@ -114,14 +117,27 @@ export function drawArm(G, o) {
 // (0 or 1: which arm is out of the water) }
 export function drawSwimmer(G, o) {
   const cap = o.cap || SQ.yellow, skin = o.skin || '#a8754f';
-  G.mat('glaze', cap, { rough: -0.2 }); G.ball(0, 0.06, 0, 0.1, 0.085, 0.11, { segs: 8, rings: 5, bottom: 0.45 });
+  if (o.k) { G.push(); G.scale(o.k, o.k, o.k); }
+  if (o.back) {
+    // floating on the back, ears under: face up, arms out, toes showing
+    G.mat('plain', skin); G.ball(0, 0.0, 0, 0.1, 0.06, 0.11, { segs: 8, rings: 4, top: 0.6 });
+    G.mat('glaze', cap, { rough: -0.2 }); G.ball(0, -0.01, 0.07, 0.1, 0.05, 0.08, { segs: 8, rings: 3, top: 0.5 });
+    G.mat('plain', o.suit || SQ.harbour); G.ball(0, -0.04, -0.4, 0.2, 0.05, 0.3, { segs: 8, rings: 3, top: 0.5 });
+    G.mat('plain', skin); G.tube([[-0.18, -0.03, -0.25], [-0.62, -0.03, -0.1]], 0.035, { segs: 4 }); G.tube([[0.18, -0.03, -0.25], [0.62, -0.03, -0.1]], 0.035, { segs: 4 });
+    G.ball(-0.1, -0.02, -1.25, 0.05, 0.03, 0.06, { segs: 5, rings: 3, top: 0.5 }); G.ball(0.1, -0.02, -1.25, 0.05, 0.03, 0.06, { segs: 5, rings: 3, top: 0.5 });
+    if (o.k) G.pop();
+    return;
+  }
+  if (o.float) { G.mat('speckle', SQ.glass); G.box(-0.2, -0.02, 0.18, 0.2, 0.02, 0.62, { bevel: 0.015 }); }
+  G.mat('glaze', cap, { rough: -0.2 }); G.ball(0, 0.03, 0, 0.115, 0.11, 0.13, { segs: 10, rings: 5, bottom: 0 });
   G.mat('plain', skin); G.ball(0, 0.0, 0.03, 0.09, 0.07, 0.1, { segs: 8, rings: 4, top: 0.55 });
   G.ball(0, -0.03, -0.32, 0.22, 0.06, 0.26, { segs: 8, rings: 4, bottom: 0.5 });
   const sd = o.stroke ? 1 : -1;
   G.tube([[sd * 0.2, 0.0, -0.22], [sd * 0.3, 0.32, -0.02], [sd * 0.22, 0.12, 0.32]], 0.04, { segs: 5 });
   G.tube([[-sd * 0.2, -0.04, -0.22], [-sd * 0.25, -0.06, -0.55]], 0.04, { segs: 5 });
-  G.mat('glaze', '#e8f6f6', { rough: -0.4, emissive: 0.2 }); G.ball(0, -0.02, -1.05, 0.2, 0.025, 0.3, { segs: 7, rings: 3, bottom: 0.5 });
+  G.mat('glaze', '#e8f6f6', { rough: -0.4, emissive: 0.45 }); G.ball(0, -0.02, -0.95, 0.32, 0.04, 0.6, { segs: 8, rings: 3, bottom: 0.4 }); G.ball(0, -0.02, 0.18, 0.2, 0.03, 0.12, { segs: 7, rings: 3, bottom: 0.4 });
   G.ball(sd * 0.22, -0.02, 0.34, 0.12, 0.02, 0.12, { segs: 6, rings: 3, bottom: 0.5 });
+  if (o.k) G.pop();
 }
 
 // One crest of a ripple, for a mover: an arc of radius rad about (0, 0) clipped to a circle of radius R about (cx, cz),

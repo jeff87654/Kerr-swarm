@@ -30,6 +30,7 @@ export class World {
     this.interacts = [];               // things the player can use
     this.triggers = [];                // volumes that fire when the player walks in
     this.zones = [];                   // named regions (see Scope.zoneBox)
+    this.crowdEvents = [];             // a zone's hours when people want to be there, or it stands empty (see Scope.event)
     this.navs = new Map();             // frame id -> Nav
     this.dynamics = [];                // things with an update(dt): doors, lifts, vehicles
     this.fwdMats = { glass: null, glow: null };
@@ -320,6 +321,13 @@ export class Scope {
   ramp(x0, z0, x1, z1, ya, yb, axis, o) { return this.col.ramp(x0, z0, x1, z1, ya, yb, axis, Object.assign({ owner: this }, o)); }
 
   // ----- things for people and the player -----
+  // A crowd for an event: between these hours on these days, this many people want to be in a zone of this scope.
+  // event({ zone: a zone (from zoneBox) or its id, hours: [from, to] (the drum's clock; [19, 1] wraps), days: [names
+  // or numbers] (default every day), want: n (how many at most), k: pull (default 1: about a hall at lunch), tags:
+  // [spot tags] (only those spots; default every spot in the zone that is not a bed or a post), crowd: false (no
+  // standing places beyond the spots), radius: metres people come from (default 120), empty: true (instead: nobody
+  // is sent there in those hours) }. People whose own clock (a region's people.shift) says they are asleep stay away.
+  event(o) { const e = Object.assign({ k: 1, want: 20, radius: 120 }, o, { frame: this.frame, scope: this }); if (e.zone && typeof e.zone === 'object') e.zone = e.zone.id; this.world.crowdEvents.push(e); return e; }
   spot(type, x, y, z, yaw, o) { if (this.managed) this.world.managedSpots++; return this.world.addSpot(Object.assign({ tags: [] }, o, { type, frame: this.frame, x, y, z, yaw: yaw || 0, scope: this })); }
   interact(o) { return this.world.addInteract(Object.assign({ frame: this.frame, scope: this, radius: 1.6, kind: 'use' }, o)); }
   trigger(o) { return this.world.addTrigger(Object.assign({ frame: this.frame, scope: this }, o)); }
@@ -337,6 +345,7 @@ export class Scope {
     W.interacts = W.interacts.filter((s) => s.scope !== this);
     W.triggers = W.triggers.filter((s) => s.scope !== this);
     W.zones = W.zones.filter((s) => s.scope !== this);
+    if (W.crowdEvents.length) W.crowdEvents = W.crowdEvents.filter((s) => s.scope !== this);
     W.dynamics = W.dynamics.filter((s) => s.scope !== this);
     const nav = W.navs.get(this.frame.id); if (nav) nav.removeOwner(this);
     this.meshes.length = 0; this.lights.length = 0; this.ambients.length = 0; this.chunks.clear();

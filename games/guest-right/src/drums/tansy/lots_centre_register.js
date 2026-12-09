@@ -6,7 +6,7 @@
 import { registerLot } from '../../city/lots.js';
 import { Rng, shadeHex } from '../../core/util.js';
 import { centre, shell, placePass, pass, tableQ, seating, eaten, keepBlue, wrote, walkways, zone, scatter, blockBoard, startLog, endLog,
-  say, note, T, person, given, num, guestOf, fromName, journal, bellAt, noticePairs, backSpots } from './lots_centre_kit.js';
+  say, note, T, person, given, num, guestOf, fromName, journal, bellAt, noticePairs, backSpots, wrap } from './lots_centre_kit.js';
 import { TS } from './lots_centre_props.js';
 import { REG_FIRST, REG_AGAIN, REG_SHUT, LECTERN, PAPER, BORN_WHERE, DIED_AFTER, READ_CLOSE, QUIET_NOTE, CHOIR_NOTE,
   PETITION_DAY, PETITION_UNDER, PEN, STAYER_TALK, HARTSEASE_NOTE } from './lots_centre_words.js';
@@ -130,7 +130,7 @@ async function forms(R, tick) {
     const pq = D - 2.1;
     C.prop('table', 1.3, 0, pq, Math.PI / 2, { w: 1.5, d: 0.8, h: 0.74, wood: '#6b4a32', top: '#8a6a46' });
     g.mat('paper', '#efe7d4'); C.box(1.0, 0.74, pq - 0.45, 1.5, 0.82, pq + 0.1); g.mat('paper', '#c3cbe0'); C.box(1.0, 0.74, pq + 0.15, 1.5, 0.8, pq + 0.6);
-    g.mat('weave', TS.gold); for (let i = 0; i < 9; i++) C.box(1.02 + i * 0.05, 0.6, pq - 0.47, 1.04 + i * 0.05, 0.82, pq - 0.46, { faces: 'z' });
+    g.mat('weave', TS.gold); for (let i = 0; i < 9; i++) C.box(1.02 + i * 0.05, 0.6, pq - 0.47, 1.04 + i * 0.05, 0.82, pq - 0.46, { faces: 'q' });
     s.flush({ tier: 's' });
     const day = C.day, pt = day === 'Friday' || (day === 'Thursday' && C.hr >= 12) ? PETITION_DAY.after : PETITION_DAY[day] || PETITION_DAY.Tuesday, ps = pt.split(' · ');
     C.sign({ kind: 'board', title: ps[0], lines: ps.slice(1), palette: [TS.rose, TS.cream, TS.gold] }, T + 0.06, 1.75, pq, [1, 0], { w: 1.3, h: 1.1 });
@@ -143,7 +143,7 @@ async function forms(R, tick) {
     for (let i = 0; i < 3 + (C.salt % 2); i++) C.prop('tansy.pram', W - 0.9, 0, 1.6 + i * 1.1, -Math.PI / 2 + 0.2 * (i % 2), { cover: [TS.copy, TS.pink, TS.oat, TS.calyx][(i + C.salt) % 4] });
     R.stands = [];
     for (let i = 0; i < 9; i++) { const a = -0.9 + i * 0.225, u = fu - Math.cos(a) * 0.6, q = D / 2 + 1 + Math.sin(a) * 3.2; C.prop('tansy.musicstand', u, 0, q, Math.PI / 2 + a * 0.5, {}); R.stands.push([u + 0.6, q]); }
-    C.sign({ kind: 'notice', title: 'Choir', lines: C.pick(41, CHOIR_NOTE) }, W - T - 0.04, 1.55, D / 2 + 4.4, [-1, 0], { w: 0.34, h: 0.46 });
+    C.sign({ kind: 'notice', title: 'Choir', lines: wrap(C.pick(41, CHOIR_NOTE)[0], 20) }, W - T - 0.04, 1.55, D / 2 + 4.4, [-1, 0], { w: 0.34, h: 0.46 });
     R.choirAt = fu;
   }
   await tick();

@@ -129,7 +129,6 @@ export async function bigFront(L, plan, o, T) {
   await tk();
   const inner = o.inner || {};
   const iops = [{ at: dP - dw / 2, w: dw, h: dh }].concat(wins.map((w) => ({ at: w[0] - w[1] / 2, w: w[1], h: top - sill, sill })));
-  if (L.mirror) for (const op of iops) op.at = W - op.at - op.w;
   L.wallP(0.27, 0, W, 0, H, { t: 0.14, openings: iops.sort((a, b) => a.at - b.at), tint: inner.tint || '#d8cfbd', mat: inner.mat || 'plaster', dado: inner.dado, skirt: inner.skirt || CR.umber });
   await tk();
   const fr = o.frame || CR.charcoal;

@@ -7,7 +7,7 @@
 import { registerLot } from '../../city/lots.js';
 import { Rng, shadeHex } from '../../core/util.js';
 import { centre, shell, placePass, pass, tableU, seating, eaten, keepBlue, wrote, walkways, zone, scatter, blockBoard, startLog, endLog,
-  say, note, T, journal, bellAt , noticePairs, frontSpots } from './lots_centre_kit.js';
+  say, note, T, journal, bellAt , noticePairs, frontSpots, wrap } from './lots_centre_kit.js';
 import { TS } from './lots_centre_props.js';
 import { BOARD_KEEPER, BOARD_AGAIN, LIFERS, URN_RULE, BOOTS, SLIP, LAMP_NOTE, LAMP_MENDED, GATE_NOTE, BAND_NOTE } from './lots_centre_words.js';
 
@@ -29,37 +29,40 @@ function hours(h) {
 }
 
 // The Board copy: lamps in rows of twenty, line numbers stencilled under each row, groups stacked down the wall.
-function boardCopy(C, segs, o) {
+async function boardCopy(C, segs, o, tick) {
   const { g, s, D } = C, white = o.white, dark = o.dark, own = o.own || [0, 0];
   const groups = []; for (let a = 1; a <= LINES; a += 20) groups.push({ a, b: Math.min(LINES, a + 19), rack: false });
   for (let a = 1; a <= BAYS; a += 20) groups.push({ a, b: Math.min(BAYS, a + 19), rack: true });
   let total = 0; for (const sg of segs) total += sg[1] - sg[0];
-  // two rows of groups down the wall (three or four on a short wall); then narrow the columns until every one finds a place
-  let rows = 2; while (rows < 4 && total / (Math.ceil(groups.length / rows) + segs.length * 0.3) < 2.6) rows++;
+  // three tiers of groups down the wall (two on a very long wall, four on a short one); then narrow the columns until every one finds a place
+  const wOf = (n) => total / (Math.ceil(groups.length / n) + segs.length * 0.3);
+  let rows = wOf(3) > 5.4 ? 2 : wOf(3) < 2.6 ? 4 : 3;
   const cols = Math.ceil(groups.length / rows), fit = (w) => { const out = []; for (const sg of segs) { let u = sg[0] + 0.2; while (u + w <= sg[1] + 0.01 && out.length < cols) { out.push(u); u += w; } } return out; };
   let colW = Math.min(5.4, Math.max(2.2, total / (cols + segs.length * 0.3))), slots = fit(colW);
   for (let k = 0; k < 30 && slots.length < cols && colW > 1.6; k++) { colW *= 0.95; slots = fit(colW); }
   const y0 = 2.62, rh = (1.62 - 0.08) / rows, q = D - T - 0.02;
   // the backing, dark, one panel per run of slots
-  g.mat('paint', '#1d2326'); for (const sg of segs) { const us = slots.filter((u) => u >= sg[0] && u < sg[1]); if (!us.length) continue; C.box(us[0] - 0.1, 0.96, q - 0.04, us[us.length - 1] + colW - 0.1, 2.7, q, { faces: 'zxXyY' }); }
+  g.mat('paint', '#1d2326'); for (const sg of segs) { const us = slots.filter((u) => u >= sg[0] && u < sg[1]); if (!us.length) continue; C.box(us[0] - 0.1, 0.96, q - 0.04, us[us.length - 1] + colW - 0.1, 2.7, q, { faces: 'qpPyY' }); }
   s.flush({ tier: 's' });
   const lamps = { green: [], white: [], rack: [], off: [], own: [] };
-  groups.forEach((gr, gi) => {
-    const c = Math.floor(gi / rows), r = gi % rows; if (c >= slots.length) return;
+  for (let gi = 0; gi < groups.length; gi++) {
+    const gr = groups[gi];
+    if (tick && gi % 6 === 5) await tick();
+    const c = Math.floor(gi / rows), r = gi % rows; if (c >= slots.length) continue;
     const u0 = slots[c] + 0.1, yy = y0 - r * rh, pitch = (colW - 0.4) / 20;
     for (let n = gr.a; n <= gr.b; n++) {
       const u = u0 + (n - gr.a) * pitch + pitch / 2, key = gr.rack ? 'rack' : (n === dark ? 'off' : white.includes(n) ? 'white' : 'green');
       lamps[key].push(u + ',' + yy);
       if (!gr.rack && n >= own[0] && n <= own[1]) lamps.own.push(u + ',' + yy);
     }
-    C.sign({ kind: 'label', text: Array.from({ length: gr.b - gr.a + 1 }, (v, i) => gr.a + i).join('  '), palette: [gr.rack ? '#e7b22b' : '#d9ddd6'] }, u0 + (colW - 0.4) / 2, yy - 0.13, q - 0.045, [0, -1], { w: colW - 0.4, h: 0.06, board: false });
+    C.sign({ kind: 'label', text: Array.from({ length: gr.b - gr.a + 1 }, (v, i) => gr.a + i).join('  '), palette: [gr.rack ? '#e7b22b' : '#d9ddd6'] }, u0 + (colW - 0.4) / 2, yy - 0.12, q - 0.045, [0, -1], { w: colW - 0.4, h: 0.075, board: false });
     if (gr.a === 1) C.sign({ kind: 'label', text: gr.rack ? 'RACK BAYS' : 'LINES', palette: [gr.rack ? '#e7b22b' : '#d9ddd6'] }, u0 + 0.5, yy + 0.16, q - 0.045, [0, -1], { w: 0.9, h: 0.09, board: false });
-  });
-  const draw = (list, col, em, sz) => { if (!list.length) return; g.mat('glaze', col, em ? { emissive: em, lamp: true } : {}); for (const k of list) { const [u, yy] = k.split(',').map(Number); C.box(u - sz, yy - sz, q - 0.07, u + sz, yy + sz, q - 0.045, { faces: 'z' }); } s.flush({ tier: 's' }); };
+  }
+  const draw = (list, col, em, sz) => { if (!list.length) return; g.mat('glaze', col, em ? { emissive: em, lamp: true } : {}); for (const k of list) { const [u, yy] = k.split(',').map(Number); C.box(u - sz, yy - sz, q - 0.07, u + sz, yy + sz, q - 0.045, { faces: 'q' }); } s.flush({ tier: 's' }); };
   const sz = Math.min(0.05, (colW - 0.4) / 20 * 0.32);
   draw(lamps.green, '#62d08a', 2.2, sz); draw(lamps.white, '#f4f6f2', 3.0, sz * 1.12); draw(lamps.rack, '#e7b22b', 1.8, sz); draw(lamps.off, '#3a3e3a', 0, sz);
   // the hall's own ring's lines underlined in gold
-  if (lamps.own.length) { g.mat('paint', TS.gold); for (const k of lamps.own) { const [u, yy] = k.split(',').map(Number); C.box(u - sz, yy - sz - 0.03, q - 0.05, u + sz, yy - sz - 0.018, q - 0.045, { faces: 'z' }); } s.flush({ tier: 's' }); }
+  if (lamps.own.length) { g.mat('paint', TS.gold); for (const k of lamps.own) { const [u, yy] = k.split(',').map(Number); C.box(u - sz, yy - sz - 0.03, q - 0.05, u + sz, yy - sz - 0.018, q - 0.045, { faces: 'q' }); } s.flush({ tier: 's' }); }
   const darkAt = lamps.off.length ? lamps.off[0].split(',').map(Number) : null;
   return { slots, colW, darkAt, rows };
 }
@@ -75,6 +78,7 @@ async function buildBoard(s, lot, plan, game, tick0) {
     front: C.fin.tint || wallT, bay: { w: 3.4, gap: 0.7, h: 2.7 }, post: gate ? '#5b6266' : TS.gantry, band: gate ? TS.red : TS.calyx,
     fascia: { text: info.hall.toUpperCase(), sub: gate ? 'the Gate boardhall · open all hours' : 'shift tables at the front · open all hours', palette: [gate ? '#5b6266' : TS.fern, TS.white, gate ? TS.red : '#62d08a'] } }, tick);
 
+  C.lap('shell');
   // ---- tables along the room in bays of twelve, benches either side; shift tables at the court end, guests at the far end
   const runs = [], gaps = [], seats = [], uA = 4.4, uB = W - (C.rid === 'lines' ? 6.8 : 3.2);
   for (let a = uA; a < uB - 4; a += 12) { const b = Math.min(uB, a + 10.6); runs.push([a, b]); if (b < uB - 4) gaps.push(b + 0.7); }
@@ -93,24 +97,35 @@ async function buildBoard(s, lot, plan, game, tick0) {
   for (const b of busy) { if (b[0] > u + 2) segs.push([u, Math.min(b[0], end)]); u = Math.max(u, b[1]); }
   if (end > u + 2) segs.push([u, end]);
   const ring = info.ring || 1, own = [((ring - 1) * 41) % LINES + 1, ((ring - 1) * 41) % LINES + 20];
-  const bc = boardCopy(C, segs.filter((x) => x[1] > x[0] + 2), { white, dark: mended ? -1 : darkN, own });
+  C.lap('tables'); await tick();
+  const bc = await boardCopy(C, segs.filter((x) => x[1] > x[0] + 2), { white, dark: mended ? -1 : darkN, own }, tick); C.lap('copy');
   const head = 'LINES ' + LINES + ' · RUNNING ' + (LINES - 6) + ' · REGROWING 6';
   const hu = segs.length ? segs[0][0] + 1.6 : 2;
   C.sign({ kind: 'label', text: head, palette: [TS.white] }, hu + 1.2, 2.86, D - T - 0.05, [0, -1], { w: 3.6, h: 0.16, board: false });
   C.light({ at: [segs.length ? segs[0][0] : 2, 2.95, D - 0.9], to: [end, 2.95, D - 0.9], type: 'tube', color: '#d9f0e0', power: 1.4, range: 4, lamp: true, radius: 0.1, clip: C.clip });
   if (gate) {
     const gq = GATE_NOTE[0].split(' · '), gu = W * 0.66 + 1.2;
-    g.mat('paint', '#2a2d2c'); C.box(gu - 0.2, 0.96, D - T - 0.04, W - 1.0, 2.7, D - T, { faces: 'zxXyY' }); s.flush({ tier: 's' });
-    C.sign({ kind: 'board', title: gq[0], lines: gq.slice(1).map((x) => { const m = x.match(/^(.*?) (\d[\d,]*.*)$/); return m ? m[1] + '|' + m[2] : x; }), palette: ['#2a2d2c', TS.white, TS.red] }, (gu + W - 1.0) / 2, 1.85, D - T - 0.05, [0, -1], { w: Math.min(4.2, W - 1.0 - gu - 0.6), h: 1.5, board: false });
-    for (let i = 0; i < 6; i++) { g.mat('glaze', TS.red, { emissive: i < 2 ? 2.4 : 0.6, lamp: true }); C.box(gu + 0.2 + i * 0.4, 2.52, D - T - 0.08, gu + 0.32 + i * 0.4, 2.62, D - T - 0.05, { faces: 'z' }); }
+    const bw = Math.min(4.2, W - 1.0 - gu - 0.6), bu = gu + 0.3 + bw / 2;
+    g.mat('paint', '#2a2d2c'); C.box(bu - bw / 2 - 0.3, 0.96, D - T - 0.04, bu + bw / 2 + 0.3, 2.7, D - T, { faces: 'qpPyY' }); s.flush({ tier: 's' });
+    C.sign({ kind: 'board', title: gq[0], lines: gq.slice(1).map((x) => { const m = x.match(/^(.*?) (\d[\d,]*.*)$/); return m ? m[1] + '|' + m[2] : x; }), palette: ['#2a2d2c', TS.white, TS.red] }, bu, 1.85, D - T - 0.05, [0, -1], { w: bw, h: 1.5, board: false });
+    for (let i = 0; i < 6; i++) { g.mat('glaze', TS.red, { emissive: i < 2 ? 2.4 : 0.6, lamp: true }); C.box(bu - 1.1 + i * 0.4, 2.52, D - T - 0.08, bu - 0.98 + i * 0.4, 2.62, D - T - 0.05, { faces: 'q' }); }
     s.flush({ tier: 's' });
+    // the seconds tally by shift, chalked beside the Gate's board, a carbon pinned under it
+    const sd = (info.seed >>> 3) % 1000, tw = Math.min(3.0, W - 1.2 - (bu + bw / 2 + 0.6));
+    if (tw > 1.4) {
+      const tu = bu + bw / 2 + 0.6 + tw / 2;
+      C.sign({ kind: 'chalk', title: 'Seconds by the shift', lines: ['Early  ' + (140 + sd % 90) + ' crates', 'Day  ' + (180 + (sd >> 2) % 110) + ' crates', 'Late  ' + (90 + (sd >> 4) % 70) + ' crates', 'Kept back for the Hours  ' + (12 + sd % 17)] }, tu, 1.75, D - T - 0.05, [0, -1], { w: tw, h: 1.3 });
+      C.sign({ kind: 'notice', title: 'Copy', lines: ['Seconds by the shift', 'as chalked, signed at the change'], paper: 'copy', palette: ['copy'] }, tu, 0.82, D - T - 0.04, [0, -1], { w: 0.42, h: 0.56 });
+    }
+    C.light({ at: [end + 0.4, 2.95, D - 0.9], to: [W - 1.2, 2.95, D - 0.9], type: 'tube', color: '#f2ead9', power: 1.2, range: 4, lamp: true, radius: 0.1, clip: C.clip });
+    C.light({ at: [bu, 2.95, D - 1.6], type: 'spot', to: [bu + 1.2, 1.6, D - T], cone: 1.1, color: '#f2ead9', power: 2.2, range: 5, lamp: true, clip: C.clip });
     C.prop('crate', W - 2.6, 0, D - 1.3, 0.2, {}); C.prop('crate', W - 2.6, 0.42, D - 1.3, 0.5, {});
   }
   // the lamp that has gone, with a slip box under the board
   const lampAt = bc.darkAt || (bc.slots.length ? [bc.slots[0] + 1, 2.2] : [3, 2.2]);
   C.prop('counter', lampAt[0], 0, D - T - 0.3, Math.PI, { w: 0.6, d: 0.32, h: 0.9, body: TS.gantry, top: '#8a8f8c' });
   C.prop('tansy.spike', lampAt[0] - 0.1, 0.9, D - T - 0.3, 0, { n: 3 }, { noCollide: true });
-  C.sign({ kind: 'notice', title: mended ? 'Mended' : 'Lamp ' + darkN, lines: [C.F((mended ? LAMP_MENDED : LAMP_NOTE)[info.seed % 2].replace('{n}', darkN))], hand: true }, lampAt[0] + 0.32, 1.25, D - T - 0.04, [0, -1], { w: 0.28, h: 0.36 });
+  C.sign({ kind: 'notice', title: mended ? 'Mended' : 'Lamp ' + darkN, lines: wrap(C.F((mended ? LAMP_MENDED : LAMP_NOTE)[info.seed % 2].replace('{n}', darkN)), 20), hand: true }, lampAt[0] + 0.32, 1.25, D - T - 0.04, [0, -1], { w: 0.28, h: 0.36 });
   await tick();
   return { C, seats, runs, gaps, hh, meal, place, gate, white, darkN, mended, lampAt, own, ring };
 }
@@ -126,7 +141,7 @@ async function ends(R, tick) {
   }
   const rule = C.pick(211, URN_RULE);
   C.sign({ kind: 'banner', text: 'No vat talk after the bell', palette: [TS.cream, TS.red] }, T + 0.03, 2.35, D / 2 + 1.2, [1, 0], { w: 2.6, h: 0.42 });
-  C.sign({ kind: 'notice', title: 'Unless', lines: [rule[1] ? rule[1].replace(/^Under(neath)?( it)?,? ?/i, '') : 'it\'s line six'], hand: true }, T + 0.03, 1.9, D / 2 + 2.2, [1, 0], { w: 0.3, h: 0.34 });
+  C.sign({ kind: 'notice', title: 'In another hand', lines: wrap(rule[1] || 'Unless it\'s line six.', 18).slice(0, 6), hand: true }, T + 0.03, 1.9, D / 2 + 2.2, [1, 0], { w: 0.3, h: 0.34 });
   C.sign({ kind: 'banner', text: 'No vat talk after the bell', palette: [TS.cream, TS.red] }, W - T - 0.03, 2.35, D / 2 + 1.2, [-1, 0], { w: 2.6, h: 0.42 });
   R.rule = rule;
   // boot racks along the court-end wall and between the first bays
@@ -140,7 +155,7 @@ async function ends(R, tick) {
     const bu = W - 3.2;
     for (let i = 0; i < 4; i++) { const q = 2.0 + i * 1.3; C.prop('tansy.stool', bu + (i % 2) * 0.5, 0, q, 0, { wood: '#6b4a32' }); C.prop('tansy.musicstand', bu - 0.7 + (i % 2) * 0.5, 0, q, -Math.PI / 2, {}); if (R.hh.band) C.spot('perform', bu + (i % 2) * 0.5, 0.6, q, -Math.PI / 2, { tags: ['band', 'reels'] }); }
     g.mat('wood', '#4a2a1a'); C.box(bu + 0.9, 0, 6.8, bu + 1.7, 0.12, 7.1, { bevel: 0.03 }); s.flush({ tier: 's' });
-    C.sign({ kind: 'notice', title: 'The band', lines: [C.pick(217, BAND_NOTE)] }, W - T - 0.03, 1.6, 4.0, [-1, 0], { w: 0.32, h: 0.42 });
+    C.sign({ kind: 'notice', title: 'The band', lines: wrap(C.pick(217, BAND_NOTE), 20) }, W - T - 0.03, 1.6, 4.0, [-1, 0], { w: 0.32, h: 0.42 });
     R.band = bu;
   }
   await tick();

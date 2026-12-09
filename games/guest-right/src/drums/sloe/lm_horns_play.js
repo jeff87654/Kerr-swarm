@@ -24,7 +24,7 @@ export function bellowNight(game) { return dayName(game) === 'Friday' && within(
 export function setupPlay(ctx) {
   const { game } = ctx;
   ctx.wanderer = 0; ctx.loud = false; ctx.mode = null; ctx.baffles = ctx.baffles || [];
-  ctx.cracked = () => !!(game.flags && game.flags['sloe-horns_cracked'] && !game.flags['sloe.mouthpiece']);
+  ctx.cracked = () => !!(game.flags && game.flags['sloe.horns.cracked'] && !game.flags['sloe.mouthpiece']);
   ctx.scoreLines = () => {
     const L = SCORES_CARD.slice(1);
     if (ctx.cracked()) L[3] = '*CONDUCTOR 2';
@@ -36,13 +36,13 @@ export function setupPlay(ctx) {
   ctx.askBellow = async (gm) => {
     if (ctx.mode === 'bellow') return;
     if (!bellowNight(gm)) {
-      if (gm.flags && gm.flags['sloe-horns_bellow']) return say(gm, 'The Bellow', ['The mouthpiece sits in a felt cup on a brass post. Three players climb up here on Fridays at ten: one to blow and two to hold on.', ctx.cracked() ? 'There is a hairline crack across the cup. You can see the buzz in it.' : 'It is new bronze, turned slow, and it shines like a coin.']);
+      if (gm.flags && gm.flags['sloe.horns.bellow']) return say(gm, 'The Bellow', ['The mouthpiece sits in a felt cup on a brass post. Three players climb up here on Fridays at ten: one to blow and two to hold on.', ctx.cracked() ? 'There is a hairline crack across the cup. You can see the buzz in it.' : 'It is new bronze, turned slow, and it shines like a coin.']);
       return say(gm, 'The Bellow', BELLOW.notTonight);
     }
     const ok = await choose(gm, 'The Bellow', 'It is Friday. The Bellow plays at ten. Wait for it here?', [{ label: 'Wait for the Bellow', value: true }, { label: 'Not yet', value: false }]);
     if (!ok) return;
     if (gm.clock && hours(gm) < 21.95 && gm.clock.set) gm.clock.set(dayNo(gm), 21.955);
-    if (gm.player) gm.player.place(ctx.f, 104, 0, 2.2, PI / 2, 0.16);
+    if (gm.player) gm.player.place(ctx.f, 108, 0, 2.2, PI / 2, 0.2);
   };
 }
 
@@ -53,16 +53,16 @@ export function startPlay(ctx) {
   const { game, s, f } = ctx;
   const crowd = (n, lp, level) => ({ kind: 'crowd', far: 'hall', n, lp, level });
   const beds = {
-    corridor: { bed: 'quiet', room: 'felt', sound: { tunes: 0, crowd: 0.1, talk: 0, level: 0.5, bright: -0.6, add: [crowd(40, 240, 0.35)] } },
-    lock1: { bed: 'quiet', room: 'felt', sound: { tunes: 0, crowd: 0.1, talk: 0, level: 0.55, bright: -0.5, add: [crowd(60, 480, 0.5)] } },
-    lock2: { bed: 'shop', room: 'felt', sound: { tunes: 0, crowd: 0.2, talk: 0.1, level: 0.7, bright: -0.3, add: [crowd(80, 1100, 0.7)] } },
+    corridor: { bed: 'quiet', room: 'felt', sound: { own: true, tunes: 0, crowd: 0.1, talk: 0, level: 0.5, bright: -0.6, add: [crowd(40, 240, 0.35)] } },
+    lock1: { bed: 'quiet', room: 'felt', sound: { own: true, tunes: 0, crowd: 0.1, talk: 0, level: 0.55, bright: -0.5, add: [crowd(60, 480, 0.5)] } },
+    lock2: { bed: 'shop', room: 'felt', sound: { own: true, tunes: 0, crowd: 0.2, talk: 0.1, level: 0.7, bright: -0.3, add: [crowd(80, 1100, 0.7)] } },
     day: { bed: 'arcade', room: 'hall', sound: { tunes: 0, crowd: 1.0, talk: 1.1, level: 1.0, bright: 0.1, add: [{ kind: 'sfx', names: ['laugh', 'cup', 'coin', 'knock'], perSecond: 0.35 }] } },
-    night: { bed: 'feast', room: 'hall', sound: { tunes: 0, crowd: 1.5, talk: 1.4, level: 1.1, bright: 0.2, add: [{ kind: 'sfx', names: ['laugh', 'cheer', 'cup', 'plate'], perSecond: 0.6 }] } },
-    loud: { bed: 'feast', room: 'hall', sound: { tunes: 0, crowd: 1.9, talk: 1.7, level: 1.3, bright: 0.3, add: [{ kind: 'sfx', names: ['cheer', 'laugh', 'applause', 'drum-tap'], perSecond: 0.9 }] } },
+    night: { bed: 'feast', room: 'hall', sound: { own: true, tunes: 0, crowd: 1.5, talk: 1.4, level: 1.1, bright: 0.2, add: [{ kind: 'sfx', names: ['laugh', 'cheer', 'cup', 'plate'], perSecond: 0.6 }] } },
+    loud: { bed: 'feast', room: 'hall', sound: { own: true, tunes: 0, crowd: 1.9, talk: 1.7, level: 1.3, bright: 0.3, add: [{ kind: 'sfx', names: ['cheer', 'laugh', 'applause', 'drum-tap'], perSecond: 0.9 }] } },
     late: { bed: 'arcade', room: 'hall', sound: { tunes: 0, crowd: 0.35, talk: 0.4, level: 0.6, bright: -0.1 } },
-    hush: { bed: 'feast', room: 'hall', sound: { tunes: 0, crowd: 0.35, talk: 0.15, level: 0.5, bright: -0.2 } },
-    none: { bed: 'quiet', room: 'hall', sound: { tunes: 0, crowd: 0, talk: 0, level: 0.15, bright: -0.8 } },
-    wool: { bed: 'quiet', room: 'felt', sound: { tunes: 0, crowd: 0.6, talk: 0.2, level: 0.5, bright: -1 } },
+    hush: { bed: 'feast', room: 'hall', sound: { own: true, tunes: 0, crowd: 0.35, talk: 0.15, level: 0.5, bright: -0.2 } },
+    none: { bed: 'quiet', room: 'hall', sound: { own: true, tunes: 0, crowd: 0, talk: 0, level: 0.15, bright: -0.8 } },
+    wool: { bed: 'quiet', room: 'felt', sound: { own: true, tunes: 0, crowd: 0.6, talk: 0.2, level: 0.5, bright: -1 } },
   };
   ctx.bed = zoneBed(s, game, 'sloe-horns', ZONES, beds, (gm, z) => {
     if (z.id === 'sloe-horns-doors') return 'corridor';
@@ -139,7 +139,7 @@ export async function runBellow(ctx, gm) {
     toast(gm, BELLOW.hush, 'info', 4.5);
     await wait(3000); if (!alive()) return;
     toast(gm, BELLOW.climb, 'info', 4);
-    for (let i = 0; i < 3; i++) sfx(gm, 'knock', f, 118 + i, 1.4 + i * 0.4, 0, { vol: 0.4 });
+    for (let i = 0; i < 3; i++) sfx(gm, 'knock', f, GANTRY.x0 - 3 + i * 1.2, 1.0 + i * 0.6, 0, { vol: 0.4 });
     await wait(3500); if (!alive()) return;
     // the note: E at 41 Hz and the octave under it, lower than anything else in the drum, eleven seconds
     ctx.bed.force('none', 0.6);
@@ -160,9 +160,9 @@ export async function runBellow(ctx, gm) {
     sfx(gm, 'cheer', f, 60, 2, 0, { vol: 1 }); sfx(gm, 'applause', f, 40, 2, 3, { vol: 0.9 }); sfx(gm, 'cheer', f, 90, 6, -9, { vol: 0.8 });
     ctx.bed.force(ctx.loud ? 'loud' : 'night', 0.4);
     toast(gm, BELLOW.roar, 'gain', 8);
-    flag(gm, 'sloe.bellow'); flag(gm, 'sloe-horns_bellow'); custom(gm, 'The Bellow');
+    flag(gm, 'sloe.bellow'); flag(gm, 'sloe.horns.bellow'); custom(gm, 'The mouthpiece');
     await wait(4000); if (!alive()) return;
-    if (cracked) { flag(gm, 'sloe-horns_cracked'); toast(gm, BELLOW.cracked, 'info', 7); }
+    if (cracked) { flag(gm, 'sloe.horns.cracked'); toast(gm, BELLOW.cracked, 'info', 7); }
     else toast(gm, BELLOW.turned, 'info', 6);
     ctx.rescore();
   } finally {
@@ -207,7 +207,7 @@ export async function conduct(ctx, gm) {
     ctx.wanderer = n; ctx.rescore();
     sfx(gm, n >= 6 ? 'cheer' : 'applause', f, COND.x + 10, 2, 0, { vol: 0.8 });
     toast(gm, CONDUCT.verdicts[n / 2 - 1], n >= 6 ? 'gain' : 'info', 8);
-    flag(gm, 'sloe-horns_conducted'); custom(gm, 'Taking the box');
+    flag(gm, 'sloe.horns.conducted');
   } finally {
     p.locked = false; ctx.mode = null;
     void was;
@@ -239,7 +239,7 @@ export async function runSlide(ctx, gm) {
     if (got.length < 4) { toast(gm, 'You hand back the rod. The runner takes it with a nod and runs the call herself.'); return; }
     const good = got.every((v, i) => v === CALL[i]);
     find(gm, 'sloe-slide-reach');
-    if (good) { flag(gm, 'sloe-horns_slide'); custom(gm, 'Running the slide'); toast(gm, SLIDE.good, 'gain', 7); }
+    if (good) { flag(gm, 'sloe.horns.slide'); toast(gm, SLIDE.good, 'gain', 7); }
     else toast(gm, SLIDE.bad, 'info', 7);
   } finally { p.locked = false; ctx.mode = null; }
 }

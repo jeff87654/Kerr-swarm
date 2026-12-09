@@ -127,13 +127,13 @@ export const BAND_NOTE = ['Reels after the late shift. The Line Two Band plays e
 
 // ---- the house hall (§5, §3.4, Pilar in §9)
 export const COOK_FIRST = [
-  ['Sit. Closer. Ninety-four of us and you.', 'Tonight it is {dish}. {line}'],
+  ['Sit. Closer. {Members} of us and you.', 'Tonight it is {dish}. {line}'],
   ['{where}', 'Tonight it is {dish}. {line}'],
-  ['That chair\'s kept. Don\'t sit in it. That\'s manners, here. Take a stool.', 'Tonight it is {dish}.', 'Lids off when it reaches you. Not before.'],
+  ['That chair\'s kept. Don\'t. It\'s not superstition, it\'s manners. Take a stool.', 'Tonight it is {dish}.', 'Lids off when it reaches you. Not before.'],
   ['A stool by the door, a plate, a lid. Tonight it is {dish}.', '{line}', 'Pass it down. It comes back up.'],
 ];
 export const COOK_AGAIN = [
-  'Sit. Closer. Ninety-four of us and you.', 'That chair\'s kept. Don\'t sit in it. That\'s manners, here.', 'Lids off when it reaches you. Not before.',
+  'Sit. Closer. {Members} of us and you.', 'That chair\'s kept. Don\'t. It\'s not superstition, it\'s manners.', 'Lids off when it reaches you. Not before.',
   'Two copies of the supper slate. One for the door. One for me, so I know what I said I\'d cook.', 'Elected at thirty. I\'ve had the same chair since, and I\'d fight you for it, if we did that here.',
   'Draw Day? We cook. Somebody has to feed the rail.', 'My brother has two children and a place. I have ninety-four people and a hall. We each think the other got the better deal.',
 ];

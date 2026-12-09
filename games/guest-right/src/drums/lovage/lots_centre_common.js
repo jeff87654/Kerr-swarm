@@ -63,10 +63,10 @@ function hours(rid, h) {
   const meal = h >= 7.5 && h < 9.5 ? 'breakfast' : h >= 12.5 && h < 14.5 ? 'noon' : h >= 17.5 && h < 20 ? 'supper' : null;
   if (rid === 'shift') {
     const night = h >= 22 || h < 6, daySleep = h >= 9 && h < 16;
-    return { open: true, night, daySleep, meal: meal || (h >= 2 && h < 4.5 ? 'night' : h >= 5 && h < 6.5 ? 'first train' : null), share: daySleep ? 0.3 : night ? 0.7 : 0.55 };
+    return { open: true, night, daySleep, meal: meal || (h >= 2 && h < 4.5 ? 'night' : h >= 5 && h < 6.5 ? 'first train' : null), share: daySleep ? 0.22 : night ? 0.55 : 0.42 };
   }
   const open = h >= 6 && h < 23;
-  return { open, meal, share: !open ? 0 : meal ? 0.85 : 0.4 };
+  return { open, meal, share: !open ? 0 : meal ? 0.62 : 0.32 };
 }
 const LIT_HOURS = (h) => h >= 8 && h < 20;          // the lit tables: twelve hours at overcast light, eight to eight
 
@@ -78,7 +78,7 @@ function dress(C) {
   if (rid === 'dims') return Object.assign(D0, { floor: ['tile', '#b8ab90'], border: '#8a7458', ceil: ['plaster', '#e8dcc4'], wall: { mat: 'plaster', tint: LV.lime }, dado: { h: 1.1, mat: 'tile', tint: '#d8d0bc' }, band: '#5f7650',
     post: LV.umber, top: '#8a6a48', topMat: 'planks', edge: '#5a4632', leg: '#4a3826', chair: null, counter: LV.umber, glaze: '#e4dac2', name: 'THE COMMON', sub: 'the free table · the homework bench' });
   if (rid === 'shift') return Object.assign(D0, { floor: ['speckle', '#8a8c88'], border: '#5a5e60', ceil: ['panel', '#e8e6de'], wall: { mat: 'block', tint: LV.lime }, dado: { h: 1.0, mat: 'panel', tint: LV.crew }, band: LV.vermilion,
-    post: LV.crew, top: '#b8bcbc', topMat: 'brushed', edge: LV.vermilion, leg: '#2f3a42', chair: LV.crew, seat: '#5a6670', counter: LV.crew, glaze: '#e8e6de', name: 'THE NIGHT TABLE', sub: 'the Common · open all hours', place: 'lovage-nighttable' });
+    post: LV.crew, top: '#b9c6c0', topMat: 'glaze', edge: LV.vermilion, leg: '#2f3a42', chair: LV.crew, seat: '#5a6670', counter: LV.crew, glaze: '#e8e6de', name: 'THE NIGHT TABLE', sub: 'the Common · open all hours', place: 'lovage-nighttable' });
   if (rid === 'rota') return Object.assign(D0, { floor: ['terrazzo', '#c4c2b2'], border: '#8a9a84', ceil: ['plaster', '#eef0e6'], wall: { mat: 'plaster', tint: sh.wall || LV.lime }, dado: { h: 1.1, mat: 'tile', tint: '#d8dccf' }, band: '#6f7d6a',
     post: LV.slate, top: '#c8cbbd', topMat: 'glaze', edge: '#6f7d6a', leg: LV.slate, chair: '#5f6e5c', seat: '#c8b890', counter: '#5f6e5c', glaze: '#e4e6da', name: 'THE TURN ROOM', sub: 'the Common · by turns, oldest first', place: 'lovage-turnroom' });
   return Object.assign(D0, { sub: 'the free table · lit tables · the Friday dish', wall: { mat: 'plaster', tint: sh.wall || LV.ivory } });
@@ -103,7 +103,7 @@ async function buildCommon(s, lot, plan, game, tick0) {
     fascia: { text: Dr.name, sub: Dr.sub, palette: rid === 'shift' ? [LV.enamel, LV.ivory, LV.vermilion] : rid === 'dims' ? [LV.umber, LV.lime, '#c8a060'] : rid === 'rota' ? [LV.slate, LV.lime, LV.celadon] : [LV.enamel, LV.gilt, LV.celadon] },
     courtLight: dimDay ? 1.0 : 2.0, fill: dimDay ? 0.1 : rid === 'dims' ? 0.12 : 0.17 }, tick);
   await tick();
-  return { C, M, tick, hh, open, lit, litOn, Dr, dimDay, home, uLit, boardFar, qT, qc, uP, store, bays, seats: [], bench: [] };
+  return { C, M, tick, rid, hh, open, lit, litOn, Dr, dimDay, home, uLit, boardFar, qT, qc, uP, store, bays, seats: [], bench: [] };
 }
 
 // A run of table from u0 to u1 on the line q: a top of the region's finish with an edge, trestle legs, chairs both sides.
@@ -116,7 +116,7 @@ function tableRun(R, u0, u1, q, o) {
   g.mat('paint', Dr.leg); for (let u = u0 + 0.35; u < u1; u += Math.max(1.6, (u1 - u0 - 0.7) / Math.max(1, Math.round((u1 - u0) / 2.4)))) { C.box(u - 0.04, 0, q - 0.38, u + 0.04, 0.72, q - 0.3); C.box(u - 0.04, 0, q + 0.3, u + 0.04, 0.72, q + 0.38); C.box(u - 0.03, 0.18, q - 0.32, u + 0.03, 0.23, q + 0.32); }
   s.flush({ tier: 's' });
   C.solid(u0, 0, q - 0.48, u1, 0.76, q + 0.48);
-  const pitch = o.pitch || 0.9;
+  const pitch = o.pitch || (C.W > 76 ? 1.02 : C.W > 62 ? 0.95 : 0.9);
   for (const sg of [-1, 1]) {
     let k = 0;
     for (let u = u0 + 0.45; u < u1 - 0.3; u += pitch, k++) {
@@ -194,7 +194,7 @@ async function longTables(R) {
       R.runs.push([a, b, q]);
     }
     // lids and cups down the tables, a herb pot on each run
-    for (const q of qT) { for (let u = a + 0.8; u < b - 0.5; u += r.f(1.2, 2.6)) C.prop('cup', u, 0.76, q + r.f(-0.3, 0.3), r.f(0, 3), { glaze: R.Dr.glaze, lid: LIDS[r.i(0, LIDS.length - 1)] }, { noCollide: true }); C.prop('plant', (a + b) / 2 + r.f(-2, 2), 0.76, q, 0, { kind: 'fine', size: 0.36, pot: R.rid === 'dims' ? '#a3563a' : LV.ivory }, { noCollide: true }); }
+    for (const q of qT) { for (let u = a + 0.8; u < b - 0.5; u += r.f(2.2, 4.2)) C.prop('cup', u, 0.76, q + r.f(-0.3, 0.3), r.f(0, 3), { glaze: R.Dr.glaze, lid: LIDS[r.i(0, LIDS.length - 1)] }, { noCollide: true }); if (q === qT[(i + C.salt) % 2]) C.prop('plant', (a + b) / 2 + r.f(-2, 2), 0.76, q, 0, { kind: 'fine', size: 0.36, pot: R.rid === 'dims' ? '#a3563a' : LV.ivory }, { noCollide: true }); }
     await tick();
   }
   // globes over the runs: fittings drawn, light from one tube per line
@@ -203,11 +203,49 @@ async function longTables(R) {
   for (const rn of R.runs) for (let u = rn[0] + 1.4; u < rn[1] - 0.6; u += 3.2) { C.cyl(u, CH - 0.9, rn[2], 0.008, 0.9, { segs: 4 }); globes.push([u, rn[2]]); }
   s.flush({ tier: 'd' });
   const dim = R.dimDay ? 1.2 : (R.open ? 4.5 : 0.8);
-  g.mat('diffuser', R.rid === 'dims' ? '#ffe2b0' : '#fff2d8', { emissive: dim, lamp: true });
-  for (const p of globes) C.ball(p[0], CH - 1.02, p[1], 0.17, 0.15, 0.17, { segs: 10, rings: 6 });
+  g.mat('diffuser', R.rid === 'dims' ? '#ffe2b0' : '#fff2d8', { emissive: dim * 0.6, lamp: true });
+  for (const p of globes) C.ball(p[0], CH - 1.02, p[1], 0.16, 0.14, 0.16, { segs: 14, rings: 9 });
   s.flush({ tier: 'd' });
   const K = R.rid === 'dims' ? 2700 : R.rid === 'shift' || R.rid === 'rota' ? 3000 : 3500;
   for (const q of qT) C.light({ at: [ua + 0.5, 2.2, q], to: [ub - 0.5, 2.2, q], type: 'tube', color: warm(K), power: R.dimDay ? 1.0 : R.open ? (R.rid === 'dims' ? 1.8 : 2.6) : 0.6, range: 5, radius: 0.4, lamp: true });
+  await tick();
+}
+
+// The long walls: beams across the ceiling, sconces with celadon shades, photographs of birthdays and Friday dishes,
+// a clock, and light washed down both walls so the far end does not fall into gloom.
+async function dressWalls(R) {
+  const { C, tick, uLit, uP, Dr } = R, { g, s, W, D, r } = C, u0 = uLit + 0.8, u1 = W - 0.8;
+  g.mat('plaster', shadeHex(Dr.ceil[1], 1.02)); for (let u = u0 + 1.2; u < u1; u += 3.6) C.box(u - 0.09, CH - 0.2, T, u + 0.09, CH, D - T); s.flush({ tier: 's' });
+  const shade = R.rid === 'shift' ? '#e8b8a0' : R.rid === 'dims' ? '#e6d4a8' : LV.celadon, glow = R.dimDay ? 0.5 : R.open ? 2.4 : 0.6;
+  const sconces = [], frames = [];
+  for (const side of [0, 1]) {
+    const qw = side ? D - T : T, sg = side ? -1 : 1, from = side ? u0 : Math.max(u0, C.uC[1] + 0.6);
+    let k = 0;
+    for (let u = from + 1.0; u < u1 - 0.8; u += 2.25, k++) {
+      if (side && Math.abs(u - uP) < 4.9) continue;
+      if (side && R.store && Math.abs(u - uP) < 5.4) continue;
+      if (k % 2 === 0) sconces.push([u, qw, sg]); else frames.push([u, qw, sg, k]);
+    }
+  }
+  g.mat('cast', LV.brass, { rough: -0.25 }); for (const p of sconces) { C.box(p[0] - 0.07, 1.98, p[1], p[0] + 0.07, 2.26, p[1] + p[2] * 0.02); C.box(p[0] - 0.015, 2.08, p[1], p[0] + 0.015, 2.11, p[1] + p[2] * 0.16); } s.flush({ tier: 'd' });
+  g.mat('glaze', shade, { emissive: glow, lamp: true }); for (const p of sconces) C.lathe(p[0], p[1] + p[2] * 0.17, [[0.07, 2.02], [0.12, 2.16], [0.13, 2.2], [0, 2.21]], { segs: 10, capBottom: false }); s.flush({ tier: 'd' });
+  // frames: a dark moulding and a picture in the faded colours of old prints
+  const pics = ['#c8b48a', '#9aa88a', '#b89a7a', '#8aa0a8', '#c8a0a0', '#a8a07a'];
+  for (const f of frames) {
+    const w = 0.5 + ((f[3] * 7 + C.salt) % 3) * 0.18, h = 0.4 + ((f[3] * 5 + C.salt) % 2) * 0.22, yc = 1.75 + ((f[3] + C.salt) % 2) * 0.1;
+    g.mat('wood', R.rid === 'dims' ? '#5a4632' : LV.ink); C.box(f[0] - w / 2, yc - h / 2, f[1], f[0] + w / 2, yc + h / 2, f[1] + f[2] * 0.03);
+    g.mat('paper', pics[(f[3] + C.salt) % pics.length]); C.box(f[0] - w / 2 + 0.05, yc - h / 2 + 0.05, f[1], f[0] + w / 2 - 0.05, yc + h / 2 - 0.05, f[1] + f[2] * 0.034);
+  }
+  s.flush({ tier: 'd' });
+  // a clock over the middle of the long front wall
+  const cu = (Math.max(u0, C.uC[1] + 0.6) + u1) / 2;
+  g.mat('cast', LV.brass, { rough: -0.3 }); C.box(cu - 0.26, 2.32, T, cu + 0.26, 2.84, T + 0.05, { bevel: 0.02 });
+  g.mat('glaze', LV.ivory, { rough: -0.3 }); C.box(cu - 0.21, 2.37, T, cu + 0.21, 2.79, T + 0.056);
+  g.mat('plain', LV.ink); C.box(cu - 0.008, 2.58, T, cu + 0.008, 2.75, T + 0.062); C.box(cu, 2.575, T, cu + 0.13, 2.59, T + 0.062); s.flush({ tier: 'd' });
+  // the light washed down both long walls
+  const K = R.rid === 'dims' ? 2700 : 3200, pw = R.dimDay ? 0.5 : R.open ? 1.5 : 0.4;
+  C.light({ at: [u0, 2.9, 1.0], to: [u1, 2.9, 1.0], type: 'tube', color: warm(K), power: pw, range: 3.8, radius: 0.3, lamp: true });
+  C.light({ at: [u0, 2.9, D - 1.0], to: [u1, 2.9, D - 1.0], type: 'tube', color: warm(K), power: pw, range: 3.8, radius: 0.3, lamp: true });
   await tick();
 }
 
@@ -226,11 +264,11 @@ async function counter(R) {
     const u = u0 + 0.9 + i * 0.62;
     if (open) { C.prop('lovage.ctr-pot', u, 0.94, qc + 0.42, 0, { r: 0.17 + (i % 3) * 0.02, h: 0.28, glaze: R.Dr.glaze, lid: LIDS[(i + C.salt) % LIDS.length] }); pots.push(u); }
   }
-  for (let k = 0; k < 9; k++) C.prop('bowl', u1 - 1.0 + (k % 3) * 0.2, 0.94, qc + 0.18 + Math.floor(k / 3) * 0.17, k, { glaze: ['#f4efe2', '#9DBFA6', '#E8C35A'][k % 3], lid: LIDS[(k + 3) % LIDS.length], r: 0.06 }, { noCollide: true });
-  for (let k = 0; k < 4; k++) for (let j = 0; j < 5; j++) C.prop('bowl', u0 + 0.3 + k * 0.18, 0.94 + j * 0.045, qc + 0.15, 0, { glaze: R.Dr.glaze, open: true, food: R.Dr.glaze, r: 0.075 }, { noCollide: true });
+  for (let k = 0; k < 6; k++) C.prop('bowl', u1 - 1.0 + (k % 3) * 0.2, 0.94, qc + 0.18 + Math.floor(k / 3) * 0.17, k, { glaze: ['#f4efe2', '#9DBFA6', '#E8C35A'][k % 3], lid: LIDS[(k + 3) % LIDS.length], r: 0.06 }, { noCollide: true });
+  g.mat('glaze', R.Dr.glaze, { rough: -0.3 }); for (let k = 0; k < 4; k++) C.lathe(u0 + 0.3 + k * 0.18, qc + 0.15, [[0, 0.94], [0.05, 0.94], [0.075, 0.97 + (k % 2) * 0.05], [0.075, 1.12 + (k % 3) * 0.04], [0.06, 1.12 + (k % 3) * 0.04]], { segs: 10, capTop: false }); s.flush({ tier: 'd' });
   // the back shelf and the lid rack on the back wall
   g.mat('wood', '#8a6a48'); for (const y of [1.45, 1.9]) C.box(u0, y, qb - 0.32, u1, y + 0.04, qb); s.flush({ tier: 's' });
-  for (let i = 0; i < 14; i++) { const u = u0 + 0.3 + i * 0.54; C.prop('crock', u, 1.49, qb - 0.16, 0, { glaze: ['#efe9d8', '#c8a060', LV.green][i % 3], h: 0.26, r: 0.1, lid: LIDS[(i * 3 + C.salt) % LIDS.length] }, { noCollide: true }); if (!open && i < 10) C.prop('lovage.ctr-pot', u, 1.94, qb - 0.16, 0, { r: 0.13, h: 0.22, glaze: R.Dr.glaze, lid: LIDS[(i + C.salt) % LIDS.length] }, { noCollide: true }); }
+  for (let i = 0; i < 10; i++) { const u = u0 + 0.35 + i * 0.75; C.prop('crock', u, 1.49, qb - 0.16, 0, { glaze: ['#efe9d8', '#c8a060', LV.green][i % 3], h: 0.26, r: 0.1, lid: LIDS[(i * 3 + C.salt) % LIDS.length] }, { noCollide: true }); if (!open && i < 10) C.prop('lovage.ctr-pot', u, 1.94, qb - 0.16, 0, { r: 0.13, h: 0.22, glaze: R.Dr.glaze, lid: LIDS[(i + C.salt) % LIDS.length] }, { noCollide: true }); }
   if (open) { g.mat('glaze', '#f4efe2'); for (let u = u0 + 0.2; u < u1 - 0.2; u += 0.13) C.cyl(u, 1.94, qb - 0.12, 0.05, 0.015, { segs: 8 }); s.flush({ tier: 'd' }); }
   // the light over the counter, shades in the region's felt colour
   C.light({ at: [u0 + 0.4, 2.4, qc + 0.3], to: [u1 - 0.4, 2.4, qc + 0.3], type: 'tube', color: warm(3000), power: open ? 3.0 : 0.7, range: 5, radius: 0.15, lamp: true });
@@ -243,7 +281,7 @@ async function counter(R) {
     const wo = { t: T, mat: 'tile', tint: '#f2f0e8', dado: { h: 1.1, mat: 'tile', tint: Dr.band } };
     C.wallU(q1 + T / 2, a0, a1, 0, 3.1, wo); C.wallQ(a0 + T / 2, D, q1, 0, 3.1, wo); C.wallQ(a1 - T / 2, D, q1, 0, 3.1, wo);
     C.prop('shelving', uP - 2.2, 0, q1 - 0.2, Math.PI, { w: 2.6, h: 2.2, d: 0.34, shelves: 4, wood: '#8a6a48', back: true });
-    for (let i = 0; i < 12; i++) C.prop('crock', uP - 3.2 + (i % 6) * 0.4, 0.1 + Math.floor(i / 6) * 0.53 + 0.4, q1 - 0.22, 0, { glaze: ['#efe9d8', '#c8a060'][i % 2], h: 0.24, r: 0.09 }, { noCollide: true });
+    for (let i = 0; i < 8; i++) C.prop('crock', uP - 3.2 + (i % 4) * 0.55, 0.1 + Math.floor(i / 4) * 0.53 + 0.4, q1 - 0.22, 0, { glaze: ['#efe9d8', '#c8a060'][i % 2], h: 0.24, r: 0.09 }, { noCollide: true });
     g.mat('brushed', '#c3c6c4', { rough: 0.25 }); C.box(uP + 0.6, 0, q1 - 0.75, uP + 2.2, 1.9, q1 - 0.05); s.flush({ tier: 's', cast: true }); C.solid(uP + 0.6, 0, q1 - 0.75, uP + 2.2, 1.9, q1 - 0.05);
     g.mat('diffuser', '#ffe8c0', { emissive: open ? 2.2 : 0.3, lamp: true }); C.box(uP + 0.75, 0.3, q1 - 0.77, uP + 2.05, 1.7, q1 - 0.75); s.flush({ tier: 'd' });
     for (let i = 0; i < 4; i++) C.prop('crate', uP - 3.4 + i * 0.6, 0, D + 0.6, r.f(-0.2, 0.2), { w: 0.5, h: 0.42, d: 0.4, wood: '#c8b088' });
@@ -274,7 +312,7 @@ async function boards(R) {
     g.mat('wood', '#8a7a5a'); C.box(fw - 0.03, y0 - 0.08, q0 - 0.08, fw, y1 + 0.08, q1 + 0.08); s.flush({ tier: 's' });
     g.mat('slate', LV.slate); for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) C.box(fw - 0.05, y0 + j * rh + 0.03, q0 + i * cw + 0.03, fw - 0.03, y0 + (j + 1) * rh - 0.03, q0 + (i + 1) * cw - 0.03);
     s.flush({ tier: 's' });
-    for (let i = 0; i < cols; i++) scrawl(C, 'u', fw, q0 + i * cw + 0.08, q0 + (i + 1) * cw - 0.08, y1 - 0.12, 0.055, -1, rows * 3 - 1, { salt: 300 + i, lh: rh / 3 });
+    for (let i = 0; i < cols; i++) scrawl(C, 'u', fw, q0 + i * cw + 0.08, q0 + (i + 1) * cw - 0.08, y1 - 0.12, 0.055, -1, rows * 2, { salt: 300 + i, lh: rh / 2 });
     C.sign({ kind: 'chalk', title: 'THE ROTA', lines: ['WASH · SERVE · KETTLE', 'DAWN PLOT · FIRST NOON', 'OLDEST FIRST FOR FLATS', 'SWAPS AT THE COURT'] }, fw - 0.06, 3.05, D / 2, [-1, 0], { w: 1.6, h: 0.42 });
     C.light({ at: [W - 2.6, 3.0, D / 2], type: 'spot', dir: [1, -0.5, 0], cone: [80, 50], color: warm(3000), power: 8, range: 6, lamp: true });
     // your turn, chalked: hidden until you take one
@@ -439,7 +477,7 @@ function life(R) {
 
 registerLot('centre.common', async (s, lot, plan, game, tick) => {
   const R = await buildCommon(s, lot, plan, game, tick);
-  await courtEnd(R); await longTables(R); await counter(R); await boards(R); await corners(R);
+  R.M.part('shell'); await courtEnd(R); R.M.part('end'); await longTables(R); R.M.part('tables'); await dressWalls(R); R.M.part('walls'); await counter(R); R.M.part('counter'); await boards(R); R.M.part('boards'); await corners(R); R.M.part('corners');
   const n = life(R);
   R.M.done(R.seats.length + ' seats, ' + n + ' taken, ' + (R.open ? R.hh.meal || 'open' : 'shut') + (R.store ? ', store' : ''));
 });

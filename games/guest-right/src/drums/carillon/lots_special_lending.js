@@ -121,7 +121,7 @@ function shelfRun(c, along, cc, a0, a1, double, face) {
           const o = { tint: [CR.charcoal, CR.plum, CR.slate, CR.rose, CR.oatmeal][(k + i + Math.round(x * 10)) % 5], shade: CR.oatmeal };
           if (want) {
             const m = mover(L, [at[0], ys[i], at[1]], (Hh) => drawThing(Hh, kd, at[0], ys[i], at[1], along, o), { radius: 0.6 });
-            c.movers[kd] = { m, p: at[0], q: at[1], y: ys[i] };
+            c.movers[kd] = { m, p: at[0], q: at[1], y: ys[i], face: along === 'q' ? [sd, 0] : [0, sd] };
             if (m && outIdx && lend[outIdx - 1] === kd) m.hide(true);
           } else drawThing(SD, kd, at[0], ys[i], at[1], along, o);
           if (!c.tagAt) c.tagAt = { kd, p: at[0], q: at[1], y: ys[i] };
@@ -293,7 +293,7 @@ function views(c, x) {
   if (u) v.shelf = u.along === 'q' ? V(u.p + (u.p < W / 2 ? 1.3 : -1.3), u.q - 0.4, u.p < W / 2 ? -1 : 1, 0.15, -0.05) : V(u.p - 0.3, u.q - 1.3, 0, 1, -0.05);
   if (c.rack) v.rack = V(c.rack.mid[0] + (c.rack.along === 'q' ? 0 : 0), c.rack.mid[1] - (c.rack.along === 'q' ? 2.4 : 0), c.rack.along === 'q' ? (c.rack.mid[0] < W / 2 ? -0.6 : c.rack.mid[0] > W / 2 + 1 ? 0.6 : 0.4) : 0, c.rack.along === 'q' ? 1 : 1, -0.05);
   v.back = V(W / 2, D - 1.0, 0, -1, -0.05);
-  for (const kd of c.lend) { const m = c.movers[kd]; if (!m || kd === 'ladder') continue; const a = [W / 2 - m.p, (QC + D) / 2 - m.q], n = Math.hypot(a[0], a[1]) || 1, ax = Math.abs(a[0]) > Math.abs(a[1]) ? [Math.sign(a[0]), 0] : [0, Math.sign(a[1])]; v.lent = V(m.p + ax[0] * 1.3, m.q + ax[1] * 1.3, -ax[0], -ax[1], m.y < 1 ? -0.35 : -0.05); v.lentKind = kd; void n; break; }
+  for (const kd of c.lend) { const m = c.movers[kd]; if (!m || kd === 'ladder') continue; const a = [W / 2 - m.p, (QC + D) / 2 - m.q], n = Math.hypot(a[0], a[1]) || 1, ax = m.face || (Math.abs(a[0]) > Math.abs(a[1]) ? [Math.sign(a[0]), 0] : [0, Math.sign(a[1])]); v.lent = V(m.p + ax[0] * 1.3, m.q + ax[1] * 1.3, -ax[0], -ax[1], m.y < 1 ? -0.35 : -0.05); v.lentKind = kd; void n; break; }
   return v;
 }
 

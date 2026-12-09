@@ -14,7 +14,7 @@ const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
 // ------------------------------------------------------------ buffers
 
 // a seamless noise loop: kind white | pink | brown, shaped by shape(b, sr, r)
-function nbuf(eng, key, secs, kind, shape, full) {
+export function nbuf(eng, key, secs, kind, shape, full) {
   return eng.buffer('lay:' + key, 1, (sr, r) => {
     const s = full ? sr : LOW_SR, n = samples(s, secs + 0.6);
     let b = kind === 'brown' ? brown(n, r) : kind === 'pink' ? pink(n, r) : white(n, r);
@@ -68,7 +68,7 @@ function clack(sr, r) {
   dcBlock(b); fade(b, sr, 0.0003, 0.02);
   return normalize(b, 1);
 }
-function clackBuf(eng) { return eng.buffer('lay:clack', 4, (sr, r) => ({ sr: LOW_SR, data: clack(LOW_SR, r) })); }
+export function clackBuf(eng) { return eng.buffer('lay:clack', 4, (sr, r) => ({ sr: LOW_SR, data: clack(LOW_SR, r) })); }
 
 // a heavy press coming down: a low thud with a ring of iron in it
 function thud(sr, r) {
@@ -82,7 +82,7 @@ function thud(sr, r) {
   dcBlock(b); fade(b, sr, 0.001, 0.05);
   return normalize(b, 1);
 }
-function thudBuf(eng) { return eng.buffer('lay:thud', 3, (sr, r) => ({ sr: LOW_SR, data: thud(LOW_SR, r) })); }
+export function thudBuf(eng) { return eng.buffer('lay:thud', 3, (sr, r) => ({ sr: LOW_SR, data: thud(LOW_SR, r) })); }
 
 // steam let out of a valve
 function hiss(sr, r) {
@@ -91,7 +91,7 @@ function hiss(sr, r) {
   for (let i = 0; i < n; i++) { const x = i / n; b[i] *= Math.min(1, x * 30) * Math.pow(1 - x, 1.6); }
   return normalize(b, 1);
 }
-function hissBuf(eng) { return eng.buffer('lay:hiss', 3, (sr, r) => ({ sr: LOW_SR, data: hiss(LOW_SR, r) })); }
+export function hissBuf(eng) { return eng.buffer('lay:hiss', 3, (sr, r) => ({ sr: LOW_SR, data: hiss(LOW_SR, r) })); }
 
 // rain-like irrigation: a hiss full of small droplets
 function rainRender(sr, r) {

@@ -190,13 +190,15 @@ async function talkHorn(gm, s, F, lot, rid, who, laLx, laq) {
   }
   if (has(gm, 'sloe-bronze-bush') && !fl['sloe.turning'] && !has(gm, 'sloe-mouthpiece') && !fl['sloe.mouthpiece']) {
     sfx(gm, s, F, 'clunk', laLx, 0.9, laq);
-    await say(gm, who, ['The hornwright weighs the bush in one hand and reads its passport. A hundred and forty grams. Four hundred and twelve years in a pump.', 'Tomorrow, four o\'clock.']);
+    await say(gm, who, ['The hornwright weighs the bush in one hand and reads its passport. A hundred and forty grams. Four hundred and twelve years in a pump.', h < 14 ? 'Today, four o\'clock.' : 'Tomorrow, four o\'clock.']);
     if (gm.inv && gm.inv.take) gm.inv.take('sloe-bronze-bush');
-    fl['sloe.turning'] = day; persist(gm); return;
+    // handed over before 14:00 it is turned the same afternoon (the Friday bronze comes at six, the Bellow is that night)
+    fl['sloe.turning'] = day; fl['sloe.turnready'] = h < 14 ? day : day + 1; persist(gm); return;
   }
   if (fl['sloe.turning'] && !has(gm, 'sloe-mouthpiece') && !fl['sloe.mouthpiece']) {
-    const ready = day > fl['sloe.turning'] + 1 || (day > fl['sloe.turning'] && h >= 16);
-    if (!ready) { await say(gm, who, ['Tomorrow, four o\'clock. Not before. Bronze will not be hurried, and the slate says slow.']); return; }
+    const rd = typeof fl['sloe.turnready'] === 'number' ? fl['sloe.turnready'] : fl['sloe.turning'] + 1;
+    const ready = day > rd || (day === rd && h >= 16);
+    if (!ready) { await say(gm, who, [(day === rd ? 'Four o\'clock.' : 'Tomorrow, four o\'clock.') + ' Not before. Bronze will not be hurried, and the slate says slow.']); return; }
     sfx(gm, s, F, 'lid-up', laLx, 1.0, laq);
     give(gm, 'sloe-mouthpiece');
     await say(gm, who, ['Turned slow, to the bore on the slate. A hundred and twenty grams. The shavings go back to the Pump Hall with the passport: twenty grams of bronze is half a kilowatt-hour, and it is theirs.', 'Tell Nkosi it will crack in a hundred years, at the cup, like they all do.']);

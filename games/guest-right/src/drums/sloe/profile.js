@@ -213,7 +213,40 @@ export const profile = {
     ['arrival', 'Arrival', 'Station Ring Two, Thursday morning', 'start', 1, 10],
     ['home', 'Rowanfall', 'a wood-and-table block: free to wander', 'home', 1, 14.5],
     ['hollow', 'The silent wood', 'the Hollow at noon: walk it silent', 'hollow', 1, 12],
+    ['friday', 'Friday', 'five in the morning: the Pump Hall changes at six, and the Din plays tonight', 'home-lobby', 2, 4.75],
+    ['saturday', 'Saturday', 'Old Rakes at ten, the count at three, the naming at five', 'home', 3, 9.25],
+    ['fourth', 'The fourth morning', 'a card under the door, and the glide at nine', 'home', 4, 6.6],
   ],
+  // the story (story.js): where the cast are on the days that matter, and where everybody else drifts
+  castDays: {
+    aud: [{ day: 2, from: 19.8, to: 23.5, place: 'sloe-horns' }, { day: 3, from: 9, to: 13.5, place: 'sloe-audflat' }],
+    nkosi: [{ day: 2, from: 19.5, to: 24, place: 'sloe-horns' }],
+    goran: [{ day: 1, from: 21.9, to: 24, place: 'sloe-pumps-desk' }, { day: 2, from: 0, to: 6.6, place: 'sloe-pumps-desk' }, { day: 2, from: 21.9, to: 24, place: 'sloe-pumps-desk' }, { day: 3, from: 0, to: 6.6, place: 'sloe-pumps-desk' }],
+    yrsa: [{ day: 2, from: 6.8, to: 9.5, place: 'sloe-hush-hall' }, { day: 3, from: 6.8, to: 9.5, place: 'sloe-hush-hall' }, { day: 3, from: 14.5, to: 16.5, place: 'sloe-slate-counts' }],
+    dilys: [{ day: 1, from: 12.3, to: 14.6, place: 'sloe-halfhall' }, { day: 3, from: 14.5, to: 16.3, place: 'sloe-slate-counts' }, { day: 3, from: 16.7, to: 18.5, place: 'court' }],
+    pim: [{ day: 1, from: 12.3, to: 14.6, place: 'sloe-halfhall' }, { day: 3, from: 14.5, to: 16.3, place: 'sloe-slate-counts' }, { day: 3, from: 16.7, to: 18.5, place: 'court' }],
+  },
+  magnets: [
+    { day: 1, from: 12.4, to: 14.4, place: 'sloe-halfhall', k: 0.4 },
+    { day: 2, from: 19.6, to: 23.4, place: 'sloe-horns', k: 0.5 },
+    { day: 3, from: 14.4, to: 15.9, place: 'sloe-slate-counts', k: 0.6 },
+    { day: 3, from: 16.8, to: 18.1, place: 'court', k: 0.45 },
+  ],
+  ending: {
+    left: [
+      'The glide at nine, and the slow line after.',
+      'A few hours out, Sloe was one dusty blue quay light among thousands.',
+      'Somewhere behind you a woman was raking a pattern nobody would ask to see, and forty horns were asleep in a stair cupboard.',
+    ],
+    stayed: [
+      'You stayed.',
+      'Carys put you at the pass, at the loud end first. After a month she let you take the lids down the quiet end, and nobody heard you do it.',
+      'On Saturdays you chalk one line on the Long Slate. The washers have kept two of them.',
+    ],
+    leftSub: 'The glide leaves at nine. Nobody is counting, and nobody says so.',
+    stayedSub: 'As long as you cook, at either end',
+  },
+  thanks: 'To every hall that lends a stranger a slate, and to everyone who reads it',
 
   // ---- the station ring (section 8): a tall well with cab galleries round it, birch and slate, loud like any station
   station: {
@@ -238,10 +271,15 @@ export const profile = {
     berths: { screen: 'glass' },
     desk: { who: 'femke', name: 'Guest desk', sign: 'Guest desk', signSub: 'slates lent · keys · the Margin',
       lines: ['"Welcome to Sloe. Yes, we talk. You are hearing me do it."', '"Slate, chalk, key. The slate is lent. The chalk is yours. The key is ours."',
-        '"Straight up from here, deck twenty. If you hear shouting it is the loud end of the hall. If you hear nothing it is the quiet end. Both are dinner."'] },
+        '"Straight up from here, deck twenty. If you hear shouting it is the loud end of the hall. If you hear nothing it is the quiet end. Both are dinner."'],
+      // the sign-in and Femke's talk are story_station.js's (a prompt that is a function is never taken for a shop's own)
+      prompt: (g) => (g.flags && g.flags['sloe.signed'] ? 'Talk to Femke at the guest desk' : 'Sign in at the guest desk'),
+      onUse: (g) => (g.story && g.story.talk ? g.story.talk('femke') : null) },
     counter: { name: 'The ring counter', sign: 'Ring counter', signSub: 'broth · a rice ball · a stick of chalk',
       lines: ['The counter\'s slate: BROTH · FREE · BARELY SEASONED, ON PURPOSE · A STICK OF CHALK WITH EVERY CUP · TALK IF YOU LIKE, THIS IS A STATION',
-        'The keeper, to anyone who whispers: "You can talk here. It\'s a station. Have a rice ball."'] },
+        'The keeper, to anyone who whispers: "You can talk here. It\'s a station. Have a rice ball."'],
+      prompt: (g) => (g.flags && g.flags['sloe.counter'] ? 'Another cup at the ring counter' : 'A cup of broth at the ring counter'),
+      onUse: (g) => (g.story && g.story.sloeCounter ? g.story.sloeCounter(g) : null) },
     stop: { sub: 'the glide platform, the Slate, the guest desk' },
   },
 

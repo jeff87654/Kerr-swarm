@@ -7,7 +7,7 @@ import { prop } from '../../world/props.js';
 import { sign } from '../../world/signs.js';
 import { Rng, shadeHex, mixHex } from '../../core/util.js';
 import { TS } from './lots_centre_props.js';
-import { keepBlue, wrote, middleLog, person, given, pick, journal } from './lots_centre_kit.js';
+import { keepBlue, wrote, middleLog, person, given, pick, journal, spotOf } from './lots_centre_kit.js';
 import { BED_NEWS, BED_CARD, BED_OLDEST, READ_WEEK, READ_HEARD, STEP_TALK, DIAL_CARD, DIAL_TALK } from './middles_words.js';
 
 const room = (c) => Math.max(3.5, Math.min(c.CX - c.R2[0], c.R2[2] - c.CX, c.CZ - c.R2[1], c.R2[3] - c.CZ) - 0.35);
@@ -51,7 +51,7 @@ registerMiddle('runnerbed', async (s, c) => {
   const h = game.clock ? game.clock.hours : 13, lit = h >= 9 && h < 15;
   g.mat('diffuser', '#fff6e0', lit ? { emissive: 2.4, lamp: true } : {}); g.box(CX - 1.15, 2.31, CZ - 0.14, CX + 1.15, 2.32, CZ + 0.14, { faces: 'y' });
   s.flush({ tier: 's' }); s.post(ax, CZ, 0.06, 0, 2.45);
-  const lamp = s.light({ at: [CX, 2.25, CZ], type: 'spot', to: [CX, top, CZ], cone: 1.1, color: '#fff2d8', power: 4.0, range: 4 });
+  const lamp = s.light(spotOf({ at: [CX, 2.25, CZ], type: 'spot', to: [CX, top, CZ], cone: 1.1, color: '#fff2d8', power: 4.0, range: 4 }));
   if (lamp && lamp.color) { lamp.base = lamp.color.slice(); if (!lit) setPower(lamp, 0.0003); }
   // the slate on a post at the end, and the child's card on the rim
   const wk = r.i(18, 62), oldest = person(seed, 21.2), age = r.i(96, 108), sx = CX - BX - 0.55;
@@ -125,7 +125,7 @@ registerMiddle('readingsteps', async (s, c) => {
     const pl = gm.player; if (!pl || !pl.sit) return;
     if (seated) { seated = false; pl.stand(); return; }
     const st = seats[(seed + 7) % seats.length];
-    pl.sit({ x: st[0], y: st[1] - 0.46 + 0.07, z: st[2], yaw: sg > 0 ? Math.PI : 0, eye: 1.18, hall: 'steps:' + info.key }); seated = true;
+    pl.sit({ x: st[0], y: st[1] - 0.46 + 0.07, z: st[2], yaw: sg > 0 ? Math.PI : 0, eye: 1.18, hall: 'steps:' + info.key }); pl.yaw = sg > 0 ? 0 : Math.PI; pl.pitch = -0.08; seated = true;
     if (gm.audio) gm.sfx('brush', { vol: 0.2 });
     if (friday()) { await sayG(gm, 'The reading steps', [wk[1]].concat(pick(seed + (gm.clock ? gm.clock.day : 0), 37, READ_HEARD))); journal(gm, null, 'The reading'); }
     else sayG(gm, 'The reading steps', [pick(seed + Math.floor((gm.time || 0) / 5), 41, STEP_TALK)]);
@@ -148,7 +148,7 @@ registerMiddle('turndial', async (s, c) => {
   const stone = stoneOf(c), PH = 2.5, DR = 0.62, cy = PH - DR - 0.08;
   // the pillar
   g.mat('stone', stone); g.lathe(CX, CZ, [[0.42, 0], [0.42, 0.22], [0.3, 0.3], [0.24, 0.4], [0.24, cy - DR - 0.05], [0.3, cy - DR + 0.05], [0.12, cy - DR + 0.1]], { segs: 14 });
-  g.mat('stone', shadeHex(stone, 0.9)); g.box(CX - 0.12, cy - DR + 0.08, CZ - 0.14, CX + 0.12, cy, CZ + 0.14);
+  g.mat('stone', shadeHex(stone, 0.9)); g.box(CX - 0.1, cy - DR + 0.08, CZ - 0.05, CX + 0.1, cy - DR + 0.2, CZ + 0.05);
   s.flush({ tier: 's', cast: true }); s.post(CX, CZ, 0.42, 0, PH);
   // the dial, double-faced, its faces looking up and down the axis
   const tot = game.clock ? (game.clock.day - 1) * 24 + game.clock.hours : 13, now = Math.floor(tot / 6) + (seed % 3) * 0, ours = turnOf(info.d0 || 1);
@@ -160,7 +160,7 @@ registerMiddle('turndial', async (s, c) => {
     g.mat('paint', TS.cream); g.push(); g.move(CX, cy, zf + f * 0.016); g.rotX(Math.PI / 2); g.cyl(0, -0.002, 0, DR - 0.02, 0.004, { segs: 32 }); g.pop();
     // the sectors: now in red, next in blue, ours ringed in gold
     const sector = (d, col, r0, r1) => { g.mat('paint', col); const a0 = ang(d[0]) - Math.PI / DECKS, a1 = ang(d[1]) + Math.PI / DECKS, n = 3; for (let i = 0; i < n; i++) { const b0 = a0 + (a1 - a0) * i / n, b1 = a0 + (a1 - a0) * (i + 1) / n; const P = (a, r) => [CX + Math.sin(a) * r * f, cy + Math.cos(a) * r]; const p = [P(b0, r0), P(b1, r0), P(b1, r1), P(b0, r1)], zz = zf + f * 0.02; g.quad([p[0][0], p[0][1], zz], [p[1][0], p[1][1], zz], [p[2][0], p[2][1], zz], [p[3][0], p[3][1], zz]); } };
-    sector(nowD, TS.red, DR * 0.55, DR - 0.03); sector(nextD, TS.copy, DR * 0.55, DR - 0.03);
+    sector(nowD, TS.red, 0.1, DR - 0.03); sector(nextD, TS.copy, 0.1, DR - 0.03);
     const od = decksOf(ours); sector([info.d0 || od[0], (info.d0 || od[0]) + 2], TS.gold, DR - 0.03, DR + 0.04);
     // 375 ticks round the rim, longer every 25th
     g.mat('paint', TS.ink);
@@ -169,7 +169,7 @@ registerMiddle('turndial', async (s, c) => {
     const ha = (ang(nowD[0]) + ang(nowD[1])) / 2, hx = Math.sin(ha) * f, hy = Math.cos(ha);
     g.mat('cast', '#2a2622'); g.tube([[CX, cy, zf + f * 0.035], [CX + hx * (DR - 0.06), cy + hy * (DR - 0.06), zf + f * 0.035]], 0.012, { segs: 5 });
     g.push(); g.move(CX, cy, zf + f * 0.03); g.rotX(Math.PI / 2); g.cyl(0, -0.01, 0, 0.045, 0.02, { segs: 10 }); g.pop();
-    sign(s, { kind: 'label', text: 'THE HOLLOW · NOW AND NEXT', palette: [TS.ink] }, CX, cy - 0.22, zf + f * 0.024, { face: f > 0 ? 'Z' : 'z', w: 0.5, h: 0.05, board: false });
+    sign(s, { kind: 'label', text: 'THE HOLLOW · NOW AND NEXT', palette: [TS.ink] }, CX, cy + 0.3, zf + f * 0.024, { face: f > 0 ? 'Z' : 'z', w: 0.5, h: 0.05, board: false });
   }
   s.flush({ tier: 's' });
   await tick();
@@ -178,7 +178,7 @@ registerMiddle('turndial', async (s, c) => {
   for (const f of [1, -1]) sign(s, { kind: 'notice', title: 'Our turn', lines: ['decks ' + (info.d0 || 1) + ' to ' + ((info.d0 || 1) + 2), day, '06:00 to 12:00'].concat(stay ? [] : [pick(seed, 51, DIAL_CARD)]) }, CX, 0.95, CZ + f * 0.25, { face: f > 0 ? 'Z' : 'z', w: stay ? 0.42 : 0.3, h: stay ? 0.56 : 0.42 });
   // a light on the face at night, children at its foot, a bench for the Stayers
   const h = game.clock ? game.clock.hours : 13;
-  s.light({ at: [CX, PH + 0.3, CZ + 1.0], type: 'spot', to: [CX, cy, CZ], cone: 0.9, color: '#ffe8c0', power: h >= 18 || h < 7 ? 1.4 : 0.5, range: 4 });
+  s.light(spotOf({ at: [CX, PH + 0.3, CZ + 1.0], type: 'spot', to: [CX, cy, CZ], cone: 0.9, color: '#ffe8c0', power: h >= 18 || h < 7 ? 1.4 : 0.5, range: 4 }));
   s.spot('stand', CX + 0.5, 0, CZ + 1.1, Math.PI, { tags: ['court', 'kids', 'dial'] }); s.spot('stand', CX - 0.6, 0, CZ - 1.1, 0, { tags: ['court', 'kids', 'dial'] });
   if (stay) for (const f of [1, -1]) { g.mat('wood', '#6b4a32'); g.box(CX - 1.0, 0.42, CZ + f * 2.2 - 0.2, CX + 1.0, 0.46, CZ + f * 2.2 + 0.2); g.box(CX - 1.0, 0.46, CZ + f * 2.4 - 0.03, CX + 1.0, 0.9, CZ + f * 2.4 + 0.03); for (const sx of [-0.9, 0.9]) g.box(CX + sx - 0.04, 0, CZ + f * 2.2 - 0.18, CX + sx + 0.04, 0.42, CZ + f * 2.2 + 0.18); s.flush({ tier: 's' }); s.solid(CX - 1.0, 0, CZ + f * 2.2 - 0.2, CX + 1.0, 0.46, CZ + f * 2.2 + 0.2); for (const dx of [-0.5, 0.5]) s.spot('sit', CX + dx, 0.45, CZ + f * 2.2, f > 0 ? Math.PI : 0, { tags: ['court', 'elders', 'dial'] }); }
   s.interact({ x: CX, y: 1.4, z: CZ + 0.9, radius: 1.8, prompt: 'Read the dial', onUse: (gm) => {

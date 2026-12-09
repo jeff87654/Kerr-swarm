@@ -2,8 +2,10 @@
 // Pure data and functions, no Web Audio. Chervil has no `sound`, and every default here is Chervil's.
 // The fields are documented in src/drums/README.md, section "Sound".
 //
-//   resolveBed(bedId, region, when) -> { key, id, bed, mix, bright, level, add: [layer], timed }
-//   resolveReverb(id, region), resolveSurface(surface, region), resolveVoice(region)
+//   resolveBed(bedId, region, when, zone) -> { key, id, bed, mix, bright, level, add: [layer], timed }
+//   resolveReverb(id, region, zone), resolveSurface(surface, region, zone), resolveVoice(region, zone)
+//   zone: the sound of the zone the player stands in (zoneSound below), laid over the region's as a region's lies
+//   over the drum's; null outside one.
 //   musicStyle() -> { active, shift, deg, tempo: [lo, hi], mix, timbre, wander, theme, themeChords }
 //   setDrumSound(sound) replaces the drum's sound (for the dev page and tests); setDrumSound(undefined) goes back to PROFILE.
 
@@ -56,15 +58,35 @@ function layerOf(L, drum) {
 }
 function hasTime(b) { return !!b && (Array.isArray(b.at) || (Array.isArray(b.add) && b.add.some((l) => l && typeof l === 'object' && (l.hours || l.days)))); }
 
+// A zone's sound, as the resolver reads it: { bed, layers, reverb, surface, duck, babble, voice, level, bright, crowd,
+// any kind, add, own, beds, at }. bed is the bed built instead of the zone's own ambience; layers are added (own: true
+// drops the drum's and the region's first); babble (0..1) scales the crowd's talk and children and how much people
+// speak. key names this version of it, for the caches.
+let zoneSeq = 0;
+const zoneNorm = new WeakMap();
+export function zoneSoundOf(s, zoneId) {
+  if (!s || typeof s !== 'object') return null;
+  let z = zoneNorm.get(s);
+  if (z) return z;
+  z = Object.assign({}, s);
+  if (typeof s.bed === 'string') z.as = s.bed;
+  if (Array.isArray(s.layers)) z.add = (Array.isArray(s.add) ? s.add : []).concat(s.layers);
+  z.babble = typeof s.babble === 'number' ? Math.max(0, Math.min(1, s.babble)) : 1;
+  z.key = (zoneId || 'zone') + '~' + (++zoneSeq);
+  zoneNorm.set(s, z);
+  return z;
+}
+
 export function regionSound(region) { return region && region.sound && typeof region.sound === 'object' ? region.sound : null; }
 
-export function resolveBed(bedId, region, when) {
-  const drum = drumSound(), rs = regionSound(region);
-  if (!drum && !rs) return { key: bedId, id: bedId, bed: bedId, mix: null, bright: 0, level: 1, add: [], timed: false };
+export function resolveBed(bedId, region, when, zone) {
+  const drum = drumSound(), rs = regionSound(region), zs = zone || null;
+  if (!drum && !rs && !zs) return { key: bedId, id: bedId, bed: bedId, mix: null, bright: 0, level: 1, add: [], timed: false };
   const top = KEEP.indexOf(bedId) < 0;
   const list = [], tk = [];
   blocks(drum, bedId, when, list, tk, top);
   blocks(rs, bedId, when, list, tk, top);
+  blocks(zs, bedId, when, list, tk, true);
   const o = {}; let add = [];
   for (const b of list) {
     for (const k of SCALARS) if (b[k] !== undefined) o[k] = b[k];
@@ -76,25 +98,26 @@ export function resolveBed(bedId, region, when) {
   const mix = {};
   const crowd = o.crowd === undefined ? 1 : Math.max(0, +o.crowd);
   for (const k of MIX_KEYS) mix[k] = Math.max(0, typeof o[k] === 'number' ? o[k] : 1) * (PEOPLE.indexOf(k) >= 0 ? crowd : 1) * (k === 'tunes' ? music : 1);
+  if (zs && zs.babble !== 1) { mix.talk *= zs.babble; mix.kids *= zs.babble; }
   let plain = true; for (const k of MIX_KEYS) if (mix[k] !== 1) plain = false;
-  const timed = hasTime(drum) || hasTime(rs) || [drum, rs].some((s) => s && s.beds && hasTime(s.beds[bedId]));
-  const key = resolveKey(bedId, region, when);
+  const timed = hasTime(drum) || hasTime(rs) || hasTime(zs) || [drum, rs, zs].some((s) => s && s.beds && hasTime(s.beds[bedId]));
+  const key = resolveKey(bedId, region, when, zs);
   const r = { key, id: bedId, bed: typeof o.as === 'string' ? o.as : bedId, mix: plain ? null : mix,
     bright: Math.max(-1, Math.min(1, +o.bright || 0)), level: o.level === undefined ? 1 : Math.max(0, +o.level), add, timed };
   return r;
 }
 
 // the same, cached: the zone changes rarely, but the clock is checked every few seconds
-export function bedFor(bedId, region, when) {
+export function bedFor(bedId, region, when, zone) {
   const drum = drumSound(), rs = regionSound(region);
-  if (!drum && !rs) return resolveBed(bedId, region, when);
+  if (!drum && !rs && !zone) return resolveBed(bedId, region, when);
   // the time key is cheap to work out; the merge only runs when it changes
-  const probe = resolveKey(bedId, region, when);
+  const probe = resolveKey(bedId, region, when, zone);
   let r = cache.get(probe);
-  if (!r) { r = resolveBed(bedId, region, when); cache.set(probe, r); if (cache.size > 400) cache.clear(); }
+  if (!r) { r = resolveBed(bedId, region, when, zone); cache.set(probe, r); if (cache.size > 400) cache.clear(); }
   return r;
 }
-function resolveKey(bedId, region, when) {
+function resolveKey(bedId, region, when, zone) {
   const drum = drumSound(), rs = regionSound(region), tk = [];
   const walk = (s) => {
     if (!s) return;
@@ -105,7 +128,8 @@ function resolveKey(bedId, region, when) {
     if (b && typeof b === 'object' && Array.isArray(b.add)) b.add.forEach((l, k) => { if (l && typeof l === 'object' && (l.hours || l.days) && matches(l, when)) tk.push('m' + k); });
   };
   walk(drum); tk.push('|'); walk(rs);
-  return bedId + '@' + (region && region.id ? region.id : '') + '#' + tk.join(',');
+  if (zone) { tk.push('|'); walk(zone); }
+  return bedId + '@' + (region && region.id ? region.id : '') + '#' + tk.join(',') + (zone ? '/' + zone.key : '');
 }
 
 // ------------------------------------------------------------ rooms, feet, voices
@@ -117,18 +141,18 @@ function mapOver(v, id, cur) {
   if (typeof v === 'object') return v[id] !== undefined ? v[id] : v['*'] !== undefined ? v['*'] : cur;
   return cur;
 }
-export function resolveReverb(id, region) {
+export function resolveReverb(id, region, zone) {
   const drum = drumSound(), rs = regionSound(region);
-  return mapOver(rs && rs.reverb, id, mapOver(drum && drum.reverb, id, id));
+  return mapOver(zone && zone.reverb, id, mapOver(rs && rs.reverb, id, mapOver(drum && drum.reverb, id, id)));
 }
-export function resolveSurface(s, region) {
+export function resolveSurface(s, region, zone) {
   const drum = drumSound(), rs = regionSound(region);
-  return mapOver(rs && rs.surface, s, mapOver(drum && drum.surface, s, s));
+  return mapOver(zone && zone.surface, s, mapOver(rs && rs.surface, s, mapOver(drum && drum.surface, s, s)));
 }
-export function resolveVoice(region) {
+export function resolveVoice(region, zone) {
   const drum = drumSound(), rs = regionSound(region);
-  const v = Object.assign({ talk: 1, pitch: 1, range: 1 }, drum && drum.voice, rs && rs.voice);
-  v.talk = Math.max(0, Math.min(1, +v.talk)); v.pitch = Math.max(0.5, Math.min(2, +v.pitch || 1)); v.range = Math.max(0, Math.min(3, +v.range));
+  const v = Object.assign({ talk: 1, pitch: 1, range: 1 }, drum && drum.voice, rs && rs.voice, zone && zone.voice);
+  v.talk = Math.max(0, Math.min(1, +v.talk)) * (zone ? zone.babble : 1); v.pitch = Math.max(0.5, Math.min(2, +v.pitch || 1)); v.range = Math.max(0, Math.min(3, +v.range));
   return v;
 }
 

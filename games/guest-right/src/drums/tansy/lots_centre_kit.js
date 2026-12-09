@@ -58,7 +58,7 @@ export function centre(s, lot, plan, game) {
   C.tube = (pts, rr, o) => L.tube(pts.map((v) => [P(v[0]), v[1], v[2]]), rr, o);
   C.cyl = (u, y, q, rr, h, o) => L.cyl(P(u), y, q, rr, h, o);
   C.lathe = (u, q, prof, o) => L.lathe(P(u), q, prof, o);
-  C.light = (o) => L.light(Object.assign({}, o, { at: [P(o.at[0]), o.at[1], o.at[2]] }, o.to ? { to: [P(o.to[0]), o.to[1], o.to[2]] } : {}, o.dir ? { dir: [o.dir[0] * dir, o.dir[1], o.dir[2]] } : {}));
+  C.light = (o0) => { const o = spotOf(o0); return L.light(Object.assign({}, o, { at: [P(o.at[0]), o.at[1], o.at[2]] }, o.to ? { to: [P(o.to[0]), o.to[1], o.to[2]] } : {}, o.dir ? { dir: [o.dir[0] * dir, o.dir[1], o.dir[2]] } : {})); };
   C.glowBox = (u0, y0, q0, u1, y1, q1, o) => L.glowBox(Math.min(P(u0), P(u1)), y0, q0, Math.max(P(u0), P(u1)), y1, q1, o);
   C.cl = (u0, y0, q0, u1, y1, q1, pad) => L.clip(Math.min(P(u0), P(u1)), y0, q0, Math.max(P(u0), P(u1)), y1, q1, pad);
   C.loop = (name, u, y, q, o) => L.loop(name, P(u), y, q, o);
@@ -91,12 +91,15 @@ export async function shell(C, o, tick) {
   const { g, s, W, D } = C, H = o.H || 3.3, t = T;
   C.floor(0, 0, W, D, 0, o.floor[0], o.floor[1], { surf: o.surf });
   C.ceiling(0, 0, W, D, H, o.ceil[0], o.ceil[1]);
+  if (tick) await tick();
   const b = o.bay || {}, bw = b.w || 3.2, gap = b.gap || 0.8, bh = b.h || 2.7, ua = C.uC[0] + 0.5, ub = C.uC[1] - 0.5;
   const n = Math.max(1, Math.floor((ub - ua + gap) / (bw + gap))), w = (ub - ua + gap) / n - gap;
   const bays = []; for (let i = 0; i < n; i++) { const u0 = ua + i * (w + gap); bays.push({ u0, u1: u0 + w, um: u0 + w / 2 }); }
   C.wallU(t / 2, 0, W, 0, FH, { t, mat: o.wall.mat, tint: o.wall.tint, dado: o.dado, openings: bays.map((x) => ({ at: x.u0, w: x.u1 - x.u0, h: bh })), outer: { mat: 'plaster', tint: o.front || o.wall.tint } });
+  if (tick) await tick();
   const backOps = C.k ? [{ at: C.pass[0], w: C.pass[1] - C.pass[0], h: 2.3 }, { at: C.door - 0.6, w: 1.2, h: 2.15 }] : [];
   C.wallU(D - t / 2, 0, W, 0, FH, { t, mat: o.wall.mat, tint: o.wall.tint, dado: o.dado, openings: backOps });
+  if (tick) await tick();
   for (const u of [t / 2, W - t / 2]) C.wallQ(u, t, D - t, 0, FH, { t, mat: o.wall.mat, tint: o.wall.tint, dado: o.dado });
   if (tick) await tick();
   const post = o.post || TS.carbon;
@@ -108,7 +111,7 @@ export async function shell(C, o, tick) {
     C.solid(x.u0 - 0.14, 0, -0.05, x.u0, bh, t + 0.05); C.solid(x.u1, 0, -0.05, x.u1 + 0.14, bh, t + 0.05);
   }
   // a painted band along the inside of the long walls under the ceiling: the region's colour, as Tansy rules its paper
-  if (o.band) { g.mat('paint', o.band); C.box(0.25, H - 0.32, t, W - 0.25, H - 0.24, t + 0.012, { faces: 'Z' }); C.box(0.25, H - 0.32, D - t - 0.012, W - 0.25, H - 0.24, D - t, { faces: 'z' }); s.flush({ tier: 's' }); }
+  if (o.band) { g.mat('paint', o.band); C.box(0.25, H - 0.32, t, W - 0.25, H - 0.24, t + 0.012, { faces: 'Q' }); C.box(0.25, H - 0.32, D - t - 0.012, W - 0.25, H - 0.24, D - t, { faces: 'q' }); s.flush({ tier: 's' }); }
   if (tick) await tick();
   if (o.fascia) { const m = bays[Math.floor(bays.length / 2)]; C.sign(Object.assign({ kind: 'fascia' }, o.fascia), m.um, bh + 0.36, -0.08, [0, -1], { w: Math.min(3.0, m.u1 - m.u0 + 0.4), h: 0.32, glow: o.fascia.glow === undefined ? 0.7 : o.fascia.glow }); }
   C.bays = bays; C.H = H;
@@ -129,12 +132,12 @@ export async function pass(C, o, tick) {
   const { g, s, D } = C, pa = C.pass[0], pb = C.pass[1], pc = C.pc, t = T;
   if (C.k) {
     g.mat('paint', o.panel || TS.carbon); C.box(pa, 0, D - 0.55, pb, 0.92, D - t, { aoBottom: 0.6 });
-    g.mat('paint', shadeHex(o.panel || TS.carbon, 1.35)); for (let u = pa + 0.15; u < pb - 0.6; u += 0.9) C.box(u, 0.16, D - 0.565, u + 0.74, 0.8, D - 0.55, { faces: 'z' });
+    g.mat('paint', shadeHex(o.panel || TS.carbon, 1.35)); for (let u = pa + 0.15; u < pb - 0.6; u += 0.9) C.box(u, 0.16, D - 0.565, u + 0.74, 0.8, D - 0.55, { faces: 'q' });
     g.mat('paint', o.enamel || TS.cream); C.box(pa, 0.1, D - t, pb, 0.92, D + 0.45);
     g.mat('brushed', '#b9bcbc'); C.box(pa - 0.02, 0.92, D - 0.6, pb + 0.02, 0.95, D + 0.47, { bevel: 0.006 });
     // the shutter's box over the hatch; the shutter half down when the hatch is shut
     g.mat('paint', o.panel || TS.carbon); C.box(pa - 0.05, 2.3, D - 0.42, pb + 0.05, 2.5, D - t);
-    if (o.shut) { g.mat('panel', TS.steel); C.box(pa + 0.02, 0.95, D - 0.3, pb - 0.02, 2.3, D - 0.27, { faces: 'zZ' }); }
+    if (o.shut) { g.mat('panel', TS.steel); C.box(pa + 0.02, 0.95, D - 0.3, pb - 0.02, 2.3, D - 0.27, { faces: 'qQ' }); }
     s.flush({ tier: 's', cast: true });
     C.solid(pa, 0, D - 0.6, pb, 0.95, D + 0.47);
     if (tick) await tick();
@@ -356,11 +359,22 @@ export function blockBoard(C, o) {
 
 function trisOf(s) { let n = 0; for (const ch of s.chunks.values()) if (ch.bufs) for (const k in ch.bufs) n += ch.bufs[k].ni; return n / 3; }
 // what a centre cost, for ?citylog=1
+// A spot given as { to, cone: half-angle in radians }: the world wants a unit dir and a cone in degrees [outer, inner].
+export function spotOf(o) {
+  if (o.type !== 'spot') return o;
+  const r = Object.assign({}, o);
+  if (o.to && !o.dir) { const d = [o.to[0] - o.at[0], o.to[1] - o.at[1], o.to[2] - o.at[2]], n = Math.hypot(d[0], d[1], d[2]) || 1; r.dir = [d[0] / n, d[1] / n, d[2] / n]; }
+  delete r.to;
+  if (typeof o.cone === 'number') { const deg = o.cone * 180 / Math.PI; r.cone = [deg, deg * 0.6]; }
+  return r;
+}
+
 export function startLog(C) {
   C.log = !!(C.game.params && C.game.params.citylog); C.T0 = performance.now(); C.tris0 = C.log ? trisOf(C.s) : 0; C.lights0 = C.s.lights.length; C.busy = 0; C.mark = C.T0; C.worst = 0;
-  C.tk = (tick) => async () => { const n = performance.now(); C.busy += n - C.mark; C.worst = Math.max(C.worst, n - C.mark); await tick(); C.mark = performance.now(); };
+  C.laps = []; C.lap = (name) => { if (C.log) C.laps.push(name + ' ' + (C.busy + performance.now() - C.mark).toFixed(0)); };
+  C.tk = (tick) => async () => { const n = performance.now(); C.busy += n - C.mark; if (n - C.mark > C.worst) { C.worst = n - C.mark; C.worstAt = C.laps.length ? C.laps[C.laps.length - 1].split(' ')[0] : 'start'; } await tick(); C.mark = performance.now(); };
 }
-export function endLog(C, name, extra) { const n = performance.now(); C.busy += n - C.mark; C.worst = Math.max(C.worst, n - C.mark); if (C.log) console.log('[tansy-centre] ' + C.lot.id + ' ' + name + ' ' + C.rid + ' W ' + C.W.toFixed(1) + ': ' + Math.round(trisOf(C.s) - C.tris0) + ' tris, ' + (C.s.lights.length - C.lights0) + ' lights, ' + C.busy.toFixed(1) + ' ms work, worst slice ' + C.worst.toFixed(1) + (extra ? ', ' + extra : '')); }
+export function endLog(C, name, extra) { const n = performance.now(); C.busy += n - C.mark; C.worst = Math.max(C.worst, n - C.mark); if (C.log) console.log('[tansy-centre] ' + C.lot.id + ' ' + name + ' ' + C.rid + ' W ' + C.W.toFixed(1) + ': ' + Math.round(trisOf(C.s) - C.tris0) + ' tris, ' + (C.s.lights.length - C.lights0) + ' lights, ' + C.busy.toFixed(1) + ' ms work, worst slice ' + C.worst.toFixed(1) + ' (after ' + (C.worstAt || '-') + ')' + (extra ? ', ' + extra : '') + (C.laps.length ? ' · ' + C.laps.join(', ') : '')); }
 export function middleLog(s, c, name) {
   const on = !!(c.game && c.game.params && c.game.params.citylog), t0 = performance.now(), n0 = on ? trisOf(s) : 0, l0 = s.lights.length;
   return () => { if (on) console.log('[tansy-middle] ' + c.info.key + ' ' + name + ' ' + (c.info.region ? c.info.region.id : '-') + ': ' + Math.round(trisOf(s) - n0) + ' tris, ' + (s.lights.length - l0) + ' lights, ' + (performance.now() - t0).toFixed(1) + ' ms'); };
@@ -393,3 +407,5 @@ export function frontSpots(C, n, uEnd) {
   const step = (b - a) / Math.max(1, n); for (let i = 0; i < n; i++) out.push([a + step * (i + 0.5), T + 0.02, [0, 1]]);
   return out;
 }
+// a line of text broken into lines of about n characters, for a notice
+export function wrap(text, n) { const out = []; let cur = ''; for (const w of String(text).split(/\s+/)) { if (cur && (cur + ' ' + w).length > n) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; } if (cur) out.push(cur); return out; }

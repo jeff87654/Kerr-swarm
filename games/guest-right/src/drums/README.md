@@ -750,10 +750,126 @@ if (on && !tower.ringing && game.audio) {
 if (!on && tower.ringing) { tower.ringing.stop(4); tower.ringing = null; }
 ```
 
+### A room's or a zone's own sound
+
+A zone may carry a `sound`, laid over its region's and the drum's as a region's lies over the drum's. While the player
+stands in the zone, its sound is the sound; walking out crossfades back.
+
+```js
+s.zoneBox({ id, box, name, ambience: 'shop', reverb: 'felt',
+  sound: {
+    bed: 'quiet',            // build this bed instead of the zone's ambience ('none': no bed at all, only layers)
+    layers: [{ kind: 'machine', machine: 'loom', count: 6 }],   // the stock of layers above; added to the region's
+    own: true,               // drop the drum's and the region's layers first
+    babble: 0.3,             // people: 0 silences the crowd's talk and children in the bed, every murmur and kids loop
+                             // near (s.loop('murmur') and the like), and what the people around say; 1 as it was
+    duck: 0.8,               // lower what does not belong to the room: music, one-shots, pitched notes, loops (0..1);
+                             // or by kind: { music, sfx, loops, voice } (voice is dialogue, untouched by a number)
+    reverb: 'felt',          // or a map, as for a region; over the zone's own reverb
+    surface: { stone: 'felt' }, voice: { pitch: 0.9 },
+    crowd, bright, level, talk, kids, crockery, steps, tunes, water, air, hum, events, beds, at,   // as for a region
+  } });
+```
+
+Change it while the game runs, for example when a lever is thrown, a bell is rung, or the player sits to listen:
+
+```js
+game.audio.zoneSound(id, { babble: 0 }, 0.3);   // laid over the zone's own sound; fades in over 0.3 s
+game.audio.zoneSound(id, null, 1.5);            // back to the zone's own sound
+```
+
+- `id` is the zone's id, or the zone itself. A change made while the player is elsewhere waits for them. It stays
+  until it is undone, or until the zone is built again.
+- Every change fades: a different bed crossfades over the fade time, and duck and babble move smoothly with it. A talk
+  house falling silent for 3.6 s: `zoneSound(id, { babble: 0 }, 0.25)`, then `zoneSound(id, null, 0.8)` after 3.6 s.
+- **Letting one sound in.** A sound played with `through: true` passes a zone's duck: `play`, `sfxAt`, `bell`,
+  `horn`, `peal`, `tune` and loops (`s.loop(name, x, y, z, { through: true })`). A listening room that drops to nothing
+  and lets one sound in at a time: `zoneSound(id, { bed: 'none', own: true, layers: [], babble: 0, duck: 1 }, 2)`, then
+  play each sound with `through: true`.
+- **Loops (`s.loop`).** These are the place's own sounds and go on playing. A zone's `duck` lowers them (`loops` for
+  water, fountains and air; `sfx` for the rest, which play on the effects bus) unless they are played with `through`.
+  `babble` lowers `murmur` and `kids` loops, and any loop played with `people: true`.
+- **Reverb.** The zone's `reverb` field still picks the room. `sound.reverb` maps it, the same as a region's does, and
+  is the one to change with `zoneSound` (a listening room going dead: `{ reverb: 'felt' }`).
+- `game.audio.ambience(id, o)` uses the zone the player stands in unless `o.zone` names another or is `null`. So a
+  place's own helper that swaps the bed still has the zone's sound under it. `zoneSound` replaces such helpers
+  (`roomBed` in Sloe's specials).
+- `game.audio.debug()` shows `zone` and `zoneSound` (the bed it asks for, babble, duck, and whether it has been
+  changed).
+
+### Small work, looped
+
+Loops for small repeated work. They are quiet and short-ranged (1.5 m unless the call gives `radius`). `param` (0..1,
+default 0.5) is how busy the work is, and can be changed with the handle's `set({ param })`.
+
+```js
+s.loop('last-taps', x, 1.0, z, { vol: 1, param: 0.6 });     // or game.loopAt(name, frame, x, y, z, o)
+```
+
+| loop | what it is |
+|---|---|
+| `last-taps` | a cobbler's small hammer on a last: runs of taps, now and then the hammer set down |
+| `stamping` | a stamp on its pad, then on paper, and the sheet slid away |
+| `wheel-press` | a wheel press turned: the ratchet, the screw's creak, the press coming down |
+| `chalking` | chalk on slate: runs of strokes, now and then a wipe |
+| `kettle` | a kettle on the boil: param 0 simmers, 0.85 and over sings |
+| `shears` | big shears through cloth, a few cuts at a time |
+| `shuttle` | one loom: the beater's clack and the shuttle, about 2.6 picks a second |
+| `skates` | skates rolling on a rink floor, one to four skaters coming by, now and then a stop |
+| `oars` | a stroke every couple of seconds: the rowlock, the dip, the pull, drips |
+| `quay` | water against a quay: lapping and hollow slaps on stone |
+| `fryer` | a fryer: a fierce bubbling hiss, the basket shaken now and then |
+| `pencil` | a pencil or pen across paper, a page turned now and then |
+| `lathe` | a lathe: the whirr and the cut coming and going |
+| `sweeping` | a broom's strokes |
+| `dough` | dough slapped on a bench, low and dry, irregular |
+| `sewing` | a sewing machine in bursts, with its small hum |
+
+### A band: several voices playing a tune
+
+```js
+const band = game.audio.tune({
+  bpm: 96, pos: () => game.toListener(f, x, y, z), loop: true,
+  parts: [
+    { voice: 'horn', notes: [[62, 1], [64, 1], [66, 2], [null, 1], ['A4', 3]] },        // [note, beats, velocity?]
+    { voice: 'slide', notes: [[38, 4], [43, 4]], vol: 0.8 },
+    { voice: 'choir', vowel: 'oo', notes: [[[50, 57, 62], 4], [[52, 59, 64], 4]] },    // a chord: an array of notes
+    { voice: 'drum', notes: [['boom', 1], ['tek', 1], ['ka', 0.5], ['ka', 0.5], ['tek', 1]] },
+  ],
+  onBeat: (beat, bar, inBar) => { if (inBar === 0) lamp.flash(); },
+  onNote: (part, i, note, beats) => {},
+});
+band.tempo(120); band.beat(); band.playing(); band.stop(2);
+```
+
+- **Voices:** `bell` and `hand-bell` (as `bell-note` and `hand-bell`), `horn`, `reed`, `slide`, and the score's own
+  `flute`, `pluck`, `chime` (a small bright bell), `choir` (one sung part for each note of a chord; `vowel`: ah,
+  oo or ee) and `drum` (notes are drum names: dum, tek, ka, boom, frame). Give one `voice` and `notes`, or
+  `parts`.
+- **Timing.** The tune keeps time on the audio clock and schedules half a second ahead, so the parts stay together
+  whatever the frame rate. `tempo(bpm)` changes speed from the next beat. `onBeat` and `onNote` fire as the beat or
+  note sounds (to the frame), so a set piece can light a lamp or move a hand on it.
+- **Options.** `legato` (0.9) is how much of each note's length it is held. `beatsPerBar` is 4 by default. `delay`
+  is in seconds. `vol` and `through` work as above. A part may have its own `pos` (a band spread round a hall),
+  `transpose` and `vol`.
+- Parts share the level, so a band of four is not four times as loud as one player. A peal is still `peal`; `tune` is
+  for tunes.
+
 ### Seeing what it does
 
-`tools/audio-drum.mjs chervil --pitched` renders single bells, twelve struck one by one, three peals, a horn, a reed
-and forty horns, and prints their levels.
+`tools/audio-drum.mjs chervil --pitched` renders single bells, twelve struck one by one, three peals, a horn, a reed,
+forty horns and four tunes, and prints their levels and how many beats were called back. `--work` renders the work
+loops at 1.4 m.
+
+**What a zone sounds like** in the real game, at an hour:
+
+    node tools/audio-drum.mjs --zone listening --q "drum=sloe&cell=1:9:7&lot=special.listening" --hour 14
+    node tools/audio-drum.mjs --zone listening --q "..." --js "game.audio.zoneSound(game.zone.id, { babble: 0 }, 0.2)"
+
+This loads the game headless and finds the zone: by id, place or name, a part of one, or `here` for where the player
+stands. It stands the player in it and sets the hour. Then it renders offline the bed, the zone's sound and every loop
+playing within 60 m, and prints level, peak and brightness, with `(silent)` when nothing sounds. `--js` runs in the
+page first (throw the lever). Without a match it lists the zones nearest the player.
 
 `game.audio.debug()` returns the bed asked for and the one built, the region, the mix, brightness, level, the layers,
 the room (asked for and given), the footstep map, the voice and the music's style. `tools/audio-drum.mjs` renders a

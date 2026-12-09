@@ -7,7 +7,7 @@ import { prop } from '../../world/props.js';
 import { sign } from '../../world/signs.js';
 import { C, Q, REGION } from './lm_horns_parts.js';
 import { QUIET_SIDE, EAR_WOOL_ON, EAR_WOOL_OFF, COAT, STALL_TALK } from './lm_horns_words.js';
-import { PI, say, toast, sfx, custom, flag, give, has, berth, ownMesh, orient, chalkBoard, castSpot, hours, dayName, within } from './lm_horns_kit.js';
+import { PI, say, toast, sfx, custom, flag, give, has, berth, ownMesh, orient, chalkBoard, chalkNote, castSpot, hours, dayName, within } from './lm_horns_kit.js';
 
 const H = Q.h;
 // which way a leaf turns: +1 if orient(+a) carries a leaf's +z edge toward +x (checked in the pictures)
@@ -31,9 +31,9 @@ export function buildDoors(ctx) {
   // felt quilting on the corridor walls: three layers, read as three steps
   s.deco(() => {
     for (const sd of [-1, 1]) for (let x = Q.corr[0] + 0.2; x < Q.d1[0] - 0.2; x += 0.62) {
-      g.mat('felt', (Math.round(x * 3) % 2) ? '#555a70' : '#4d6050'); g.box(x, 0.3, sd * Q.hw - sd * 0.09, x + 0.5, H - 0.3, sd * Q.hw - sd * 0.02, { bevel: 0.03 });
+      g.mat('felt', (Math.round(x * 3) % 2) ? '#555a70' : '#4d6050'); g.box(x, 0.3, Math.min(sd * (Q.hw - 0.19), sd * (Q.hw - 0.11)), x + 0.5, H - 0.3, Math.max(sd * (Q.hw - 0.19), sd * (Q.hw - 0.11)), { bevel: 0.03 });
     }
-    for (const sd of [-1, 1]) for (let z = L.z0 + 0.3; z < L.z1 - 0.3; z += 0.85) { if (Math.abs(z - 1.6 * Math.sign(z)) < 1.2) continue; g.mat('felt', '#555a70'); g.box(L.x0 + 0.02, 0.4, z, L.x0 + 0.09, H - 0.3, z + 0.7, { bevel: 0.03 }); void sd; }
+    for (const sd of [-1, 1]) for (let z = L.z0 + 0.3; z < L.z1 - 0.3; z += 0.85) { if (Math.abs(z - 1.6 * Math.sign(z)) < 1.2) continue; g.mat('felt', '#555a70'); g.box(L.x0 + 0.11, 0.4, z, L.x0 + 0.18, H - 0.3, z + 0.7, { bevel: 0.03 }); void sd; }
   });
   berth(s, L.x0 + 0.1, 0, -1.6, PI / 2, { id: 'sloe-horns', label: 'CABS', sub: 'Bellowside · deck 44' });
   berth(s, L.x0 + 0.1, 0, 1.6, PI / 2, { id: 'sloe-horns', label: 'CABS', sub: 'the quiet side' });
@@ -47,11 +47,11 @@ export function buildDoors(ctx) {
   const B = chalkBoard(game, 'sloe-horns.step', 512, 128, null, [QUIET_SIDE.step], { caps: true, max: 90 });
   if (B && B.rect) {
     const r = B.rect, uv = [r.u0, r.v1, r.u1, r.v0], x0 = -6.75, x1 = -6.05, z0 = -0.9, z1 = 0.9;
-    s.deco(() => { g.mat('wood', C.yew); g.box(x0 - 0.05, 0, z0 - 0.05, x1 + 0.05, 0.012, z1 + 0.05, { faces: 'Y' }); g.atlas(r.page, { rough: 0.7 }); g.quad([x1, 0.016, z0], [x1, 0.016, z1], [x0, 0.016, z1], [x0, 0.016, z0], { uv }); });
+    s.deco(() => { g.mat('wood', C.yew); g.box(x0 - 0.05, 0, z0 - 0.05, x1 + 0.05, 0.012, z1 + 0.05, { faces: 'Y' }); g.atlas(r.page, { rough: 0.7 }); g.quad([x0, 0.016, z0], [x0, 0.016, z1], [x1, 0.016, z1], [x1, 0.016, z0], { uv }); });
   }
   s.interact({ x: -6.4, y: 0.5, z: 0, radius: 1.3, prompt: 'Read the slate in the floor', onUse: (gm) => say(gm, 'In the floor', ['A slate let into the felt, edge to edge, worn pale in the middle by feet: LAST QUIET STEP.']) });
   sign(s, { kind: 'plate', text: QUIET_SIDE.shut, palette: [C.slate, C.chalk] }, -7.4, 2.15, -Q.hw + 0.1, { face: 'Z', w: 1.5, h: 0.3 });
-  sign(s, { kind: 'chalk', text: QUIET_SIDE.proud }, -7.4, 1.45, Q.hw - 0.1, { face: 'z', w: 1.2, h: 0.5 });
+  chalkNote(s, game, 'sloe-horns.proud', null, [QUIET_SIDE.proud], -7.4, 1.45, Q.hw - 0.1, 1.2, 0.42, 'z', { max: 70 });
   s.interact({ x: -7.4, y: 1.6, z: 0, radius: 1.2, prompt: 'Read the quiet side', onUse: (gm) => say(gm, 'The quiet side', ['On a plate, screwed on and painted over twice: SHUT ALL THREE DOORS. ALL THREE.', 'Opposite, in a neighbour\'s chalk, kept fresh: WE ARE PROUD OF THEM. FROM HERE.']) });
   // ---- the three doors and the locks between
   doorway(ctx, Q.d1, 0, '#6b6f84', QUIET_SIDE.doors[0]);
@@ -106,12 +106,12 @@ function firstLock(ctx) {
   prop(s, 'sloe.earwool', x, 0.95, z, PI, {});
   s.detail((g) => { g.mat('wood', '#5f5044'); g.box(x - 0.4, 0, z - 0.2, x + 0.4, 0.95, z + 0.2, { bevel: 0.01 }); });
   s.solid(x - 0.4, 0, z - 0.2, x + 0.4, 0.95, z + 0.2);
-  sign(s, { kind: 'chalk', title: 'EAR WOOL 0.02', lines: ['TAKE SOME. PAY THE TIN.', 'FREE TO CHILDREN AND GUESTS'] }, x, 1.65, Q.hw - 0.08, { face: 'z', w: 0.8, h: 0.62 });
+  chalkNote(s, ctx.game, 'sloe-horns.wool', 'EAR WOOL 0.02', ['TAKE SOME. PAY THE TIN.', 'FREE TO CHILDREN AND GUESTS'], x, 1.65, Q.hw - 0.08, 0.8, 0.56, 'z');
   s.interact({ x, y: 1.1, z: z - 0.5, radius: 1.1,
     prompt: (gm) => (!has(gm, 'sloe-ear-wool') ? 'Take some ear wool' : ctx.wool ? 'Take the wool out' : 'Put the wool in'),
     onUse: (gm) => {
       if (!has(gm, 'sloe-ear-wool')) { give(gm, 'sloe-ear-wool'); custom(gm, 'Free wool'); toast(gm, 'Two twists of vat wool. Guests pay nothing: you leave the tin alone, and the tin does not mind.', 'gain'); }
-      ctx.wool = !ctx.wool; flag(gm, 'sloe-horns_wool');
+      ctx.wool = !ctx.wool; flag(gm, 'sloe.horns.wool');
       toast(gm, ctx.wool ? EAR_WOOL_ON : EAR_WOOL_OFF);
     } });
   void f; void STALL_TALK;
@@ -123,12 +123,12 @@ function secondLock(ctx) {
   sign(s, { kind: 'plate', text: QUIET_SIDE.coat, palette: [C.verDk, '#f3e3b0', C.brass] }, x, 2.2, -Q.hw + 0.08, { face: 'Z', w: 1.3, h: 0.32 });
   s.detail(() => { g.mat('cast', C.brass); for (let i = 0; i < 5; i++) g.tube([[x - 0.8 + i * 0.4, 1.7, -Q.hw + 0.08], [x - 0.8 + i * 0.4, 1.7, -Q.hw + 0.2], [x - 0.8 + i * 0.4, 1.78, -Q.hw + 0.24]], 0.012, { segs: 4 }); g.mat('weave', '#5a5a52'); g.box(x - 0.45, 0.95, -Q.hw + 0.1, x - 0.25, 1.68, -Q.hw + 0.26); g.mat('weave', C.vermilion); g.box(x - 0.43, 0.95, -Q.hw + 0.255, x - 0.27, 1.6, -Q.hw + 0.265); });
   s.interact({ x, y: 1.4, z: -Q.hw + 0.6, radius: 1.1,
-    prompt: (gm) => (gm.flags && gm.flags['sloe-horns_coat'] ? 'Your coat is lining out' : 'Turn your coat'),
+    prompt: (gm) => (gm.flags && gm.flags['sloe.horns.coat'] ? 'Your coat is lining out' : 'Turn your coat'),
     onUse: (gm) => {
-      if (gm.flags && gm.flags['sloe-horns_coat']) return say(gm, 'Your coat', ['Lining out. It says you came for the noise. It stays turned until you are home.']);
-      sfx(gm, 'sleeve-flap', f, x, 1.3, -Q.hw + 0.4); flag(gm, 'sloe-horns_coat'); flag(gm, 'sloe.coat'); custom(gm, 'Turning the coat'); toast(gm, COAT, 'gain', 7);
+      if (gm.flags && gm.flags['sloe.horns.coat']) return say(gm, 'Your coat', ['Lining out. It says you came for the noise. It stays turned until you are home.']);
+      sfx(gm, 'sleeve-flap', f, x, 1.3, -Q.hw + 0.4); flag(gm, 'sloe.horns.coat'); flag(gm, 'sloe.coat'); custom(gm, 'Turning the coat'); toast(gm, COAT, 'gain', 7);
     } });
   // Aud, in the second lock on Friday nights, by the third door
-  castSpot(s, 'aud', 'Aud', 'stand', -0.95, 0, 0.95, -PI / 2, { tags: ['din', 'listen'], when: (gm) => dayName(gm) === 'Friday' && within(hours(gm), 20, 23.5) });
+  castSpot(s, 'aud', 'Aud', 'stand', -0.95, 0, 0.95, -PI / 2, { tags: ['din', 'listen'], when: (gm) => dayName(gm) === 'Friday' && within(hours(gm), 20, 24) });
   void REGION;
 }

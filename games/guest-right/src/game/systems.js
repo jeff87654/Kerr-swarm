@@ -89,8 +89,8 @@ export function setupSystems(game) {
       game.events.emit('zone', { zone: z, prev });
       // a region may keep lamp hours of its own (a region's `lamps`; Clock.easeLamps)
       { let rl = null; try { if (z && z.cell && game.city && game.city.quarterOf) { const p = String(z.cell).split(':').map(Number), q = game.city.quarterOf({ L: p[0], i: p[1], j: p[2] }); rl = (q && (q.lamps || (q.region && q.region.lamps))) || null; } } catch (e) { rl = null; } game.clock.regionLamps = rl; }
-      // cell: the zone's block, so the bed, room and footsteps are its region's (src/audio/drumsound.js)
-      if (game.audio) { game.audio.ambience((z && z.ambience) || 'none', { fade: 1.5, cell: (z && z.cell) || null }); game.audio.reverb((z && z.reverb) || 'room'); }
+      // cell: the zone's block, so the bed, room and footsteps are its region's; zone: its own `sound` over that (src/audio/drumsound.js)
+      if (game.audio) { game.audio.ambience((z && z.ambience) || 'none', { fade: 1.5, cell: (z && z.cell) || null, zone: z }); game.audio.reverb((z && z.reverb) || 'room'); }
     }
     const target = Object.assign({}, base, z && z.env, game.envOverride);
     // a block's court under its luminous ceiling: when the lamps go down the eye is not allowed to make the light up

@@ -194,15 +194,17 @@ export function papers(C, axis, at, a0, a1, y0, y1, sg, o = {}) {
 }
 
 // Chalk writing drawn as strokes on a face (no sign needed): n lines from a0 to a1 at the top y, on a face as papers().
+const SH1 = { nu: 1, nv: 1 };
 export function scrawl(C, axis, at, a0, a1, y, d, sg, n, o = {}) {
   const { g, s } = C, r = new Rng((C.lot.seed ^ (o.salt || 31)) >>> 0), lh = o.lh || 0.075;
   g.mat('plain', o.ink || '#ece8dc', { emissive: o.glow || 0 });
   for (let k = 0; k < n; k++) {
     let a = a0; const yy = y - k * lh, end = a1 - r.f(0, (a1 - a0) * 0.35);
     while (a < end) {
-      const len = r.f(0.02, 0.08), h = r.f(0.012, 0.028), b = Math.min(end, a + len);
-      if (axis === 'u') C.box(at + sg * d, yy, a, at + sg * (d + 0.003), yy + h, b);
-      else C.box(a, yy, at + sg * d, b, yy + h, at + sg * (d + 0.003));
+      const len = r.f(0.03, 0.11), h = r.f(0.012, 0.026), b = Math.min(end, a + len);
+      const w0 = at + sg * (d + 0.003);
+      if (axis === 'u') C.sheet([w0, yy, a], [w0, yy, b], [w0, yy + h, b], [w0, yy + h, a], SH1);
+      else C.sheet([a, yy, w0], [b, yy, w0], [b, yy + h, w0], [a, yy + h, w0], SH1);
       a = b + r.f(0.01, 0.035);
     }
   }
@@ -240,11 +242,12 @@ export function walkways(C, bays, front, aisle, u1) {
 // With ?citylog: triangles, lights and working time for one centre (time spent waiting for frames left out).
 export function meter(C, key, tick) {
   const { s, game, lot } = C, on = !!(game && game.params && game.params.citylog);
-  if (!on) return { tick, done() {} };
-  let tris = 0, work = 0, t0 = performance.now(); const l0 = s.lights.length, proto = Object.getPrototypeOf(s);
+  if (!on) return { tick, part() {}, done() {} };
+  let tris = 0, work = 0, last = 0, t0 = performance.now(); const parts = []; const l0 = s.lights.length, proto = Object.getPrototypeOf(s);
   s.flush = function (o) { tris += this.g.buf.ni / 3; return proto.flush.call(this, o); };
   return {
     tick: async () => { work += performance.now() - t0; await tick(); t0 = performance.now(); },
-    done(extra) { work += performance.now() - t0; delete s.flush; console.log('[lovage-centre] ' + lot.id + ' ' + key + ' (' + C.rid + ', ' + C.W.toFixed(0) + ' m)' + (extra ? ' ' + extra : '') + ': ' + Math.round(tris) + ' triangles, ' + (s.lights.length - l0) + ' lights, ' + work.toFixed(1) + ' ms'); },
+    part(n) { parts.push(n + ' ' + ((tris - last) / 1000).toFixed(1) + 'k'); last = tris; },
+    done(extra) { work += performance.now() - t0; delete s.flush; console.log('[lovage-centre] ' + lot.id + ' ' + key + ' (' + C.rid + ', ' + C.W.toFixed(0) + ' m)' + (extra ? ' ' + extra : '') + ': ' + Math.round(tris) + ' triangles, ' + (s.lights.length - l0) + ' lights, ' + work.toFixed(1) + ' ms' + (parts.length ? ' · ' + parts.join(' ') : '')); },
   };
 }

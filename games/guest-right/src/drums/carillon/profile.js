@@ -49,7 +49,7 @@ export const profile = {
       centreNames: ["{cook}'s Hall", 'The {block} Stalls', "{first}'s Hall"],
       mix: {
         rooms: [['choir', 'PART ROOM', 'basses short again'], R.ears, R.clinic, R.laundry, R.office, R.letters, R.ears, R.aunts],
-        xl: [['ringwell', 3], ['copyhouse', 2], ['baths', 2], ['theatre', 1]],
+        xl: [['ringwell', 1.5], ['copyhouse', 2], ['baths', 2], ['theatre', 1]],
         l: [['bellshelf', 3], ['answers', 2], ['square', 1]],
         trades: ['quiet', 'sallies', 'broth', 'flutes', 'lamps', 'tailor', 'mender', 'second', 'tea', 'baker', 'greens', 'herbs', 'quiet', 'broth', 'lids'],
         court: [['foursteps', 40], ['bellpost', 30], ['bandstand', 20], ['tables', 10]],

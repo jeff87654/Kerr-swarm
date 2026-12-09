@@ -132,7 +132,7 @@ export function indexScope(game, frames, scope) {
   if (!fi) { fi = newFrameInfo(f); frames.set(f.id, fi); }
   // a region that was taken down and built again has a new frame under the old name
   if (fi.frame !== f) { fi.frame = f; for (const p of fi.people) p.frame = f; fi.spots = []; fi.byCat = {}; fi.places = new Map(); fi.crowd = new Map(); fi.managed = 0; }
-  fi.managed++;
+  fi.managed++; fi.stamp = (fi.stamp || 0) + 1;
   for (const zn of W.zones) if (zn.scope === scope) for (const key of [zn.place, zn.id]) { if (!key) continue; let a = fi.places.get(key); if (!a) fi.places.set(key, a = []); if (a.indexOf(zn) < 0) a.push(zn); fi.crowd.delete(key); }
   navInfo(game, fi, true);
   const added = [];
@@ -147,13 +147,13 @@ export function indexSpots(game, job, n) {
   spotInfo(game, fi, part, job.nodes);
   for (const s of part) job.spots.push(s);
   if (job.todo.length) return false;
-  spotNeighbours(job.spots);
+  spotNeighbours(job.spots); fi.stamp = (fi.stamp || 0) + 1;
   return true;
 }
 // unindexScope: forget a scope's spots and zones (call before the scope is disposed, then refreshFrame once it has gone).
 export function unindexScope(game, frames, scope) {
   const fi = frames.get(scope.frame.id); if (!fi) return null;
-  fi.managed = Math.max(0, fi.managed - 1);
+  fi.managed = Math.max(0, fi.managed - 1); fi.stamp = (fi.stamp || 0) + 1;
   fi.spots = fi.spots.filter((s) => s.scope !== scope);
   for (const k in fi.byCat) fi.byCat[k] = fi.byCat[k].filter((s) => s.scope !== scope);
   for (const [key, a] of [...fi.places]) { const b = a.filter((zn) => zn.scope !== scope); if (b.length !== a.length) { fi.crowd.delete(key); if (b.length) fi.places.set(key, b); else fi.places.delete(key); } }
@@ -256,7 +256,7 @@ export function route(fi, a, b) {
 export function nowMin(game) { return (game.clock.day - 1) * 1440 + game.clock.minutes; }
 
 // Weights for what an anonymous person wants to do now.
-export function wantsFor(p, hour, day, fi, magnet) {
+export function wantsFor(p, hour, day, fi, magnet, event) {
   const L = p.body.L, child = L.child, elder = L.elder, W = WANT;
   const night = hour >= 23.2 || hour < 6.4, late = hour >= 22 && !night, early = hour >= 6.4 && hour < 7.2;
   const q = day === QUIET_DAY;
@@ -278,8 +278,10 @@ export function wantsFor(p, hour, day, fi, magnet) {
   W.away = night ? 7 + (late ? 0 : 3) : late ? 1.8 : early ? 0.35 : 0.22;
   if (L.age < 6 && (hour >= 20 || hour < 7.5)) W.away += 6;
   W.magnet = magnet ? magnet.k * 14 : 0;
+  // a lot's event (Scope.event): as strong as lunch in the hall at k = 1 with nobody there yet, less as it fills
+  if (event) W.event = event._w * 3.2; else if (W.event !== undefined) delete W.event;
   // only what exists here (and has room) counts
-  for (const k in W) if (k !== 'wander' && k !== 'away' && k !== 'magnet' && k !== 'sweep') { const a = fi.byCat[k]; if (!a || !a.length || (fi.free && fi.free[k] === 0)) W[k] = 0; }
+  for (const k in W) if (k !== 'wander' && k !== 'away' && k !== 'magnet' && k !== 'sweep' && k !== 'event') { const a = fi.byCat[k]; if (!a || !a.length || (fi.free && fi.free[k] === 0)) W[k] = 0; }
   return W;
 }
 const WANT = {};
@@ -305,7 +307,7 @@ export function findSpot(M, p, cat, place) {
   const fi = p.fi; let list;
   if (place) {
     list = [];
-    for (const s of fi.spots) if (s.pp.place === place && s.pp.cat !== 'bed' && s.pp.cat !== 'work' && s.pp.cat !== 'perform' && spotFree(s, p)) list.push(s);
+    for (const s of fi.spots) if (s.pp.place === place && s.pp.cat !== 'bed' && s.pp.cat !== 'work' && s.pp.cat !== 'perform' && spotFree(s, p) && !emptied(fi, s)) list.push(s);
     const crowd = crowdPoints(M, fi, place); for (const s of crowd) if (!s.taken) list.push(s);
   } else list = fi.byCat[cat];
   if (!list || !list.length) return null;
@@ -315,7 +317,7 @@ export function findSpot(M, p, cat, place) {
     const s = list[(Math.random() * list.length) | 0];
     if (!spotFree(s, p)) continue;
     if (cat === 'play' && !p.body.L.child) continue;
-    if (s.pp.blocked) continue;
+    if (s.pp.blocked || emptied(fi, s)) continue;
     const d = Math.hypot(s.x - p.x, s.z - p.z) + Math.abs(s.pp.floor - p.y) * 3;
     let sc = scoreSpot(p, s, d);
     if (cat === 'meal' && !s.pp.tableH) sc *= 0.3;
@@ -508,3 +510,64 @@ export function planRoute(fi, p, tx, ty, tz, tl) {
   return pts;
 }
 function linkWidth(a, b) { for (const l of a.links) if (l.to === b) return l.width || 1.6; return 1.6; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// A lot's events (Scope.event in src/world/world.js): hours when people want to be in a zone, or when it stands empty
+// ---------------------------------------------------------------------------------------------------------------
+const inSpan = (h, r) => !r ? true : r[0] <= r[1] ? h >= r[0] && h < r[1] : h >= r[0] || h < r[1];
+export function eventNow(e, hour, day, dayName) { return inSpan(hour, e.hours) && (!e.days || e.days.some((d) => d === day || d === dayName)); }
+const zoneIdOf = (s) => s.pp.zoneId || (s.pp.zone && s.pp.zone.id) || null;
+// a spot in a zone that an event empties now (fi.empty is set by the people before they choose)
+export function emptied(fi, s) { return !!fi.empty && fi.empty.size > 0 && !!s.pp && fi.empty.has(zoneIdOf(s)); }
+// the zone ids that stand empty now in a frame, or null
+export function emptyNow(world, fi, hour, day, dayName) {
+  let out = null;
+  for (const e of world.crowdEvents) if (e.empty && e.frame.id === fi.id && e.scope.active !== false && eventNow(e, hour, day, dayName)) (out || (out = new Set())).add(e.zone);
+  return out;
+}
+// the spots an event fills (cached until the frame's index changes), and where it is
+export function eventSpots(M, fi, e) {
+  if (e._fi === fi && e._stamp === fi.stamp) return e._spots;
+  const key = e.zone || e.place, list = [];
+  for (const s of fi.spots) {
+    if (e.zone ? s.pp.zoneId !== e.zone : s.pp.place !== e.place) continue;
+    const c = s.pp.cat; if (c === 'bed' || c === 'work' || c === 'perform') continue;
+    if (e.tags && !(s.tags && e.tags.some((t) => s.tags.indexOf(t) >= 0))) continue;
+    list.push(s);
+  }
+  if (e.crowd !== false && !e.tags && key) for (const s of crowdPoints(M, fi, key)) list.push(s);
+  const zs = key && fi.places.get(key);
+  e._at = zs && zs.length ? [(zs[0].x0 + zs[0].x1) / 2, (zs[0].z0 + zs[0].z1) / 2] : list.length ? [list[0].x, list[0].z] : null;
+  e._fi = fi; e._stamp = fi.stamp; e._spots = list;
+  return list;
+}
+// the event person p is most wanted at now (its _w: k times the share still to come), or null. hour is the drum's;
+// someone whose own clock says it is night stays away.
+export function activeEvent(M, fi, p, hour, day, dayName) {
+  const ev = M.game.world.crowdEvents; if (!ev || !ev.length) return null;
+  const own = p.shift ? (hour + p.shift + 48) % 24 : hour;
+  if (own >= 23.2 || own < 6.4) return null;
+  let best = null, bw = 0;
+  for (const e of ev) {
+    if (e.empty || e.frame.id !== fi.id || e.scope.active === false || !eventNow(e, hour, day, dayName)) continue;
+    const list = eventSpots(M, fi, e); if (!list.length || !e._at) continue;
+    if (Math.hypot(p.x - e._at[0], p.z - e._at[1]) > e.radius) continue;
+    let have = 0; for (const s of list) if (s.taken && s.taken !== p) have++;
+    const w = e.k * Math.max(0, 1 - have / Math.max(1, e.want));
+    if (w > bw) { bw = w; best = e; }
+  }
+  if (best) best._w = bw;
+  return best;
+}
+// a free spot at an event, near p
+export function findEventSpot(M, p, e) {
+  const fi = p.fi, list = eventSpots(M, fi, e); if (!list.length) return null;
+  let best = null, bs = -1;
+  for (let i = 0, n = Math.min(list.length, 14); i < n; i++) {
+    const s = list[(Math.random() * list.length) | 0];
+    if (!spotFree(s, p) || s.pp.blocked || (s.pp.cat === 'play' && !p.body.L.child)) continue;
+    const d = Math.hypot(s.x - p.x, s.z - p.z) + Math.abs(s.pp.floor - p.y) * 3, sc = scoreSpot(p, s, d);
+    if (sc > bs) { bs = sc; best = s; }
+  }
+  return best;
+}

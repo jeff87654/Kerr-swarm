@@ -46,7 +46,7 @@ registerLot('special.quiethouse', async (s, lot, plan, game, tick) => {
   const QR = QL + nps * QH.PITCH + 0.4, QX = turn ? QR + 1.8 : QR, QB = D - 0.3;
   const wallT = mixHex(look.felt[0] || CR.charcoal, ring ? CR.slate : CR.charcoal, 0.55);
   const corT = mixHex(look.felt[0] || CR.charcoal, ring ? CR.cream : CR.oatmeal, 0.42);   // the corridor felt, lighter so the low lamps carry
-  const lobbyT = mixHex(look.felt[1 % look.felt.length] || CR.oatmeal, CR.oatmeal, 0.55), plasterT = mixHex(look.pal.wall, CR.cream, 0.5);
+  const lobbyT = mixHex(mixHex(look.felt[1 % look.felt.length] || CR.oatmeal, CR.oatmeal, 0.5), CR.charcoal, 0.38), plasterT = mixHex(look.pal.wall, CR.cream, 0.5);
   const keeper = someone(r);
 
   // the slots: both sides of both corridors, numbered up one side and down the other; one or two kept for linen
@@ -80,16 +80,16 @@ registerLot('special.quiethouse', async (s, lot, plan, game, tick) => {
   const nm = FRONT_NAME[reg][(seed >>> 4) % 4];
   const mirFlag = L.mirror; L.mirror = false;
   let F;
-  try { F = await bigFront(L, plan, { doorP: dP, doorW: 1.6, doorH: 2.3, wins, sill: 1.0, top: 2.35, fin: look.fin, H: QH.HL, name: nm, letters: ring ? CR.cream : CR.gold, glow: 0.7, felt: wallT, frame: shadeHex(wallT, 0.8), inner: { tint: lobbyT, mat: 'felt', dado: { h: 1.0, mat: 'wood', tint: shadeHex(CR.umber, 0.9) } } }, T); } finally { L.mirror = mirFlag; }
+  try { F = await bigFront(L, plan, { doorP: dP, doorW: 1.6, doorH: 2.3, wins, sill: 1.0, top: 2.35, fin: look.fin, H: QH.HL, name: nm, letters: ring ? CR.cream : CR.gold, glow: 0.7, felt: wallT, frame: shadeHex(wallT, 0.8), inner: { tint: lobbyT, mat: 'felt', dado: { h: 1.0, mat: 'felt', tint: shadeHex(lobbyT, 0.62) }, skirt: shadeHex(lobbyT, 0.5) } }, T); } finally { L.mirror = mirFlag; }
   g.mat('felt', wallT, { sway: 0.06 });
   for (const w of F.wins) { const a = w[0] - w[1] / 2 - 0.1, b = w[0] + w[1] / 2 + 0.1; L.sheet([a, 2.5, 0.42], [b, 2.5, 0.42], [b, 0.95, 0.46], [a, 0.95, 0.46], { sag: 0.02, ripple: 0.06, nu: 6, nv: 3 }); }
   s.flush({ tier: 'd', cast: false });
   await T();
   L.sign({ kind: 'plate', text: PLATE[reg][0], lines: [PLATE[reg][1]] }, dP + 1.55, 1.5, -0.008, [0, -1], { w: 0.5, h: 0.22 });
   await T();
-  // the lobby's walls: felt, a wooden dado; its back wall has the two corridor doors (and the flap, see the play)
+  // the lobby's walls: felt, a darker felt dado; its back wall has the two corridor doors (and the flap, see the play)
   const flapP = cA + QH.CW + 1.4 + r.f(0, 1.5);
-  const lw = { mat: 'felt', tint: lobbyT, t: 0.14, skirt: CR.umber, dado: { h: 1.0, mat: 'wood', tint: shadeHex(CR.umber, 0.9) } };
+  const lw = { mat: 'felt', tint: lobbyT, t: 0.14, skirt: shadeHex(lobbyT, 0.5), dado: { h: 1.0, mat: 'felt', tint: shadeHex(lobbyT, 0.62) } };
   L.wallQ(LA0, 0.3, QL, 0, QH.HL, lw); L.wallQ(LA1, 0.3, QL, 0, QH.HL, lw);
   L.wallP(QL, LA0, LA1, 0, QH.HL, Object.assign({ openings: [{ at: cA - 0.8 - LA0, w: 1.6, h: 2.25 }, { at: flapP - 0.5 - LA0, w: 1.0, h: 1.8, sill: 0.35 }, { at: cB - 0.8 - LA0, w: 1.6, h: 2.25 }] }, lw));
   // the reading room's walls; its front wall has a corridor door each (or one, where the corridors turn and meet)

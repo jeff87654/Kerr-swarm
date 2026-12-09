@@ -16,5 +16,9 @@
   "drums/sloe/lots_rooms.js",
   "drums/sloe/lots_rooms_b.js",
   "drums/sloe/lm_pumps.js",
-  "drums/sloe/lm_horns.js"
+  "drums/sloe/lm_horns.js",
+  "drums/sloe/lm_hush.js",
+  "drums/sloe/lm_slate.js",
+  "drums/sloe/lm_slate_wall.js",
+  "drums/sloe/story.js"
 ]

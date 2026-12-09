@@ -87,8 +87,8 @@ export const HOLLOW = {
   light: { kNoon: 5800, kLow: 2700, env: { saturation: 1.02 } },
   zone: { name: 'The Hollow', sub: 'Kittiwake · half a g', place: 'hollow' },
   pavilion: { tints: ['#1e2328', '#1d6fa5', '#c65a32', '#5e6b78'], stone: '#d6dde6', roof: '#fbfdff' },
-  // arrive at the front edge of Green 3 (the landmark's green), looking over it toward the lake's end and up the floor
-  spawn: { x: 2400, z: 1430, look: [2250, 1720] },
+  // arrive at the anti end of Green 3 (the landmark's green), looking spinward down its cloth and up the floor to Green 4
+  spawn: { x: 2232, z: 1514, look: [3297, 1514] },
   features: [
     { kind: 'benches', along: [[-240, 96], [240, 96]], n: 10 },
     { kind: 'lamps', along: [[-280, 112], [280, 112]], n: 10, K: 2700 },
