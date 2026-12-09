@@ -2,7 +2,8 @@
 // (lift the lid, sit anywhere, the lid wall, the jug, the hatch, the robots, the slate, the rota and the region's own).
 import { WORDS } from '../../core/content.js';
 import { shadeHex } from '../../core/util.js';
-import { SQ, FH, T, pick, found, custom, say, note, subtitle, mover, pose, cap, n0 } from './lots_centre_kit.js';
+import { SQ, FH, T, pick, found, custom, subtitle, mover, pose, cap, n0 } from './lots_centre_kit.js';
+import { say, note } from '../../city/lots.js';
 import { MINDER, MINDER_REGION, SAT, LID_WALL, LID_WALL_MORE, WAVE_LID, SHUT, JUG, HATCH, ROBOTS, SLATE, SLATE_READ, BOARDS, RACK, OLD_BOARD, ORDERS, GONG_PLATE, DRAW, CARDS, CLOCK, RICE, SEEDS, MARROW, ROTA } from './lots_centre_words.js';
 
 export const millWords = {

@@ -7,7 +7,7 @@
 import { registerLot } from '../../city/lots.js';
 import { Rng, shadeHex } from '../../core/util.js';
 import { centre, shell, placePass, pass, tableU, seating, eaten, keepBlue, wrote, walkways, zone, scatter, blockBoard, startLog, endLog,
-  say, note, T, journal, bellAt , noticePairs, frontSpots, wrap } from './lots_centre_kit.js';
+  say, note, T, crowds, journal, bellAt , noticePairs, frontSpots, wrap } from './lots_centre_kit.js';
 import { TS } from './lots_centre_props.js';
 import { BOARD_KEEPER, BOARD_AGAIN, LIFERS, URN_RULE, BOOTS, SLIP, LAMP_NOTE, LAMP_MENDED, GATE_NOTE, BAND_NOTE } from './lots_centre_words.js';
 
@@ -84,7 +84,7 @@ async function buildBoard(s, lot, plan, game, tick0) {
   for (let a = uA; a < uB - 4; a += 12) { const b = Math.min(uB, a + 10.6); runs.push([a, b]); if (b < uB - 4) gaps.push(b + 0.7); }
   for (const q of [3.7, 7.5]) for (let i = 0; i < runs.length; i++) {
     const shift = runs[i][0] < W * 0.5;
-    const st = await tableU(C, runs[i][0], runs[i][1], q, { top: gate ? '#b8956a' : '#a89a84', bench: gate ? '#9a7650' : '#7a6a58', pitch: 0.66, laid: meal ? 0.6 : 0.2, sitShare: hh.share, mat: gate ? '#e8dcc0' : '#dfe3ea', tags: shift ? ['shift', 'hands'] : ['guests'] }, tick);
+    const st = await tableU(C, runs[i][0], runs[i][1], q, { top: gate ? '#b8956a' : '#a89a84', bench: gate ? '#9a7650' : '#7a6a58', pitch: 0.66, laid: meal ? 0.6 : 0.2, sitShare: 0.92, mat: gate ? '#e8dcc0' : '#dfe3ea', tags: shift ? ['shift', 'hands'] : ['guests'] }, tick);
     for (const x of st) { x.shift = shift; seats.push(x); }
   }
   // seconds on the Gate tables in the morning: a punnet a table, twelve berries
@@ -230,6 +230,7 @@ function life(R) {
   const sub = hh.change ? 'the shift change · thirty in, thirty out' : hh.band ? 'reels after the late shift' : meal ? 'the Mill table · ' + meal : gate ? 'the Gate boardhall · open all hours' : 'the boardhall · open all hours';
   zone(C, 0, W, { place, sub, bed: 'hall', reverb: 'tile', env: { exposure: 1.0, autoKey: 0.14, warmth: 0.22, bloom: 0.07 } });
   noticePairs(C, frontSpots(C, 4, W - 7), 5);
+  crowds(C, [{ hours: [5.25, 6.1], tag: 'eat', share: 0.95, k: 6 }, { hours: [13.25, 14.1], tag: 'eat', share: 0.95, k: 6 }, { hours: [21.25, 22.1], tag: 'eat', share: 0.95, k: 6 }, { hours: [7, 9], tag: 'eat', share: 0.9, k: 3 }, { hours: [12, 13.25], tag: 'eat', share: 0.9, k: 3 }, { hours: [18, 20], tag: 'eat', share: 0.9, k: 3 }, { hours: [22.1, 23.6], tag: 'eat', share: 0.8, k: 1.5 }, { hours: [9, 12], tag: 'eat', share: 0.8, k: 1 }, { hours: [14.1, 18], tag: 'eat', share: 0.8, k: 1 }]);
   endLog(C, 'boardhall', seats.length + ' seats, ' + (gate ? 'gate' : 'shift') + ' form, white ' + white.join('/') + ', ' + (meal || 'between'));
 }
 

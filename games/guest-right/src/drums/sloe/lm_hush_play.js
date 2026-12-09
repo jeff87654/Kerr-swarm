@@ -1,7 +1,7 @@
 // What Hush allows (lm_hush.js wires it): a bed of near-silence by zone with the few sounds the design lets in, each
 // placed (brushes at the raking hours, spoons and lids and chalk at breakfast, out-loud voices behind the speaking
 // room's doors), and the second set piece: take a rake from the shed and rake the day's pattern into a ring of grit.
-// Flag sloe-hush_raked (and sloe-hush_pattern, the pattern and the day it was raked).
+// Flag sloe.hush.raked (and sloe.hush.pattern, the pattern and the day it was raked).
 import { RAKE_RING, C } from './lm_hush_parts.js';
 import { RAKE } from './lm_hush_words.js';
 import { PI, say, toast, choose, sfx, custom, flag, hours, dayNo, within, zoneBed, ownMesh } from './lm_horns_kit.js';

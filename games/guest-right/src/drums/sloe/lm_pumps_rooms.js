@@ -49,8 +49,8 @@ function lobby(game, s, y, hall) {
   s.ambient({ box: clip, sky: '#9aa39c', ground: '#5d5546', power: 0.08 });
   if (up) {
     // the door plate, the tally and the waiting list
-    sign(s, { kind: 'notice', title: 'The Listening Gallery', lines: splitLines(W_GALLERY_DOOR, 4) }, 2.5, y + 1.6, LOB.z1 - 0.01, { face: 'z', w: 0.75, h: 0.9 });
-    s.interact({ x: 2.5, y: y + 1.5, z: LOB.z1 - 0.8, radius: 1.2, prompt: 'Read the door plate', onUse: (gm) => say(gm, null, [W_GALLERY_DOOR, 'Under it, smaller: and the answer was no.']) });
+    sign(s, { kind: 'notice', title: 'The Listening Gallery', lines: splitLines(W_GALLERY_DOOR, 4) }, 5.5, y + 1.6, LOB.z1 - 0.01, { face: 'z', w: 0.75, h: 0.9 });
+    s.interact({ x: 5.3, y: y + 1.5, z: LOB.z1 - 0.8, radius: 1.0, prompt: 'Read the door plate', onUse: (gm) => say(gm, null, [W_GALLERY_DOOR, 'Under it, smaller: and the answer was no.']) });
     sign(s, { kind: 'board', title: 'The tally', lines: W_TALLY, palette: [C.slate, C.chalk, C.yellow] }, LOB.x1 + 0.01, y + 1.7, -91.9, { face: 'x', w: 1.5, h: 0.9 });
     s.interact({ x: LOB.x1 - 0.7, y: y + 1.5, z: -91.9, radius: 1.2, prompt: 'Read the tally', onUse: (gm) => say(gm, null, [W_TALLY.join(' · ') + '.', 'The first figure is kept in chalk and goes up by one every time the door opens for somebody new. The second has been painted.']) });
     sign(s, { kind: 'notice', title: 'Waiting list', lines: W_WAIT.slice(1).concat(['', 'Saturday: Rowan Street School, 30', 'Saturday: the Felt Mill apprentices, 12', 'Friday 06:00: four names, chalked', 'Thursday 06:00: two names']), hand: true }, LOB.x1 + 0.01, y + 1.55, -94.4, { face: 'x', w: 0.7, h: 0.95 });
@@ -96,10 +96,11 @@ function gallery(game, s, hall) {
   runX(X0, X1, 9, (a, b) => rail(a, Z1 - 0.1, b, Z1 - 0.1));
   rail(X0 + 0.1, Z0, X0 + 0.1, Z1 - 0.1); rail(X1 - 0.1, Z0, X1 - 0.1, Z1 - 0.1);
   s.solid(X0, y, Z1 - 0.3, X1, y + 1.1, Z1 + 0.1); s.solid(X0 - 0.2, y, Z0, X0 + 0.25, y + 1.1, Z1); s.solid(X1 - 0.25, y, Z0, X1 + 0.2, y + 1.1, Z1);
-  // three rows of benches on low risers, an aisle down the middle to the rail
-  const rows = [{ z: -84.7, h: 0 }, { z: -86.6, h: 0.22 }, { z: -88.5, h: 0.44 }];
+  // two rows of benches, the back one on a low riser, an aisle down the middle and one at each end; behind them a
+  // cross walk 2 m wide under the boards, so that people coming in through the wide opening spread out along it
+  const rows = [{ z: -84.7, h: 0 }, { z: -86.6, h: 0.22 }];
   for (const r of rows) for (const side of [-1, 1]) {
-    const xa = side < 0 ? X0 + 0.5 : 1.6, xb = side < 0 ? -1.6 : X1 - 0.5;
+    const xa = side < 0 ? X0 + 1.9 : 1.6, xb = side < 0 ? -1.6 : X1 - 1.9;
     if (r.h) { runX(xa, xb, 8.5, (a, b) => s.structure(() => { g.mat('felt', C.feltDk); g.box(a, y, r.z - 0.95, b, y + r.h, r.z + 0.95); })); s.solid(xa, y, r.z - 0.95, xb, y + r.h, r.z + 0.95, { surf: 'felt' }); }
     runX(xa + 0.2, xb - 0.2, 8, (a, b) => s.furniture(() => {
       const yb = y + r.h;
@@ -120,8 +121,18 @@ function gallery(game, s, hall) {
   s.interact({ x: -9, y: y + 1.4, z: -88.9, radius: 1.8, prompt: 'Read the lift board', onUse: async (gm) => { await say(gm, null, W_LIFT_READ); find(gm, 'sloe-water-lifted'); } });
   sign(s, { kind: 'chalk', title: W_SCHOOL[0], lines: W_SCHOOL.slice(1).concat(['all ticked', 'a pump, with a face']) }, 9, y + 2.0, Z0 + 0.01, { face: 'Z', w: 1.5, h: 1.9 });
   s.interact({ x: 9, y: y + 1.4, z: -88.9, radius: 1.8, prompt: 'Read the school slate', onUse: (gm) => say(gm, null, W_SCHOOL_READ) });
+  // the crew stairs down to the floor, a door in each back corner
+  for (const sx of [-1, 1]) {
+    const dx = sx * 17.1;
+    s.furniture(() => {
+      g.mat('cast', C.brassDk); g.box(dx - 0.62, y, Z0 - 0.02, dx + 0.62, y + 2.32, Z0 + 0.06);
+      g.mat('wood', '#4f4438'); g.box(dx - 0.52, y, Z0 + 0.06, dx + 0.52, y + 2.2, Z0 + 0.1);
+      g.mat('brushed', '#a9a79f'); g.box(dx - sx * 0.38, y + 1.0, Z0 + 0.1, dx - sx * 0.34, y + 1.12, Z0 + 0.16);
+    });
+    sign(s, { kind: 'plate', text: 'CREW STAIR', lines: ['down to the floor · visitors welcome'] }, dx, y + 2.55, Z0 + 0.02, { face: 'Z', w: 0.9, h: 0.3 });
+  }
   // felt panels between them, and the gallery's own soft light
-  s.deco(() => { g.mat('felt', '#6c7b68'); for (let x = X0 + 2; x < X1 - 1; x += 3) if (Math.abs(x + 9) > 2 && Math.abs(x - 9) > 1.2 && Math.abs(x) > 1.6) g.box(x - 1.2, y + 1.2, Z0, x + 1.2, y + 3.4, Z0 + 0.06, { bevel: 0.02 }); });
+  s.deco(() => { g.mat('felt', '#6c7b68'); for (let x = X0 + 2; x < X1 - 1; x += 3) if (Math.abs(x + 9) > 2 && Math.abs(x - 9) > 1.2 && Math.abs(x) > 6.3 && Math.abs(x) < 15.4) g.box(x - 1.2, y + 1.2, Z0, x + 1.2, y + 3.4, Z0 + 0.06, { bevel: 0.02 }); });
   for (const x of [-12, 0, 12]) s.light({ at: [x, HALL.h - 0.6, -86.5], color: [1, 0.8, 0.6], power: 1.6, range: 7, clip, radius: 0.15 });
   s.zoneBox({ id: 'sloe-pumps-gallery', place: 'sloe-pumps-gallery', box: [X0, y - 0.5, GAL.z0, X1, HALL.h, Z1 + 0.2], name: 'The Listening Gallery', sub: 'The Pump Hall · twenty metres up', ambience: 'station', reverb: 'hall', headroom: 4 });
 }
@@ -308,13 +319,20 @@ function people(game, s) {
   for (let z = -78; z < 86; z += 22) { s.spot('stand', -2.2, 0, z, PI / 2, { tags: ['pump', 'crew'] }); s.spot('chat', 2.2, 0, z + 9, -PI / 2, { tags: ['pump', 'crew'] }); }
   s.path([[0, -80], [0, 88]], { width: 3 }); s.path([[-19, -80], [-19, 88]], { width: 2 }); s.path([[19, -80], [19, 88]], { width: 2 });
   s.path([[0, -80], [-19, -80], [-22.5, -78.9], [-29, -78.9]]); s.path([[0, -80], [19, -80], [22.5, -78.9], [29, -78.9]]);
-  s.path([[0, -80], [0, -88.5], [0, -92]]); s.path([[-2, GAL.y, -92], [0, GAL.y, -88.8], [0, GAL.y, -83.4]], { y: GAL.y });
+  s.path([[0, -80], [0, -88.5], [0, -92]]); const gy = { y: GAL.y };
+  // the lobbies' walks are loops, so that nobody comes or goes by the cab: the gallery's people come and go by the
+  // crew stairs in its two back corners, and the floor's by the far end of the hall
+  s.path([[0, -92], [-2.5, -93.6], [2.5, -93.6], [0, -92]]);
+  s.path([[-3, -93.4], [3, -93.4]], gy);
+  s.path([[-3, -93.4], [-3.2, -88.6], [-16.9, -88.6], [-17.2, -89.5]], gy); s.path([[3, -93.4], [3.2, -88.6], [16.9, -88.6], [17.2, -89.5]], gy);
+  s.path([[-16.9, -88.6], [-16.9, -83.6], [-1.4, -83.6], [0, -83.6], [1.4, -83.6], [16.9, -83.6], [16.9, -88.6]], gy);
+  s.path([[-3.2, -88.6], [0, -88.6], [3.2, -88.6]], gy); s.path([[0, -88.6], [0, -83.6]], gy);
   magnets(game, s, [
-    { day: 0, from: 5.5, to: 6.3, place: 'sloe-pumps-gallery', k: 0.5 },
-    { day: 3, from: 9, to: 12, place: 'sloe-pumps-gallery', k: 0.8 },
+    { day: 0, from: 5.5, to: 6.3, place: 'sloe-pumps-gallery', k: 0.3 },
+    { day: 3, from: 9, to: 12, place: 'sloe-pumps-gallery', k: 0.35 },
     { day: 0, from: 6.0, to: 7.0, place: 'sloe-pumps-lowpressure', k: 0.55 },
     { day: 0, from: 14.0, to: 15.0, place: 'sloe-pumps-lowpressure', k: 0.55 },
     { day: 0, from: 22.0, to: 23.0, place: 'sloe-pumps-lowpressure', k: 0.55 },
-    { day: 0, from: 7, to: 21, place: 'sloe-pumps-gallery', k: 0.3 },
+    { day: 0, from: 8, to: 20, place: 'sloe-pumps-gallery', k: 0.05 },
   ]);
 }

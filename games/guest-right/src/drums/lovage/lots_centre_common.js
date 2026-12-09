@@ -12,6 +12,7 @@ import { prop, defineProp } from '../../world/props.js';
 import { shadeHex, mixHex } from '../../core/util.js';
 import { WORDS } from '../../core/content.js';
 import { centre, shell, piece, papers, scrawl, eatAt, zone, walkways, meter, say, note, find, custom, sfx, persist, cap, n0, LV, LIDS, T, FH, CH } from './lots_centre_kit.js';
+import { PETITION_COUNT } from './middles_words.js';
 import { LID_FIRST, LID_AGAIN, SHUT, KEEPER, NOTICES, REPLIES, LIT_SIT, BENCH_SIT, PLATE, BIRTHDAY, TAKE, PETITION, NIGHT_KEEPER, ROTA, BOOTS } from './lots_centre_words.js';
 
 // ---- props
@@ -424,7 +425,7 @@ function life(R) {
     const k = (gm.flags['lovage.keeper:' + info.key] || 0); gm.flags['lovage.keeper:' + info.key] = k + 1;
     const pool = (KEEPER[rid] || KEEPER.middling).concat(KEEPER.all), line = C.F(pool[(k + C.salt) % pool.length], { years });
     custom(gm, 'Guest-right');
-    return say(gm, C.V.cook, k === 0 ? [C.F(rid === 'rota' ? 'I am {cook}, on the rota for the pass this week. This is {hall}, deck {deck}.' : 'I am {cook}. This is {hall}, the Common of {block}, deck {deck}.'), line] : [line]);
+    return say(gm, C.V.cook, k === 0 ? [C.F(rid === 'rota' ? 'I am {cook}, on the rota for the pass this week. This is {hallIn}, deck {deck}.' : 'I am {cook}. This is {hallIn}, the Common of {block}, deck {deck}.', { hallIn: info.hall.replace(/^The /, 'the ') }), line] : [line]);
   } });
   // read the noticeboard
   C.interact({ u: R.boardU, q: D * 0.5 + 1.2, y: 1.5, radius: 1.8, prompt: 'Read the noticeboard', onUse: (gm) => say(gm, 'The noticeboard', R.notes) });
@@ -444,17 +445,17 @@ function life(R) {
   if (rid === 'dims') C.interact({ u: (R.boardFar ? 0.4 : 2.4) + 0.6, q: 1.4, y: 0.6, radius: 1.3, prompt: 'Look in the Take crate', onUse: (gm) => { custom(gm, 'Off the list'); return say(gm, 'The Take crate', [C.pick(225, TAKE)]); } });
   if (rid === 'shift') {
     C.interact({ u: T + 0.6, q: 2.6, y: 0.6, radius: 1.4, prompt: 'Look at the boots', onUse: (gm) => say(gm, 'By the door', [C.pick(227, BOOTS)]) });
-    if (R.pet) C.interact({ u: R.pet.u, q: R.pet.q - 0.6, y: 1.0, radius: 1.5, prompt: (gm) => (gm.flags['lovage.petition'] ? 'Read the petition' : 'Read the petition, and sign it or not'), onUse: async (gm) => {
-      const signed = !!gm.flags['lovage.petition'], base = [1612040, 1758300, 1912400][Math.max(0, Math.min(2, (C.day || 1) - 1))] + (C.salt * 37) % 900, count = base + (signed ? 1 : 0);
+    if (R.pet) C.interact({ u: R.pet.u, q: R.pet.q - 0.6, y: 1.0, radius: 1.5, prompt: (gm) => (gm.flags['lovage-petition'] ? 'Read the petition' : 'Read the petition, and sign it or not'), onUse: async (gm) => {
+      const signed = !!gm.flags['lovage-petition'], day = Math.max(1, Math.min(4, (gm.clock && gm.clock.day) || C.day || 1)), count = PETITION_COUNT[day - 1] + (signed ? 1 : 0);
       find(gm, 'short-night');
       await say(gm, 'The petition table', [PETITION.head + ' ' + n0(count) + ' names. Two million needed by Thursday noon.', C.pick(229, PETITION.lines)]);
       if (signed) { if (R.sigMark) R.sigMark.hide(false); return say(gm, 'The petition table', PETITION.again); }
       if (!gm.ui || !gm.ui.choose) return;
       gm.busy++; let ch = null; try { ch = await gm.ui.choose('The petition', 'Sign it?', [{ label: 'Sign it', value: 'sign' }, { label: 'Leave it', value: 'leave' }]); } finally { gm.busy--; }
-      if (ch === 'sign') { gm.flags['lovage.petition'] = true; persist(gm); if (R.sigMark) R.sigMark.hide(false); sfx(gm, 'chalk', { vol: 0.25 }); note(gm, C.pick(231, PETITION.signed) + ' ' + n0(count + 1) + '.', 'gain'); }
+      if (ch === 'sign') { gm.flags['lovage-petition'] = info.key; persist(gm); if (R.sigMark) R.sigMark.hide(false); sfx(gm, 'chalk', { vol: 0.25 }); note(gm, C.pick(231, PETITION.signed) + ' ' + n0(count + 1) + '.', 'gain'); }
       else note(gm, 'You leave the pen on its chain. Nobody minds. Half the room has not signed it either, and says so.');
     } });
-    if (R.sigMark) { const gm = C.game; if (gm && gm.flags && gm.flags['lovage.petition']) R.sigMark.hide(false); }
+    if (R.sigMark) { const gm = C.game; if (gm && gm.flags && gm.flags['lovage-petition']) R.sigMark.hide(false); }
   }
   if (rid === 'rota') {
     const d1 = 100 + (C.salt * 7) % 240;

@@ -8,7 +8,7 @@
 import { registerLot } from '../../city/lots.js';
 import { Rng, shadeHex } from '../../core/util.js';
 import { centre, shell, placePass, pass, tableQ, seating, eaten, keepBlue, wrote, walkways, zone, scatter, blockBoard, startLog, endLog,
-  say, note, T, person, given, num, journal, noticePairs } from './lots_centre_kit.js';
+  say, note, T, crowds, person, given, num, journal, noticePairs } from './lots_centre_kit.js';
 import { TS } from './lots_centre_props.js';
 import { FAIR_KEEPER, FAIR_HATCH, DESK_CARD, CALL_LINES, CALL_AFTER, DISAGREE, DIS_SEE } from './lots_centre_words.js';
 
@@ -43,7 +43,7 @@ async function buildFair(s, lot, plan, game, tick0) {
   g.mat('speckle', '#d8cfbd'); C.box(T, 0.002, T, third, 0.014, D - T, { faces: 'Y' }); s.flush({ tier: 's' });
   const seats = [], tabs = [];
   for (let u = 5.2; u + 1.2 < third - 0.6; u += 5.4) tabs.push(u);
-  for (const u of tabs) { const st = tableQ(C, u, 3.3, 8.4, { top: '#c9b08a', chairs: ['#6b4a32', '#7a5a3a', '#5e4430'], k: [4, 0, 2], seat: C.felt, laid: meal ? 0.7 : 0.25, sitShare: hh.share, tags: ['partners', 'waiting'] }); for (const x of st) seats.push(x); C.prop('lots-halls.pendant', u, 3.3, 5.85, 0, { drop: 1.0, shade: TS.cream }); }
+  for (const u of tabs) { const st = tableQ(C, u, 3.3, 8.4, { top: '#c9b08a', chairs: ['#6b4a32', '#7a5a3a', '#5e4430'], k: [4, 0, 2], seat: C.felt, laid: meal ? 0.7 : 0.25, sitShare: 0.9, tags: ['partners', 'waiting'] }); for (const x of st) seats.push(x); C.prop('lots-halls.pendant', u, 3.3, 5.85, 0, { drop: 1.0, shade: TS.cream }); }
   // a low rail of felt where the desks begin
   g.mat('wood', '#5a4632'); C.box(third, 0, 1.4, third + 0.08, 0.95, 4.2); C.box(third, 0, D - 4.6, third + 0.08, 0.95, D - 1.6); g.mat('felt', deep); C.box(third + 0.01, 0.2, 1.42, third + 0.07, 0.9, 4.18); C.box(third + 0.01, 0.2, D - 4.58, third + 0.07, 0.9, D - 1.62);
   s.flush({ tier: 's' }); C.solid(third, 0, 1.4, third + 0.08, 0.95, 4.2); C.solid(third, 0, D - 4.6, third + 0.08, 0.95, D - 1.6);
@@ -144,8 +144,8 @@ function life(R) {
   C.interact({ u: du0 + 1.6, q: D - 1.2, y: 1.7, radius: 1.6, prompt: 'Read the tally', onUse: (gm) => say(gm, 'The tally', ['Desks this week ' + wk.desks + ' · pairs called ' + wk.pairs + ' · sheets read against the first ' + num(wk.sheets) + ' · written out ' + wk.out + ' · disagreements found ' + wk.found + ' · found out ' + wk.fo + ' · open ' + wk.open + '.'].concat(R.called ? ['One of the pairs called is yours: a hand has added it in pencil, and a tick.'] : [])) });
   C.interact({ u: desks[2].u, q: desks[2].dq + 0.6, y: 1.0, radius: 1.2, prompt: 'Read the desk card', onUse: (gm) => say(gm, 'The desk card', [C.pick(431, DESK_CARD)]) });
   // people at the desks in hours: pairs reading, a child sent to call for a grandparent
-  if (hh.desks) for (const d of desks) if (d.used && d !== dk) { C.spot('sit', d.u, 0.46, d.hq, d.ah, { tags: ['hand', 'desks', 'elders'] }); C.spot('sit', d.u, 0.46, d.cq, d.ac, { tags: ['caller', 'desks', 'elders'] }); }
-  if (hh.desks) { C.spot('sit', dk.u, 0.46, dk.hq, dk.ah, { tags: ['hand', 'desks', 'elders', 'waiting'] }); if (info.seed % 3 === 0) C.spot('stand', desks[7].u + 0.5, 0, desks[7].cq + 0.5, Math.PI, { tags: ['child', 'caller'] }); C.spot('work', (du0 + du1) / 2, 0, D / 2 + 0.9, Math.PI / 2, { tags: ['cart', 'desks'] }); }
+  for (const d of desks) if (d.used && d !== dk) { C.spot('sit', d.u, 0.46, d.hq, d.ah, { tags: ['hand', 'desks', 'elders'] }); C.spot('sit', d.u, 0.46, d.cq, d.ac, { tags: ['caller', 'desks', 'elders'] }); }
+  { C.spot('sit', dk.u, 0.46, dk.hq, dk.ah, { tags: ['hand', 'desks', 'elders', 'waiting'] }); if (info.seed % 3 === 0) C.spot('stand', desks[7].u + 0.5, 0, desks[7].cq + 0.5, Math.PI, { tags: ['child', 'caller'] }); C.spot('work', (du0 + du1) / 2, 0, D / 2 + 0.9, Math.PI / 2, { tags: ['cart', 'desks'] }); }
   C.light({ at: [C.uC[0] + 0.8, 2.4, 1.0], to: [C.uC[1] - 0.8, 2.4, 1.0], type: 'tube', color: '#f4ecdc', power: open ? 1.5 : 0.4, range: 6, lamp: true, radius: 0.8, clip: C.clip });
   if (tabs.length) C.light({ at: [tabs[0] - 1, 2.2, 5.85], to: [tabs[tabs.length - 1] + 1, 2.2, 5.85], type: 'tube', color: '#ffe6c2', power: meal ? 2.8 : open ? 1.8 : 0.4, range: 6, lamp: true, radius: 0.4, clip: C.clip });
   for (const q of [2.6, D - 2.6]) C.light({ at: [du0, 2.0, q], to: [du1, 2.0, q], type: 'tube', color: '#ffe2b0', power: hh.desks ? 2.4 : open ? 1.0 : 0.3, range: 5, lamp: true, radius: 0.3, clip: C.clip });
@@ -156,6 +156,7 @@ function life(R) {
   if (open && meal) scatter(C, { names: ['lid-down', 'cup', 'lid-up', 'cutlery'], every: [1, 2.4], vol: 0.18, near: 14, at: () => { const st = seats[Math.floor(Math.random() * seats.length)]; return [st.u, 0.9, st.q]; } });
   const sub = !open ? 'the fair hall · shut' : hh.desks ? 'the desks · callers and hands' : meal ? 'the Mill table · ' + meal : 'the fair hall · the desks at nine';
   zone(C, 0, W, { place, sub, bed: hh.desks ? 'quiet' : 'hall', reverb: 'felt', env: { exposure: 1.0, autoKey: 0.14, warmth: 0.3, bloom: 0.05 } });
+  crowds(C, [{ hours: [9, 12], tag: 'desks', k: 5 }, { hours: [14, C.day === 'Thursday' ? 22.5 : 17], tag: 'desks', k: 5 }, { hours: [7, 9], tag: 'eat', share: 0.9, k: 3 }, { hours: [12, 14], tag: 'eat', share: 0.9, k: 4 }, { hours: [18, 20], tag: 'eat', share: 0.9, k: 3 }, { hours: [C.day === 'Thursday' ? 23 : 22, 6.5], empty: true }]);
   endLog(C, 'fairhall', seats.length + ' Mill seats, ' + desks.length + ' desks (' + wk.desks + ' in use), ' + wk.open + ' open, ' + (hh.desks ? 'desks' : meal || (open ? 'open' : 'shut')));
 }
 async function busy(gm, fn) { gm.busy = (gm.busy || 0) + 1; try { return await fn(); } finally { gm.busy--; } }

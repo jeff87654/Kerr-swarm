@@ -2,34 +2,38 @@
 // one texture array, which the world shader samples for geometry flagged as "atlas".
 //
 // Space is handed out in BANDS: strips the full width of a page, BAND px tall (or as tall as a taller sign needs), cut
-// from a page's free rows. Signs are packed into their owner's bands, on shelves of like heights. The owner is a GROUP: a region that loads later
-// (a landmark you ride a cab to, a block of the city streaming in round you) draws its signs between begin(id) and
-// end(), and release(id) gives its bands back whole, so the space a block used is free again the moment it goes and
-// nothing silts up. Signs drawn with no group (the places built when the game starts, and anything that outlives a
-// region) are PERMANENT: they take bands from the first pages, groups from the last, and the two meet wherever the
-// drum's own start-up signs end. So no page is set aside for either: a drum with few start-up signs has more room for
-// the blocks round the player.
-// A sign with a key that another loaded group has already painted is shared, not painted again (its band is kept until
-// every group that took it has gone, and lent to no one new once its own group has gone). A sign that does not fit is drawn at half size, then left blank, and says so.
-// Each sign is drawn on a scratch canvas and only its rectangle is copied into the texture, so no page keeps a canvas of
-// its own. What a sign costs, and what a block may hold: ARCHITECTURE.md, "What a sign costs".
+// from a page's free rows. A band belongs to one owner, and its signs sit on SHELVES of like heights.
+//  - A GROUP is a region that loads later (a landmark you ride a cab to, a block of the city streaming in round you): it
+//    draws its signs between begin(id) and end(), and release(id) gives its bands back whole, so the space a block used
+//    is free again the moment it goes and nothing silts up.
+//  - Signs drawn with no group (the places built when the game starts, and anything that outlives a region) are
+//    PERMANENT. They take bands from the first pages, groups from the last, and the two meet wherever the drum's own
+//    start-up signs end: no page is set aside for either, so a drum with few start-up signs has more room for blocks.
+//  - A sign more than one loaded group asks for (a street name seen from two blocks, a notice every block puts up) is
+//    COMMON: the second group to ask paints it once more into the common bands, and it is lent from there to every
+//    group that asks while any of them is loaded; each common sign is counted, its place reused when the last of its
+//    groups goes, and a common band given back when it is empty. (Lending the first group's own copy instead would keep
+//    that group's whole band alive after it went, for one sign: in Kittiwake that held three pages.)
+// A sign that does not fit makes the texture grow (up to `max` pages), else it is drawn at half size, else left blank,
+// and says so. Each sign is drawn on a scratch canvas and only its rectangle is copied into the texture, so no page
+// keeps a canvas of its own. What a sign costs, and what a block may hold: ARCHITECTURE.md, "What a sign costs".
 import * as THREE from 'three';
 
 const PROBE = typeof location !== 'undefined' && /[?&]signlog\b/.test(location.search);      // ?signlog: a [signs] line for every sign
 const MIP_EVERY = 8;             // while signs keep coming, rebuild the mipmaps at most once in this many frames
 const BAND = 256;                // the usual height of a band, in pixels of a full-size page
-const PAD = 4;                   // pixels kept clear round every sign
-const PERM = '\u0000permanent';  // the owner of the permanent bands
-// shelf heights: a sign's shelf is the first of these at least as tall as it (with its margin), so no more than an eighth is
-// wasted above it, and signs of like heights share shelves
+const PAD = 4;                   // pixels kept clear right of and below every sign
+// shelf heights: a sign's shelf is the first of these at least as tall as it (with its margin), and it may sit on one
+// up to half as tall again, so signs of like heights share shelves and few shelves are left part-filled
 const SHELF = []; for (let h = 16; h <= 4096; h += h < 64 ? 8 : h < 128 ? 16 : h < 256 ? 32 : h < 512 ? 64 : 128) SHELF.push(h);
 function shelfH(h) { for (const s of SHELF) if (s >= h) return s; return h; }
+function owner(id) { return { id, bands: [], shelves: [], cache: new Map(), common: [], keys: [], px: 0 }; }
 
 export class Atlas {
   constructor(renderer, opts = {}) {
     this.renderer = renderer; this.gl = renderer.getContext();
     this.size = opts.size || 2048; this.pages = opts.pages || 4; this.dyn = opts.dynamic || 0;
-    this.total = this.pages + this.dyn;            // pages in all; `pages` and `dynamic` only say how many to make
+    this.total = this.pages + this.dyn;            // pages to start with; `pages` and `dynamic` only say how many
     this.scale = this.size / 2048;                 // drawing scale (1 at full size)
     this.band = Math.max(64, Math.round(BAND * this.scale));
     // a canvas kept in memory, not on the GPU: every sign is read straight back out of it, and a GPU canvas makes each read a round trip
@@ -55,79 +59,90 @@ export class Atlas {
     this.texture = new THREE.Texture();
     const props = renderer.properties.get(this.texture);
     props.__webglTexture = this.glTex; props.__webglInit = true;
-    this.cache = new Map();          // permanent signs by key
-    this.groups = new Map();         // id -> { id, slots, bands (its own), shelves, held (bands it keeps: its own and those it shares from), cache, px }
-    this.perm = { id: PERM, slots: [], bands: [], shelves: [], held: new Set(), cache: this.cache, px: 0 };
+    this.perm = owner('permanent');
+    this.cache = this.perm.cache;    // permanent signs by key
+    this.groups = new Map();         // id -> { id, bands, shelves, cache, common (common signs it holds), keys (signs it painted), px }
+    this.commons = owner('common');  // the common bands; commons.cache: key -> its slot
+    this.seen = new Map();           // key -> group id: a sign painted by a group still loaded
     this.rows = []; for (let i = 0; i < this.total; i++) this.rows.push([[2, this.size - 2]]);    // the free rows [y0, y1) of each page
-    this.bandPx = { perm: 0, pool: 0 };
+    this.bandPx = { perm: 0, pool: 0, common: 0 };
     this.group = null;               // the group now being drawn, or null
-    this.shared = new Map();         // key -> { r, sl }: a sign painted for one group, lent to any other that asks for the same
     this.mips = false;               // mipmaps need rebuilding
     this.fresh = false;              // something was painted since the last flush()
     this.mipAge = MIP_EVERY;         // frames since the mipmaps were last rebuilt
     this.count = 0;
-    this.stats = { painted: 0, shared: 0, hits: 0, ms: 0, halved: 0, blank: 0 };       // what add() did, and the milliseconds painting and uploading took
+    // what add() did (common: painted again as a common sign; shared: lent a common sign), and the ms painting and uploading took
+    this.stats = { painted: 0, common: 0, shared: 0, hits: 0, ms: 0, halved: 0, blank: 0, grew: 0 };
     this._warned = new Set();
   }
   // Signs added from now until end() belong to a group.
-  begin(id) { this.group = id; if (!this.groups.has(id)) this.groups.set(id, { id, slots: [], bands: [], shelves: [], held: new Set(), cache: new Map(), px: 0 }); }
+  begin(id) { this.group = id; if (!this.groups.has(id)) this.groups.set(id, owner(id)); }
   end() { this.group = null; }
-  // Give a group's bands back (those it shares with a group still loaded stay until that one goes too). Anything still
-  // drawn with its rects will show whatever is drawn there next.
+  // Give a group's bands back, and its hold on common signs. Anything still drawn with its rects will show whatever is
+  // drawn there next.
   release(id) {
     const g = this.groups.get(id); if (!g) return;
-    // its own signs are no longer lent to groups that come later (else a popular sign would keep an old band alive for
-    // ever, and the bands it holds with it): the groups showing them now keep the band until they go
-    for (const b of g.bands) for (const s of b.slots) if (s.key) { const e = this.shared.get(s.key); if (e && e.sl === s) this.shared.delete(s.key); }
-    for (const b of g.held) { b.users.delete(id); if (b.users.size === 0) this._freeBand(b); }
-    g.held.clear();
+    for (const k of g.keys) if (this.seen.get(k) === id) this.seen.delete(k);
+    for (const b of g.bands) this._freeBand(b);
+    const C = this.commons;
+    for (const sl of g.common) {
+      if (--sl.refs > 0) continue;
+      if (sl.key && C.cache.get(sl.key) === sl) C.cache.delete(sl.key);
+      sl.shelf.holes.push({ x: sl.x, w: sl.w + PAD });
+      if (--sl.band.live === 0) { this._freeBand(sl.band); C.bands = C.bands.filter((b) => b !== sl.band); C.shelves = C.shelves.filter((s) => s.band !== sl.band); }
+    }
     this.groups.delete(id); if (this.group === id) this.group = null;
     if (this.onRelease) { try { this.onRelease(id); } catch (e) { console.error('[atlas] ' + e); } }
   }
-  // How the atlas is used, as shares of all of it (0..1): permanent signs, groups, free. groups: each loaded group's
-  // signs as a share of one page (a block may use more than one page: the limit is what is free, not a page).
+  // How the atlas is used, as shares of all of it (0..1): permanent signs, groups (with the common signs), common signs,
+  // free; of: pages in all. groups: each loaded group's signs as a share of one page (a block may use more than one page:
+  // the limit is what is free, not a page).
   usage() {
-    const page = this.size * this.size, all = page * this.total, groups = {};
+    const page = this.size * this.size, all = page * this.total, groups = {}, B = this.bandPx;
     for (const [id, g] of this.groups) groups[id] = Math.round(100 * (g.px || 0) / page) + '%';
-    return { permanent: this.bandPx.perm / all, pool: this.bandPx.pool / all, free: 1 - (this.bandPx.perm + this.bandPx.pool) / all, of: this.total, groups };
+    return { permanent: B.perm / all, pool: (B.pool + B.common) / all, common: B.common / all, free: 1 - (B.perm + B.pool + B.common) / all, of: this.total, groups };
   }
-  // A band h px tall: permanent ones from the top of the first pages down, a group's from the bottom of the last pages up.
-  _newBand(h, perm) {
+  // A band h px tall: permanent ones from the top of the first pages down, the others from the bottom of the last pages up.
+  _newBand(h, kind) {
+    const perm = kind === 'perm';
     for (let n = 0; n < this.total; n++) {
       const page = perm ? n : this.total - 1 - n, rows = this.rows[page];
       for (let i = perm ? 0 : rows.length - 1; perm ? i < rows.length : i >= 0; i += perm ? 1 : -1) {
         const r = rows[i]; if (r[1] - r[0] < h) continue;
         let y0, y1; if (perm) { y0 = r[0]; y1 = y0 + h; r[0] = y1; } else { y1 = r[1]; y0 = y1 - h; r[1] = y0; }
         if (r[1] - r[0] <= 0) rows.splice(i, 1);
-        this.bandPx[perm ? 'perm' : 'pool'] += h * this.size;
-        return { page, y0, y1, top: 0, users: new Set(), slots: [], perm };
+        this.bandPx[kind] += h * this.size;
+        return { page, y0, y1, top: 0, live: 0, kind };
       }
     }
     return null;
   }
   _freeBand(b) {
-    for (const s of b.slots) if (s.key) { const e = this.shared.get(s.key); if (e && e.sl === s) this.shared.delete(s.key); }
+    if (b.free) return; b.free = true;
     const rows = this.rows[b.page]; rows.push([b.y0, b.y1]); rows.sort((p, q) => p[0] - q[0]);
     for (let i = rows.length - 2; i >= 0; i--) if (rows[i][1] >= rows[i + 1][0]) { rows[i][1] = Math.max(rows[i][1], rows[i + 1][1]); rows.splice(i + 1, 1); }
-    this.bandPx[b.perm ? 'perm' : 'pool'] -= (b.y1 - b.y0) * this.size;
-    b.slots.length = 0; b.users.clear();
+    this.bandPx[b.kind] -= (b.y1 - b.y0) * this.size;
   }
-  // Shelves: a row of signs of one height class, cut from the top of one of the owner's bands; a sign goes on the first
-  // shelf of its class with room, else on a new shelf in the first band with height to spare, else in a new band.
-  _place(pw, ph) {
-    const G = this.group ? this.groups.get(this.group) : this.perm, uid = this.group ? this.group : PERM;
+  // Room for pw x ph in an owner's bands: the lowest shelf it fits (a gap a common sign left, else the shelf's end), else
+  // a new shelf in the first band with height to spare, else a new band.
+  _place(O, kind, pw, ph) {
     const w = pw + PAD, h = shelfH(ph + PAD), S = this.size;
     if (h > S - 4 || w > S - 4) return null;
-    let sh = null;
-    for (const q of G.shelves) if (q.h >= h && q.h <= h * 1.5 + 8 && q.x + w <= S - 2 && (!sh || q.h < sh.h)) sh = q;       // the lowest shelf it fits
-    if (!sh) {
-      let b = null; for (const q of G.bands) if (q.y1 - q.y0 - q.top >= h) { b = q; break; }
-      if (!b) { b = this._newBand(h <= this.band ? this.band : h, !this.group); if (!b) return null; b.users.add(uid); G.bands.push(b); G.held.add(b); }
-      sh = { band: b, y: b.y0 + b.top, h, x: 2 }; b.top += h; G.shelves.push(sh);
+    let sh = null, hole = null;
+    for (const q of O.shelves) {
+      if (q.h < h || q.h > h * 1.5 + 8 || (sh && q.h >= sh.h)) continue;
+      const g = q.holes.find((o) => o.w >= w);
+      if (g || q.x + w <= S - 2) { sh = q; hole = g || null; }
     }
-    const sl = { page: sh.band.page, x: sh.x, y: sh.y, w: pw, h: ph, band: sh.band, key: null };
-    sh.x += w; sh.band.slots.push(sl); G.slots.push(sl); G.px += pw * ph;
-    return { page: sl.page, x: sl.x, y: sl.y, sl };
+    if (!sh) {
+      let b = null; for (const q of O.bands) if (q.y1 - q.y0 - q.top >= h) { b = q; break; }
+      if (!b) { b = this._newBand(h <= this.band ? this.band : h, kind); if (!b) return null; O.bands.push(b); }
+      sh = { band: b, y: b.y0 + b.top, h, x: 2, holes: [] }; b.top += h; O.shelves.push(sh);
+    }
+    let x;
+    if (hole) { x = hole.x; hole.x += w; hole.w -= w; if (hole.w < 8) sh.holes.splice(sh.holes.indexOf(hole), 1); } else { x = sh.x; sh.x += w; }
+    sh.band.live++;
+    return { page: sh.band.page, x, y: sh.y, w: pw, h: ph, band: sh.band, shelf: sh, key: null, refs: 1 };
   }
   // cw, ch: the size of the slot when it is bigger than the sign (the rest is cleared, so nothing of an old sign shows)
   // Only the sign's own rectangle is sent to the graphics card; the mipmaps follow in flush().
@@ -151,45 +166,50 @@ export class Atlas {
   }
   // Reserve w x h pixels (at full-size scale) and draw into them. draw(ctx, w, h) is called with the origin at the rect's corner.
   // Returns { page, u0, v0, u1, v1, w, h } (v0 is the top edge). key: optional cache key. A sign with a key is painted once
-  // while it is loaded anywhere: a group asking for a key finds it among its own signs, then among the permanent ones,
-  // then among those of any other group still loaded (the slot is then shared, and given back when the last of them goes).
+  // per group: a group asking for a key finds it among its own signs, then among the permanent ones, then among the
+  // common ones; one that another loaded group painted is painted once more, as a common sign, and lent from then on.
   add(w, h, draw, key) {
-    const G = this.group ? this.groups.get(this.group) : null, cache = G ? G.cache : this.cache;
+    const G = this.group ? this.groups.get(this.group) : null, cache = G ? G.cache : this.cache, C = this.commons;
+    let O = G || this.perm, kind = G ? 'pool' : 'perm';
     if (key) {
       let r = cache.get(key);
       if (r) { this.stats.hits++; return r; }
       if (G) {
         r = this.cache.get(key);
         if (r && !r.blank) { G.cache.set(key, r); this.stats.hits++; return r; }
-        const e = this.shared.get(key);
-        if (e) {
-          const b = e.sl.band; b.users.add(G.id); G.held.add(b);
-          G.px += e.sl.w * e.sl.h; G.cache.set(key, e.r); this.stats.shared++;
+        const sl = C.cache.get(key);
+        if (sl) {
+          sl.refs++; G.common.push(sl); G.px += sl.w * sl.h; G.cache.set(key, sl.r); this.stats.shared++;
           if (PROBE) console.log('[signs] share ' + String(key).slice(0, 60));
-          return e.r;
+          return sl.r;
         }
+        const by = this.seen.get(key);
+        if (by !== undefined && by !== G.id && this.groups.has(by)) { O = C; kind = 'common'; }
       }
     }
     const S = this.scale; let pw = Math.max(1, Math.ceil(w * S)), ph = Math.max(1, Math.ceil(h * S)), k = 1;
     // a picture too big for a page (with its margins) is drawn a little smaller, not left out
     const lim = this.size - 16;
     if (pw > lim || ph > lim) { k = Math.min(lim / pw, lim / ph); pw = Math.max(1, Math.floor(pw * k)); ph = Math.max(1, Math.floor(ph * k)); }
-    let at = this._place(pw, ph);
-    if (!at && this._grow()) at = this._place(pw, ph);
+    let at = this._place(O, kind, pw, ph);
+    if (!at && this._grow()) at = this._place(O, kind, pw, ph);
     if (!at) {
       // full: draw it at half size (still legible close to), and only then leave it blank
-      const k2 = k * 0.5, pw2 = Math.max(1, Math.floor(pw * 0.5)), ph2 = Math.max(1, Math.floor(ph * 0.5));
-      at = this._place(pw2, ph2);
+      const pw2 = Math.max(1, Math.floor(pw * 0.5)), ph2 = Math.max(1, Math.floor(ph * 0.5));
+      at = this._place(O, kind, pw2, ph2);
       const who = this.group || 'permanent';
-      if (!this._warned.has(who)) { this._warned.add(who); console.warn('[atlas] full' + (this.group ? ' (group ' + this.group + ')' : '') + ': its later signs are drawn at half size, or left blank (' + JSON.stringify(this.usage()) + ')'); }
+      if (!this._warned.has(who)) { this._warned.add(who); console.warn('[atlas] full' + (this.group ? ' (group ' + this.group + ')' : '') + ': its later signs are drawn at half size, or left blank ' + JSON.stringify(this.usage())); }
       if (!at) { this.stats.blank++; const r0 = { page: 0, u0: 0.001, v0: 0.001, u1: 0.002, v1: 0.002, w, h, blank: true }; if (key) cache.set(key, r0); return r0; }
-      this.stats.halved++; k = k2; pw = pw2; ph = ph2;
+      this.stats.halved++; k *= 0.5; pw = pw2; ph = ph2;
     }
-    const q = this._paint(at.page, at.x, at.y, pw, ph, w, h, draw, pw + PAD, ph + PAD, k);      // clear the margin too: a band given back holds old signs
-    if (PROBE) console.log('[signs] add ' + pw + 'x' + ph + ' draw ' + q[0].toFixed(1) + ' (raster ' + (this._raster || 0).toFixed(1) + ') upload ' + q[1].toFixed(1) + ' (' + (key ? String(key).slice(0, 60) : '-') + ')');
+    const q = this._paint(at.page, at.x, at.y, pw, ph, w, h, draw, pw + PAD, ph + PAD, k);      // the margin is cleared too: a band given back holds old signs
+    if (PROBE) console.log('[signs] ' + (kind === 'common' ? 'common ' : 'add ') + pw + 'x' + ph + ' draw ' + q[0].toFixed(1) + ' (raster ' + (this._raster || 0).toFixed(1) + ') upload ' + q[1].toFixed(1) + ' (' + (key ? String(key).slice(0, 60) : '-') + ')');
     const r = { page: at.page, u0: (at.x + 0.5) / this.size, v0: (at.y + 0.5) / this.size, u1: (at.x + pw - 0.5) / this.size, v1: (at.y + ph - 0.5) / this.size, w, h };
     if (k !== 1) r.k = k;
-    if (key) { r.key = key; cache.set(key, r); if (G) { at.sl.key = key; this.shared.set(key, { r, sl: at.sl }); } }
+    if (G) G.px += pw * ph; else this.perm.px += pw * ph;
+    if (kind === 'common') { at.key = key; at.r = r; C.cache.set(key, at); G.common.push(at); this.stats.common++; }
+    else if (G && key) { this.seen.set(key, G.id); G.keys.push(key); }
+    if (key) { r.key = key; cache.set(key, r); }
     this.count++; this.stats.painted++;
     return r;
   }
@@ -214,15 +234,17 @@ export class Atlas {
     gl.deleteTexture(this.glTex); this.glTex = tex;
     this.renderer.properties.get(this.texture).__webglTexture = tex;
     for (let i = this.total; i < n; i++) this.rows.push([[2, this.size - 2]]);
-    this.total = n; this.mips = true; this.mipAge = MIP_EVERY;
+    this.total = n; this.mips = true; this.mipAge = MIP_EVERY; this.stats.grew++;
     console.log('[atlas] grew to ' + n + ' pages in ' + (performance.now() - T0).toFixed(1) + ' ms');
     return true;
   }
   // Redraw an existing rect (a changing board). It is no longer the sign its key named, so nobody else is given it.
   redraw(r, draw) {
     if (r.key) {
-      const e = this.shared.get(r.key); if (e && e.r === r) { this.shared.delete(r.key); e.sl.key = null; }
-      if (this.cache.get(r.key) === r) this.cache.delete(r.key);
+      const k = r.key, sl = this.commons.cache.get(k), by = this.seen.get(k);
+      if (sl && sl.r === r) { this.commons.cache.delete(k); sl.key = null; }
+      if (by !== undefined && this.groups.has(by) && this.groups.get(by).cache.get(k) === r) this.seen.delete(k);
+      if (this.cache.get(k) === r) this.cache.delete(k);
       r.key = null;
     }
     const S = this.scale, k = r.k || 1, x = Math.round(r.u0 * this.size - 0.5), y = Math.round(r.v0 * this.size - 0.5);

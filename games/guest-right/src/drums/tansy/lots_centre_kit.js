@@ -51,7 +51,8 @@ export function centre(s, lot, plan, game) {
   C.solid = (u0, y0, q0, u1, y1, q1, o) => L.solid(Math.min(P(u0), P(u1)), y0, q0, Math.max(P(u0), P(u1)), y1, q1, o);
   C.block = (u0, y0, q0, u1, y1, q1, mat, tint, o) => L.block(Math.min(P(u0), P(u1)), y0, q0, Math.max(P(u0), P(u1)), y1, q1, mat, tint, o);
   C.prop = (name, u, y, q, a, p, o) => L.prop(name, P(u), y, q, A(a || 0), p, o);
-  C.spot = (type, u, y, q, a, o) => L.spot(type, P(u), y, q, A(a || 0), o);
+  C.tagN = {};
+  C.spot = (type, u, y, q, a, o) => { if (o && o.tags) for (const t of o.tags) C.tagN[t] = (C.tagN[t] || 0) + 1; return L.spot(type, P(u), y, q, A(a || 0), o); };
   C.sign = (spec, u, y, q, d, o) => L.sign(spec, P(u), y, q, [d[0] * dir, d[1]], o);
   C.interact = (o) => { const oo = Object.assign({}, o, { p: P(o.u) }); delete oo.u; return L.interact(oo); };
   C.path = (pts, o) => L.path(pts.map((v) => [P(v[0]), v[1]]), o);
@@ -299,6 +300,13 @@ export function journal(gm, id, term) { if (!gm.journal) return; if (id && gm.jo
 export function wrote(C, gm, key) { return !!(gm && gm.flags && gm.flags['tansy.copy:' + C.info.key + ':' + key]); }
 
 // A zone over part of the hall (u0 to u1). o: { id, place, name, sub, bed, reverb, env }
+// The hall's own hours as crowd events (Scope.event), so the room fills when it should and thins after. Each entry:
+// { hours, tag (the spots it fills), share (of those spots), k (pull), days }. Only spots made at this build count.
+export function crowds(C, list) {
+  if (!C.s.event) { console.warn('[tansy] no crowd events on this scope'); return; }
+  for (const e of list) { if (e.empty) { C.s.event({ zone: C.lot.id, hours: e.hours, days: e.days, empty: true }); continue; } const n = Math.round((C.tagN[e.tag] || 0) * (e.share === undefined ? 1 : e.share)); if (n > 0) C.s.event({ zone: C.lot.id, hours: e.hours, days: e.days, tags: [e.tag], want: n, k: e.k || 3, crowd: false }); }
+}
+
 export function zone(C, u0, u1, o) {
   const b = C.L.B(Math.min(C.P(u0), C.P(u1)), 0, Math.max(C.P(u0), C.P(u1)), C.D);
   return C.s.zoneBox({ id: C.lot.id + (o.id ? ':' + o.id : ''), place: o.place, box: [b[0], -0.5, b[1], b[2], FH, b[3]], name: o.name || C.info.hall, sub: o.sub, ambience: o.bed || 'hall', reverb: o.reverb || 'felt', cell: C.info.key, env: o.env });

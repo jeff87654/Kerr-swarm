@@ -3,6 +3,8 @@
 // zones that take the open Hollow's light and keep it silent.
 //
 // Frame 'hollow': x metres spinward round the floor, z the drum's own z (0 at the front wall), y up from the floor datum.
+import * as THREE from 'three';
+import { Geo, MeshBuf } from '../../world/meshbuilder.js';
 import { prop, defineProp } from '../../world/props.js';
 import { lamp } from '../../world/kit.js';
 import { heightAt, LAND, HOLLOW } from '../../world/land.js';
@@ -68,13 +70,14 @@ export function gladeLamp(s, x, z, o = {}) { lamp(s, 'pole', x, gy(x, z), z, { K
 
 // ---------------------------------------------------------------------------------------------------------------
 // The old yew: a fluted trunk of fused stems with a flared foot, red-brown bark peeling paler, great limbs that rise and
-// then sweep down, and a dark crown down nearly to the ground. Drawn into s at (x, y, z); size 1 is about 13 m tall
-// and 15 m across, with a girth of about 6 m. Returns { r (trunk radius), h, w }.
+// then sweep down, and a dark crown down nearly to the ground. Drawn into the Geo g at (x, y, z) (no flush: the caller
+// batches the whole stand); size 1 is about 13 m tall and 15 m across, with a girth of about 6 m. Returns { r, h, w, top }.
 // ---------------------------------------------------------------------------------------------------------------
-export function oldYew(s, x, y, z, seed, size = 1) {
-  const g = s.g, r = rng(seed * 31 + 5), H = (11 + r() * 4) * size, W = (6.2 + r() * 2.2) * size, R0 = (0.75 + r() * 0.55) * size;
+export function oldYew(g, x, y, z, seed, size = 1) {
+  const r = rng(seed * 31 + 5), H = (11 + r() * 4) * size, W = (6.2 + r() * 2.2) * size, R0 = (0.75 + r() * 0.55) * size;
   const ny = (a, k) => [x + Math.cos(a) * k, z + Math.sin(a) * k];
-  s.furniture(() => {
+  let top = 3;
+  {
     // the foot: roots flaring into the needles
     g.mat('bark', C.yewBark, { rough: 0.1 });
     for (let i = 0; i < 7; i++) {
@@ -82,7 +85,7 @@ export function oldYew(s, x, y, z, seed, size = 1) {
       g.tube([[p0[0], y - 0.15, p0[1]], [(p0[0] + p1[0]) / 2, y + 0.18, (p0[1] + p1[1]) / 2], [p1[0], y + 0.8, p1[1]]], [0.12 * size, 0.24 * size, R0 * 0.42], { segs: 6 });
     }
     // the trunk: five to seven stems fused, twisting a little as they rise
-    const ns = 5 + Math.floor(r() * 3), top = 2.4 + r() * 1.4;
+    top = 2.4 + r() * 1.4; const ns = 5 + Math.floor(r() * 3);
     for (let i = 0; i < ns; i++) {
       const a = i / ns * PI * 2 + r() * 0.4, tw = 0.25 + r() * 0.3, rr = R0 * (0.42 + r() * 0.14);
       const pts = [], rad = [];
@@ -98,23 +101,36 @@ export function oldYew(s, x, y, z, seed, size = 1) {
       const b0 = ny(a, R0 * 0.4), b1 = ny(a, reach * 0.35), b2 = ny(a, reach * 0.75), b3 = ny(a, reach);
       g.tube([[b0[0], y0, b0[1]], [b1[0], y0 + up * 0.55, b1[1]], [b2[0], y0 + up * 0.8, b2[1]], [b3[0], y0 + up * 0.55, b3[1]]], [R0 * 0.32, R0 * 0.2, R0 * 0.1, 0.04], { segs: 6 });
     }
-  });
-  // the crown: dense dark clumps over a dome, lowest at the rim, and a fringe of needle sprays
-  s.furniture(() => {
+  }
+  // the crown: dense dark clumps over a dome, lowest at the rim
+  {
     for (let i = 0; i < 46; i++) {
       const t = i / 46, a = i * 2.39996 + r() * 0.4, rim = Math.sqrt(t), d = W * (0.15 + 0.85 * rim) * (0.85 + r() * 0.2);
       const yy = y + H * (0.92 - 0.62 * rim * rim) + (r() - 0.5) * 1.2 * size, br = (1.5 + r() * 1.1) * size * (1.15 - 0.35 * rim);
       g.mat('grass', i % 4 === 0 ? C.yewLeaf2 : C.yewLeaf, { rough: 0.3, shade: 'foliage' });
       g.ball(x + Math.cos(a) * d, yy, z + Math.sin(a) * d, br * 1.15, br * 0.75, br * 1.15, { segs: 7, rings: 5 });
     }
-    g.mat('leafB', '#30442f', { shade: 'foliage', sway: 0.15 });
-    for (let i = 0; i < 26; i++) {
-      const a = i / 26 * PI * 2 + r() * 0.3, d = W * (0.9 + r() * 0.2), yy = y + H * (0.22 + r() * 0.3);
-      g.card(x + Math.cos(a) * d, yy, z + Math.sin(a) * d, 2.2 * size, 1.8 * size, -a + PI / 2 + (r() - 0.5) * 0.6);
+    // the skirt: low hanging masses round the rim, so the dark under the crown reads from outside
+    g.mat('grass', C.yewLeaf, { rough: 0.3, shade: 'foliage' });
+    for (let i = 0; i < 14; i++) {
+      const a = i / 14 * PI * 2 + r() * 0.3, d = W * (0.88 + r() * 0.15), yy = y + H * (0.2 + r() * 0.12), br = (1.1 + r() * 0.6) * size;
+      g.ball(x + Math.cos(a) * d, yy, z + Math.sin(a) * d, br, br * 1.25, br, { segs: 6, rings: 4 });
     }
-  });
-  s.post(x, z, R0 * 1.05, y - 0.5, y + top * size + 1);
-  return { r: R0, h: H, w: W };
+  }
+  return { r: R0, h: H, w: W, top: top * size };
+}
+
+// A batch of our own, seen from far (a scope's furniture goes at 75 m, its structure casts no shadow): the old yews
+// draw to `far` metres and still cast the overhead shadow that makes the dark under them. draw(g) in coordinates
+// relative to `at` ([x, y, z] in the frame). One draw call.
+export function bigBatch(s, at, draw, o = {}) {
+  const W = s.world, G = new Geo(new MeshBuf(8192, 16384));
+  draw(G);
+  if (!G.buf.ni) return null;
+  const mesh = new THREE.Mesh(G.buf.toGeometry(), W.mats.opaque);
+  W.addRenderable(mesh, { frame: s.frame, origin: at.slice(), center: o.center || [0, 8, 0], radius: o.radius || 60, far: o.far || 700, caster: o.caster !== false, scope: s });
+  s.meshes.push(mesh);
+  return mesh;
 }
 
 // A yew island's far silhouette: a low dome of dark crowns, cheap (seen from 700 m and more).
@@ -129,7 +145,6 @@ export function needleBed(s, x, z, rad, yGround) {
   s.deco(() => {
     g.mat('soil', C.needle, { rough: 0.4 });
     const pr = []; for (let i = 0; i <= 6; i++) { const t = i / 6; pr.push([rad * (1 - t), 0.02 + 0.03 * Math.sin(t * PI * 0.5)]); }
-    pr.reverse();
     g.lathe(cx, z, pr.map((p) => [p[0], yGround + p[1]]), { segs: 20 });
   });
 }

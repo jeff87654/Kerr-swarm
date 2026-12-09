@@ -34,7 +34,7 @@ export function hutShell(s, x, y, z, o = {}) {
   wall(s, x + P.x0, z + P.z0, x + P.x1, z + P.z0, Y, P.h, wo);
   wall(s, x + P.x0, z + P.z1, x + P.x1, z + P.z1, Y, P.h, wo);
   wall(s, x + P.x0, z + P.z0, x + P.x0, z + P.z1, Y, P.h, wo);
-  wall(s, x + P.x1, z + P.z0, x + P.x1, z + P.z1, Y, P.h, Object.assign({}, wo, { openings: [{ at: P.z1 - 0.43 - P.dw / 2 + 0.0, w: P.dw, h: 2.08 }] }));
+  wall(s, x + P.x1, z + P.z0, x + P.x1, z + P.z1, Y, P.h, Object.assign({}, wo, { openings: [{ at: -P.z0 - P.dw / 2, w: P.dw, h: 2.08 }] }));
   wall(s, x + P.x1, z - P.lz, x + P.lx, z - P.lz, Y, P.lh, wo);
   wall(s, x + P.x1, z + P.lz, x + P.lx, z + P.lz, Y, P.lh, wo);
   wall(s, x + P.lx, z - P.lz, x + P.lx, z + P.lz, Y, P.lh, Object.assign({}, wo, { openings: dOp }));
@@ -54,8 +54,8 @@ export function hutShell(s, x, y, z, o = {}) {
     // the lock's flat roof
     g.mat('felt', C.feltDk); g.box(x + P.x1 - 0.1, Y + P.lh, z - P.lz - 0.2, x + P.lx + 0.25, Y + P.lh + 0.12, z + P.lz + 0.2, { bevel: 0.03 });
     if (o.shut) {
-      g.mat('felt', C.sloe); g.box(x + P.lx - 0.04, Y, z - P.dw / 2 + 0.43 - 0.43, x + P.lx + 0.04, Y + 2.06, z + P.dw / 2, {});
-      g.mat('cast', C.black); g.box(x + P.lx + 0.04, Y + 0.95, z + 0.24, x + P.lx + 0.07, Y + 1.12, z + 0.3);
+      g.mat('felt', C.sloe); g.box(x + P.lx - 0.03, Y, z - P.dw / 2, x + P.lx + 0.05, Y + 2.07, z + P.dw / 2, {});
+      g.mat('cast', C.black); g.box(x + P.lx + 0.05, Y + 0.95, z + 0.28, x + P.lx + 0.08, Y + 1.12, z + 0.34);
     }
   });
   if (o.shut) s.solid(x + P.lx - 0.06, Y, z - P.lz, x + P.lx + 0.06, Y + 2.1, z + P.lz);
@@ -73,9 +73,9 @@ registerHollowFeature('sloe-talkhut', (c, spec) => {
   const q = nearestPavilion(x, z, {}); if (q && Math.hypot(q.x - x, q.z - z) < 9) z += (q.z > z ? -9 : 9);
   const y = c.groundMax(x + 0.5, z, 3.4);
   const Y = hutShell(s, x, y, z, { shut: true });
-  const seed = Math.round(spec.x * 7 + spec.z), used = rng(seed)() < 0.55, pick = DOOR_USED[seed % DOOR_USED.length];
+  const seed = Math.abs(Math.round(spec.x * 7 + spec.z)), used = rng(seed)() < 0.55, pick = DOOR_USED[seed % DOOR_USED.length];
   const t = used ? pick : ['TALK HERE', ['SHUT THE DOOR. BOTH.']];
-  chalkNote(s, game, 'sloe-hut-door-' + (used ? seed % DOOR_USED.length : 'free'), t[0], t[1], x + HP.lx + 0.05, Y + 1.5, z - 0.2, 0.36, 0.26, 'X', { frame: false });
+  chalkNote(s, game, 'sloe-hut-door-' + (used ? seed % DOOR_USED.length : 'free'), t[0], t[1], x + HP.lx + 0.06, Y + 1.5, z - 0.12, 0.34, 0.26, 'X', { frame: false });
   c.zone({ id: 'sloe-talkhut-' + seed, place: 'sloe-wood-talkhut', box: [x + HP.x0 - 1, y - 1, z + HP.z0 - 1, x + HP.lx + 2, y + 4, z + HP.z1 + 1], name: 'A talk hut', sub: 'the silent wood · felt, two doors, four chairs', sound: { babble: 0 } });
   s.interact({ x: x + HP.lx + 0.6, y: Y + 1.2, z: z, radius: 1.6, prompt: 'Read the slate on the door', onUse: (gm) => {
     const h = hoursOf(gm), open = h >= 7 && h < 23;
@@ -113,7 +113,7 @@ export function buildTalkHut(game, s, zones, at) {
   st.outer = door(s, { x: x + P.lx, y: Y, z: z - P.dw / 2, w: P.dw, h: 2.05, along: 'z', dir: 1, swing: 1, mat: 'felt', tint: C.sloe, style: 'plain', label: 'the outer felt door',
     locked: (gm) => booked(gm) && !st.inside, lockedText: 'In use: the slate says LAUGHING',
     onLocked: (gm) => toast(gm, 'IN USE. LAUGHING. From behind two felt doors, very faintly, somebody laughing. You can wait for them.') });
-  st.inner = door(s, { x: x + P.x1, y: Y, z: z + P.z1 - 0.43 - P.dw / 2 + P.dw, w: P.dw, h: 2.05, along: 'z', dir: -1, swing: -1, mat: 'felt', tint: C.lichen, style: 'plain', label: 'the inner felt door' });
+  st.inner = door(s, { x: x + P.x1, y: Y, z: z + P.dw / 2, w: P.dw, h: 2.05, along: 'z', dir: -1, swing: 1, mat: 'felt', tint: C.lichen, style: 'plain', label: 'the inner felt door' });
   const shut = () => !st.outer.open && !st.inner.open && st.outer.amt < 0.05 && st.inner.amt < 0.05;
   // inside: a rug, four odd chairs round a low table, a jug and cups, the slate log, a lamp, a hook of slates
   const cx = x - 0.3, cz = z;
@@ -127,7 +127,7 @@ export function buildTalkHut(game, s, zones, at) {
   s.ambient({ box: clip, sky: '#c9c0a8', ground: '#5a5040', power: 0.12, soft: 2 });
   const log = chalkBoard(game, 'sloe-hut-log', 420, 300, 'USED TODAY', logLines(st), { frameCol: C.frame });
   if (log) { atlasQuad(s, log, x + P.x0 + 0.08, Y + 1.45, z - 0.2, 0.84, 0.6, 'X', { emissive: 0.05 }); s.deco(() => { g.mat('wood', C.frame); g.box(x + P.x0 + 0.06, Y + 1.12, z - 0.65, x + P.x0 + 0.075, Y + 1.78, z + 0.25); }); }
-  chalkNote(s, game, 'sloe-hut-rule', 'TALK HERE', ['SHUT THE DOOR. BOTH.'], x + P.lx + 0.05, Y + 1.62, z + P.lz - 0.02 - 0.17, 0.3, 0.26, 'X', { frame: false });
+  chalkNote(s, game, 'sloe-hut-rule', 'TALK HERE', ['SHUT THE DOOR. BOTH.'], x + P.lx + 0.07, Y + 1.62, z + 0.6, 0.24, 0.3, 'X', { frame: false });
   chalkNote(s, game, 'sloe-hut-inner', 'BOTH SHUT?', ['THEN TALK'], x + P.x1 - 0.07, Y + 1.5, z - 0.95, 0.4, 0.3, 'x', { frame: false });
   // the zone: the one place in the Hollow where voices are allowed (babble as it is anywhere), felt round you
   const zin = s.zoneBox({ id: 'sloe-wood-talkhut', place: 'sloe-wood-talkhut', box: [x + P.x0, Y - 0.3, z + P.z0, x + P.x1, Y + 2.6, z + P.z1], name: 'The talk hut', sub: 'the lake glade · felt, two doors, four chairs', ambience: 'quiet', reverb: 'felt', headroom: 2.4, env: { exposure: 1.0, autoKey: 0.2, bloom: 0.05, warmth: 0.25 }, sound: { babble: 1, bed: 'quiet', duck: 0.7 } });
@@ -156,7 +156,7 @@ export function buildTalkHut(game, s, zones, at) {
     if (p.seat) { p.stand(); return; }
     if (!shut()) { toast(gm, 'TALK HERE. SHUT THE DOOR. BOTH. One of them is still open, and the wood can hear you.'); return; }
     const q = seats[0];
-    p.sit({ x: q[0], y: Y + 0.45, z: q[1], yaw: PI - q[2], eye: 1.12 }); p.yaw = PI - q[2] + PI; p.pitch = -0.1;
+    p.sit({ x: q[0], y: Y, z: q[1], yaw: PI - q[2], eye: 1.12 }); p.yaw = PI - q[2]; p.pitch = -0.1;
     const pickd = await choose(gm, 'The talk hut', 'Both doors are shut. Felt all round, four chairs, a slate log. Here you may say anything.', SAY);
     const k = pickd || 'none';
     if (k === 'laugh' && gm.audio) gm.audio.play('laugh', { pos: gm.toListener(s.frame, q[0], Y + 1.3, q[1]), vol: 0.9, through: true });

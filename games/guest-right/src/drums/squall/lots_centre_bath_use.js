@@ -1,7 +1,8 @@
 // Squall's Long Bath: the swimmers by the hour, the people on the decks, and what the player can do: swim lengths in real
 // time (a length at a time, a chalk stroke for each, the heavy length felt and said), float with ears under, take a robe,
 // take broth, read the slate and the plate, talk to the keeper. Getting out is slow on purpose: you stand up slowly.
-import { SQ, rngOf, pick, found, custom, say, note, subtitle, mover, pose, bump, persist } from './lots_centre_kit.js';
+import { SQ, rngOf, pick, found, custom, subtitle, mover, pose, bump, persist } from './lots_centre_kit.js';
+import { say, note } from '../../city/lots.js';
 import { drawSwimmer } from './lots_centre_parts.js';
 import { KEEPER, KEEPER_MORE, LENGTHS_READ, PLATE_ROUND_READ, PLATE_AXIS_READ, SWIM_ROUND, SWIM_AXIS, OUT, FLOAT, ROBES, ROBES_PAY, BROTH, SHUT_BATH, FLOAT_CARD } from './lots_centre_words.js';
 
@@ -170,7 +171,7 @@ export function bathUse(C) {
     const chit = gm.inv && gm.inv.has && gm.inv.has('towel-chit');
     if (!chit) { await say(gm, info.hall, [ROBES_PAY]); if (gm.wallet && !gm.wallet.spend(0.3, 'A robe and a towel')) return; }
     gm.flags['sqrobe:' + info.key] = true; C.sfx(gm, 'brush', C.robeAt[0], 1.2, C.robeAt[1], { vol: 0.4 });
-    await say(gm, info.hall, [pick(Date.now() & 0xff, 32, ROBES)]); persist(gm);
+    await say(gm, info.hall, [chit ? pick(Date.now() & 0xff, 32, ROBES.slice(0, 2)) : pick(Date.now() & 0xff, 32, ROBES.slice(2))]); persist(gm);
   } });
   C.interact({ u: C.brothAt[0], q: C.brothAt[1], y: 1.1, radius: 1.5, prompt: 'Take a cup of broth', onUse: async (gm) => {
     if (open && !gm.flags['sqrobe:' + info.key] && Math.random() < 0.5) { await say(gm, keeper, ['Robe on before the broth, please.']); return; }

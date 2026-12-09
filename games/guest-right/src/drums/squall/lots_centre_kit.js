@@ -19,7 +19,6 @@ export const SQ = {
 };
 export const T = 0.2, FH = 3.4;
 export const REGION_IDS = ['shore', 'calms', 'walks', 'rows', 'quays', 'plots'];
-export { say, note };
 
 // ---------------------------------------------------------------------------------------------------------------
 // small things

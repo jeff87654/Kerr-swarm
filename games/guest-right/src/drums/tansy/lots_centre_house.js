@@ -7,7 +7,7 @@
 import { registerLot } from '../../city/lots.js';
 import { Rng, shadeHex } from '../../core/util.js';
 import { centre, shell, placePass, pass, seating, eaten, keepBlue, wrote, walkways, zone, scatter, startLog, endLog,
-  say, note, T, person, given, guestOf, fromName, journal, num , noticePairs, frontSpots } from './lots_centre_kit.js';
+  say, note, T, crowds, person, given, guestOf, fromName, journal, num , noticePairs, frontSpots } from './lots_centre_kit.js';
 import { TS, GLAZE, LID } from './lots_centre_props.js';
 import { COOK_FIRST, COOK_AGAIN, PILAR, KEPT_WHY, KEPT_SEE, HOUSE_SHUT, BADGES, STOOLS, HOUSE_SEAT_PRICE } from './lots_centre_words.js';
 
@@ -74,8 +74,10 @@ async function buildHouse(s, lot, plan, game, tick0) {
         g.mat('weave', '#f6f2e6'); C.box(u - 0.14, 0.47, cq - 0.1, u + 0.1, 0.5, cq + 0.12, { bevel: 0.01 });
         C.prop('lots-halls.place', u, 0.76, q + sg * 0.27, a + Math.PI, { mat: TS.vellum, glaze: TS.cream, lid: TS.copy });
       } else {
-        if (meal || hh.cooking) if (meal || (n % 3 === 0)) C.prop('lots-halls.place', u, 0.76, q + sg * 0.27, a + Math.PI + ((n % 5) - 2) * 0.04, { mat: TS.vellum, glaze: GLAZE[n % GLAZE.length], lid: LID[(n + 2) % LID.length] });
-        if (open && (meal ? (n % 11 !== 3) : (n % 9 === 2 && hh.share > 0))) C.spot('sit', u, 0.46, cq, a, { tags: ['hall', 'eat', 'members', 'house'] });
+        C.prop('lots-halls.place', u, 0.76, q + sg * 0.27, a + Math.PI + ((n % 5) - 2) * 0.04, { mat: TS.vellum, glaze: GLAZE[n % GLAZE.length], lid: LID[(n + 2) % LID.length] });
+        // every free chair has its spot whatever the hour the hall was built (a home block is built at the start of the
+        // day and stands through supper): the crowd events below fill the table at supper and leave it thin outside it
+        C.spot('sit', u, 0.46, cq, a, { tags: ['hall', 'members', 'table', 'house'] });
       }
       if (i % 12 === 11) await tick();
     }
@@ -122,7 +124,7 @@ async function rooms(R, tick) {
     C.prop('tansy.armchair', pu + 0.9, 0, D - 3.6, -Math.PI / 2 - 0.4, { cloth: felt, wood: '#4a3a2a' });
     C.prop('table', pu, 0, D - 2.4, 0, { w: 0.6, d: 0.6, h: 0.6, wood: '#5a3a26', top: '#6b4a32', round: true });
     C.prop('lots-halls.tablelamp', pu + 0.1, 0.6, D - 2.4, 0, { shade: '#f2dcb0' });
-    if (R.open) { C.spot('sit', pu - 0.9, 0.44, D - 3.4, Math.PI / 2 + 0.5, { tags: ['elders', 'readto', 'house'] }); C.spot('sit', pu + 0.9, 0.44, D - 3.6, -Math.PI / 2 - 0.4, { tags: ['reader', 'house'] }); }
+    { C.spot('sit', pu - 0.9, 0.44, D - 3.4, Math.PI / 2 + 0.5, { tags: ['elders', 'readto', 'house'] }); C.spot('sit', pu + 0.9, 0.44, D - 3.6, -Math.PI / 2 - 0.4, { tags: ['reader', 'house'] }); }
     g.mat('wood', '#5a3a26'); C.box(pu - 1.4, 0, D - T - 0.35, pu + 1.4, 1.9, D - T, { faces: 'qpPY' }); g.mat('wood', '#3a2a1e'); for (let y = 0.4; y < 1.9; y += 0.42) C.box(pu - 1.35, y, D - T - 0.34, pu + 1.35, y + 0.02, D - T - 0.02);
     for (let i = 0; i < 24; i++) { g.mat('paper', i % 4 === 1 ? '#c3cbe0' : '#efe7d4'); const y = 0.42 + Math.floor(i / 6) * 0.42, uu = pu - 1.25 + (i % 6) * 0.42; C.box(uu, y, D - T - 0.3, uu + 0.32, y + 0.05 + (i % 3) * 0.03, D - T - 0.05); }
     s.flush({ tier: 's' }); C.solid(pu - 1.4, 0, D - T - 0.35, pu + 1.4, 1.9, D - T);
@@ -137,12 +139,12 @@ async function rooms(R, tick) {
       if (k % 3 === 2) {
         C.prop('table', u, 0, rq, 0, { w: 0.8, d: 0.8, h: 0.74, wood: '#5a3a26', top: '#6b4a32' });
         g.mat('paint', '#e8dcc0'); C.box(u - 0.22, 0.74, rq - 0.22, u + 0.22, 0.75, rq + 0.22, { faces: 'Y' }); g.mat('paint', '#2a1d1e'); for (let i = 0; i < 8; i++) if (i % 2) C.box(u - 0.22 + i * 0.055, 0.75, rq - 0.22, u - 0.165 + i * 0.055, 0.752, rq + 0.22, { faces: 'Y' }); s.flush({ tier: 's' });
-        for (const [du, a] of [[-0.75, Math.PI / 2], [0.75, -Math.PI / 2]]) { C.prop('tansy.chair', u + du, 0, rq, a, { k: (k + (du > 0 ? 1 : 0)) % 5, wood: WOODS[(k + 2) % 6] }); if (R.open && R.hh.share > 0.1) C.spot('sit', u + du, 0.46, rq, a, { tags: ['members', 'draughts', 'house'] }); }
+        for (const [du, a] of [[-0.75, Math.PI / 2], [0.75, -Math.PI / 2]]) { C.prop('tansy.chair', u + du, 0, rq, a, { k: (k + (du > 0 ? 1 : 0)) % 5, wood: WOODS[(k + 2) % 6] }); C.spot('sit', u + du, 0.46, rq, a, { tags: ['parlour', 'draughts', 'house'] }); }
       } else {
         C.prop('table', u, 0, rq, 0, { w: 0.7, d: 0.7, h: 0.45, wood: '#5a3a26', top: '#6b4a32', round: true });
         C.prop('cup', u + 0.1, 0.45, rq, 0, {}, { noCollide: true });
         const n = 3 + (k % 2);
-        for (let j = 0; j < n; j++) { const a = j * Math.PI * 2 / n + k, cu = u + Math.sin(a) * 1.15, cq = rq + Math.cos(a) * 1.05, yaw = Math.atan2(u - cu, rq - cq); C.prop('tansy.armchair', cu, 0, cq, yaw, { cloth: C.felt[(j + k) % C.felt.length] || TS.rose, wood: '#4a3a2a' }); if (R.open && R.hh.share > 0.1 && (j + k) % 3 !== 2) C.spot('sit', cu, 0.44, cq, yaw, { tags: ['members', 'talk', 'house'] }); }
+        for (let j = 0; j < n; j++) { const a = j * Math.PI * 2 / n + k, cu = u + Math.sin(a) * 1.15, cq = rq + Math.cos(a) * 1.05, yaw = Math.atan2(u - cu, rq - cq); C.prop('tansy.armchair', cu, 0, cq, yaw, { cloth: C.felt[(j + k) % C.felt.length] || TS.rose, wood: '#4a3a2a' }); if ((j + k) % 3 !== 2) C.spot('sit', cu, 0.44, cq, yaw, { tags: ['parlour', 'talk', 'house'] }); }
       }
       R.rings.push([u, rq]);
       if (k % 2) await tick();
@@ -238,8 +240,10 @@ function life(R) {
   if (hh.cooking || meal) C.loop('kitchen', W - 2.5, 1.2, D / 2, { vol: meal ? 0.35 : 0.25, radius: 12 });
   const sub = meal ? 'supper · lids off when it reaches you' : hh.late ? info.hall + ' · the lamps turned down' : hh.cooking ? info.hall + ' · supper at half past six' : !open ? info.hall + ' · asleep' : info.hall;
   zone(C, 0, W, { place, name: info.hall, sub, bed: meal ? 'feast' : 'hall', reverb: 'felt', env: { exposure: 1.0, autoKey: 0.13, warmth: 0.38, bloom: 0.06 } });
+  // supper fills the table, the rest of the day only the members' room and a few chairs (the kept seats have no spot)
+  crowds(C, [{ hours: [18.4, 20.75], tag: 'members', share: 0.95, k: 8 }, { hours: [7, 9], tag: 'members', share: 0.25, k: 1.5 }, { hours: [10, 18.4], tag: 'parlour', share: 0.7, k: 1.2 }, { hours: [20.75, 23], tag: 'parlour', share: 0.8, k: 1.5 }, { hours: [20.75, 22], tag: 'members', share: 0.12, k: 1 }, { hours: [23, 6.5], empty: true }]);
   noticePairs(C, frontSpots(C, 4, W - 7), 5);
-  endLog(C, 'househall', chairs.length + ' chairs, ' + H0.kept.length + ' kept, guests ' + guests + (home ? ', home' : '') + ', ' + (meal || (open ? 'open' : 'shut')));
+  endLog(C, 'househall', chairs.length + ' chairs, ' + H0.kept.length + ' kept, guests ' + guests + (home ? ', home' : '') + ', ' + (meal || (open ? 'open' : 'shut')) + ', ' + (C.tagN.members || 0) + ' at table, ' + (C.tagN.parlour || 0) + ' in the members\' room');
 }
 
 export const place = { id: 'tansy-lots-centre-house', name: 'Tansy: the house hall', order: 3, always: true, build() {} };

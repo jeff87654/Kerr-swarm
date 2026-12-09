@@ -120,8 +120,8 @@ function shell(s) {
   }
   // the front wall: the floor lobby's door, and the gallery lobby's door twenty metres up
   const fw = { mat: 'panel', tint: C.wall, dado, skirt: '#2c3038', t: 0.4 };
-  wallX(s, Z0, X0, X1, 0, GAL.y, fw, [{ x0: -1.2, x1: 1.2, h: 2.8 }]);
-  wallX(s, Z0, X0, X1, GAL.y, H - GAL.y, { mat: 'felt', tint: C.felt, skirt: false, t: 0.4 }, [{ x0: -1.3, x1: 1.3, h: 2.9 }]);
+  wallX(s, Z0, X0, X1, 0, GAL.y, fw, [{ x0: -2, x1: 2, h: 2.9 }]);
+  wallX(s, Z0, X0, X1, GAL.y, H - GAL.y, { mat: 'felt', tint: C.felt, skirt: false, t: 0.4 }, [{ x0: -5, x1: 5, h: 3.1 }]);
   // the far wall: pale plaster in lamp glow, the hall's name, and the main going through it
   wallX(s, Z1, X0, X1, 0, H, { mat: 'plaster', tint: '#d8d2c2', dado: { h: 3.0, mat: 'concrete', tint: '#7a7c76' }, skirt: '#2c3038', t: 0.4 }, []);
   sign(s, { kind: 'letters', text: 'THE PUMP HALL', font: 'caps', palette: ['#2e3438'] }, 0, 19.2, Z1 - 0.25, { face: 'z', w: 22, h: 2.6 });

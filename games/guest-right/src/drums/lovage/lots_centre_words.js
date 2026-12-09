@@ -58,7 +58,7 @@ export const PETITION = {
 };
 export const NIGHT_KEEPER = ['The night keeper, at the pass from ten: lids, a ladle, a book face down by the pots.', 'At night the pass is the brightest thing on the deck. The keeper says it saves her a lamp at home.'];
 export const ROTA = {
-  board: ['The rota board: slates by deck and hour across the head wall. WASH, SERVE, KETTLE, DAWN PLOT, and the chalk names under each, some rubbed out and written back.', 'Slates by deck and hour. Dawn plots this month go to decks {d1} to {d2}, first noon to the next three. Swaps at the court.', 'The board runs oldest first for flats and by turns for plots. Somebody has written DAWN AGAIN under deck {d1} and underlined it twice.'],
+  board: ['Slates by deck and hour across the head wall. WASH, SERVE, KETTLE, DAWN PLOT, and the chalk names under each, some rubbed out and written back.', 'Slates by deck and hour. Dawn plots this month go to decks {d1} to {d2}, first noon to the next three. Swaps at the court.', 'The board runs oldest first for flats and by turns for plots. Somebody has written DAWN AGAIN under deck {d1} and underlined it twice.'],
   question: 'Allotment Question, last time: allot 34, auction 59, blank 7. Nine years to the next. We are counting.',
   turn: ['You take a turn washing up, chalked under a name that has had it three weeks running. The block thanks you in chalk.', 'You put your name down for the kettle. Somebody adds a line under it: A GUEST. LOVELY.'],
   again: ['Your name is on the board in chalk. Nobody has rubbed it out. That is a kind of welcome.'],
@@ -93,6 +93,7 @@ export const GARDEN = {
   sit: ['A cane chair by the bed, its pair empty. The walk is at ordinary light and the bed beside you at overcast noon. It is like sitting at the edge of a field.', 'You sit. Two elders across the walk are counting tomatoes, quietly, against each other.', 'The chair creaks once and settles. Somewhere a brush sweeps the walk. The slow many-voiced piece starts up from a speaker in the far wall and stops again, as if it were shy.'],
   count: ['The tomatoes are everyone\'s. I\'ve counted. Mine is the fourth from the left.', 'Forty-one ripe, you make it. The elder in the next chair makes it forty, and says the forty-first is spoken for.', 'You count the tomatoes. A child counts them with you, out loud, and is told not to touch.'],
   child: ['A child stands at the edge of the bed with both hands behind his back, being told not to touch the tomatoes, and not touching them very hard.'],
-  sunday: 'Sunday afternoon. The slow many-voiced piece, played on the bed\'s little stage by four people and a cello.',
+  sunday: 'Sunday afternoon. The slow many-voiced piece, played at the head of the bed by four people and a cello.',
+  rehearse: 'From the far end, a rehearsal for Sunday afternoon: the slow many-voiced piece, four people and a cello, stopping and starting again.',
 };
 export const BOOTS = ['Work boots in a row under the bench by the door, each pair with a kerchief stuffed in a toe. Their owners are asleep upstairs, or at the Gate, or on the spar.', 'Boots, kerchiefs, a folded blackout cloth. A card: TAKE THEM IF THEY ARE YOURS. THEY ARE NOT YOURS.'];

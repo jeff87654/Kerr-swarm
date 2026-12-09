@@ -221,7 +221,7 @@ function life(R) {
   C.interact({ u: lu + 3.4, q: q1 + 0.6, y: 1.3, radius: 1.6, kind: 'talk', prompt: open ? 'Ask the gardener' : 'Look at the bed', onUse: (gm) => {
     if (!open) return say(gm, 'The bed', ['Dark but for the walk lamps. The tomatoes are still there. Somebody has counted them on a card left on the coping.']);
     const k = gm.flags['lovage.gardener:' + info.key] || 0; gm.flags['lovage.gardener:' + info.key] = k + 1;
-    return say(gm, gname, k === 0 ? ['I keep it for the twenty. ' + gname.split(' ')[0] + '. Mind the canes.', GARDEN.gardener[0]] : [GARDEN.gardener[k % GARDEN.gardener.length]]);
+    return say(gm, gname, k === 0 ? [gname.split(' ')[0] + '. I keep it for the twenty. Mind the canes.', GARDEN.gardener[0]] : [GARDEN.gardener[k % GARDEN.gardener.length]]);
   } });
   // tea
   C.interact({ u: R.tea.u + 0.3, q: R.tea.q, y: 1.2, radius: 1.8, prompt: open ? 'A lidded tea (0.15 kWh)' : 'Look at the tea counter', onUse: async (gm) => {
@@ -232,7 +232,7 @@ function life(R) {
   } });
   // sit in a cane chair; count the tomatoes; the child
   const sat = R.seats[(C.salt + 3) % R.seats.length];
-  if (sat) C.interact({ u: sat.u, q: sat.q + (sat.a ? -0.5 : 0.5), y: 0.9, radius: 1.4, prompt: 'Sit in a cane chair', onUse: (gm) => { const c = C.xz(sat.u, sat.q); if (gm.player && gm.player.sit) gm.player.sit({ x: c[0], y: 0.46, z: c[1], yaw: C.yawOf(sat.a) }); return say(gm, 'A cane chair', [C.pick(831 + Math.floor((gm.time || 0) / 9), GARDEN.sit)].concat(C.hr >= 15 && C.hr < 17 ? [GARDEN.sunday.replace('Sunday afternoon.', 'A rehearsal, for Sunday afternoon:')] : [])); } });
+  if (sat) C.interact({ u: sat.u, q: sat.q + (sat.a ? -0.5 : 0.5), y: 0.9, radius: 1.4, prompt: 'Sit in a cane chair', onUse: (gm) => { const c = C.xz(sat.u, sat.q); if (gm.player && gm.player.sit) gm.player.sit({ x: c[0], y: 0.46, z: c[1], yaw: C.yawOf(sat.a) }); return say(gm, 'A cane chair', [C.pick(831 + Math.floor((gm.time || 0) / 9), GARDEN.sit)].concat(C.hr >= 15 && C.hr < 17 ? [GARDEN.rehearse] : [])); } });
   if (R.toms.length) { const t = R.toms[(C.salt + 5) % R.toms.length]; C.interact({ u: t[0], q: t[1] < qc ? q0 - 0.5 : q1 + 0.5, y: 1.0, radius: 1.5, prompt: 'Count the tomatoes', onUse: (gm) => say(gm, 'The tomatoes', [C.pick(841 + Math.floor((gm.time || 0) / 11), GARDEN.count)].concat(C.hr >= 9 && C.hr < 19 ? [GARDEN.child[0]] : [])) }); }
   // sound and the zone
   C.loop('murmur', W * 0.4, 1.2, D / 2, { vol: open ? 0.07 : 0.02, radius: 18, param: 0.2 });

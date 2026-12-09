@@ -6,7 +6,7 @@
 import { registerLot } from '../../city/lots.js';
 import { Rng, shadeHex } from '../../core/util.js';
 import { centre, shell, placePass, pass, tableQ, seating, eaten, keepBlue, wrote, walkways, zone, scatter, blockBoard, startLog, endLog,
-  say, note, T, person, given, num, guestOf, fromName, journal, bellAt, noticePairs, backSpots, wrap } from './lots_centre_kit.js';
+  say, note, T, crowds, person, given, num, guestOf, fromName, journal, bellAt, noticePairs, backSpots, wrap } from './lots_centre_kit.js';
 import { TS } from './lots_centre_props.js';
 import { REG_FIRST, REG_AGAIN, REG_SHUT, LECTERN, PAPER, BORN_WHERE, DIED_AFTER, READ_CLOSE, QUIET_NOTE, CHOIR_NOTE,
   PETITION_DAY, PETITION_UNDER, PEN, STAYER_TALK, HARTSEASE_NOTE } from './lots_centre_words.js';
@@ -59,7 +59,7 @@ async function buildRegister(s, lot, plan, game, tick0) {
   for (let i = 1; i < tables.length; i++) gaps.push((tables[i - 1] + tables[i]) / 2);
   const woods = ['#7a5a3a', '#8a6a46', '#6b4a32', '#9a7650', '#5e4430'], seats = [];
   for (let i = 0; i < tables.length; i++) {
-    const st = tableQ(C, tables[i], tq0, tq1, { top: '#c9b08a', chairs: woods, k: [0, 1, 2, 3], seat: stay ? C.felt : null, laid: meal ? 0.7 : 0.25, sitShare: hh.share, tags: hold ? ['families'] : stay ? ['elders'] : ['quiet'] });
+    const st = tableQ(C, tables[i], tq0, tq1, { top: '#c9b08a', chairs: woods, k: [0, 1, 2, 3], seat: stay ? C.felt : null, laid: meal ? 0.7 : 0.25, sitShare: 0.92, tags: hold ? ['families'] : stay ? ['elders'] : ['quiet'] });
     for (const x of st) seats.push(x);
     for (const q of [4.6, 7.1]) C.prop('lots-halls.pendant', tables[i], 3.3, q, 0, { drop: 1.0, shade: i % 2 ? TS.copy : TS.cream });
     if (i % 2) await tick();
@@ -108,7 +108,7 @@ async function forms(R, tick) {
       C.prop('tansy.chair', u, 0, q - 0.75, 0, { k: 4, wood: '#5a4632', seat: C.felt[i % C.felt.length] });
       C.prop('lots-halls.tablelamp', u + 0.45, 0.74, q + 0.15, 0, { shade: '#e8e4d6' });
       g.mat('paper', ['#7a3b3b', '#34466e', '#3f6b3a'][i % 3]); C.box(u - 0.22, 0.74, q - 0.18, u + 0.1, 0.78, q + 0.05); s.flush({ tier: 's' });
-      if (open) C.spot('sit', u, 0.46, q - 0.75, 0, { tags: ['read', 'quiet'] });
+      C.spot('sit', u, 0.46, q - 0.75, 0, { tags: ['read', 'quiet'] });
       R.reading.push([u, q]);
     }
     C.sign({ kind: 'notice', title: 'Quiet before ten', lines: ['Night keepers sleep', 'on decks 30 to 33.', 'Write it down instead.', 'Keep a copy.'] }, fu + 0.4, 1.6, T + 0.05, [0, 1], { w: 0.42, h: 0.56 });
@@ -123,7 +123,7 @@ async function forms(R, tick) {
       const u = 4.4 + (i % 2) * 1.3, q = bq - 3.6 + Math.floor(i / 2) * 3.6 + (i % 2 ? 0.5 : -0.4), a = -Math.PI / 2 + (q - bq) * 0.12;
       if (Math.abs(q - bq) < 1.4 && i % 2 === 0) continue;
       C.prop('tansy.armchair', u, 0, q, a, { cloth: C.felt[i % C.felt.length] || TS.fern, wood: '#5a4632' });
-      if (open) C.spot('sit', u, 0.44, q, a, { tags: ['elders', 'talk', 'armchair'] });
+      C.spot('sit', u, 0.44, q, a, { tags: ['elders', 'talk', 'armchair'] });
       R.arm.push([u, q, a]);
     }
     // the petition table beside the board
@@ -236,6 +236,7 @@ function life(R) {
   if (hold && C.day === 'Tuesday' && C.hr >= 19 && C.hr < 21) C.loop('choir', R.choirAt + 1.2, 1.6, D / 2 + 1, { vol: 0.5, radius: 22 });
   const sub = !open ? 'the Mill table · shut until seven' : readingNow ? 'a reading · lids on' : quiet && C.hr < 10 ? 'the register hall · quiet before ten' : meal ? 'the Mill table · ' + meal : 'the register hall · readings at six';
   zone(C, 0, W, { place, sub, bed: 'hall', reverb: quiet ? 'felt' : 'room', env: { exposure: 1.0, autoKey: 0.14, warmth: quiet ? 0.18 : 0.3, bloom: 0.05 } });
+  crowds(C, [{ hours: [7, 9], tag: 'eat', share: 0.9, k: 3 }, { hours: [12, 14], tag: 'eat', share: 0.9, k: 4 }, { hours: [17.9, 20], tag: 'eat', share: 0.95, k: 5 }, { hours: [6.5, 22.5], tag: 'read', share: 0.8, k: 1.2 }, { hours: [9, 21.5], tag: 'armchair', share: 0.8, k: 1.5 }, { hours: [9, 21.5], tag: 'petition', k: 1 }, { hours: [stay ? 21.5 : 22.5, 6.5], empty: true }]);
   endLog(C, 'registerhall', seats.length + ' seats, ' + R.tables.length + ' tables, ' + (quiet ? 'quiet' : stay ? 'stayers' : 'holdings') + (rd ? ', reading tonight (' + rd.kind + ')' : '') + ', ' + (open ? meal || 'open' : 'shut'));
 }
 

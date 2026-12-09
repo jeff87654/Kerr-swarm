@@ -140,11 +140,11 @@ export function drawSwimmer(G, o) {
   if (o.k) G.pop();
 }
 
-// One crest of a ripple, for a mover: an arc of radius rad about (0, 0) clipped to a circle of radius R about (cx, cz),
+// One crest of a ripple, for a mover: an arc of radius rad about (0, 0), running toward +x, clipped to a circle of radius R about (cx, cz),
 // drawn as a low glossy band at y = 0. Returns false if nothing of it is inside.
 export function drawArc(G, rad, cx, cz, R, o) {
-  const pts = [], N = 40;
-  for (let i = 0; i <= N; i++) { const a = -Math.PI / 2 + Math.PI * i / N, x = Math.sin(a) * rad, z = Math.cos(a) * rad; if ((x - cx) * (x - cx) + (z - cz) * (z - cz) < (R - 0.08) * (R - 0.08)) pts.push([x, 0, z]); else if (pts.length) break; }
+  const pts = [], N = 72;
+  for (let i = 0; i <= N; i++) { const a = -Math.PI + 2 * Math.PI * i / N, x = Math.cos(a) * rad, z = Math.sin(a) * rad; if ((x - cx) * (x - cx) + (z - cz) * (z - cz) < (R - 0.08) * (R - 0.08)) pts.push([x, 0, z]); else if (pts.length) break; }
   if (pts.length < 3) return false;
   G.mat('glaze', o && o.tint || '#e8fbfb', { rough: -0.45, emissive: o && o.glow || 0.25 });
   G.tube(pts, [0.035, 0.035], { segs: 4 });

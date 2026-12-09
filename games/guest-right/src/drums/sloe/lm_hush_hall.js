@@ -1,7 +1,7 @@
 // Hush's hall (lm_hush.js builds it): at the wood's spinward end, five long tables of eighty under warm pendants, the
 // pass with its lids on hooks, NO SOUND BUT SPOONS, and breakfast from seven to nine for about four hundred. The set
 // piece: sit, lift the lid (the steam leans spinward), and a boy across the table holds up his slate: PASS THE CRISP.
-// Flags sloe.breakfast and sloe-hush_breakfast (and sloe-hush_passed or sloe-hush_laughed).
+// Flags sloe.breakfast and sloe.hush.breakfast (and sloe.hush.passed or sloe.hush.laughed).
 import { floor, ceiling, wall, warm } from '../../world/kit.js';
 import { prop } from '../../world/props.js';
 import { sign } from '../../world/signs.js';

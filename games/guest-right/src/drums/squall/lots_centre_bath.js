@@ -18,7 +18,7 @@ registerLot('centre.longbath', async (s, lot, plan, game, tick0) => {
   const C = centre(s, lot, plan, game), { g, W, D, info } = C, h = C.hr;
   const open = within(h, 6, 22); C.open = open;
   C.phase = !open ? 'shut' : h < 7 ? 'float' : h < 9 ? 'lengths' : h < 15.5 ? 'slow' : h < 17.5 ? 'lesson' : h < 21 ? 'lengths' : 'late';
-  const lit = open ? 1 : 0.2;
+  const lit = open ? 1 : 0.08;
   // where things are: the bath, the float bay, the decks
   const uC0 = C.uC[0], uC1 = C.uC[1];
   const ba = 5.4, fb = W - 1.3, fa = W - 7.8, bb = fa - 1.8, q0 = 2.8, q1 = 8.8;
@@ -53,7 +53,7 @@ registerLot('centre.longbath', async (s, lot, plan, game, tick0) => {
   { const hb = C.hatch; g.mat('stone', SQ.slate); C.box(hb.u0, 0.92, -0.2, hb.u1, 0.97, T + 0.3, { bevel: 0.01 }); s.flush({ tier: 's', cast: true }); C.solid(hb.u0, 0, -0.2, hb.u1, 0.97, T + 0.3); }
   const club = C.pick(70, CLUBS).replace('{BLOCK}', String(info.name).toUpperCase()).replace('{AVENUE}', String(info.avenue || info.name).toUpperCase());
   C.club = club;
-  { const m = bays[Math.min(bays.length - 1, Math.max(1, Math.floor(bays.length / 2)))]; C.sign({ kind: 'fascia', text: info.hall, sub: club.toLowerCase(), palette: [SQ.glass, SQ.deep, SQ.harbour] }, m.um, 3.12, -0.08, [0, -1], { w: Math.min(3.8, m.u1 - m.u0 + 0.8), h: 0.32, glow: 0.7 }); }
+  { const m = bays[Math.min(bays.length - 1, Math.max(1, Math.floor(bays.length / 2)))]; C.sign({ kind: 'fascia', text: info.hall, sub: club, palette: [SQ.glass, SQ.deep, SQ.harbour] }, m.um, 3.12, -0.08, [0, -1], { w: Math.min(3.8, m.u1 - m.u0 + 0.8), h: 0.32, glow: 0.7 }); }
   await tick();
   // ---- the bath and the float bay
   pool(C, ba, q0, bb, q1, { water: -0.12, bottom: -1.4, lanes: C.bath.lanes, below: SQ.glass, above: SQ.fog, line: SQ.harbour, tint: '#5fb0bc', opacity: 0.58 });
@@ -73,7 +73,7 @@ registerLot('centre.longbath', async (s, lot, plan, game, tick0) => {
   s.flush({ tier: 's' });
   // lane ropes: coral and salt floats on a line, bent with the drum
   for (const rq of C.bath.ropes) {
-    for (let u = ba + 0.2; u < bb - 0.2; u += 0.5) { const k = Math.floor((u - ba) / 0.5); g.mat('glaze', (u - ba < 5 || bb - u < 5) ? SQ.coral : (k % 2 ? SQ.salt : SQ.keep), { rough: -0.3 }); C.ball(u, -0.1, rq, 0.09, 0.06, 0.06, { segs: 6, rings: 3 }); }
+    for (let u = ba + 0.2; u < bb - 0.2; u += 0.5) { const k = Math.floor((u - ba) / 0.5); g.mat('glaze', (u - ba < 5 || bb - u < 5) ? SQ.coral : (k % 2 ? SQ.salt : SQ.keep), { rough: -0.3 }); C.box(u - 0.08, -0.15, rq - 0.055, u + 0.08, -0.05, rq + 0.055, { faces: 'xXyzZ' }); }
     s.flush({ tier: 's', cast: false });
   }
   // the heavy length's chevrons on the far wall of the bath above the water, if the bath runs round the drum
@@ -106,7 +106,7 @@ registerLot('centre.longbath', async (s, lot, plan, game, tick0) => {
   C.loop('steam', 1.5, 1.0, 1.0, { vol: open ? 0.22 : 0.05, radius: 7 });
   C.loop('murmur', W / 2, 1.2, D / 2, { vol: open ? (C.phase === 'lesson' ? 0.4 : 0.16) : 0.03, radius: 26, param: 0.3 });
   if (C.phase === 'lesson') C.loop('kids', ba + 6, 0.5, q0 + 1, { vol: 0.3, radius: 16 });
-  C.zone(0, W, { place: 'squall-longbath', name: cap(info.hall), sub: club.toLowerCase() + ' · ' + info.name, bed: 'baths', reverb: 'hall' });
+  C.zone(0, W, { place: 'squall-longbath', name: cap(info.hall), sub: titled(club) + ' · ' + info.name, bed: 'baths', reverb: 'hall' });
   tm.log('centre.longbath', { cell: info.key, rid: C.rid, W: Math.round(W), phase: C.phase, along: C.uSpin ? 'round' : 'axis' });
   void PROPS;
 });
@@ -169,3 +169,6 @@ async function decks(C, tick) {
   for (let bu = C.uC[1] + 1.8; bu < bb - 1.5; bu += 6) { C.prop('squall.bench', bu, 0, T + 0.4, 0, { len: 2.6, seat: SQ.rope, frame: SQ.zinc, back: true }, { noSpots: true }); C.frontBench.push(bu); }
   await tick();
 }
+
+// 'THE CREEKNESS FLOATERS AND SWIMMERS' -> 'The Creekness Floaters and Swimmers'
+function titled(t) { return String(t).toLowerCase().split(' ').map((w, i) => (i > 0 && (w === 'and' || w === 'the' || w === 'of') ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' '); }

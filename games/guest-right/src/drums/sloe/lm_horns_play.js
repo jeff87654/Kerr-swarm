@@ -1,6 +1,6 @@
 // What the Din plays (lm_horns.js wires it): the band live in real pitches by the hour and the day, the street's bed
-// by zone, and the three set pieces: the Bellow at ten (sloe.bellow, sloe-horns_bellow), taking the box to conduct
-// eight bars (sloe-horns_conducted), and running a trombone's slide with the rod (sloe-horns_slide).
+// by zone, and the three set pieces: the Bellow at ten (sloe.bellow, sloe.horns.bellow), taking the box to conduct
+// eight bars (sloe.horns.conducted), and running a trombone's slide with the rod (sloe.horns.slide).
 import { COND, GANTRY, LONGHORNS } from './lm_horns_parts.js';
 import { BELLOW, CONDUCT, SLIDE, SCORES_CARD } from './lm_horns_words.js';
 import { PI, say, toast, choose, sfx, find, custom, flag, hours, dayNo, dayName, within, zoneBed, bandPlayer, roll } from './lm_horns_kit.js';

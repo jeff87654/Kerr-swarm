@@ -2,10 +2,10 @@
 // the Walks, the Rows, the Quays and the Plots. Robots cook behind glass and the regulars run the room. Two long tables
 // down the room in runs, the pass along the glass, the lid wall opposite the court bays, a hatch to the court, and in
 // each region its own things at the door and at the far end.
-import { registerLot } from '../../city/lots.js';
+import { registerLot, say, note } from '../../city/lots.js';
 import { WORDS } from '../../core/content.js';
 import { shadeHex, mixHex } from '../../core/util.js';
-import { centre, timer, strips, mover, pose, scatter, SQ, T, FH, pick, rngOf, within, hhmm, found, custom, say, note, subtitle, cap, n0 } from './lots_centre_kit.js';
+import { centre, timer, strips, mover, pose, scatter, SQ, T, FH, pick, rngOf, within, hhmm, found, custom, subtitle, cap, n0 } from './lots_centre_kit.js';
 import { lidWall, drawArm } from './lots_centre_parts.js';
 import { millDoor, millFar, millWords, prompts } from './lots_centre_mill_bays.js';
 import { PROPS } from './lots_centre_props.js';

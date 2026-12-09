@@ -68,7 +68,7 @@ export const HOLLOW = {
     // the yew island, Sloe's oldest yews
     { kind: 'yewisle', ellipse: [0, 1875, 110, 45], flatten: 3 },
     // Aud's yews, the oldest stand in the drum, beside the axial ride 300 m from the shore (lm_wood_yews.js builds them)
-    { kind: 'yewstand', ellipse: [852, 1446, 50, 44], wobble: 7, wscale: 40 },
+    { kind: 'yewstand', ellipse: [858, 1448, 54, 58], wobble: 6, wscale: 40, flatten: 0.85 },
   ],
   water: [{
     kind: 'lake', name: 'the long lake', x: 0, z: 1875, rx: 1200, rz: 160, wobble: 0.05, fine: 0.03, edge: 'grass',

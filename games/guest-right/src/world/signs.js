@@ -17,7 +17,7 @@ export async function loadSignFonts() {
 }
 // The first sign of each kind in a page cost 10 to 40 ms more than the rest (a face's first use, the painter's code not
 // yet compiled, glyphs never drawn at that size). Pay that behind the loading screen: every face, one sign of every kind
-// through its own painter, then the glyphs at the ladder of sizes signs use most, smallest first, while `budget` lasts.
+// through its own painter, then the glyphs at the rungs of the size ladder signs use most, while `budget` lasts.
 function warmSigns(budget = 450) {
   if (typeof document === 'undefined') return;
   const t0 = performance.now(), c = document.createElement('canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
@@ -31,12 +31,13 @@ function warmSigns(budget = 450) {
     { kind: 'banner', text: 'Warm Day' }, { kind: 'letters', text: 'Warm Room' }, { kind: 'letters', text: 'Warm Room', font: 'caps' }];
   for (const sp of specs) {
     const K = KIND[sp.kind], ppm = Math.min(K.ppm * 0.85, 820 / Math.max(K.w, K.h), Math.sqrt(260000 / (K.w * K.h))), W = Math.round(K.w * ppm), H = Math.round(K.h * ppm);
-    c.width = W; c.height = H; K.paint(sp)(ctx, W, H); ctx.getImageData(0, 0, 1, 1);
+    try { c.width = W; c.height = H; K.paint(paintSign(sp, DEF_PAL[sp.kind]))(ctx, W, H); ctx.getImageData(0, 0, 1, 1); } catch (e) { console.error('[signs] warming ' + sp.kind + ': ' + e); }
   }
   const order = ['500 $px ' + CAPS, '600 $px ' + CAPS, '400 $px ' + SANS, '500 $px ' + HAND, 'italic 600 $px ' + SERIF, '600 $px ' + HAND, '600 $px ' + SERIF];
   const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ·,.:|';
   c.width = 256; c.height = 64; let n = 0;
-  for (let rung = 36; rung <= 72 && performance.now() - t0 < budget; rung++) {
+  // the rungs of the size ladder from 27 px outwards (sign text is mostly 16 to 45 px), while the budget lasts
+  for (let i = 0, rung = 57; i < 22 && performance.now() - t0 < budget; i++, rung = 57 + (i % 2 ? (i + 1) / 2 : -i / 2)) {
     const k = 2 ** (rung / 12) / REF;
     for (const f of order) { ctx.font = f.replace('$', REF); ctx.save(); ctx.scale(k, k); ctx.fillText(abc, 0, 50); ctx.restore(); n++; }
     ctx.getImageData(0, 0, 1, 1);
