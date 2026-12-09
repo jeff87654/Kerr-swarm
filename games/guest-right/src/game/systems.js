@@ -99,6 +99,13 @@ export function setupSystems(game) {
       const n = clamp((1 - game.clock.lamps()) / 0.78, 0, 1);
       if (n > 0) { target.autoMax = lerp(target.autoMax, 1.0, n); target.autoKey = target.autoKey * lerp(1, 0.5, n); }
     }
+    // under the sunline, in the drums built from a profile: dusk is allowed to look like dusk (Chervil's Hollow is
+    // graded by hand, zone by zone, and is left as it is)
+    if (z && z.sun && !game.profile.handBuilt && !game.envOverride) {
+      // strongest as the sunline goes; eased off again in full night, when the eye has had time and the paths must be seen
+      const n0 = 1 - clamp(game.clock.sun(), 0, 1), late = clamp((n0 - 0.8) / 0.2, 0, 1), n = n0 * (1 - 0.72 * late * late * (3 - 2 * late));
+      if (n > 0) { target.autoMax = lerp(target.autoMax, 1.3, n); target.autoKey = target.autoKey * lerp(1, 0.55, n); }
+    }
     const k = 1 - Math.exp(-dt * 2.5);
     for (const key in base) cur[key] = lerp(cur[key], target[key], k);
     Object.assign(pipeline.env, cur);
