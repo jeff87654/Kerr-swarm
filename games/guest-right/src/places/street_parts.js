@@ -299,7 +299,7 @@ export function shell(s, st, a0, a1, o = {}) {
   }
   if (o.endBeam !== false) { prop(s, 'streets.bay', ...st.pt(a1, 0, 0), st.propYaw, Object.assign({ L: 0, W: hw * 2, H, beamOnly: true }, bayLook), { tier: 's', cast: false }); corbels(a1); }
   // one walkable floor and one ceiling for the whole run
-  st.solid(s, a0, -hw, a1, hw, -0.5, 0, { surf: 'tile' });
+  st.solid(s, a0, -hw, a1, hw, -0.5, 0, { surf: LOOK.street.surf || 'tile' });
   st.solid(s, a0, -hw, a1, hw, H, H + 0.6, { surf: 'stone' });
   return lines;
 }
@@ -310,11 +310,11 @@ function floorBay(s, st, b0, b1, i, o) {
   const g = s.g, hw = st.hw, rw = o.runner || 0.85;
   const bd = 0.42;
   g.mat('hex', LOOK.street.border); st.box(g, b0, -hw, b1, -hw + bd, -0.02, 0, { faces: 'Y' }); st.box(g, b0, hw - bd, b1, hw, -0.02, 0, { faces: 'Y' });
-  g.mat('terrazzo', o.field || '#bfae8e'); st.box(g, b0, -hw + bd, b1, -rw - 0.035, -0.02, 0, { faces: 'Y' }); st.box(g, b0, rw + 0.035, b1, hw - bd, -0.02, 0, { faces: 'Y' });
+  g.mat(LOOK.street.floor || 'terrazzo', o.field || '#bfae8e'); st.box(g, b0, -hw + bd, b1, -rw - 0.035, -0.02, 0, { faces: 'Y' }); st.box(g, b0, rw + 0.035, b1, hw - bd, -0.02, 0, { faces: 'Y' });
   g.mat('cast', LOOK.street.brass, { rough: -0.2 }); st.box(g, b0, -rw - 0.035, b1, -rw, -0.02, 0, { faces: 'Y' }); st.box(g, b0, rw, b1, rw + 0.035, -0.02, 0, { faces: 'Y' });
-  g.mat('pattern', o.runnerTint || '#b2603f'); st.box(g, b0, -rw, b1, rw, -0.02, 0, { faces: 'Y' });
+  g.mat(LOOK.street.runnerMat || 'pattern', o.runnerTint || '#b2603f'); st.box(g, b0, -rw, b1, rw, -0.02, 0, { faces: 'Y' });
   // feet have worn the middle of the runner paler and matt
-  g.mat('pattern', mixHex(o.runnerTint || '#b2603f', '#e6d3b8', 0.3), { rough: 0.15 }); st.box(g, b0, -rw * 0.45, b1, rw * 0.45, 0, 0.004, { faces: 'Y' });
+  g.mat(LOOK.street.runnerMat || 'pattern', mixHex(o.runnerTint || '#b2603f', '#e6d3b8', 0.3), { rough: 0.15 }); st.box(g, b0, -rw * 0.45, b1, rw * 0.45, 0, 0.004, { faces: 'Y' });
   // the band under the beam, with brass ends
   g.mat('mosaic', o.band || '#3f6f6a'); st.box(g, b0 - 0.2, -hw + bd, b0 + 0.2, -rw - 0.035, 0, 0.004, { faces: 'YaA' }); st.box(g, b0 - 0.2, rw + 0.035, b0 + 0.2, hw - bd, 0, 0.004, { faces: 'YaA' });
   s.flush({ tier: 's' });

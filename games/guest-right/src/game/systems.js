@@ -93,6 +93,12 @@ export function setupSystems(game) {
       if (game.audio) { game.audio.ambience((z && z.ambience) || 'none', { fade: 1.5, cell: (z && z.cell) || null }); game.audio.reverb((z && z.reverb) || 'room'); }
     }
     const target = Object.assign({}, base, z && z.env, game.envOverride);
+    // a block's court under its luminous ceiling: when the lamps go down the eye is not allowed to make the light up
+    // again, so night in a court is night (by day this changes nothing)
+    if (z && z.cell && z.sky && !z.sun && !game.envOverride) {
+      const n = clamp((1 - game.clock.lamps()) / 0.78, 0, 1);
+      if (n > 0) { target.autoMax = lerp(target.autoMax, 1.0, n); target.autoKey = target.autoKey * lerp(1, 0.5, n); }
+    }
     const k = 1 - Math.exp(-dt * 2.5);
     for (const key in base) cur[key] = lerp(cur[key], target[key], k);
     Object.assign(pipeline.env, cur);

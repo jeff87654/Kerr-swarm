@@ -14,7 +14,9 @@
 //   felt, lantern, cloth, flags: [hex, ...]
 //   street:   { beam, rivet, ceiling, stringer, border, brass, cord, shade, K, power, range, glowSky, glowGround, glow,
 //               field: [hex...], runner: [hex...], band: hex, baffles: bool, cloth: bool | null, bunting: bool | null,
-//               festive: bool | null (null: as the calendar says), lanterns: bool | null }
+//               festive: bool | null (null: as the calendar says), lanterns: bool | null,
+//               floor: the street floor's material (null: 'terrazzo'), runnerMat: the runner's (null: 'pattern'),
+//               courtFloor: the court floor's (null: 'terrazzo'), surf: the street's footstep surface (null: 'tile') }
 //   lamp:     { K: shift in kelvin added to every kit lamp, power: multiplier }     lamps inside lots
 // Tables shorter than Chervil's are repeated to its length, so an index that was good before is good still.
 import { PROFILE } from '../core/profile.js';
@@ -23,6 +25,7 @@ const STREET0 = {
   beam: '#7d3526', rivet: '#5e2a20', ceiling: '#b5aa92', stringer: '#8e8572', border: '#58625b', brass: '#b8914a', cord: '#d8cdb8', shade: '#2f5146',
   K: 2850, power: 15, range: 7, glowSky: '#ffd9a8', glowGround: '#b88c64', glow: 0.17,
   field: null, runner: null, band: null, baffles: true, cloth: null, bunting: null, festive: null, lanterns: null,
+  floor: null, runnerMat: null, courtFloor: null, surf: null,
 };
 const LAMP0 = { K: 0, power: 1 };
 export const LOOK = { street: Object.assign({}, STREET0), lamp: Object.assign({}, LAMP0), region: null };

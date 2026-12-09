@@ -87,6 +87,13 @@ Any of `rooms`, `xl`, `l`, `court` may be given by band instead: `{ low: [...], 
 While a block is being built, the look is its region's: `LOOK.region` (`src/world/look.js`) is the region itself, for
 a lot that wants to know where it stands.
 
+Floors differ too: a look's `street` may set `floor` (the street floor's material; Chervil's is `'terrazzo'`),
+`runnerMat` (the runner's; `'pattern'`), `courtFloor` (the court's; `'terrazzo'`) and `surf` (the footstep surface
+of the street: `'tile'`, `'stone'`, `'wood'`, `'metal'`, `'felt'` and the others the README's Sound section lists).
+Materials that make a floor: `terrazzo`, `tile`, `stone`, `slate`, `concrete`, `planks`, `deckplate`, `hex`, `block`,
+`mosaic`, `carpet`, `felt`, `rush`, `weave`, `pattern`, `stripe`. The tint still comes from `field` and `runner`.
+Look at a street and a court after choosing: a material that is good in a room can be loud over two hundred metres.
+
 A region may keep lamp hours of its own: `lamps: [{ from: 8, to: 16, level: 0.3 }, { from: 16, to: 8, level: 1 }]`
 (hours on the drum's clock; a span may run past midnight; level 1 is lamps fully up, 0.22 is the drum's night level).
 Outside the spans the drum's own lamp hours hold. The level eases in as the player walks into the region. It dims

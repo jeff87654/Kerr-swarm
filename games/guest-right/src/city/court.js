@@ -9,7 +9,7 @@ import { Rng, mixHex, shadeHex } from '../core/util.js';
 import { street, side, unit, pilaster, bench, noticePillar, chalk, drinkingTap, FIN, LANTERN, read, note } from '../places/street_parts.js';
 import { NOTICES, WORDS } from '../core/content.js';
 import { LOT_H } from './plan.js';
-import { lookTable } from '../world/look.js';
+import { lookTable, LOOK } from '../world/look.js';
 
 const PAL = lookTable('court', [
   { field: '#cdbb9a', band: '#3f6f6a', runner: '#b2603f', slab: '#e9dcc0', rail: '#2f4f43', ceilA: '#fff4e2', ceilB: '#ffd0c8', sky: '#fff0de', ground: '#d6bf98', stall: '#2f6f73' },
@@ -65,9 +65,10 @@ export async function buildCourt(s, plan, game, tick) {
   const CLIP = [X0 - 2.5, -0.3, Z0 - 2.5, X1 + 2.5, TOP + 0.3, Z1 + 2.5];
 
   // ---------------------------------------------------------------- the floor
-  floor(s, X0, Z0, X1, Z1, 0, 'terrazzo', shadeHex(pal.field, 0.8));
+  const FM = LOOK.street.courtFloor || 'terrazzo';
+  floor(s, X0, Z0, X1, Z1, 0, FM, shadeHex(pal.field, 0.8));
   // bands of darker stone every few metres, so the floor reads as paving and not as a sheet
-  g.mat('terrazzo', shadeHex(pal.field, 0.56));
+  g.mat(FM, shadeHex(pal.field, 0.56));
   for (let x = CX - 6 * Math.floor((CX - X0 - 1) / 6); x < X1 - 0.6; x += 6) if (Math.abs(x - CX) > 1) g.box(x - 0.16, 0, Z0 + 0.5, x + 0.16, 0.003, Z1 - 0.5, { faces: 'Y' });
   s.flush({ tier: 's' });
   for (let z = CZ - 6 * Math.floor((CZ - Z0 - 1) / 6); z < Z1 - 0.6; z += 6) if (Math.abs(z - CZ) > 1) g.box(X0 + 0.5, 0, z - 0.16, X1 - 0.5, 0.0035, z + 0.16, { faces: 'Y' });
