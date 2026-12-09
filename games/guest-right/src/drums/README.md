@@ -214,6 +214,9 @@ people: {
   plainBottom: 0.82,                    // trousers from `bottoms` (the rest wear a colour from `tops`)
   dyed: 0.1,                            // hair dyed a colour from `hairDyed` (of those not grey)
   height: 1.71,                         // the grown people's mean height in metres (the spread is 0.24)
+  shift: 0, shiftShare: 1,              // a region's people may live by other hours: `shift` is added to the clock for what
+                                        // they want (12: asleep by day, about at night; -3: up and to bed three hours early),
+                                        // for `shiftShare` of them (0.6: six in ten keep the region's hours, the rest the drum's)
   // what is worn over the trousers, and how hair is worn: relative weights
   garment: { short: 0.34, long: 0.24, skirt: 0.22, none: 0.2 },
   hairStyles: { short: 0.24, tied: 0.15, long: 0.14, bun: 0.1, cropped: 0.15, bald: 0.06, cap: 0.06, scarf: 0.1 },   // bald only over forty

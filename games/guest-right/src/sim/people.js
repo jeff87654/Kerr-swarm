@@ -46,6 +46,9 @@ export function createPeople(game) {
     const p = {
       id: castId || 'p' + (M.nextId++), kind, castId: castId || null, name: castId ? CAST[castId].name : null, fi, frame: fi ? fi.frame : null, body, rng,
       x: 0, y: 0, z: 0, yaw: rng.f(-3, 3), vx: 0, vz: 0, spd: 0, g: 1, state: 'away', backAt: 0, route: null, ri: 0, goal: null, spot: null, cat: null, until: 0, spotT: 0,
+      // a region may live by hours of its own (region.people.shift: hours added to the clock for what its people want:
+      // 12 for a quarter that sleeps by day), and only some of them need (shiftShare, a chance from 0 to 1)
+      shift: region && region.people && region.people.shift && !castId && rng.next() < (region.people.shiftShare === undefined ? 1 : region.people.shiftShare) ? region.people.shift : 0,
       cur: new Float32Array(CH.N), tgt: new Float32Array(CH.N), bones: new Float64Array(NBONES * 12), items: [], carry: null,
       t: rng.f(0, 100), phase: rng.next(), r1: rng.next(), r2: rng.next(), r3: rng.next(),
       lookYaw: 0, lookPitch: 0, lookT: 0, lookCD: 0, glance: 0, talking: 0, talkT: rng.f(1, 6), lookAt: null,
@@ -116,7 +119,7 @@ export function createPeople(game) {
     if (p.kind === 'crowd' && p.pin) { const s = findSpot(M, p, null, p.pin); if (s && goToSpot(p, s, 'magnet')) return; p.state = 'idle'; p.idleT = 5; p.pose = 'stand'; return; }
     const fi = p.fi, hour = hourNow(), day = dayNow();
     const mag = activeMagnet(fi, day, hour, M.magnets);
-    const Wt = wantsFor(p, hour, day, fi, mag);
+    const Wt = wantsFor(p, p.shift ? (hour + p.shift + 48) % 24 : hour, day, fi, mag);
     for (let tries = 0; tries < 4; tries++) {
       const cat = pickKey(M.rng, Wt);
       if (cat === 'away') { goAway(p); return; }
@@ -147,7 +150,7 @@ export function createPeople(game) {
       for (const s of fi.spots) {
         if (s.pp.place !== place || !spotFree(s, p) || s.pp.blocked) continue;
         let sc = s.who === p.castId ? 100 : (s.type === 'counter' || s.type === 'work') ? 20 : s.type === 'chat' || s.type === 'sit' ? 8 : s.type === 'bed' ? 0 : 4;
-        if (s.type === 'bed' && !(hourNow() >= 23 || hourNow() < 6.5)) continue;
+        if (s.type === 'bed') { const hb = (hourNow() + (p.shift || 0) + 48) % 24; if (!(hb >= 23 || hb < 6.5)) continue; }
         if (s.type === 'play' && !p.body.L.child) continue;
         sc += Math.random();
         if (sc > bs) { bs = sc; best = { fi, s }; }
@@ -457,7 +460,7 @@ export function createPeople(game) {
       }
       if (p.kind === 'crowd') { const s = findSpot(M, p, null, p.pin); if (s) { occupy(p, s, 'magnet', true); snapPose(p); } return; }
       const mag = only ? null : activeMagnet(fi, day, hour, M.magnets);
-      const Wt = wantsFor(p, hour, day, fi, mag);
+      const Wt = wantsFor(p, p.shift ? (hour + p.shift + 48) % 24 : hour, day, fi, mag);
       let tot = 0; for (const k in Wt) tot += Wt[k];
       if (M.rng.next() < Wt.away / (tot || 1)) { p.state = 'away'; p.backAt = now + Math.random() * (hour >= 23 || hour < 6.4 ? 400 : 60); return; }
       Wt.away = 0;
