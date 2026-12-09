@@ -446,7 +446,7 @@ function life(K, dw) {
   let nt2 = 0;
   for (const c of chairs) {
     if (c.kept) continue;
-    const want = hh.meal ? c.n % 9 !== 4 : (hh.fill > 0 && c.n % 11 === 2);
+    const want = hh.meal ? c.n % 9 !== 4 : hh.part === 'morning' ? (c.t === 0 && c.n % 4 === 0) || c.n % 13 === 5 : (hh.fill > 0 && c.n % 11 === 2);
     if (want) { L.spot('sit', c.p, 0.46, c.q, c.a, { tags: ['house', 'eat', 'table', 'housetable'] }); nt2++; }
   }
   if (hh.cooking) { L.spot('work', W - 1.3, 0, kitchen.q, Math.PI / 2, { tags: ['house', 'cook'] }); L.spot('work', kitchen.p + 0.7, 0, kitchen.q - 1.0, -Math.PI / 2, { tags: ['house', 'cook', 'helper'] }); }

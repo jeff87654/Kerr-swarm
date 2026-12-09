@@ -125,31 +125,31 @@ export const CHATTER = [
   ] },
 
   // ---- night quarters (by day they are asleep: most of their talk is evening and night)
-  { tags: ['night', 'evening'], lines: [
+  { tags: ['nightshift', 'evening'], lines: [
     'Good morning. Yes, it is half past eight at night. Good morning.',
     'TOAST AND JOOK. THE TOAST IS FOR HIM. HE IS NEW.',
     'Our evening is your night. Walk softly, they have just got up.',
     'The hush suits us. Nobody upstairs practises the horn at noon.',
   ] },
-  { tags: ['night', 'evening', 'kids'], lines: [
+  { tags: ['nightshift', 'evening', 'kids'], lines: [
     'Your mum wakes at five. Then you can tell her the whole thing, loudly.',
   ] },
-  { tags: ['night', 'night'], lines: [
+  { tags: ['nightshift', 'night'], lines: [
     'Open till eight in the morning. Milk tea, rice balls, and ear wool for the day sleepers.',
     'Quiet ward. Nobody born, nobody died. I will chalk it on the board.',
     'The baker starts at two and the bread is out at five. I have never once seen it warm by lamplight.',
     'The baths are open all night and nobody upstairs knows. Do not tell them.',
   ] },
-  { tags: ['night', 'morning'], lines: [
+  { tags: ['nightshift', 'morning'], lines: [
     ['Gap was clean.', 'Thirty-one years. Bed.'],
     'Dinner at half seven in the morning. Twenty years of it. It is lovely.',
     'Dinner is at half past seven in the morning and the children call it tea.',
     'The Pump Hall changed duty on time again. Thirty-one years without a late gap.',
   ] },
-  { tags: ['night', 'morning', 'kids'], lines: [
+  { tags: ['nightshift', 'morning', 'kids'], lines: [
     'IT IS DINNER. I AM SLEEPY. BOTH.',
   ] },
-  { tags: ['night', 'midday'], lines: [
+  { tags: ['nightshift', 'midday'], lines: [
     'Number seven. Seven. That is your second knock.',
     'Four hours. The baby is with my mother and I am going to sleep in a cupboard.',
   ] },

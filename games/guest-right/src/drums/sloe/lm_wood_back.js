@@ -2,7 +2,6 @@
 // 1.8 km from the lake glade.
 import { tick } from './lm_wood_parts.js';
 import { buildSapHouse, buildSheds } from './lm_wood_ends.js';
-import { magnets } from './lm_horns_kit.js';
 
 export const place = {
   id: 'sloe-lm-wood-back', name: 'The Sap House', order: 10,
@@ -15,7 +14,10 @@ export const place = {
     const r = buildSapHouse(game, s, zones);
     await tick();
     buildSheds(game, s, zones);
-    magnets(game, s, [{ day: 0, from: 8, to: 18, place: 'sloe-wood-sheds', k: 0.4 }, { day: 0, from: 9, to: 20, place: 'sloe-wood-saphouse', k: 0.25 }]);
+    // a few at work, fetched from far off (the back wall is 1.8 km from anywhere busy): no magnets, which pull a share
+    // of the whole Hollow
+    s.event({ zone: 'sloe-wood-saphouse', hours: [9, 20], want: 2, k: 1, tags: ['sap'], crowd: false, radius: 2000 });
+    s.event({ zone: 'sloe-wood-sheds', hours: [8, 18], want: 3, k: 1, tags: ['picker'], crowd: false, radius: 2000 });
     let dead = false; s.onDispose(() => { dead = true; });
     const follow = () => { const lz = game.hollow && game.hollow.zone; if (!lz || dead) return; for (const z of zones) z.ambience = lz.ambience; };
     game.events.on('prerender', follow); s.onDispose(() => game.events.off('prerender', follow));

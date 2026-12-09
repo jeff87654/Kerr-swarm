@@ -40,7 +40,7 @@ registerMiddle('ripple', async (s, c) => {
   const paddle = moverAt(s, px, WY, CZ, 0, (G) => { G.mat('stone', SQ.slate); G.box(-0.03, -0.18, -0.75, 0.03, 0.12, 0.75, { bevel: 0.01 }); G.mat('brushed', SQ.zinc); G.tube([[0, 0.12, 0], [-0.9, 0.62, 0]], 0.02, { segs: 5 }); }, { radius: 1.2 });
   // the crests: arcs drawn at radii half a metre apart, scaled in between; ten of them, any three alive at once
   const arcs = [];
-  for (let k = 1; k <= Math.ceil(2 * R / 0.5); k++) { const rad = k * 0.5, m = moverAt(s, px, WY + 0.05, CZ, 0, (G) => drawArc(G, rad, CX - px, 0, R, { glow: 0.3 }), { radius: rad + 0.5, hidden: true }); arcs.push(m); }
+  for (let k = 1; k <= Math.ceil(2 * R / 0.5); k++) { const rad = k * 0.5, m = moverAt(s, px, WY + 0.05, CZ, 0, (G) => drawArc(G, rad, CX - px, 0, R, { glow: 0.9 }), { radius: rad + 0.5, hidden: true }); arcs.push(m); }
   // the warden's coral high chair and a pole with a yellow and coral pennant, to find the tank from across the court
   const wx = CX + R * 0.72, wz = CZ - R * 0.72 - 0.9;
   g.mat('paint', SQ.coral); for (const dx of [-0.28, 0.28]) for (const dz of [-0.28, 0.28]) g.box(wx + dx - 0.035, 0, wz + dz - 0.035, wx + dx + 0.035, 1.6, wz + dz + 0.035);

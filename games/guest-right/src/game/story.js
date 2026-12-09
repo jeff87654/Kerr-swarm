@@ -93,7 +93,8 @@ export function setupStory(game) {
       while (i < sc.length && guard++ < 500) {
         const x = sc[i]; i++;
         if (x.t !== undefined) {
-          const who = speaker(x.s || owner); const c = CAST[x.s || owner];
+          const told = x.s === '' || x.s === null;   // s: '' is narration: said under no name, in no voice
+          const who = told ? null : speaker(x.s || owner); const c = told ? null : CAST[x.s || owner];
           const line = typeof x.t === 'function' ? String(x.t(game)) : x.t;
           if (game.ui) await game.ui.say(who, [line], { onChar: (ch) => { if (game.audio && c && c.voice) game.audio.voice(c.voice, ch); else if (game.audio && (x.s === 'you')) game.audio.voice({ pitch: 1.1, speed: 1, timbre: 'bright' }, ch); } });
         } else if (x.choice) {

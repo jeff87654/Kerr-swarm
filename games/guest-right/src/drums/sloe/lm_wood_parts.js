@@ -114,7 +114,7 @@ export function oldYew(g, x, y, z, seed, size = 1) {
       const d = W * ce * (0.9 + r() * 0.16), yy = Math.max(y + 1.6 * size, ch + hh * se * (0.92 + r() * 0.12));
       const br = (1.0 + r() * 0.9) * size * (1.05 - 0.25 * se);
       g.mat('grass', tones[i % 3], { rough: 0.3, shade: 'foliage' });
-      g.ball(x + Math.cos(a) * d, yy, z + Math.sin(a) * d, br * 1.2, br * 0.72, br * 1.2, { segs: 8, rings: 5 });
+      g.ball(x + Math.cos(a) * d, yy, z + Math.sin(a) * d, br * 1.2, br * 0.72, br * 1.2, { segs: 10, rings: 6 });
     }
     g.mat('grass', C.yewLeaf, { rough: 0.3, shade: 'foliage' });
     for (let i = 0; i < 20; i++) {

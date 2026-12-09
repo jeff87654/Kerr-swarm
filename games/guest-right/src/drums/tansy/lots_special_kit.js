@@ -75,7 +75,9 @@ export function special(s, lot, plan, game, tick, label) {
   // the player's (p, q), or null
   K.where = (gm) => { const pl = gm.player; if (!pl || pl.frame !== s.frame) return null; const o = L.o, f = lot.front, x = pl.pos.x, z = pl.pos.z; return f === 'n' ? [x - lot.x0, z - lot.z0] : f === 's' ? [x - lot.x0, lot.z1 - z] : f === 'w' ? [z - lot.z0, x - lot.x0] : [z - lot.z0, lot.x1 - x]; };
   // the room's zone over (p0, q0)-(p1, q1), up to top. o: { id, place, name, sub, ambience, reverb, sound, env, top }
-  K.zone = (p0, q0, p1, q1, o) => { const b = L.B(p0, q0, p1, q1); return s.zoneBox({ id: lot.id + (o.id ? ':' + o.id : ''), place: o.place, box: [b[0], -0.5, b[1], b[2], o.top || 3.4, b[3]], name: o.name, sub: o.sub, ambience: o.ambience || 'hall', reverb: o.reverb || 'room', cell: info.key, sound: o.sound, env: o.env }); };
+  // A room taller than one deck (a gallery, a fly tower) is open through the decks it rises into, as a court is: else
+  // the city draws one deck at a time and from up on a gallery the floor below would vanish.
+  K.zone = (p0, q0, p1, q1, o) => { const b = L.B(p0, q0, p1, q1); if ((o.top || 0) > 4.5 && s.court && !K.courted) { K.courted = true; s.court(lot.x0, lot.z0, lot.x1, lot.z1); } return s.zoneBox({ id: lot.id + (o.id ? ':' + o.id : ''), place: o.place, box: [b[0], -0.5, b[1], b[2], o.top || 3.4, b[3]], name: o.name, sub: o.sub, ambience: o.ambience || 'hall', reverb: o.reverb || 'room', cell: info.key, sound: o.sound, env: o.env, headroom: o.headroom || ((o.top || 3.4) > 3.6 ? o.top - 0.4 : undefined) }); };
   return K;
 }
 

@@ -8,14 +8,15 @@ import { sign } from '../../world/signs.js';
 import { lamp } from '../../world/kit.js';
 import { C, PI, YC, gy, rng, hoursOf, dayOf, oldYew, bigBatch, needleBed, slatePost, woodZone, woodBench } from './lm_wood_parts.js';
 import { castSpot, chalkNote, toast, say, flag, find, sfx } from './lm_horns_kit.js';
+import { AUD_WOOD } from './story_aud.js';
 
 // the stand: Aud's yew first (the largest), then the rest. [x, z, size]
 export const YEWS = [
   [840, 1446, 1.3], [822, 1418, 0.95], [824, 1478, 1.0], [846, 1410, 1.05], [848, 1484, 0.95], [868, 1424, 1.1],
   [874, 1470, 1.0], [890, 1440, 0.9], [896, 1410, 0.95], [898, 1478, 0.85], [870, 1396, 0.85], [880, 1500, 0.9], [912, 1452, 0.85],
 ];
-// Aud's three slates: the same words as the story's (AUD_WOOD in story_aud.js)
-export const AUD_SLATES = ['THE YEWS WERE HERE BEFORE ME. I ONLY KEEP THEM.', 'NEEDLES FALL ANTI. EVERYTHING DOES. RAKE UPHILL.', 'LISTEN'];
+// Aud's three slates: the story's own words for them (AUD_WOOD in story_aud.js)
+export const AUD_SLATES = AUD_WOOD;
 const HUTW = { x: 813, z: 1442 };                   // the wardens' hut: a lean-to on the stand's ride side, open toward +x
 const LISTEN = { x: 860, z: 1452 };                 // the clearing east of Aud's yew, where the stake says LISTEN
 export const AUD_AT = { x: 827, z: 1440 };
@@ -65,11 +66,11 @@ export function buildYews(ctx) {
   // ---- Aud's place: by the wardens' hut, raking toward her yew (06:00 to 18:00, not on Saturdays)
   const ay = gy(AUD_AT.x, AUD_AT.z);
   castSpot(s, 'aud', 'Aud', 'work', AUD_AT.x, ay, AUD_AT.z, PI / 2, { tags: ['rake', 'sloe-wood'], when: (gm) => { const h = hoursOf(gm); return h >= 6 && h < 18 && dayOf(gm) !== 3; } });
-  // ---- wardens raking, and walkers stopping, about the stand
+  // ---- two wardens raking, one walker stopping, about the stand (few: every spot brings people)
   const r = rng(77);
-  for (let i = 1; i < info.length; i += 2) { const t = info[i], a = r() * PI * 2, d = t.r + 3.2; s.spot('work', t.x + Math.cos(a) * d, t.y, t.z + Math.sin(a) * d, -a - PI / 2, { tags: ['rake', 'warden'] }); }
-  for (const t of [info[2], info[5], info[7]]) s.spot('stand', t.x + 6, t.y, t.z - 5, -PI / 2, { tags: ['look', 'silent'] });
-  s.path([[797, 1446], [812, 1446], [830, 1452], [LISTEN.x, LISTEN.z + 2], [884, 1452], [905, 1440]], { y: gy(812, 1446), width: 1.4 });
+  for (let i = 3; i < info.length; i += 6) { const t = info[i], a = r() * PI * 2, d = t.r + 3.2; s.spot('work', t.x + Math.cos(a) * d, t.y, t.z + Math.sin(a) * d, -a - PI / 2, { tags: ['rake', 'warden'] }); }
+  for (const t of [info[5]]) s.spot('stand', t.x + 6, t.y, t.z - 5, -PI / 2, { tags: ['look', 'silent'] });
+  // (no walkway: every metre of one brings people to walk it, and the stand wants its few on the needles)
   // ---- a lamp at the hut for lamp-night, low and warm
   lamp(s, 'pole', HUTW.x + 2.6, gy(HUTW.x + 2.6, HUTW.z - 3), HUTW.z - 3, { K: 2600, power: 0.45, night: true });
   // ---- the zone: the yews

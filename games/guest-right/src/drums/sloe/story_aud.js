@@ -33,14 +33,14 @@ const AUD_BAG = [
   { s: AUDS, t: 'NKOSI STILL HOLDS THE BELL TOO HIGH. TELL HIM I SAID.' },
   { s: NARR, t: 'She wipes the slate on her sleeve and writes again, slowly, in a small square hand, and checks it against the mouthpiece twice.' },
   { s: AUDS, t: 'BORE 9.2 · CUP 41 · THROAT 8.6 · BRONZE, NOT BRASS · TURN IT SLOW' },
-  { s: NARR, t: 'She hands you that slate, and the cracked mouthpiece with it, folded back into the felt.' },
+  { s: NARR, t: 'She hands you that slate, and the cracked mouthpiece with it, in a twist of felt cut from the bag.' },
   { give: 'sloe-bore-slate' }, { give: 'sloe-cracked-mouthpiece' },
   { s: NARR, t: 'Then she takes another slate out of a deep pocket, writes one word on it, holds it up long enough for you to be sure, and walks off between the yews without looking back.' },
   { s: AUDS, t: 'LISTEN' },
   { s: NARR, t: 'Her footsteps on the bark, and then not.' },
   { meet: 'aud' }, { set: 'sloe.aud' }, { thread: 'sloe-mouthpiece', step: 1 }, { custom: 'A held slate' },
 ];
-const AUD_WOOD = ['THE YEWS WERE HERE BEFORE ME. I ONLY KEEP THEM.', 'NEEDLES FALL ANTI. EVERYTHING DOES. RAKE UPHILL.', 'LISTEN'];
+export const AUD_WOOD = ['THE YEWS WERE HERE BEFORE ME. I ONLY KEEP THEM.', 'NEEDLES FALL ANTI. EVERYTHING DOES. RAKE UPHILL.', 'LISTEN'];
 
 // ---------------------------------------------------------------------------------------------------- the second lock, Friday night
 const AUD_LOCK = [

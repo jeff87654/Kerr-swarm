@@ -11,10 +11,10 @@
 //
 // Frame 'hollow': x metres spinward round the floor, z the drum's z, y up.
 import { REGION, ENV, tick } from './lm_wood_parts.js';
-import { SPAWN, buildPavilion, buildCauseway, buildShore, buildYewIsland, buildGladeBits } from './lm_wood_glade.js';
+import { SPAWN, quietArrival, buildPavilion, buildCauseway, buildShore, buildYewIsland, buildGladeBits } from './lm_wood_glade.js';
 import { buildYews } from './lm_wood_yews.js';
+import { buildGladeTrees } from './lm_wood_trees.js';
 import { buildWalk } from './lm_wood_walk.js';
-import { magnets } from './lm_horns_kit.js';
 
 export const place = {
   id: 'sloe-lm-wood', name: 'The silent wood', order: 10,
@@ -41,7 +41,7 @@ export const place = {
     const pav = buildPavilion(ctx); ctx.pavSlate = pav.slate;
     buildGladeBits(ctx); lap();
     await tick();
-    ctx.s = mk('sloe-wood-causeway'); buildCauseway(ctx); buildShore(ctx); buildYewIsland(ctx); lap();
+    ctx.s = mk('sloe-wood-causeway'); buildCauseway(ctx); buildShore(ctx); buildYewIsland(ctx); buildGladeTrees(ctx); lap();
     await tick();
     // Aud's yews
     ctx.s = mk('sloe-wood-yews'); buildYews(ctx); lap();
@@ -49,14 +49,15 @@ export const place = {
     // the ride, the front glade, the hedge, the silent walk
     ctx.s = mk('sloe-wood-ride'); buildWalk(ctx); lap();
 
-    // walkers on the ride and the causeway all day, silent; the shore at its turns; the wardens raking in the yews
-    magnets(game, scopes[0], [
-      { day: 0, from: 7, to: 23, place: 'sloe-wood', k: 0.2 },
-      { day: 0, from: 7, to: 23, place: 'sloe-wood-shore', k: 0.6 },
-      { day: 0, from: 6, to: 18, place: 'sloe-wood-yews', k: 0.35 },
-      { day: 0, from: 8, to: 21, place: 'sloe-wood-glade', k: 0.12 },
-      { day: 0, from: 9, to: 18, place: 'sloe-wood-hedges', k: 0.2 },
-    ]);
+    // few and far apart: no magnets (they pull a share of the whole Hollow); a handful wanted at each place, and the
+    // land's lawn spots by the arrival taken away (quietArrival: no children at play, nobody between you and the view)
+    const s0 = scopes[0];
+    s0.event({ zone: 'sloe-wood-glade', hours: [8, 20.5], want: 2, k: 0.5, crowd: false });
+    s0.event({ zone: 'sloe-wood-shore-n', hours: [7, 23], want: 4, k: 0.5, tags: ['picnic'], crowd: false });
+    s0.event({ zone: 'sloe-wood-shore-s', hours: [7, 23], want: 3, k: 0.5, tags: ['picnic'], crowd: false });
+    s0.event({ zone: 'sloe-wood-yews', hours: [6, 18], want: 2, k: 0.4, crowd: false });
+    s0.event({ zone: 'sloe-wood-frontglade', hours: [9, 19], want: 1, k: 0.4, crowd: false });
+    quietArrival(ctx);
     // every zone follows the Hollow's day, dusk and night bed
     const zs = zones.filter((z) => z.ambience && z.ambience.indexOf('hollow') === 0);
     const follow = () => { const lz = game.hollow && game.hollow.zone; if (!lz || ctx.dead) return; for (const z of zs) z.ambience = lz.ambience; };

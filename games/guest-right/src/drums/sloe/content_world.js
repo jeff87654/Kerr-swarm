@@ -16,7 +16,7 @@ export const CAST = {
     line: 'Keeps the guest desk at the station ring: a lent slate, a stick of chalk, a key on a cord. Her block never signed anything; her sister\'s signed everything.',
     look: { build: 'broad', height: 1.58, skin: '#6b4a34', hair: '#1f1a17', hairStyle: 'tied', top: '#4a4f6b', lining: '#b0463a', bottom: '#2e3438', accent: 'spectacles' },
     voice: { pitch: 1.08, speed: 1.12, timbre: 'bright' },
-    home: null, from: 'a block that never signed, by the station', work: 'sloe-guestdesk',
+    home: null, from: 'a block that never signed, by the station', work: 'station',
   },
   nkosi: {
     name: 'Nkosi Bellamy', short: 'Nkosi', age: 63, role: "conductor of the Din's band",

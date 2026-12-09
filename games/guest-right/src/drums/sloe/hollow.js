@@ -47,7 +47,7 @@ export const HOLLOW = {
     // lake, and the needle floor of Aud's yews, cleared of the land's own trees for the old ones built there
     causeway: { tex: 'bark', tint: [158, 136, 110], tree: 0, noPath: true, surf: 'felt' },
     gladeisle: { tex: 'grass', tint: [236, 242, 202], tree: 0, noPath: true },
-    yewstand: { tex: 'bark', tint: [96, 78, 62], tree: 0, noPath: true, surf: 'sand', cover: 1.5, canopy: [0.012, 0.03, 0.02] },
+    yewstand: { tex: 'bark', tint: [72, 58, 46], tree: 0, noPath: true, surf: 'sand', cover: 1.5, canopy: [0.012, 0.03, 0.02] },
   },
   trees: {
     holly: { like: 'shrub', crown: '#2c4230', leaf: '#9fb894', bark: '#5a5048', far: '#34503a', h: 1.4, w: 1.1 },
@@ -90,7 +90,8 @@ export const HOLLOW = {
   zone: { name: 'The Hollow', sub: 'Sloe · the silent wood · walk it silent', place: 'hollow' },
   // you arrive on the west causeway, where the axial ride at x = 785 crosses the lake, looking anti along the water to the
   // yew island, with the round ride climbing beyond it until it stands on end (section 6, the one big view)
-  spawn: { x: 785, z: 1880, yaw: -Math.PI / 2 },
+  // (the lake glade's pavilion is the silent wood's, lm_wood_glade.js: px, pz is it, and the spawn its anti step)
+  spawn: { x: 797.4, z: 1875.4, yaw: -Math.PI / 2, px: 801, pz: 1875 },
   reserve: [{ x: 0, z: 1875, r: 140, name: 'the yew island' }],
   pavilion: { tints: ['#2f3d36', '#4a4f6b', '#5f5044'], stone: '#dcdccf', roof: '#2e3438' },
   // at lamp-night only the glade lamps show: eighteen dim warm points (section 7, "Looking up")

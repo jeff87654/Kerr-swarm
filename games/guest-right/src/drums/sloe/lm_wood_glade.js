@@ -9,7 +9,7 @@ import { prop } from '../../world/props.js';
 import { sign } from '../../world/signs.js';
 import { isWater } from '../../world/land.js';
 import { signpost } from '../../places/hollow_parts.js';
-import { C, PI, IS, CW, PAV, HUT, gy, rng, hoursOf, dayOf, slatePost, woodZone, farYew, bigBatch } from './lm_wood_parts.js';
+import { C, PI, IS, CW, PAV, HUT, gy, rng, hoursOf, dayOf, slatePost, woodZone, farYew, bigBatch, woodBench } from './lm_wood_parts.js';
 import { berth, chalkNote, toast, say, flag, find, sfx, custom } from './lm_horns_kit.js';
 import { buildTalkHut } from './lm_wood_huts.js';
 
@@ -155,17 +155,18 @@ export function buildShore(ctx) {
   // the picnics: a plain cloth, the lidded pots, cups; seats for the people sim (place sloe-wood-shore)
   const r = rng(41), spots = [];
   const PIC = [[752, 1724], [768, 1738], [806, 1731], [822, 1722], [840, 1740], [735, 1742], [756, 2020], [812, 2018], [830, 2004], [742, 2006]];
-  for (const [px, pz] of PIC) {
-    if (isWater(px, pz)) continue;
+  // seats at four of them, two each: a block's turn is a few households, far apart (every spot brings people)
+  PIC.forEach(([px, pz], pi) => {
+    if (isWater(px, pz)) return;
     const py = gy(px, pz), yaw = r() * PI * 2;
     prop(s, 'hollow.cloth', px, py, pz, yaw, { a: r() < 0.5 ? C.oat : '#b9b2a0', b: C.slate, mat: 'weave', w: 1.9, d: 1.5 });
     const c = Math.cos(yaw), sn = Math.sin(yaw), L = (lx, lz) => [px + c * lx + sn * lz, pz - sn * lx + c * lz];
     const n = 2 + Math.floor(r() * 3);
     for (let i = 0; i < n; i++) { const q = L(-0.6 + i * 0.4, r() * 0.4 - 0.2); prop(s, 'crock', q[0], py + 0.022, q[1], r() * 6, { h: 0.2, r: 0.09, glaze: [C.oat, C.bloom, C.lichen, '#6b7466'][i % 4] }); }
     for (let i = 0; i < 2; i++) { const q = L(0.5 + i * 0.15, -0.3 + i * 0.5); prop(s, 'cup', q[0], py + 0.022, q[1], 0, { glaze: '#e4e2d6', open: true }); }
-    for (const st of [[0, -1.0, 0], [0, 1.0, PI], [-1.25, 0, -PI / 2], [1.25, 0, PI / 2]]) { const q = L(st[0], st[1]); s.spot('sit', q[0], py + 0.05, q[1], yaw + st[2], { tags: ['picnic', 'ground', 'silent'], low: true }); }
+    if (pi % 3 === 1) for (const st of [[0, -1.0, 0], [-1.25, 0, -PI / 2]]) { const q = L(st[0], st[1]); s.spot('sit', q[0], py + 0.05, q[1], yaw + st[2], { tags: ['picnic', 'ground', 'silent'], low: true }); }
     spots.push([px, py, pz]);
-  }
+  });
   // a lid now and then, at one picnic, a long way apart (the only sound the shore makes)
   let acc = 0, next = 18;
   s.every((dt, gm) => {
@@ -198,8 +199,42 @@ export function buildGladeBits(ctx) {
     { dir: 'x', text: 'Talk hut', sub: 'felt · two doors · 45 m', col: '#dcdccf' },
     { dir: 'Z', text: 'The far shore', sub: 'and the sap house · 1.8 km', col: '#dcdccf' },
   ], { post: C.yew });
-  s.path([[CW.x, CW.z0], [CW.x, IS.z - IS.r], [CW.x, IS.z], [CW.x, IS.z + IS.r], [CW.x, CW.z1]], { y: IS.y, width: 2.4 });
-  s.path([[CW.x, IS.z], [HUT.x + 4.4, HUT.z]], { y: IS.y, width: 1.4 });
-  for (const [dx, dz] of [[-14, 12], [10, -16], [-20, -8]]) s.spot('stand', CW.x + dx, gy(CW.x + dx, IS.z + dz), IS.z + dz, -PI / 2, { tags: ['look', 'silent'] });
+  // no walkways on the island (every metre of one brings people to pace it): one person walks slowly round inside
+  // the rim instead, by day, crossing the view far off at the water's edge
+  s.spot('stand', IS.x + 24, IS.y, IS.z, 0, { tags: ['silent'], orbit: { cx: IS.x, cz: IS.z, rx: 24, rz: 24, speed: 0.8, lane: 0.3, pose: 'walk', hours: [7, 21] } });
+  // one place to stand and look, off to the side of the pavilion's view; a bench for two on the spinward rim, facing
+  // the water between the trunks; the hut's keeper by its outer door
+  s.spot('stand', CW.x + 10, gy(CW.x + 10, IS.z - 16), IS.z - 16, -PI * 0.75, { tags: ['look', 'silent'] });
+  woodBench(s, 775, 1899, -PI / 4, { w: 1.2 });
+  s.spot('work', HUT.x + 4.1, gy(HUT.x + 4.1, HUT.z + 1.4), HUT.z + 1.4, -PI / 2, { tags: ['keeper', 'sweep'] });
   zones.push(woodZone(game, s, null, { id: 'sloe-wood-glade', place: 'sloe-wood-glade', box: [IS.x - IS.r - 2, -6, IS.z - IS.r - 2, IS.x + IS.r + 2, 40, IS.z + IS.r + 2], name: 'The lake glade', sub: 'the silent wood · where the ride crosses the lake', sound: { babble: 0 } }));
+}
+
+// The land lays a lawn by any Hollow's arrival: two benches, people standing to look, groups chatting and children at
+// play, all between the pavilion and the view, and four walkways out. The silent wood wants none of that: its spots
+// within 60 m (but two seats on one bench) and its walkways are taken away. The land builds that lawn after the
+// landmarks, so this waits for it, and does it again if the land builds it again; then the people read the world.
+export function quietArrival(ctx) {
+  const { game } = ctx, W = game.world;
+  const couple = (sp) => sp.type === 'sit' && Math.abs(sp.z - (PAV.z - 2.5)) < 0.6;          // two seats side by side
+  const near = (sp) => sp.scope && sp.scope.id === 'hollow-rest' && !couple(sp) && Math.hypot(sp.x - PAV.x, sp.z - PAV.z) < 60;
+  let seen = null;
+  const go = () => {
+    const rest = W.scopes.get('hollow-rest');
+    if (ctx.dead || !rest || rest === seen) return;
+    seen = rest;
+    const gone = W.spots.filter(near);
+    for (const sp of gone) if (sp.pp) sp.pp.blocked = true;
+    W.spots = W.spots.filter((sp) => !near(sp));
+    // and its four straight walkways out from the pavilion (every metre of walkway brings people to walk it)
+    const nav = W.navs.get(rest.frame.id), mine = (n) => n.owner === rest && Math.hypot(n.x - PAV.x, n.z - PAV.z) < 140;
+    let walks = 0;
+    if (nav) { walks = nav.nodes.filter(mine).length; if (walks) { nav.nodes = nav.nodes.filter((n) => !mine(n)); for (const n of nav.nodes) n.links = n.links.filter((l) => !mine(l.to)); nav.nodes.forEach((n, i) => { n.id = i; }); } }
+    if (!gone.length && !walks) return;
+    if (game.people && game.people.reindex) game.people.reindex();
+    console.log('[sloe-lm-wood] the arrival lawn: ' + gone.length + ' spots and ' + walks + ' walkway nodes taken away');
+  };
+  game.events.on('prerender', go);
+  ctx.s.onDispose(() => { if (game.events.off) game.events.off('prerender', go); });
+  go();
 }
