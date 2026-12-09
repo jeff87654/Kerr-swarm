@@ -172,7 +172,7 @@ const FOSTER_R = {
     tops: ['#cdbfa0', '#cdbfa0', '#d9d1bf', '#5f7a52', '#5f7a52', '#e6d48a', '#7d9470', '#3a2b20'],
     linings: ['#b8362c', '#e6d48a', '#5f7a52', '#d4a034'],
     aprons: ['#d9d1bf', '#cdbfa0', '#5f7a52'], apron: 0.2, shawl: 0.22, shawlElder: 0.5, satchel: 0.12, height: 1.68,
-    shift: -1, shiftShare: 0.7,   // foster houses keep children's hours: in by ten, the court dimmed from half past seven
+    shift: 1, shiftShare: 0.7,   // foster houses keep children's hours: in by ten, the court dimmed from half past seven
     hats: ['#b8362c', '#5f7a52', '#e6d48a'], hat: 0.06,
     garment: { short: 0.24, long: 0.34, skirt: 0.28, none: 0.14 },
   },

@@ -23,6 +23,8 @@ Every region's centre is the mill room (`centre.millroom`); its form changes by 
 
 Region lamp hours: the Heat Yards keep a 0.4 night level from 22:15 to 05:30 (somebody is always on shift); the
 Fosterage dims to 0.67 from 19:30 to 22:00 (bedtime). The others follow the drum (05:30 to 22:00).
+Their people agree: the Heat Yards have `people.shift: -8.5` for four in ten (night hands asleep 07:00 to 14:00), the
+Fosterage `shift: 1` (an hour earlier) for seven in ten (in by ten).
 
 ### Pinned quarters (sections 6, 8, 9)
 

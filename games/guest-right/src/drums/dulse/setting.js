@@ -117,7 +117,7 @@ export const HOLLOW = {
   light: { kNoon: 5600, kLow: 2500, tint: '#fff4e2', env: { warmth: 0.08 } },
   zone: { name: 'The Hollow', sub: 'Dulse · half a g · by lottery', place: 'hollow' },
   // arrive on the spin shore's lawn by the middle jetty (z 1,875), looking up the Long Lake toward the back wall
-  spawn: { x: -62, z: 1868, yaw: 2.75, px: -72, pz: 1872 },
+  spawn: { x: -50, z: 1868, yaw: 2.35, px: -62, pz: 1872 },
   pavilion: { tints: ['#211A10', '#7A5A2C', '#2F5D4E', '#8A2A30', '#262E46'], stone: '#ECE4D2', roof: '#F4E8C8' },
   features: [
     { kind: 'benches', along: [[-52, 1780], [-52, 1970]], n: 8 },

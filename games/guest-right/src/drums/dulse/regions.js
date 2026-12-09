@@ -74,6 +74,8 @@ const wallside = {
   id: 'wallside', name: 'the wallside quarters', map: '#d8c8a0',
   blurb: 'The famous thing in full: pullers and their households, flour to the elbow, strands on pegs, lengths called down the corridors.',
   share: { low: 4, middle: 12, high: 46 },
+  // the pullers live near the walls they work: Rings One, Two, Eight and Nine (section 3)
+  only: { rings: [1, 2, 8, 9] },
   quarters: ['Swing', 'Railside', 'Pegrow', 'Long Hank', 'Upwall', 'Fourteen Metres', 'Front Hang', 'Back Hang', 'Flourside', 'Ropewalk Hill',
     'Drawstring', 'Loopside', 'Strandgate', 'Wristwork', 'Benchend', 'Hookside', 'the Racks', 'Second Fold', 'Hangfast', 'Tallpeg', 'Wall Foot',
     'Nine Folds'],
@@ -153,7 +155,9 @@ const ownpot = {
 const tanks = {
   id: 'tanks', name: 'the tank quarters', map: '#4f8a72',
   blurb: 'The makers, near the Keel: kelp cutters, broth crews and bowl throwers, green light from the court tanks, boots in pairs by every door.',
-  share: { low: 24, middle: 6, high: 0 },
+  share: { low: 24, middle: 0, high: 0 },
+  // near the Keel, decks 16 to 45 (section 3)
+  only: { decks: [16, 45] },
   quarters: ['Lowglass', 'Greenwater', 'Fronds', 'Holdfast', 'Tankside', 'Stipe Row', "Cutters' End", 'the Gantries', "Four O'Clock", 'Oilskin',
     'Saltwash', 'Long Glass', 'Kelpgate', 'Dripside', 'Wet Floor', 'Bundle Yard', 'Plumb Line', 'Green Lamps', 'Cord and Bob', 'Under the Stacks',
     'Steeping Rows'],
