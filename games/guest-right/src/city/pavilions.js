@@ -4,27 +4,27 @@
 // taken down behind, like the blocks of the city.
 import { prop } from '../world/props.js';
 import { sign } from '../world/signs.js';
-import { landAt, heightAt, wrapX, BIOME } from '../world/land.js';
+import { heightAt, wrapX, LAND, HOLLOW, pavilionStands, pavilionWhyNot } from '../world/land.js';
+import { WORDS } from '../core/content.js';
 import { LAYERS, BLOCK_Z, J_MIN, J_MAX, wrapI } from '../core/layout.js';
 
-const STEP = 170, HOLLOW_R = 1500, CIRC = 2 * Math.PI * HOLLOW_R;
-const TINTS = ['#2f6f73', '#8a2f3c', '#33407a', '#6b7a3a', '#5b3a6e', '#a8412b'];
+const STEP = LAND.PAVILION, Z0 = LAND.PAV_Z0, HOLLOW_R = LAND.R;
+// the drum's colours for its pavilions (PROFILE.hollow.pavilion; Chervil's by default)
+const PV = HOLLOW.pavilion, TINTS = PV.tints;
+const WATER0 = HOLLOW.water.length ? HOLLOW.water[0].name : null;
 const LINES = [
   'The plate on the drum of the core says: 5,200 cores, one of them here. A cab from this berth goes to any of the others.',
-  'The stair door is kept on the latch. Six decks down is somebody\'s avenue, and their hall, and their lunch.',
-  'A card under the glass: "If you came up for the light, sit down. If you came up for the lake, it is that way."',
+  'The stair door is kept on the latch. Six decks down is somebody\'s avenue, and their ' + WORDS.centre + ', and their lunch.',
+  WATER0 ? 'A card under the glass: "If you came up for the light, sit down. If you came up for ' + WATER0 + ', it is that way."' : 'A card under the glass: "If you came up for the light, sit down. If you came up to walk, the walks are lit until the lamps go down."',
   'Scratched small into the brass, by many hands over many years: the names of people who met here.',
 ];
 
 // the crossing nearest a point, as integers
-const gridOf = (x, z) => ({ ix: Math.round(wrapX(x) / STEP), iz: Math.round((z - 50) / STEP) });
-const posOf = (ix, iz) => ({ x: ix * STEP, z: iz * STEP + 50 });
-// can a pavilion stand there: on dry land, away from the end walls, the lake pavilion and the seam where the floor's x wraps
-function standsAt(x, z) {
-  if (z < 150 || z > 3600 || Math.abs(x) > CIRC / 2 - 120) return false;
-  if (Math.hypot(x - 0, z - 1700) < 130) return false;
-  const l = landAt(x, z); return l.biome !== BIOME.LAKE && l.biome !== BIOME.BEACH;
-}
+const gridOf = (x, z) => ({ ix: Math.round(wrapX(x) / STEP), iz: Math.round((z - Z0) / STEP) });
+const posOf = (ix, iz) => ({ x: ix * STEP, z: iz * STEP + Z0 });
+// can a pavilion stand there: on dry land, away from the end walls, the places a drum reserves (Chervil: the lake
+// pavilion) and the seam where the floor's x wraps (src/world/land.js, pavilionStands)
+const standsAt = pavilionStands;
 
 export function createPavilions(game, city) {
   const W = game.world, built = new Map();          // 'ix:iz' -> scope
@@ -45,17 +45,17 @@ export function createPavilions(game, city) {
     const y = heightAt(x, z), cell = cellUnder(x, z), info = city.info(cell), tint = TINTS[Math.abs(ix * 7 + iz * 3) % TINTS.length];
     const s = W.scope('pav:' + key, f, { origin: [x, z] }), g = s.g;
     // a round stone floor, the enamelled top of the lift core, eight slim columns and a lantern roof
-    g.mat('stone', '#c9bda6'); g.lathe(x, z, [[3.5, y - 0.3], [3.5, y + 0.1], [3.4, y + 0.12], [0, y + 0.12]], { segs: 24 });
+    g.mat('stone', PV.stone); g.lathe(x, z, [[3.5, y - 0.3], [3.5, y + 0.1], [3.4, y + 0.12], [0, y + 0.12]], { segs: 24 });
     g.mat('mosaic', tint); g.lathe(x, z, [[3.1, y + 0.125], [2.7, y + 0.125]], { segs: 24 });
     s.flush({ tier: 's' });
     g.mat('paint', tint, { rough: -0.2 }); g.lathe(x, z, [[1.55, y + 0.12], [1.55, y + 0.5], [1.5, y + 0.52], [1.5, y + 2.5], [1.56, y + 2.54], [1.56, y + 2.7], [0, y + 2.75]], { segs: 20 });
     g.mat('cast', '#c8a45a'); g.lathe(x, z, [[1.57, y + 1.02], [1.57, y + 1.08]], { segs: 20 }); g.lathe(x, z, [[1.57, y + 2.42], [1.57, y + 2.5]], { segs: 20 });
     s.flush({ tier: 's', cast: true });
-    g.mat('paint', '#2f3a36');
+    g.mat('paint', PV.columns);
     for (let k = 0; k < 8; k++) { const a = (k + 0.5) * Math.PI / 4; g.tube([[x + Math.sin(a) * 3.0, y + 0.12, z + Math.cos(a) * 3.0], [x + Math.sin(a) * 3.0, y + 2.9, z + Math.cos(a) * 3.0]], 0.055, { segs: 8 }); }
-    g.mat('paint', '#efe5d1'); g.lathe(x, z, [[0.4, y + 3.72], [3.55, y + 2.98], [3.7, y + 2.86]], { segs: 8 });
+    g.mat('paint', PV.roof); g.lathe(x, z, [[0.4, y + 3.72], [3.55, y + 2.98], [3.7, y + 2.86]], { segs: 8 });
     g.mat('paint', tint); g.lathe(x, z, [[3.7, y + 2.86], [3.6, y + 3.0], [0.45, y + 3.78], [0.2, y + 3.95]], { segs: 8 });
-    g.mat('diffuser', '#ffe9c0', { emissive: 6, lamp: true }); g.ball(x, y + 4.12, z, 0.22, 0.22, 0.22, { segs: 12, rings: 8 });
+    g.mat('diffuser', PV.lantern, { emissive: 6, lamp: true }); g.ball(x, y + 4.12, z, 0.22, 0.22, 0.22, { segs: 12, rings: 8 });
     s.flush({ tier: 's', cast: true });
     s.light({ at: [x, y + 2.75, z + 2.2], color: '#ffdcae', power: 2.2, range: 7, lamp: true, nospec: true });
     s.light({ at: [x, y + 2.75, z - 2.2], color: '#ffdcae', power: 2.2, range: 7, lamp: true, nospec: true });
@@ -111,6 +111,14 @@ export function createPavilions(game, city) {
         if (standsAt(q.x, q.z)) { build(g0.ix + d[0], g0.iz + d[1]); return { frame: W.frames.get('hollow'), x: q.x + 2.5, y: heightAt(q.x, q.z) + 0.14, z: q.z, yaw: Math.PI / 2, ix: g0.ix + d[0], iz: g0.iz + d[1] }; }
       }
       return null;
+    },
+    // why there is no pavilion over a block (when over() gives null), in words for the player:
+    // { what: 'the lake', stair: 'The last stair here comes up under the lake. ...', none: 'There is no pavilion over this block: ...' }
+    why(cell) {
+      const lyc = LAYERS[cell.L], th = (((cell.i + lyc.N / 2) % lyc.N) - lyc.N / 2) * lyc.pitch / lyc.rho0;
+      const g0 = gridOf(th * HOLLOW_R, cell.j * BLOCK_Z), q = posOf(g0.ix, g0.iz);
+      const what = pavilionWhyNot(q.x, q.z) || 'the water';
+      return { what, stair: 'The last stair here comes up under ' + what + '. It is kept locked, and a brass plate says why.', none: 'There is no pavilion over this block: ' + what + ' is there.' };
     },
   };
 }

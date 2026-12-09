@@ -10,14 +10,16 @@
 import { DRUM, deckRadius } from '../core/drum.js';
 import { LAYERS, HOME, BLOCK_Z, FRAME_Z0, J_MIN, J_MAX, cellKey, cellSeed, cellCentre, cellAt, ringOfCell, wrapI, signedI, layerFrameId, layerOfFrameId, cellAbove, cellCount } from '../core/layout.js';
 import { Rng } from '../core/util.js';
-import { BLOCK_FIRST, BLOCK_LAST, BLOCK_WHOLE, AVENUE_LAST, STREET_LAST, STREET_FIRST, FAMILY, GIVEN, HALL_DISHES, BLOCK_PRIDE } from '../content/city.js';
+import { BLOCK_FIRST, BLOCK_LAST, BLOCK_WHOLE, AVENUE_LAST, STREET_LAST, STREET_FIRST, FAMILY, GIVEN, HALL_DISHES, BLOCK_PRIDE, WORDS } from '../core/content.js';
+import { PROFILE } from '../core/profile.js';
+import { quarterOf } from './regions.js';
 
-// Blocks that have names already: Candlewick and the neighbours its signs point to.
+// Blocks that have names already (the profile's `named`): in Chervil, Candlewick and the neighbours its signs point to;
+// in any drum, the home block and whatever else its writers named. `built: true` marks a block made by hand.
 const NAMED = {};
-const nameCell = (L, i, j, name, extra) => { NAMED[cellKey(L, i, j)] = Object.assign({ name }, extra); };
-nameCell(0, 0, 3, 'Candlewick', { avenue: 'Ladle Row', street: 'Thread Street', hall: "Marit Vell's Hall", cook: 'Marit Vell', dish: ['Thursday ramen', 'Hand-pulled noodles under a lid, the broth held on the loop since Tuesday.'], built: true, arches: { spin: 105, anti: -105, back: 104 } });
-nameCell(0, 1, 3, 'Ropewalk', { avenue: 'Ladle Row' }); nameCell(0, -1, 3, 'Pennyfold', { avenue: 'Ladle Row' }); nameCell(0, 0, 2, 'Lindenhall'); nameCell(0, 0, 4, 'Saffron Yard', { street: 'Thread Street' });
-nameCell(1, 0, 3, 'Hassock'); nameCell(1, 1, 3, 'Copperdown'); nameCell(0, 2, 3, 'Marrowfield'); nameCell(0, -2, 3, 'Tessera');
+for (const n of PROFILE.named || []) NAMED[cellKey(n.at[0], n.at[1], n.at[2])] = n;
+// "<cook>'s Hall" in Chervil; a drum's profile gives its own patterns ({cook}, {block}, {avenue}, {street}).
+const CENTRE_NAMES = PROFILE.centreNames || ["{cook}'s Hall"];
 
 const RINGS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 const BAND_NAMES = { low: 'the Low decks', middle: 'the Middle decks', high: 'the High decks' };
@@ -29,22 +31,28 @@ export function cellInfo(L, i, j) {
   const key = cellKey(L, i, j); let c = cache.get(key); if (c) return c;
   const ly = LAYERS[L], seed = cellSeed(L, i, j), r = new Rng(seed), nm = NAMED[key] || {};
   const pick = (a) => a[r.i(0, a.length - 1)];
+  // the quarter this block is in, and its region's own word lists where it has them
+  const quarter = quarterOf(L, i, j), region = quarter.region, RN = region.names || {};
+  const BF = RN.BLOCK_FIRST || BLOCK_FIRST, BL = RN.BLOCK_LAST || BLOCK_LAST, BW = RN.BLOCK_WHOLE || BLOCK_WHOLE, AL = RN.AVENUE_LAST || AVENUE_LAST, SL = RN.STREET_LAST || STREET_LAST, SF = RN.STREET_FIRST || STREET_FIRST;
+  const FA = RN.FAMILY || FAMILY, GI = RN.GIVEN || GIVEN, HD = RN.HALL_DISHES || HALL_DISHES, BP = RN.BLOCK_PRIDE || BLOCK_PRIDE, CNM = RN.centreNames || region.centreNames || CENTRE_NAMES;
   // the first half of a name steps through its list with the address, so no block shares a name with any of its eight neighbours
   const step = (n) => { let k = i * 7 + j * 13 + L * 11; for (const d of [6, 7, 13, 20]) if (d % n === 0) k = i * 3 + j * 5 + L * 11; return ((k % n) + n) % n; };
-  const whole = r.chance(0.3), last = pick(BLOCK_LAST);
-  const gen = whole ? BLOCK_WHOLE[step(BLOCK_WHOLE.length)] : BLOCK_FIRST[step(BLOCK_FIRST.length)] + last;
-  const av = pick(STREET_FIRST) + ' ' + pick(AVENUE_LAST), stn = pick(STREET_FIRST) + ' ' + pick(STREET_LAST);
-  const cook = pick(GIVEN) + ' ' + pick(FAMILY), dish = pick(HALL_DISHES), pride = pick(BLOCK_PRIDE);
+  const whole = r.chance(0.3), last = pick(BL);
+  const gen = whole ? BW[step(BW.length)] : BF[step(BF.length)] + last;
+  const av = pick(SF) + ' ' + pick(AL), stn = pick(SF) + ' ' + pick(SL);
+  const cook = pick(GI) + ' ' + pick(FA), dish = pick(HD), pride = pick(BP), cpat = CNM[seed % CNM.length];
   const ctr = cellCentre(L, i, j);
   c = {
     key, L, i, j, si: signedI(L, i), seed, built: !!nm.built, arches: nm.arches || null,
-    name: nm.name || gen, avenue: nm.avenue || av, street: nm.street || (stn === av ? 'Axis ' + pick(STREET_LAST) : stn),
-    cook: nm.cook || cook, hall: nm.hall || (nm.cook || cook) + "'s Hall", dish: nm.dish || dish, pride,
+    name: nm.name || gen, avenue: nm.avenue || av, street: nm.street || (stn === av ? 'Axis ' + pick(SL) : stn),
+    cook: nm.cook || cook, hall: '', dish: nm.dish || dish, pride,
+    quarter: quarter.name, quarterKey: quarter.key, region, regionId: region.id, look: quarter.look, drum: WORDS.drum,
     d0: ly.d0, d1: ly.d1, decks: ly.n, rho0: ly.rho0, g: ly.g, band: ly.band, bandName: BAND_NAMES[ly.band], ring: ringOfCell(j), ringName: RINGS[ringOfCell(j) - 1],
     x: ctr.x, z: ctr.z, pitch: ly.pitch, style: r.i(0, 5), people: 2400 + r.i(0, 1200),
   };
+  c.hall = nm.hall || cpat.replace('{cook}', c.cook).replace('{first}', c.cook.split(' ')[0]).replace('{block}', c.name).replace('{avenue}', c.avenue).replace('{street}', c.street);
   c.address = 'decks ' + c.d0 + ' to ' + c.d1 + ' · Ring ' + c.ringName;
-  c.sub = c.address + ' · ' + c.g.toFixed(2) + ' g';
+  c.sub = (c.quarter ? c.quarter + ' · ' : '') + c.address + ' · ' + c.g.toFixed(2) + ' g';
   cache.set(key, c);
   return c;
 }
@@ -59,7 +67,7 @@ export function createCity(game) {
     LAYERS, HOME, count: cellCount(), visited,
     info: (cell) => cellInfo(cell.L, cell.i, cell.j),
     frame: frameOf,
-    layerOf: (frame) => (frame ? layerOfFrameId(frame.id) : -1),
+    layerOf: (frame) => (frame ? layerOfFrameId(frame.id) : -1), layerOfId: (id) => layerOfFrameId(id),
     where(cell) { return { rho: LAYERS[cell.L].rho0, z: FRAME_Z0 + (cell.j - HOME.j) * BLOCK_Z }; },
     cellOfPlayer() { const p = game.player, L = city.layerOf(p.frame); if (L < 0) return null; return cellAt(L, p.pos.x, p.pos.z); },
     above: (cell, dL) => cellAbove(cell.L, cell.i, cell.j, dL),

@@ -7,18 +7,31 @@ import { prop } from '../world/props.js';
 import { sign } from '../world/signs.js';
 import { Rng, mixHex, shadeHex } from '../core/util.js';
 import { street, side, unit, pilaster, bench, noticePillar, chalk, drinkingTap, FIN, LANTERN, read, note } from '../places/street_parts.js';
-import { NOTICES } from '../content/city.js';
+import { NOTICES, WORDS } from '../core/content.js';
 import { LOT_H } from './plan.js';
+import { lookTable } from '../world/look.js';
 
-const PAL = [
+const PAL = lookTable('court', [
   { field: '#cdbb9a', band: '#3f6f6a', runner: '#b2603f', slab: '#e9dcc0', rail: '#2f4f43', ceilA: '#fff4e2', ceilB: '#ffd0c8', sky: '#fff0de', ground: '#d6bf98', stall: '#2f6f73' },
   { field: '#d8c8a8', band: '#8a2f3c', runner: '#3f6a78', slab: '#efe2c6', rail: '#5a2e22', ceilA: '#fff1d8', ceilB: '#ffe2a2', sky: '#fff0d8', ground: '#d8c0a0', stall: '#8a2f3c' },
   { field: '#c9c0ae', band: '#33407a', runner: '#8a6a2f', slab: '#e3dccb', rail: '#26306b', ceilA: '#f6f4ee', ceilB: '#cfe0f4', sky: '#f4f2ea', ground: '#c9c4b8', stall: '#33407a' },
   { field: '#d2c4a0', band: '#6b7a3a', runner: '#7a3f5a', slab: '#ece0c4', rail: '#3f4f2a', ceilA: '#fbf6e0', ceilB: '#e2eec0', sky: '#f8f4e0', ground: '#c8c49c', stall: '#55662f' },
   { field: '#cbb8a2', band: '#5b3a6e', runner: '#4f7a5a', slab: '#eaddd0', rail: '#3d2a4d', ceilA: '#fff0ea', ceilB: '#ecc8e0', sky: '#fff0ea', ground: '#d0bcc0', stall: '#5b3a6e' },
   { field: '#d8c8a8', band: '#a8412b', runner: '#a04a3a', slab: '#f0e2c4', rail: '#3a2a20', ceilA: '#fff2d8', ceilB: '#ffc890', sky: '#ffecd0', ground: '#d8b890', stall: '#a8412b' },
-];
+]);
 const FEATURES = ['fountain', 'bandstand', 'garden', 'market', 'games', 'tables'];
+// A drum's own middles: registerMiddle('bellwell', async (s, c) => { ... }) from one of its place modules. c is the
+// court as its builder knows it: { plan, info, court, game, tick, r (an Rng), pal, g (s.g), X0, X1, Z0, Z1, CX, CZ, WX, WZ, TOP, D, H,
+// CLIP, R1, R2 (the two walkway rings, [x0, z0, x1, z1]), say(who, lines) -> an onUse, festive }. Keep clear of the walkway
+// rings, or people walk through what you built. A region's mix names the middles its courts have: court: [['bellwell', 3], ['garden', 1]].
+const MIDDLES = new Map();
+export function registerMiddle(key, fn) { MIDDLES.set(key, fn); }
+function pickMiddle(info, list) {
+  if (!list || !list.length) return FEATURES[(info.seed >>> 5) % FEATURES.length];
+  let t = 0; for (const e of list) t += e[1];
+  let x = ((info.seed >>> 5) % 9973) / 9973 * t; for (const e of list) { x -= e[1]; if (x <= 0) return e[0]; }
+  return list[0][0];
+}
 const STALL_LINES = [
   ['Jars with cloth caps, each with a card: who made it, and which deck the fruit grew on.', 'Nothing has a price on it. The keeper looks at what you carry and names one.'],
   ['Mended things, sorted by what they were. A kettle with a new handle. A drum with an old one.', 'A card: "Bring the pieces. All of the pieces."'],
@@ -45,8 +58,8 @@ export async function buildCourt(s, plan, game, tick) {
   const info = plan.info, c = plan.court, r = new Rng(info.seed ^ 0x6c8e9cf5), g = s.g;
   const X0 = c.x0, X1 = c.x1, Z0 = c.z0, Z1 = c.z1, D = c.decks, TOP = c.top, H = plan.H, pal = PAL[c.style % PAL.length];
   const CX = plan.cx, CZ = plan.cz, WX = X1 - X0, WZ = Z1 - Z0;
-  const festive = game.clock ? game.clock.day <= 3 : true;
-  const feature = FEATURES[(info.seed >>> 5) % FEATURES.length];
+  const festive = game.clock ? game.clock.festive : true;
+  const feature = pickMiddle(info, c.middles);
   const stX = street('x', WZ / 2, H, (Z0 + Z1) / 2), stZ = street('z', WX / 2, H, (X0 + X1) / 2);
   const SD = { n: side(stX, -WZ / 2, 1), s: side(stX, WZ / 2, -1), w: side(stZ, -WX / 2, 1), e: side(stZ, WX / 2, -1) };
   const CLIP = [X0 - 2.5, -0.3, Z0 - 2.5, X1 + 2.5, TOP + 0.3, Z1 + 2.5];
@@ -213,7 +226,9 @@ export async function buildCourt(s, plan, game, tick) {
 
   // ---------------------------------------------------------------- the middle
   const say = (who, lines) => (gm) => read(gm, who, lines);
-  if (feature === 'fountain') {
+  if (MIDDLES.has(feature)) {
+    await MIDDLES.get(feature)(s, { plan, info, court: c, game, tick, r, pal, g, X0, X1, Z0, Z1, CX, CZ, WX, WZ, TOP, D, H, CLIP, R1, R2, say, festive });
+  } else if (feature === 'fountain') {
     g.mat('stone', '#c9bda6'); g.lathe(CX, CZ, [[2.3, 0], [2.3, 0.42], [2.12, 0.46], [2.0, 0.46], [1.96, 0.22], [0, 0.2]], { segs: 32 });
     g.mat('mosaic', pal.band); g.lathe(CX, CZ, [[1.96, 0.22], [0, 0.2]], { segs: 32 });
     s.flush({ tier: 's', cast: true }); s.post(CX, CZ, 2.3, 0, 0.46);
@@ -243,7 +258,7 @@ export async function buildCourt(s, plan, game, tick) {
     s.flush({ tier: 's', cast: true }); s.post(CX, CZ, 0.12, 0, 4.4);
     s.light({ at: [CX, 4.0, CZ], color: '#ffe0b0', power: 16, range: 12, clip: CLIP, lamp: true, shadow: true });
     for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; bench(s, CX + Math.sin(a) * 4.3, CZ + Math.cos(a) * 4.3, a, { tags: ['court'], w: 1.8 }); }
-    s.interact({ x: CX + 1.2, y: 1.2, z: CZ + 1.2, radius: 1.8, prompt: 'Read the planters’ card', onUse: say(info.name + ' Court', ['"These four beds belong to the block. Pick what is labelled. Water what is not."', 'The herbs have been picked hard on one side, the side nearest the hall.']) });
+    s.interact({ x: CX + 1.2, y: 1.2, z: CZ + 1.2, radius: 1.8, prompt: 'Read the planters’ card', onUse: say(info.name + ' Court', ['"These four beds belong to the block. Pick what is labelled. Water what is not."', 'The herbs have been picked hard on one side, the side nearest ' + WORDS.theCentre + '.']) });
   } else if (feature === 'market') {
     let k = 0;
     for (const sx of [-1, 1]) for (const dz of [-2.6, 0, 2.6]) {
@@ -270,7 +285,7 @@ export async function buildCourt(s, plan, game, tick) {
       prop(s, 'hollow.longtable', CX, 0, CZ + dz, Math.PI / 2, { len: 7, top: '#8a6240', leg: '#5a3a26', cloth: pal.band });
       for (const sg of [-1, 1]) { prop(s, 'hollow.longbench', CX, 0, CZ + dz + sg * 0.72, Math.PI / 2, { len: 7, wood: '#7a5233' }, { noSpots: true }); for (let q = 0; q < 8; q++) s.spot('sit', CX - 3.1 + q * 0.88, 0.45, CZ + dz + sg * 0.72, sg > 0 ? Math.PI : 0, { tags: ['court', 'eat', 'table'] }); }
     }
-    s.interact({ x: CX + 3.9, y: 1.0, z: CZ, radius: 1.8, prompt: 'Read the card on the table', onUse: say(info.name + ' Court', ['"Overflow from the hall. Bring your bowl back in. The lids are counted."', 'Somebody has left a lid behind anyway, upside down, with a spoon in it.']) });
+    s.interact({ x: CX + 3.9, y: 1.0, z: CZ, radius: 1.8, prompt: 'Read the card on the table', onUse: say(info.name + ' Court', ['"Overflow from ' + WORDS.theCentre + '. Bring your bowl back in. The lids are counted."', 'Somebody has left a lid behind anyway, upside down, with a spoon in it.']) });
   }
   await tick();
 
@@ -282,9 +297,9 @@ export async function buildCourt(s, plan, game, tick) {
     if (!boarded && len > 3.2) {
       boarded = true;
       const p = b.sd.pt(mid, 1.62, -0.02);
-      sign(s, { kind: 'board', title: info.name, lines: ['decks ' + info.d0 + ' to ' + info.d1 + '|' + info.g.toFixed(2) + ' g', 'Ring ' + info.ringName + '|' + info.bandName, 'the hall|' + info.cook, 'today|' + info.dish[0]], palette: ['#22362b', '#f3e6c8', '#d6a640'] }, p[0], p[1], p[2], { face: b.sd.face, w: 1.5, h: 1.0 });
+      sign(s, { kind: 'board', title: info.name, lines: ['decks ' + info.d0 + ' to ' + info.d1 + '|' + info.g.toFixed(2) + ' g', 'Ring ' + info.ringName + '|' + info.bandName, WORDS.theCentre + '|' + info.cook, 'today|' + info.dish[0]], palette: ['#22362b', '#f3e6c8', '#d6a640'] }, p[0], p[1], p[2], { face: b.sd.face, w: 1.5, h: 1.0 });
       const ip = b.sd.pt(mid, 1.5, -0.7);
-      s.interact({ x: ip[0], y: ip[1], z: ip[2], radius: 1.7, prompt: 'Read the court board', onUse: say(info.name, [info.name + ': ' + info.address + ', ' + info.g.toFixed(2) + ' of a g, about ' + Math.round(info.people / 100) * 100 + ' people.', info.pride, 'The hall is ' + info.hall + '. Today: ' + info.dish[0] + '.']) });
+      s.interact({ x: ip[0], y: ip[1], z: ip[2], radius: 1.7, prompt: 'Read the court board', onUse: say(info.name, [info.name + ': ' + info.address + ', ' + info.g.toFixed(2) + ' of a g, about ' + Math.round(info.people / 100) * 100 + ' people.', info.pride, WORDS.theCentre.charAt(0).toUpperCase() + WORDS.theCentre.slice(1) + ' is ' + info.hall + '. Today: ' + info.dish[0] + '.']) });
       const q = b.sd.xz(mid + 0.5, -0.9); s.spot('stand', q[0], 0, q[1], b.sd.yaw + Math.PI, { tags: ['read', 'board', 'court'] });
     } else if (!tapped) { tapped = true; drinkingTap(s, b.sd, mid); }
     else { const p = b.sd.xz(mid, -0.45); bench(s, p[0], p[1], b.sd.yaw, { tags: ['court'], w: Math.min(1.8, len - 0.6) }); }

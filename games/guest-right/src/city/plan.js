@@ -17,27 +17,38 @@
 import { BLOCK_Z, wrapI, J_MIN, J_MAX } from '../core/layout.js';
 import { Rng } from '../core/util.js';
 import { cellInfo } from './city.js';
-import { TRADES } from '../content/city.js';
+import { TRADES, keeps } from '../core/content.js';
+import { PROFILE } from '../core/profile.js';
+import { byBand } from './regions.js';
 
 export const STREET_H = 3.4, AVE_HW = 4, ST_HW = 3, LOT_H = 3.2;
 
 // rooms a block keeps besides its shops: [use, sign text, sub]
+const DRAWS = keeps('ledger') ? 'the court clerk · the draws' : 'the court clerk · the minutes';      // the flat lottery is the Ledger's
 const ROOMS = {
-  low: [['clinic', 'CLINIC', 'walk in'], ['choir', 'CHOIR ROOM', 'Tuesdays and Thursdays'], ['office', 'BLOCK OFFICE', 'the court clerk · the draws'], ['laundry', 'LAUNDRY', 'the night price after eleven'], ['nursery', 'THE WARM FLOOR', 'day nursery'], ['toys', 'TOYS ON LOAN', 'mended between borrowers']],
-  middle: [['clinic', 'CLINIC', 'walk in'], ['choir', 'CHOIR ROOM', 'every evening somewhere'], ['office', 'BLOCK OFFICE', 'the court clerk · the draws'], ['laundry', 'LAUNDRY', 'the night price after eleven'], ['worlds', 'WORLD ROOM', 'slow worlds · a lamp for the lag'], ['letters', 'LETTER ROOM', 'read aloud, once']],
+  low: [['clinic', 'CLINIC', 'walk in'], ['choir', 'CHOIR ROOM', 'Tuesdays and Thursdays'], ['office', 'BLOCK OFFICE', DRAWS], ['laundry', 'LAUNDRY', 'the night price after eleven'], ['nursery', 'THE WARM FLOOR', 'day nursery'], ['toys', 'TOYS ON LOAN', 'mended between borrowers']],
+  middle: [['clinic', 'CLINIC', 'walk in'], ['choir', 'CHOIR ROOM', 'every evening somewhere'], ['office', 'BLOCK OFFICE', DRAWS], ['laundry', 'LAUNDRY', 'the night price after eleven'], ['worlds', 'WORLD ROOM', 'slow worlds · a lamp for the lag'], ['letters', 'LETTER ROOM', 'read aloud, once']],
   high: [['clinic', 'CLINIC', 'bone days · walk in'], ['choir', 'ELDERS’ CHOIR', 'afternoons'], ['office', 'BLOCK OFFICE', 'the court clerk · the hour desk'], ['laundry', 'LAUNDRY', 'the night price after eleven'], ['tea', 'TEA DANCE', 'Thursdays · half a g'], ['notes', 'NOTE ROOM', 'the yearly notes come in here']],
 };
 // what the big special lots can be, by band: [kind, weight]. Lot modules register under 'special.<kind>' (see lots.js).
 const SPECIAL_XL = { low: [['school', 3], ['baths', 2], ['playhall', 2], ['inn', 1], ['market', 1]], middle: [['workshops', 3], ['baths', 2], ['theatre', 1], ['reading', 2], ['market', 2]], high: [['garden', 3], ['baths', 2], ['reading', 2], ['dancehall', 2]] };
 const SPECIAL_L = { low: [['dimwood', 2], ['square', 2], ['naming', 1], ['cradle', 1]], middle: [['dimwood', 2], ['square', 2], ['stillroom', 1], ['studio', 2]], high: [['dimwood', 2], ['square', 1], ['lamprow', 3], ['stillroom', 1]] };
+// A drum's profile may give its own tables (PROFILE.mix: { rooms, xl, l }, each whole or by band), and so may each region.
+const PM = PROFILE.mix || {};
 function weighted(r, list) { let t = 0; for (const e of list) t += e[1]; let x = r.next() * t; for (const e of list) { x -= e[1]; if (x <= 0) return e[0]; } return list[0][0]; }
 
 export function planCell(L, i, j) {
   const info = cellInfo(L, i, j), r = new Rng(info.seed ^ 0x2545f491);
   const HU = info.pitch / 2, HW = BLOCK_Z / 2, cx = info.x, cz = info.z;
   const fu = r.chance(0.5) ? 1 : -1, fw = r.chance(0.5) ? 1 : -1;
-  const CW = [20, 24, 28][r.i(0, 2)], CN = 14, CS = r.chance(0.5) ? 14 : 20;
-  const decks = Math.max(2, Math.min(info.decks, 2 + r.i(0, 4)));
+  // what this block's region (and failing that its drum) says about courts and about which rooms a block keeps
+  const RM = (info.region && info.region.mix) || {}, RP = Object.assign({}, PROFILE.plan, info.region && info.region.plan);
+  const cwList = RP.courtHalf || [20, 24, 28], csList = RP.courtBack || [14, 20], dk = RP.decks || [2, 6];
+  const CW = Math.max(18, Math.min(28, cwList[r.i(0, 2) % cwList.length])), CN = 14, CS = Math.max(12, Math.min(26, csList[(r.chance(0.5) ? 0 : 1) % csList.length]));
+  const decks = Math.max(2, Math.min(info.decks, dk[0] + Math.min(r.i(0, 4), Math.max(0, dk[1] - dk[0]))));
+  const XL = byBand(RM.xl || PM.xl, info.band) || SPECIAL_XL[info.band], LG = byBand(RM.l || PM.l, info.band) || SPECIAL_L[info.band];
+  const ROOM_LIST = byBand(RM.rooms || PM.rooms, info.band) || ROOMS[info.band];
+  const xlChance = RM.xlChance === undefined ? (PM.xlChance === undefined ? 0.55 : PM.xlChance) : RM.xlChance;
   const lots = [], strips = [];
   let nid = 0;
   // ---- canonical (u, w) to the frame's (x, z), with the mirrors
@@ -61,17 +72,21 @@ export function planCell(L, i, j) {
     if (out.items.length) { out.a0 = out.items[0].a0; out.a1 = out.items[out.items.length - 1].a1; strips.push(out); }
     return out;
   };
-  const trades = TRADES.slice(); for (let k = trades.length - 1; k > 0; k--) { const q = r.i(0, k); const t = trades[k]; trades[k] = trades[q]; trades[q] = t; }
+  // the trades of this region: all of the drum's, or the ones the region lists (a trade listed twice is twice as common)
+  const tradeIds = RM.trades || PM.trades || null;
+  const trades = tradeIds ? tradeIds.map((id) => TRADES.find((t) => t.id === id)).filter(Boolean) : TRADES.slice();
+  if (!trades.length) for (const t of TRADES) trades.push(t);
+  for (let k = trades.length - 1; k > 0; k--) { const q = r.i(0, k); const t = trades[k]; trades[k] = trades[q]; trades[q] = t; }
   let ti = 0;
   const shopLot = (u0, w0, u1, w1, front, extra) => { const t = trades[ti++ % trades.length]; return lot('shop', u0, w0, u1, w1, front, Object.assign({ trade: t.id, tradeKind: t.kind, name: t.names[r.i(0, t.names.length - 1)], sub: t.sub }, extra)); };
-  const rooms = ROOMS[info.band].slice(); for (let k = rooms.length - 1; k > 0; k--) { const q = r.i(0, k); const t = rooms[k]; rooms[k] = rooms[q]; rooms[q] = t; }
+  const rooms = ROOM_LIST.slice(); for (let k = rooms.length - 1; k > 0; k--) { const q = r.i(0, k); const t = rooms[k]; rooms[k] = rooms[q]; rooms[q] = t; }
   let ri = 0;
   const roomLot = (u0, w0, u1, w1, front, extra) => { const t = rooms[ri++ % rooms.length]; return lot('room', u0, w0, u1, w1, front, Object.assign({ use: t[0], name: t[1], sub: t[2] }, extra)); };
   const D = 9.5;                                    // depth of an ordinary lot behind its front
 
   // ---- the hall along the court's front side, east of the street
   const hallLen = Math.min([56, 70, 84][r.i(0, 2)], HU - 9);
-  const hall = lot('hall', 3.2, -27.5, 3.2 + hallLen, -CN, 's', { onCourt: true, courtSpan: [X(3.2), X(CW)].sort((a, b) => a - b), name: info.hall, cook: info.cook, dish: info.dish,
+  const hall = lot('hall', 3.2, -27.5, 3.2 + hallLen, -CN, 's', { onCourt: true, courtSpan: [X(3.2), X(CW)].sort((a, b) => a - b), name: info.hall, cook: info.cook, dish: info.dish, centre: RM.centre || PM.centre || null,
     kitchen: (() => { const a = X(18), b = X(42), c = Z(-34), d = Z(-27.5); return { x0: Math.min(a, b), x1: Math.max(a, b), z0: Math.min(c, d), z1: Math.max(c, d) }; })() });
   // ---- rooms on the court: one beside the hall, two on the back side
   const cnw = roomLot(-CW + 2, -27.5, -3.2, -CN, 's', { onCourt: true });
@@ -94,8 +109,8 @@ export function planCell(L, i, j) {
     const n = 2 + (r.chance(0.6) ? 1 : 0);
     for (let k = 0; k < n; k++) { const w = r.f(9, 11.5); const l = roomLot(u - w, -AVE_HW - D, u, -AVE_HW, 's'); items.push({ a0: u - w, a1: u, kind: 'lot', lot: l.id }); u -= w; }
     const far = -HU + 0.6;
-    if (r.chance(0.55)) {
-      const kind = weighted(r, SPECIAL_XL[info.band]);
+    if (r.chance(xlChance)) {
+      const kind = weighted(r, XL);
       const l = lot('special', far + 0.4, -40, far + 36.4, -AVE_HW, 's', { special: kind, size: 'xl' });
       items.push({ a0: far + 36.4, a1: u, kind: 'houses' }, { a0: far + 0.4, a1: far + 36.4, kind: 'lot', lot: l.id }, { a0: far, a1: far + 0.4, kind: 'pier' });
     } else items.push({ a0: far, a1: u, kind: 'houses' });
@@ -106,7 +121,7 @@ export function planCell(L, i, j) {
   {
     const items = [{ a0: CW, a1: CW + 2, kind: 'pier' }];
     const s1 = shopLot(CW + 2, AVE_HW, CW + 12, AVE_HW + D, 'n'); items.push({ a0: CW + 2, a1: CW + 12, kind: 'lot', lot: s1.id });
-    const kind = weighted(r, SPECIAL_XL[info.band]);
+    const kind = weighted(r, XL);
     const xl0 = 42, xl1 = Math.min(100, HU - 5);
     items.push({ a0: CW + 12, a1: xl0, kind: 'houses' });
     const l = lot('special', xl0, AVE_HW, xl1, 36, 'n', { special: kind, size: 'xl' }); items.push({ a0: xl0, a1: xl1, kind: 'lot', lot: l.id });
@@ -115,7 +130,7 @@ export function planCell(L, i, j) {
   }
   // ---- avenue, back side, anti arm: houses, the smaller special (a dim wood, a bright square), houses
   {
-    const kind = weighted(r, SPECIAL_L[info.band]);
+    const kind = weighted(r, LG);
     const l = lot('special', -60, AVE_HW, -36, 24, 'n', { special: kind, size: 'l' });
     strip('x', 1, [{ a0: -CW - 2, a1: -CW, kind: 'pier' }, { a0: -36, a1: -CW - 2, kind: 'houses' }, { a0: -60, a1: -36, kind: 'lot', lot: l.id }, { a0: -HU + 0.6, a1: -60, kind: 'houses' }, { a0: -HU, a1: -HU + 0.6, kind: 'pier' }]);
   }
@@ -133,7 +148,7 @@ export function planCell(L, i, j) {
 
   // ---- the court and what stands on each of its sides (spans in absolute coordinates, low to high)
   const xa = X(-CW), xb = X(CW), za = Z(-CN), zb = Z(CS);
-  const court = { x0: Math.min(xa, xb), x1: Math.max(xa, xb), z0: Math.min(za, zb), z1: Math.max(za, zb), decks, top: decks * 4 - 0.6, style: info.style, sides: {} };
+  const court = { x0: Math.min(xa, xb), x1: Math.max(xa, xb), z0: Math.min(za, zb), z1: Math.max(za, zb), decks, top: decks * 4 - 0.6, style: info.style, sides: {}, middles: byBand(RM.court || PM.court, info.band) || null };
   const spanX = (list) => list.map((q) => { const a = X(q[0]), b = X(q[1]); return { a0: Math.min(a, b), a1: Math.max(a, b), kind: q[2], lot: q[3] }; }).sort((p, q) => p.a0 - q.a0);
   const spanZ = (list) => list.map((q) => { const a = Z(q[0]), b = Z(q[1]); return { a0: Math.min(a, b), a1: Math.max(a, b), kind: q[2], lot: q[3] }; }).sort((p, q) => p.a0 - q.a0);
   const frontSide = spanX([[-CW, -CW + 2, 'wall'], [-CW + 2, -3.2, 'lot', cnw.id], [-3.2, -3, 'wall'], [-3, 3, 'street'], [3, 3.2, 'wall'], [3.2, CW, 'lot', hall.id]]);

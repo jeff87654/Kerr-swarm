@@ -6,8 +6,8 @@
 // once while there is time left in the frame and waits for the next frame when there is not, so a block can be built
 // while the player walks. A lot that takes more than about 10 ms without a tick makes the game stutter.
 //
-// Keys, most particular first: 'special.<kind>', 'shop.<trade>', 'room.<use>', then 'shop', 'room', 'special',
-// 'hall', 'lobby', 'court'. The plain builders at the bottom of this file are the fallbacks: a block is complete
+// Keys, most particular first: 'special.<kind>', 'shop.<trade>', 'room.<use>', 'centre.<kind>' (what stands at the court's
+// front where a region's mix names a centre of its own), then 'shop', 'room', 'special', 'hall', 'lobby', 'court'. The plain builders at the bottom of this file are the fallbacks: a block is complete
 // with them alone, and a better module simply takes over its key.
 //
 // A lot (see plan.js): { id, kind, x0, z0, x1, z1 (frame coordinates), front: 'n' | 's' | 'e' | 'w' (the side of the footprint
@@ -28,11 +28,14 @@ import { sign } from '../world/signs.js';
 import { Rng, mixHex, shadeHex } from '../core/util.js';
 import { street, side, frontWall, pilaster, FIN } from '../places/street_parts.js';
 import { LOT_H } from './plan.js';
+import { lookTable } from '../world/look.js';
+import { WORDS, ifKeeps } from '../core/content.js';
 
 const LOTS = new Map();
 export function registerLot(key, fn) { LOTS.set(key, fn); }
 export function lotBuilder(lot) {
-  const keys = lot.kind === 'special' ? ['special.' + lot.special, 'special'] : lot.kind === 'shop' ? ['shop.' + lot.trade, 'shop'] : lot.kind === 'room' ? ['room.' + lot.use, 'room'] : [lot.kind];
+  const keys = lot.kind === 'special' ? ['special.' + lot.special, 'special'] : lot.kind === 'shop' ? ['shop.' + lot.trade, 'shop'] : lot.kind === 'room' ? ['room.' + lot.use, 'room']
+    : lot.kind === 'hall' && lot.centre ? ['centre.' + lot.centre, 'hall'] : [lot.kind];
   for (const k of keys) if (LOTS.has(k)) return LOTS.get(k);
   return null;
 }
@@ -59,14 +62,14 @@ export function frontSide(lot) {
   const st = street(X ? 'x' : 'z', 1, LOT_H, f === 'n' ? lot.z0 : f === 's' ? lot.z1 : f === 'w' ? lot.x0 : lot.x1);
   return side(st, 0, f === 'n' || f === 'w' ? -1 : 1);
 }
-export const PALETTES = [
+export const PALETTES = lookTable('shop', [
   { wall: '#e7d9bf', dado: '#2f6f73', floor: ['tile', '#cdb99a'], frame: '#2d3b36', plinth: '#3a4a45', awning: ['#c9552e', '#f1e6cf'], sign: ['#2d3b36', '#f3e6c8', '#d8a657'] },
   { wall: '#efe2c6', dado: '#8a2f3c', floor: ['planks', '#a8794f'], frame: '#5a2e22', plinth: '#6e3a2a', awning: ['#8a2f3c', '#efe2c6'], sign: ['#5a2e22', '#f6e7c4', '#e3b456'] },
   { wall: '#dfe6dc', dado: '#33407a', floor: ['terrazzo', '#c9c0ae'], frame: '#26306b', plinth: '#33407a', awning: ['#33407a', '#e9e2d0'], sign: ['#26306b', '#f1ead6', '#e0b04a'] },
   { wall: '#f0e0c8', dado: '#6b7a3a', floor: ['planks', '#b98a5a'], frame: '#3f4f2a', plinth: '#55662f', awning: ['#6b7a3a', '#f3e6c8'], sign: ['#3f4f2a', '#f3e9cf', '#d6a640'] },
   { wall: '#ead7c8', dado: '#5b3a6e', floor: ['tile', '#bfa890'], frame: '#3d2a4d', plinth: '#5b3a6e', awning: ['#5b3a6e', '#e8c26a'], sign: ['#3d2a4d', '#f2e3cf', '#e8c26a'] },
   { wall: '#e5d3b0', dado: '#a8412b', floor: ['terrazzo', '#d8c8a8'], frame: '#3a2a20', plinth: '#a8412b', awning: ['#d6a640', '#3a2a20'], sign: ['#3a2a20', '#f3e6c8', '#c9552e'] },
-];
+]);
 // Say a few lines (safe without a UI).
 export async function say(game, who, lines) { if (!game.ui) return; game.busy++; try { await game.ui.say(who, lines); } finally { game.busy--; } }
 export function note(game, text, kind) { if (game.ui) game.ui.toast(text, { kind: kind || 'info', dur: 6 }); }
@@ -89,7 +92,7 @@ function stock(s, o, r, kind, pal, cw) {
   if (kind === 'service') { const q = o.P(o.W * 0.25, o.D * 0.6); prop(s, 'bench', q[0], 0, q[1], o.yawIn + Math.PI / 2, { w: 1.6, back: true, wood: '#7a5233' }); }
 }
 const SHOP_LINES = {
-  food: ['Everything on the counter is under a lid. The lids are older than the keeper.', 'A card by the till: "Guests eat at the hall. This is for the walk home."'],
+  food: ['Everything on the counter is under a lid. The lids are older than the keeper.', ifKeeps('halls', 'A card by the till: "Guests eat at the hall. This is for the walk home."', 'A card by the till: "For the walk home."')],
   craft: ['Offcuts sorted by fibre and colour, and a drawer of things waiting to be called for.', 'A card on the wall: "New mass is dear. Bring the old one in."'],
   service: ['A price board with four prices, the cheapest after eleven.', 'Somebody has left a note: "Back in five. The kettle is on the loop."'],
 };
@@ -187,9 +190,9 @@ function plainLobby(s, lot, plan, game) {
   if (up) s.interact({ x: stairAt[0], y: 1.5, z: stairAt[1], radius: 1.4, priority: 0.1, prompt: () => 'Climb the stairs to ' + game.city.info(up).name, onUse: (gm) => gm.city.stairs(up, 1) });
   else if (topDecks) s.interact({ x: stairAt[0], y: 1.5, z: stairAt[1], radius: 1.4, priority: 0.1, prompt: 'Climb the last stair to the Hollow', onUse: (gm) => gm.city.toHollow({ L: info.L, i: info.i, j: info.j }) });
   if (dn) { const q = o.P(0.9, o.D * 0.55 + 1.1); s.interact({ x: q[0], y: 0.9, z: q[1], radius: 1.2, prompt: () => 'Go down the stairs to ' + game.city.info(dn).name, onUse: (gm) => gm.city.stairs(dn, -1) }); }
-  sign(s, { kind: 'board', title: info.name, lines: ['decks ' + info.d0 + ' to ' + info.d1 + '|' + info.g.toFixed(2) + ' g', 'Ring ' + info.ringName + '|' + info.bandName, 'the hall|' + info.dish[0], 'about ' + Math.round(info.people / 100) * 100 + ' people|one long table'], palette: ['#22362b', '#f3e6c8', '#d6a640'] }, bp[0], 1.6, bp[1], { face: sideFace(false), w: 1.1, h: 0.74 });
+  sign(s, { kind: 'board', title: info.name, lines: ['decks ' + info.d0 + ' to ' + info.d1 + '|' + info.g.toFixed(2) + ' g', 'Ring ' + info.ringName + '|' + info.bandName, WORDS.theCentre + '|' + info.dish[0], 'about ' + Math.round(info.people / 100) * 100 + ' people|' + WORDS.centreBoast], palette: ['#22362b', '#f3e6c8', '#d6a640'] }, bp[0], 1.6, bp[1], { face: sideFace(false), w: 1.1, h: 0.74 });
   const rp = o.P(o.W - 1.0, o.D * 0.5);
-  s.interact({ x: rp[0], y: 1.5, z: rp[1], radius: 1.6, prompt: 'Read the block board', onUse: (gm) => say(gm, info.name, [info.name + ': decks ' + info.d0 + ' to ' + info.d1 + ', Ring ' + info.ringName + ', ' + info.g.toFixed(2) + ' of a g. About ' + Math.round(info.people / 100) * 100 + ' people.', 'The hall is ' + info.hall + '. Today: ' + info.dish[0] + '.', info.pride]) });
+  s.interact({ x: rp[0], y: 1.5, z: rp[1], radius: 1.6, prompt: 'Read the block board', onUse: (gm) => say(gm, info.name, [info.name + ': decks ' + info.d0 + ' to ' + info.d1 + ', Ring ' + info.ringName + ', ' + info.g.toFixed(2) + ' of a g. About ' + Math.round(info.people / 100) * 100 + ' people.', WORDS.theCentre.charAt(0).toUpperCase() + WORDS.theCentre.slice(1) + ' is ' + info.hall + '. ' + WORDS.centreToday + ': ' + info.dish[0] + '.', info.pride]) });
   // where the ways out of the block lead, on the wall between the berths
   {
     const ex = plan.exits, way = (k, label) => (ex[k] && ex[k].open ? label + '|' + ex[k].name : label + '|' + (ex[k] && ex[k].cap ? 'the ' + ex[k].cap + ' cap' : 'no way through'));
@@ -245,7 +248,7 @@ async function plainHall(s, lot, plan, game, tick) {
   for (const dp of [-2.4, 2.4]) { const q = o.P(pc + dp, o.D - 0.75); s.spot('work', q[0], 0, q[1], o.yawOut, { tags: ['hall', 'cook'] }); }
   const backFace = lot.front === 'n' ? 'z' : lot.front === 's' ? 'Z' : lot.front === 'w' ? 'x' : 'X';
   const chq = o.P(pc, o.D - 0.19);
-  sign(s, { kind: 'chalk', title: 'Today', lines: [info.dish[0], 'guests: a seat is yours', 'gin after six'] }, chq[0], 2.1, chq[1], { face: backFace, w: 0.9, h: 1.2 });
+  sign(s, { kind: 'chalk', title: 'Today', lines: [info.dish[0], ifKeeps('halls', 'guests: a seat is yours', 'guests welcome'), 'gin after six'] }, chq[0], 2.1, chq[1], { face: backFace, w: 0.9, h: 1.2 });
   const nmq = o.P(o.W * 0.5, -0.05);
   void nmq;
   // lamps: a row of shaded pendants over the table
@@ -254,8 +257,8 @@ async function plainHall(s, lot, plan, game, tick) {
   const ip = o.P(pc, o.D - 2.3);
   s.interact({ x: ip[0], y: 1.1, z: ip[1], radius: 1.9, prompt: 'Ask at the pass', onUse: async (gm) => {
     const key = 'hall:' + info.key, eaten = gm.flags[key];
-    await say(gm, info.cook.split(' ')[0], eaten ? ['Back again. Sit anywhere. You will be seated next to someone.'] : ['Where have you slept? And have you eaten?', 'Then sit. Today it is ' + info.dish[0] + '. ' + info.dish[1], 'A guest has a seat at any hall. That is the whole of the rule.']);
-    if (!eaten) { gm.flags[key] = true; gm.flags.halls_eaten = (gm.flags.halls_eaten || 0) + 1; if (gm.audio) gm.sfx('lid-up', { vol: 0.5 }); note(gm, 'You lift the lid at ' + info.hall + ', ' + info.name + '. ' + gm.flags.halls_eaten + (gm.flags.halls_eaten === 1 ? ' hall' : ' halls') + ' so far.', 'gain'); gm.events.emit('hall:eat', { cell: info.key, name: info.hall, block: info.name, dish: info.dish[0], n: gm.flags.halls_eaten }); if (gm.story && gm.story.persist) gm.story.persist(); }
+    await say(gm, info.cook.split(' ')[0], eaten ? ['Back again. Sit anywhere. You will be seated next to someone.'] : ['Where have you slept? And have you eaten?', 'Then sit. Today it is ' + info.dish[0] + '. ' + info.dish[1], ifKeeps('halls', 'A guest has a seat at any hall. That is the whole of the rule.', 'Find a space on a bench. Somebody will pass you a spoon.')]);
+    if (!eaten) { gm.flags[key] = true; gm.flags.halls_eaten = (gm.flags.halls_eaten || 0) + 1; if (gm.audio) gm.sfx('lid-up', { vol: 0.5 }); note(gm, 'You lift the lid at ' + info.hall + ', ' + info.name + '. ' + gm.flags.halls_eaten + ' ' + (gm.flags.halls_eaten === 1 ? WORDS.centre : WORDS.centre + 's') + ' so far.', 'gain'); gm.events.emit('hall:eat', { cell: info.key, name: info.hall, block: info.name, dish: info.dish[0], n: gm.flags.halls_eaten }); if (gm.story && gm.story.persist) gm.story.persist(); }
   } });
   // walkways: in through the arches, down both sides of the table
   const mid = (a) => a.at + a.w / 2;
@@ -285,7 +288,7 @@ async function plainSpecial(s, lot, plan, game, tick) {
     pilaster(s, sd, o.a1 - 0.2, LOT_H + 0.37);
     if (tick) await tick();
   }
-  const label = { dimwood: ['DIM WOOD', 'lit like a cloudy evening'], square: ['BRIGHT SQUARE', 'lit like an overcast day'], school: ['SCHOOL', 'the long hall at half past three'], baths: ['BATHS', 'warm from the loop'], playhall: ['PLAY HALL', 'slides · ropes · a timing board'], inn: ['INN', 'guest-right beds'], market: ['SECOND MARKET', 'every thing with its card'], workshops: ['WORKSHOPS', 'benches by the hour'], theatre: ['THEATRE', 'nobody shouts'], reading: ['READING ROOMS', 'what came in by light today'], garden: ['LAMP GARDEN', 'pooled light'], dancehall: ['TEA DANCE', 'half a g'], naming: ['NAMING ROOMS', 'both families in the room'], cradle: ['CRADLE ARCADE', 'pram berths · warm benches'], stillroom: ['STILL ROOM', 'felt, and nothing said'], studio: ['LIGHT STUDIOS', 'pooled light, taken in turns'], lamprow: ['LAMP ROW', 'fourteen gardens in one strip'] }[lot.special] || ['ROOMS', ''];
+  const label = { dimwood: ['DIM WOOD', 'lit like a cloudy evening'], square: ['BRIGHT SQUARE', 'lit like an overcast day'], school: ['SCHOOL', 'the long hall at half past three'], baths: ['BATHS', 'warm from the loop'], playhall: ['PLAY HALL', 'slides · ropes · a timing board'], inn: ['INN', ifKeeps('guestRight', 'guest-right beds', 'beds by the night')], market: ['SECOND MARKET', 'every thing with its card'], workshops: ['WORKSHOPS', 'benches by the hour'], theatre: ['THEATRE', 'nobody shouts'], reading: ['READING ROOMS', 'what came in by light today'], garden: ['LAMP GARDEN', 'pooled light'], dancehall: ['TEA DANCE', 'half a g'], naming: ['NAMING ROOMS', 'both families in the room'], cradle: ['CRADLE ARCADE', 'pram berths · warm benches'], stillroom: ['STILL ROOM', 'felt, and nothing said'], studio: ['LIGHT STUDIOS', 'pooled light, taken in turns'], lamprow: ['LAMP ROW', 'fourteen gardens in one strip'] }[lot.special] || ['ROOMS', ''];
   const fq = o.P(o.W / 2, -0.04);
   sign(s, { kind: 'fascia', text: label[0], sub: label[1], palette: dim ? ['#1d2a24', '#e9f0d8', '#9fd8b0'] : ['#2d3b36', '#f3e6c8', '#d8a657'] }, fq[0], 2.9, fq[1], { face: lot.front === 'n' ? 'z' : lot.front === 's' ? 'Z' : lot.front === 'w' ? 'x' : 'X', w: Math.min(4, o.W - 1), h: 0.46, glow: 0.8 });
   if (tick) await tick();

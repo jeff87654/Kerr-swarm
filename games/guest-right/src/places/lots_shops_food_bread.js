@@ -5,6 +5,7 @@ import { prop } from '../world/props.js';
 import { Rng } from '../core/util.js';
 import { say, note } from '../city/lots.js';
 import { dome } from './food_parts.js';
+import { ifKeeps } from '../core/content.js';
 import { frameOf, shell, windowBed, plateRail, basketL, crockL, loafL, keeperName, bandOf, pickN, isOpen, hourOf, hourWord, buy, meter, LINEN } from './lots_shops_food_kit.js';
 
 const PALS = [
@@ -17,7 +18,7 @@ const CRUSTS = ['#b8763a', '#a8662e', '#c08446', '#9a5a28'];
 const DAY = [4, 20], NIGHT = [22, 3];
 
 const MENU = [
-  { id: 'sugar-bun', name: 'Sugar bun', desc: 'Soft, sticky, and cheaper than a tomato.', price: 0.4, when: (h) => h >= DAY[0] && h < DAY[1], line: 'Forty hundredths. It will hold you till the hall.' },
+  { id: 'sugar-bun', name: 'Sugar bun', desc: 'Soft, sticky, and cheaper than a tomato.', price: 0.4, when: (h) => h >= DAY[0] && h < DAY[1], line: ifKeeps('halls', 'Forty hundredths. It will hold you till the hall.', 'Forty hundredths. It will hold you till supper.') },
   { id: 'croissant', name: 'Croissant', desc: 'Laminated with Vat butter. Eat it over the paper.', price: 0.55, when: (h) => h >= DAY[0] && h < DAY[1], line: 'Hold the paper a little anti. That is where the flakes land.' },
   { id: 'puffs', name: 'Sour-starch cheese puffs, six', desc: 'Fermented starch that puffs hollow in the oven. Best in the first ten minutes.', price: 0.3, when: (h) => h >= DAY[0] && h < DAY[1], line: 'Six in the bag. Walk slowly and eat them all before the door.' },
   { id: 'cake', name: 'Honeycomb steamed cake', desc: 'Yeast-raised and full of holes, under a linen lid while it is warm.', price: 0.3, when: (h) => h >= DAY[0] && h < DAY[1], line: 'Keep the cloth on it. The air will have the warmth out of it in a minute.' },
@@ -33,7 +34,7 @@ const MENU = [
 ];
 
 const ASK = [
-  ['Where did you sleep, and have you eaten? Have a bun first. It is forty hundredths and it will hold you till the hall.', 'We bake from four. By seven the street has had its bread and the ovens drop to holding.'],
+  [ifKeeps('halls', 'Where did you sleep, and have you eaten? Have a bun first. It is forty hundredths and it will hold you till the hall.', 'Where did you sleep, and have you eaten? Have a bun first. It is forty hundredths and it will hold you till supper.'), 'We bake from four. By seven the street has had its bread and the ovens drop to holding.'],
   ['Everything warm goes under linen. Heliox takes the heat out of a loaf four times faster than air, so the cloth is half the recipe.', 'The heels are free. Nobody here pays for the end of a loaf.'],
   ['Bread is Mill starch and a little gluten from the Vats. It costs us next to nothing. The oven is what costs, so we bake big and we bake early.', 'Searing and baking draw power. Proving is free: the rack sits on the loop pipe.'],
   ['The mother in the crock is older than I am. She is registered with the strain library, so if she died they could grow her back in a week.', 'I would still sit with the empty crock for a day.'],

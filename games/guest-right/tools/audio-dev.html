@@ -462,6 +462,112 @@ function drawReport(rows, cpu) {
   if (cpu) h += `<p>CPU: ${JSON.stringify(cpu)}</p>`;
   $('report').innerHTML = h;
 }
+// A drum's sound, rendered offline: every bed asked for, in the drum at large and in each region.
+// o: { sound (PROFILE.sound), regions ([{ id, sound }]), beds ([ids]), seconds, hour, day (a day name) }
+// Rows: { kind: region id or 'drum', name: bed, rmsDb, centroid, ..., layers, mix }
+window.audioDrumTest = async function (o) {
+  const rows = [];
+  const beds = o.beds || ['arcade', 'court', 'hall', 'shop', 'quiet'];
+  const regions = [null].concat(o.regions || []);
+  const sec = o.seconds || 8;
+  const oldClock = game.clock;
+  // hourRate: the clock moves this many hours a second of render (for bells that keep the hours)
+  if (typeof o.hour === 'number') game.clock = { hours: o.hour, day: 1, dayName: () => o.day || 'Firstday' };
+  const onStep = typeof o.hour === 'number' && o.hourRate ? (a, t) => { game.clock.hours = o.hour + t * o.hourRate; } : null;
+  try {
+    for (const r of regions) for (const b of beds) {
+      $('status').textContent = `rendering ${r ? r.id : 'drum'} ${b}`;
+      let dbg = null;
+      try {
+        const row = await testItem(r ? r.id : 'drum', b, sec, (a) => {
+          a.drumSound(o.sound === undefined ? null : o.sound);
+          a.ambience(b, { fade: 0.5, region: r });
+          dbg = a.debug();
+        }, onStep, { silent: true });
+        row.built = dbg.built; row.layers = dbg.layers; row.mix = dbg.mix; row.bright = dbg.bright; row.level = dbg.level;
+        rows.push(row);
+      } catch (e) { rows.push({ kind: r ? r.id : 'drum', name: b, fail: ['exception: ' + e.message], errors: [] }); }
+    }
+    // dialogue babble in each region's way of speaking (voice.talk, pitch, range)
+    if (o.voice) for (const r of regions) {
+      try {
+        const row = await testItem(r ? r.id : 'drum', 'voice', 6, (a) => {
+          a.drumSound(o.sound === undefined ? null : o.sound);
+          a.ambience('none', { region: r });
+        }, (a, t) => {
+          const i = Math.round(t / 0.05);
+          for (const k of [i * 2, i * 2 + 1]) if (k < LINE.length * 2) a.voice({ pitch: 1, speed: 1, timbre: 'warm' }, (LINE + ' ' + LINE)[k]);
+        }, { silent: true });
+        rows.push(row);
+      } catch (e) { rows.push({ kind: r ? r.id : 'drum', name: 'voice', fail: ['exception: ' + e.message], errors: [] }); }
+    }
+  } finally { game.clock = oldClock; audio.drumSound(undefined); }
+  drawReport(rows, null);
+  return { rows };
+};
+// energy by pitch class (C = 0) between 130 Hz and 2 kHz, normalised to the loudest: shows a cue's key and mode
+function chroma(buf) {
+  const N = 8192, ch = buf.getChannelData(0), re = new Float32Array(N), im = new Float32Array(N), pc = new Float64Array(12);
+  for (let i = 0; i + N <= ch.length; i += N) {
+    for (let k = 0; k < N; k++) { re[k] = ch[i + k] * (0.5 - 0.5 * Math.cos(2 * Math.PI * k / N)); im[k] = 0; }
+    fft(re, im);
+    for (let k = 1; k < N / 2; k++) {
+      const f = k * buf.sampleRate / N; if (f < 130 || f > 2000) continue;
+      const m = 69 + 12 * Math.log2(f / 440), p = ((Math.round(m) % 12) + 12) % 12;
+      pc[p] += re[k] * re[k] + im[k] * im[k];
+    }
+  }
+  let mx = 0; for (const v of pc) mx = Math.max(mx, v);
+  return Array.from(pc, (v) => +(v / (mx || 1)).toFixed(2));
+}
+// pitched voices (bell, horn, peal): each case rendered offline, with the engine's debug() at the end
+const PITCHED = {
+  'bell C4 at 6 m': [8, (a) => a.bell(60, { pos: [3, 2, -5] })],
+  'bell G5 at 6 m': [6, (a) => a.bell('G5', { pos: [-3, 2, -5] })],
+  'bell C4 muffled': [6, (a) => a.bell(60, { pos: [3, 2, -5], muffled: true })],
+  'hand bell E5 at 1 m': [4, (a) => a.bell('E5', { size: 'hand', pos: [0.5, 0, -1] })],
+  'twelve, one by one': [12, (a) => { for (let i = 0; i < 12; i++) a.bell([79, 77, 76, 74, 72, 71, 69, 67, 65, 64, 62, 60][i], { pos: [0, 4, -12], delay: i * 0.26 }); }],
+  'peal 12 plain hunt': [30, (a) => a.peal({ pos: [6, 8, -30], method: 'plain-hunt', row: 3.12 })],
+  'peal 6 plain bob half-muffled': [24, (a) => a.peal({ notes: [74, 72, 71, 69, 67, 62], method: 'plain-bob', muffled: 'half', pos: [0, 5, -8], radius: 6 })],
+  'peal 10 hand bells rounds': [10, (a) => a.peal({ notes: ['E6', 'D6', 'C6', 'B5', 'A5', 'G5', 'F5', 'E5', 'D5', 'C5'], size: 'hand', method: 'rounds', max: 6, pos: [0, 0, -3] })],
+  'horn A3, 2.5 s': [5, (a) => a.horn(57, { length: 2.5, pos: [2, 0, -6] })],
+  'reed D4, 1.5 s': [4, (a) => a.horn('D4', { kind: 'reed', length: 1.5, pos: [-2, 0, -4] })],
+  'the Din: forty horns': [16, (a) => {
+    const notes = [45, 50, 52, 57, 59, 62, 64, 66, 69];
+    for (let i = 0; i < 40; i++) {
+      const ang = i / 40 * Math.PI * 2, d = 8 + (i * 37 % 60);
+      a.horn(notes[(i * 7) % notes.length], { kind: i % 3 ? 'horn' : 'reed', length: [1.5, 2.5, 4][i % 3], delay: (i * 0.29) % 9, vol: 0.8, pos: [Math.cos(ang) * d, 1, Math.sin(ang) * d] });
+    }
+  }],
+};
+window.audioPitched = async function (o) {
+  const rows = [];
+  for (const name of (o && o.cases) || Object.keys(PITCHED)) {
+    const [sec, fn] = PITCHED[name];
+    let dbg = null;
+    try {
+      const row = await testItem('pitched', name, sec, (a) => { fn(a); }, (a, t) => { if (t > sec - 0.2 && !dbg) dbg = a.debug(); });
+      row.tonal = dbg ? dbg.tonal : null; row.peals = dbg ? dbg.peals : null;
+      rows.push(row);
+    } catch (e) { rows.push({ kind: 'pitched', name, fail: ['exception: ' + e.message], errors: [] }); }
+  }
+  drawReport(rows, null);
+  return { rows };
+};
+// the music of a drum: a cue rendered in the drum's mode, key and tempo
+window.audioDrumMusic = async function (o) {
+  const rows = [];
+  for (const c of o.cues || ['title', 'arrival']) {
+    try {
+      const r = await render(o.seconds || 20, (a) => { a.drumSound(o.sound === undefined ? null : o.sound); a.music(c, { fade: 0.5 }); });
+      const row = await testItem('music', c, o.seconds || 20, (a) => { a.drumSound(o.sound === undefined ? null : o.sound); a.music(c, { fade: 0.5 }); });
+      row.chroma = chroma(r.buf);
+      rows.push(row);
+    } catch (e) { rows.push({ kind: 'music', name: c, fail: ['exception: ' + e.message], errors: [] }); }
+  }
+  audio.drumSound(undefined);
+  return { rows };
+};
 $('selftest').onclick = () => window.audioSelfTest();
 window.audioDevReady = true;
 </script>

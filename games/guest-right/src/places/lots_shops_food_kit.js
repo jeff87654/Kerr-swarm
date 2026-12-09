@@ -11,7 +11,7 @@ import { sign } from '../world/signs.js';
 import { orient, say, note } from '../city/lots.js';
 import { LOT_H } from '../city/plan.js';
 import { Rng, shadeHex, mixHex, hashStr } from '../core/util.js';
-import { GIVEN } from '../content/city.js';
+import { GIVEN } from '../core/content.js';
 import { foodParts } from './food_parts.js';
 
 export const shopsFoodKit = foodParts;

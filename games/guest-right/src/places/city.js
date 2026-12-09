@@ -7,12 +7,14 @@ import { pickBlock } from '../city/picker.js';
 import { createPavilions } from '../city/pavilions.js';
 import { cellKey, parseKey, wrapI, J_MIN, J_MAX, cellAt } from '../core/layout.js';
 import { planCell } from '../city/plan.js';
+import { PROFILE } from '../core/profile.js';
+import { REGIONS, quarterOf, nearestOfRegion } from '../city/regions.js';
 
 const cellAtOf = (L, x, z) => cellAt(L, x, z);
 
 export const place = {
-  id: 'city', name: 'The blocks of Chervil', order: 1, always: true,
-  build(game) {
+  id: 'city', name: 'The blocks', order: 1, always: true,
+  async build(game) {
     if (game.params && game.params.nocity) return;
     const city = game.city = createCity(game);
     const st = city.streamer = createStreamer(game, city);
@@ -57,7 +59,7 @@ export const place = {
     city.toHollow = async (cell) => {
       if (game.busy || (game.cab && game.cab.riding)) return;
       const ui = game.ui, a = pav.over(cell);
-      if (!a || !a.frame) { if (ui) ui.toast('The last stair here comes up under the lake. It is kept locked, and a brass plate says why.', { kind: 'info', dur: 7 }); return; }
+      if (!a || !a.frame) { if (ui) ui.toast(pav.why(cell).stair, { kind: 'info', dur: 7 }); return; }
       game.busy++;
       try {
         if (game.audio) game.sfx('door-open', { vol: 0.5 });
@@ -76,14 +78,17 @@ export const place = {
     // For testing: go(cell, lot) builds a block and stands the player in it. lot: 'court' | 'hall' | 'lobby' | 'shop.baker' |
     // 'room.clinic' | 'special.school' | a lot's kind. If the block has no such lot, the nearest block round the drum that has one is used.
     // From the address bar: ?cell=0:5:3&lot=special.school
-    const keyOf = (l) => (l.kind === 'special' ? 'special.' + l.special : l.kind === 'shop' ? 'shop.' + l.trade : l.kind === 'room' ? 'room.' + l.use : l.kind);
+    const keyOf = (l) => (l.kind === 'special' ? 'special.' + l.special : l.kind === 'shop' ? 'shop.' + l.trade : l.kind === 'room' ? 'room.' + l.use : l.kind === 'hall' && l.centre ? 'centre.' + l.centre : l.kind);
+    // for tools and the map: the plan of any block, and the drum's regions
+    city.planCell = planCell; city.keyOf = keyOf;
+    city.regions = REGIONS; city.quarterOf = (cell) => quarterOf(cell.L, cell.i, cell.j); city.nearestOfRegion = nearestOfRegion;
     city.go = async (cell, lot) => {
       let c0 = { L: cell.L, i: wrapI(cell.L, cell.i), j: Math.max(J_MIN, Math.min(J_MAX, cell.j)) }, hit = null;
       if (lot && lot !== 'court') {
         for (let k = 0; k < 400 && !hit; k++) {
           const c = { L: c0.L, i: wrapI(c0.L, c0.i + (k % 2 ? -1 : 1) * Math.ceil(k / 2)), j: c0.j };
           if (city.info(c).built) continue;
-          const l = planCell(c.L, c.i, c.j).lots.find((q) => keyOf(q) === lot || q.kind === lot);
+          const l = planCell(c.L, c.i, c.j).lots.find((q) => keyOf(q) === lot || q.kind === lot || (lot === 'centre' && q.kind === 'hall'));
           if (l) { c0 = c; hit = l.id; }
         }
         if (!hit) { console.warn('[city] no block near ' + cellKey(cell.L, cell.i, cell.j) + ' has a lot ' + lot); return null; }
@@ -104,6 +109,22 @@ export const place = {
       return { cell: c0, lot: l, plan };
     };
     if (game.params && game.params.cell) game.events.on('ready', () => { city.go(parseKey(game.params.cell), game.params.lot === true ? null : game.params.lot || null).catch((e) => console.error('[city] ' + (e && e.stack ? e.stack : e))); });
+
+    // Outside Chervil the home block is one of the generated ones: it has spawns of its own ('home', in its court; 'home-lobby',
+    // at its cabs), and it is built now so that the title screen and the first cab have somewhere to be.
+    if (!PROFILE.handBuilt) {
+      const H = city.HOME, hp = planCell(H.L, H.i, H.j), hf = city.frame(H.L), ensure = () => st.ensure(H, true);
+      const ct = hp.court;
+      game.spawns.home = { frame: hf, x: ct ? (ct.x0 + ct.x1) / 2 + 6 : hp.cx + 4, y: 0, z: ct ? ct.z1 - 5 : hp.cz + 4, yaw: 0, pitch: 0.12, ensure };
+      game.spawns['home-lobby'] = Object.assign({}, game.spawns.home);
+      if (game.cab) game.cab.addStop(Object.assign(city.stop(H), { home: true }));
+      if (!(game.params && game.params.cell)) {
+        try {
+          const c = await ensure(), lobby = c && c.plan.lots.find((l) => l.kind === 'lobby'), la = lobby && lobby.arrive;      // the lobby says where its cab doors are once it is built
+          if (la) game.spawns['home-lobby'] = { frame: hf, x: la.x, y: la.y || 0, z: la.z, yaw: la.yaw || 0, ensure };
+        } catch (e) { console.error('[city] the home block: ' + (e && e.stack ? e.stack : e)); }
+      }
+    }
 
     // a new game starts with nowhere visited
     game.events.on('game:new', () => { city.reset(); });

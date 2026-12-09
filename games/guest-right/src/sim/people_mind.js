@@ -2,12 +2,13 @@
 // this turns them into a population per frame with believable days: meals fill the hall, mornings the shops,
 // evenings the court, the small hours empty the streets. People walk the paths to the spots they choose (keeping to
 // the right, giving way to each other and to the player), stay a while, and move on. Named people keep their posts.
-import { CAST } from '../content/cast.js';
-import { PLACES } from '../content/places.js';
+import { CAST, PLACES } from '../core/content.js';
+import { PROFILE } from '../core/profile.js';
 import { Rng, clamp, lerp, wrapPi, damp, hashStr } from '../core/util.js';
 
 // Crowd magnets: at these times a share of everyone who can reach the place goes there. Extend freely.
-export const MAGNETS = [
+// (These are Chervil's three days. Another drum's profile gives its own: `magnets`, and `castDays` for its named people.)
+const CHERVIL_MAGNETS = [
   { day: 1, from: 12.6, to: 14.4, place: 'hall', k: 0.45 },
   { day: 2, from: 18.8, to: 21.2, place: 'court', k: 0.45 },
   { day: 3, from: 5.4, to: 7.7, place: 'dawn-terrace', k: 0.7 },
@@ -17,8 +18,9 @@ export const MAGNETS = [
   { day: 3, from: 16.6, to: 17.7, place: 'court', k: 0.5 },
   { day: 3, from: 21.6, to: 24.0, place: 'spindle', k: 0.7 },
 ];
+export const MAGNETS = PROFILE.handBuilt ? CHERVIL_MAGNETS : (PROFILE.magnets || []);
 // Where named people are on particular days (on top of their work and home). from/to in hours.
-export const CAST_DAYS = {
+const CHERVIL_CAST_DAYS = {
   // the Thursday: ramen at Marit's table at one, the letter at eight. The Quiet: the feast's making ready, the model dawn,
   // the Quiet reading, the block court at seven. Booking Day: the dawn, the Ledger, the question, the feast, the vote, the flight.
   marit: [
@@ -257,7 +259,7 @@ export function nowMin(game) { return (game.clock.day - 1) * 1440 + game.clock.m
 export function wantsFor(p, hour, day, fi, magnet) {
   const L = p.body.L, child = L.child, elder = L.elder, W = WANT;
   const night = hour >= 23.2 || hour < 6.4, late = hour >= 22 && !night, early = hour >= 6.4 && hour < 7.2;
-  const q = day === 2;
+  const q = day === QUIET_DAY;
   W.meal = (hour >= 7 && hour < 8.7) ? 1.0 : (hour >= 12.4 && hour < 14.1) ? 3.2 : (hour >= 18.4 && hour < 20.6) ? 2.8 : 0.03;
   if (q && W.meal > 0.5) W.meal *= 1.3;
   W.shop = night ? 0 : hour >= 8 && hour < 19.5 ? (hour < 12.4 ? 1.6 : 0.9) : 0.08;
@@ -370,7 +372,7 @@ export function poseForSpot(p, s, hour, day) {
       if (has(s, 'read') || pp.place === 'books') return 'read';
       if (L.child && pp.seatH < 0.05) return 'sitfloor';
       const u = Math.random();
-      if (day !== 2 && !L.elder && u < 0.08) return 'device';
+      if (day !== QUIET_DAY && !L.elder && u < 0.08) return 'device';
       if (pp.tableH && u < 0.35) return 'drink';
       if (u < 0.45 && !L.child) return 'read';
       return 'sittalk';
@@ -380,7 +382,7 @@ export function poseForSpot(p, s, hour, day) {
       if (has(s, 'board') || has(s, 'read')) return 'readboard';
       if (pp.tag === 'rail' || has(s, 'rail') || has(s, 'lean')) return 'lean';
       if (pp.tag && WORK_TAGS.indexOf(pp.tag) >= 0) return 'work';
-      if (day !== 2 && !L.elder && Math.random() < 0.06) return 'device';
+      if (day !== QUIET_DAY && !L.elder && Math.random() < 0.06) return 'device';
       return pp.nbr.length ? 'talk' : 'stand';
     }
     case 'customer': return 'customer';
@@ -420,6 +422,8 @@ export function stayFor(p, s, cat, hour) {
 // Named people: where they should be now
 // ---------------------------------------------------------------------------------------------------------------
 const COOKS = { hall: 1, kitchen: 1 };
+export const CAST_DAYS = PROFILE.handBuilt ? CHERVIL_CAST_DAYS : (PROFILE.castDays || {});
+const QUIET_DAY = PROFILE.clock && PROFILE.clock.quiet !== undefined ? PROFILE.clock.quiet : 2;
 export function castPlan(id, day, hour) {
   const c = CAST[id]; if (!c || c.offstage) return null;
   const extra = CAST_DAYS[id];
@@ -427,7 +431,7 @@ export function castPlan(id, day, hour) {
   const L = c.look || {}, child = c.age < 15, elder = c.age >= 85;
   if (hour >= 23.2 || hour < 6.5) return c.home ? { place: c.home, kind: 'night' } : null;
   if (child) {
-    if (c.work && hour >= 8.5 && hour < 15 && day !== 2) return { place: c.work, kind: 'work' };
+    if (c.work && hour >= 8.5 && hour < 15 && day !== QUIET_DAY) return { place: c.work, kind: 'work' };
     if (hour < 20) return { place: 'court', kind: 'play', alt: c.home };
     return c.home ? { place: c.home, kind: 'home' } : null;
   }

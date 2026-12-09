@@ -5,9 +5,11 @@ import * as THREE from 'three';
 import { createPartMeshes, makeLook, makeBody, solve, shiftBones, emitParts, emitOne, CH, BONE, NBONES, bonePoint, eulerYXZ } from './people_rig.js';
 import { poseTarget, emitItems, ITEM_COL } from './people_poses.js';
 import { indexWorld, indexScope, indexSpots, unindexScope, refreshFrame, MAGNETS, castPlan, findSpot, crowdPoints, takeSpot, releaseSpot, poseForSpot, stayFor, nowMin, planRoute, activeMagnet, spotFree, isMeal, wantsFor, pickKey } from './people_mind.js';
-import { CAST } from '../content/cast.js';
-import { CHATTER } from '../content/chatter.js';
-import { PLACES } from '../content/places.js';
+import { CAST, CHATTER, PLACES } from '../core/content.js';
+import { PROFILE } from '../core/profile.js';
+import { parseKey, cellAt } from '../core/layout.js';
+import { quarterOf } from '../city/regions.js';
+import { cellInfo } from '../city/city.js';
 import { flatToRender } from '../core/drum.js';
 import { Rng, clamp, lerp, damp, wrapPi, hashStr, hexLin } from '../core/util.js';
 
@@ -30,14 +32,15 @@ export function createPeople(game) {
     pm.mesh.userData.hidden = true;
   }
   const M = {
-    game, meshes, origin, frames: null, people: [], byId: new Map(), cast: new Map(), density: 1, magnets: MAGNETS, rng: new Rng(hashStr('chervil')),
+    game, meshes, origin, frames: null, people: [], byId: new Map(), cast: new Map(), density: 1, magnets: MAGNETS, rng: new Rng(hashStr(PROFILE.id || 'chervil')),
     frameId: null, lastNow: 0, grid: new Map(), nextId: 1, cleared: false, spotCount: -1, tickList: [], dirty: new Set(), fill: [],
   };
   const stats = { people: 0, present: 0, drawn: 0, lod0: 0, lod1: 0, lod2: 0, parts: 0, tris: 0, ms: 0, msMind: 0, msPose: 0, msDraw: 0, walkers: 0 };
 
   // ------------------------------------------------------------------ people
-  function newPerson(fi, kind, seed, spec, castId) {
-    const L = makeLook(seed, spec);
+  // region: the region of the city a person is made in (src/city/regions.js): they dress as its people do
+  function newPerson(fi, kind, seed, spec, castId, region) {
+    const L = makeLook(seed, spec, region || null);
     const body = makeBody(L, meshes.byName);
     const rng = new Rng((seed ^ 0x9e3779b9) >>> 0);
     const p = {
@@ -492,23 +495,28 @@ export function createPeople(game) {
     M.spotCount = W.spots.length - W.managedSpots;
     for (const fi of M.frames.values()) populate(fi);
     // the named cast
+    castIn(null);
+    for (const fi of M.frames.values()) settle(fi);
+    M.frameId = player.frame ? player.frame.id : null;
+    M.ready = true;
+    console.log('[people] ' + M.people.length + ' people in ' + M.frames.size + ' frames (' + [...M.frames.values()].map((f) => f.id + ' ' + f.people.length + ' / ' + f.spots.length + ' spots / ' + Math.round(f.pathLen) + ' m of walkway').join(', ') + ')');
+  }
+  // Named people who are not here yet and whose place now is: `only` limits the search to one frame (a scope just added).
+  function castIn(only) {
     for (const id in CAST) {
-      const c = CAST[id]; if (c.offstage) continue;
+      const c = CAST[id]; if (c.offstage || M.cast.has(id)) continue;
       const spec = Object.assign({}, c.look, { age: c.age, voice: c.voice });
       if (c.look && c.look.apron && !c.look.garment) spec.garment = c.age > 70 ? 'long' : 'short';
       // the cast start in the frame of their first place that exists
       let fi = null;
-      for (const pl of [c.work, c.home, 'court']) { if (!pl) continue; for (const f of M.frames.values()) if (f.places.has(pl)) { fi = f; break; } if (fi) break; }
+      for (const pl of (only ? [c.work, c.home] : [c.work, c.home, 'court'])) { if (!pl) continue; for (const f of M.frames.values()) if ((!only || f === only) && f.places.has(pl)) { fi = f; break; } if (fi) break; }
       if (!fi && game.params && game.params.peoplecast && player.frame) fi = M.frames.get(player.frame.id) || null;     // testing: everyone, wherever we are
       if (!fi) continue;
       const p = newPerson(fi, 'cast', hashStr(id), spec, id);
       M.cast.set(id, p);
       addTalk(p);
+      if (only) { p.x = only.cx || 0; p.z = only.cz || 0; p.y = 0; settleOne(p, fi, clockNow(), hourNow(), dayNow(), null); }
     }
-    for (const fi of M.frames.values()) settle(fi);
-    M.frameId = player.frame ? player.frame.id : null;
-    M.ready = true;
-    console.log('[people] ' + M.people.length + ' people in ' + M.frames.size + ' frames (' + [...M.frames.values()].map((f) => f.id + ' ' + f.people.length + ' / ' + f.spots.length + ' spots / ' + Math.round(f.pathLen) + ' m of walkway').join(', ') + ')');
   }
   function addTalk(p) {
     const id = p.castId, c = CAST[id];
@@ -543,7 +551,9 @@ export function createPeople(game) {
     // where talk comes from: the place's own area if it has one; otherwise the frame's (Candlewick is one block of its frame;
     // the rest of the indoor city is 'city'; a landmark is known by its region's id)
     const P0 = zn && zn.place && PLACES[zn.place];
-    if (!(P0 && P0.area)) keys.add(a.frame.id === 'station' ? 'station' : a.frame.id === 'hollow' ? 'hollow' : a.frame.id === 'candlewick' && Math.abs(a.x) < 106 && Math.abs(a.z) < 105 ? 'candlewick' : a.frame.city ? 'city' : a.frame.id);
+    if (!(P0 && P0.area)) keys.add(a.frame.id === 'station' ? 'station' : a.frame.id === 'hollow' ? 'hollow' : PROFILE.handBuilt && a.frame.id === 'candlewick' && Math.abs(a.x) < 106 && Math.abs(a.z) < 105 ? 'candlewick' : a.frame.city || a.frame.id === 'candlewick' ? 'city' : a.frame.id);
+    // a block of the city is also known by its region (its id and its tags), so a drum's quarters do not all say the same things
+    if (zn && zn.cell) { const ck = parseKey(zn.cell), rg = cellInfo(ck.L, ck.i, ck.j).region; if (rg && rg.id) { keys.add(rg.id); for (const t of rg.tags || []) keys.add(t); } }
     const rid = game.regions && game.regions.ofFrame ? game.regions.ofFrame(a.frame.id) : null; if (rid) keys.add(rid);
     const day = 'day' + dayNow(), part = game.clock.part();
     const kids = a.body.L.child || (b && b.body.L.child), elders = a.body.L.elder || (b && b.body.L.elder);
@@ -789,13 +799,15 @@ export function createPeople(game) {
     if (M.frames.get(fi.id) !== fi || !job.scope.live || !job.scope.active || M.cleared) { M.fill.shift(); return; }
     if (job.left < 0) {
       if (!indexSpots(game, job.r, 36)) return;
+      if (!PROFILE.handBuilt) { try { fi.cx = job.cx; fi.cz = job.cz; castIn(fi); } catch (e) { console.error('[people] cast: ' + (e && e.stack ? e.stack : e)); } }
       let anon0 = 0; for (const p of fi.people) if (p.kind === 'anon') anon0++;
       job.left = job.r.spots.length || job.r.nodes.length ? Math.max(0, targetCount(fi) - anon0) : 0;
     }
     const want = targetCount(fi); let anon = 0; for (const p of fi.people) if (p.kind === 'anon') anon++;
     const now = clockNow(), hour = hourNow(), day = dayNow();
+    if (job.region === undefined) { job.region = null; if (fi.frame && fi.frame.city) { const c = cellAt(fi.frame.layer, job.cx, job.cz); job.region = quarterOf(c.L, c.i, c.j).region || null; } }
     for (let n = 0; n < 6 && anon < want && job.left > 0; n++) {
-      const p = newPerson(fi, 'anon', hashStr(fi.id + ':' + M.nextId) ^ (M.nextId * 2654435761), null, null);
+      const p = newPerson(fi, 'anon', hashStr(fi.id + ':' + M.nextId) ^ (M.nextId * 2654435761), null, null, job.region);
       p.x = job.cx; p.z = job.cz; p.y = 0; settleOne(p, fi, now, hour, day, job.r); anon++; job.left--;
     }
     if (anon >= want || job.left <= 0) M.fill.shift();
@@ -815,6 +827,8 @@ export function createPeople(game) {
       let inside = false; if (p.state !== 'away' && within(p)) { const zn = W.zoneAt(fi.frame, p.x, p.y + 0.6, p.z); inside = !!zn && zn.scope === scope; }
       if (!inSpot && !onPath && !inside) continue;
       if (p.kind === 'anon' && !p.directed && (inside || inSpot)) { removePerson(p); continue; }
+      // a named person whose place is going (a landmark being let go) goes with it, and is made again when it comes back
+      if (p.kind === 'cast' && !PROFILE.handBuilt && (inside || inSpot)) { M.cast.delete(p.castId); removePerson(p); continue; }
       leaveSpot(p); p.route = null; p.goal = null; p.state = 'idle'; p.idleT = 0.5 + Math.random() * 4; p.pose = 'stand';
     }
     unindexScope(game, M.frames, scope);

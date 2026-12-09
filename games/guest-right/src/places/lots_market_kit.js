@@ -7,7 +7,7 @@ import { sign } from '../world/signs.js';
 import { orient, frontSide } from '../city/lots.js';
 import { LOT_H } from '../city/plan.js';
 import { frontWall, pilaster } from './street_parts.js';
-import { GIVEN, FAMILY } from '../content/city.js';
+import { GIVEN, FAMILY } from '../core/content.js';
 import { shadeHex } from '../core/util.js';
 
 export function local(s, lot) {

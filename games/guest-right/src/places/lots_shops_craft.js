@@ -17,7 +17,7 @@ import { lamp, block } from '../world/kit.js';
 import { prop, bunting } from '../world/props.js';
 import { sign } from '../world/signs.js';
 import { Rng, mixHex, shadeHex } from '../core/util.js';
-import { GIVEN } from '../content/city.js';
+import { GIVEN, WORDS } from '../core/content.js';
 import { craftProps } from './lots_shops_craft_props.js';
 import { TRADE, historyCard } from './lots_shops_craft_trades.js';
 import { upperBand, CLUTTER, BAND_OF } from './lots_shops_craft_walls.js';
@@ -33,9 +33,9 @@ const MAX_LIGHTS = 6;
 // where each trade's card is read
 const CARD_AT = { mender: 'stage', tailor: 'counter', dyer: 'floor', chairs: 'stage', lamps: 'work', flutes: 'wall', books: 'wall', second: 'stage', sleeves: 'wall', kites: 'counter', crocks: 'floor' };
 const NOTE_BAND = {
-  low: 'An hour of somebody\'s time is about six kays in Chervil. New mass is twenty-five a kilogram, so bring the old one in first.',
-  middle: 'An hour of somebody\'s time is about six kays in Chervil. New mass is twenty-five a kilogram.',
-  high: 'An hour of somebody\'s time is about six kays, here as anywhere in Chervil. The elders mostly pay in hours.',
+  low: 'An hour of somebody\'s time is about six kays in ' + WORDS.drum + '. New mass is twenty-five a kilogram, so bring the old one in first.',
+  middle: 'An hour of somebody\'s time is about six kays in ' + WORDS.drum + '. New mass is twenty-five a kilogram.',
+  high: 'An hour of somebody\'s time is about six kays, here as anywhere in ' + WORDS.drum + '. The elders mostly pay in hours.',
 };
 
 // ---------------------------------------------------------------------------------------------------------------

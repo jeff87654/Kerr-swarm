@@ -7,6 +7,11 @@
 //   score music also feeds a fixed score reverb.
 //
 // Positions arrive in listener space (x right, y up, -z ahead), polled in update.
+//
+// A drum sounds like itself (src/audio/drumsound.js reads PROFILE.sound, and each region's `sound`): the bed a zone
+// asks for, the room, the footsteps and the voices go through the drum's and the region's choices. The region is the
+// one of the block the zone belongs to (ambience(id, { cell }) or where(cell)); crossing into another quarter
+// crossfades to that quarter's bed.
 
 import { SFX, UI_SFX, SURFACES, renderStep } from './sfx.js';
 import { rng, clamp, hash } from './dsp.js';
@@ -14,6 +19,11 @@ import { createReverb, ROOM_IDS } from './reverb.js';
 import { createVoice, TIMBRES } from './voice.js';
 import { LOOPS, BED_IDS, createBed, bedWarmJobs } from './beds.js';
 import { CUES, createCue, warmMusic } from './music.js';
+import { bedFor, resolveReverb, resolveSurface, resolveVoice, drumSound, setDrumSound, musicStyle } from './drumsound.js';
+import { LAYER_KINDS, layerWarmJobs } from './layers.js';
+import { noteNumber, bellBuffer, bellLength, hornBuffer, pealRows } from './bells.js';
+import { quarterOf, REGIONS } from '../city/regions.js';
+import { parseKey } from '../core/layout.js';
 
 const BUS_NAMES = ['music', 'sfx', 'voice', 'amb'];
 const MAX_VOICES = 40;
@@ -22,6 +32,10 @@ const LOOKAHEAD = 0.3;
 const DEFAULT_RADIUS = 1.5;
 const WET = 0.6;              // reverb send at the reference distance
 const SCORE_SEND = 0.4;       // non-positional music into the score reverb
+const MAX_TONAL = 36;         // bells and horns sounding at once (a peal of twelve rows needs about thirty)
+const BELL_GAIN = { tower: 0.19, hand: 0.13 };
+const HORN_GAIN = { horn: 0.3, reed: 0.26 };
+const RING12 = [79, 77, 76, 74, 72, 71, 69, 67, 65, 64, 62, 60];   // a ring of twelve, treble first: C major, tenor C4
 
 // Buffers are context-independent; cache them for the life of the page, per sample rate.
 const BUFFERS = new Map();
@@ -81,7 +95,12 @@ export function createAudio(game, options) {
   let bed = null;              // { id, out, inst }
   let cue = null;              // { id, out, inst, panner, lp, wet, posFn }
   let wantBed = 'none', wantBedFade = 2;
-  let wantRoom = 'none';
+  let wantRoom = 'none', askedRoom = 'none';
+  let region = null;           // the region of the block the player is in (null outside the generated city)
+  let whereKey = null;         // what where() was last given
+  const regionCache = new Map();
+  let voiceStyle = resolveVoice(null);
+  let timeCheck = 0;
   let wantMusic = null;        // { id, o }
   const params = {};           // music params, live
   let lastTick = -1;
@@ -156,6 +175,7 @@ export function createAudio(game, options) {
       wave: getWave,
       bus: (name) => bus[name],
       warn,
+      when: clockNow,
     };
 
     reverb = createReverb(eng, roomIn, roomOut);
@@ -168,6 +188,7 @@ export function createAudio(game, options) {
     scoreConv.connect(scoreRet); scoreRet.connect(bus.music.dry);
 
     voiceSynth = createVoice(eng, bus.voice.dry, bus.voice.wet);
+    voiceSynth.style(voiceStyle);
 
     applyVolumes(0);
     ready = true;
@@ -242,6 +263,7 @@ export function createAudio(game, options) {
     jobs.push(() => reverb.warm('smear'));
     for (const name in UI_SFX) for (let v = 0; v < (UI_SFX[name].variants || 3); v++) jobs.push(() => sfxBuffer(name));
     try { for (const j of bedWarmJobs(eng)) jobs.push(j); } catch (e) { warn('warm beds: ' + e.message); }
+    try { for (const j of layerWarmJobs(eng, drumSound(), REGIONS)) jobs.push(j); } catch (e) { warn('warm layers: ' + e.message); }
     jobs.push(() => warmMusic(eng));
     for (const s of SURFACES) for (let w = 0; w < 4; w++) for (let v = 0; v < 4; v++) jobs.push(() => stepBuffer(s, w, false));
     for (const s of SURFACES) for (let v = 0; v < 3; v++) jobs.push(() => stepBuffer(s, 3, true));
@@ -410,6 +432,181 @@ export function createAudio(game, options) {
     playBuffer(sfxBuffer(name), { vol: d.gain * (1 + (rnd() - 0.5) * 0.1), rate: 1 + (rnd() - 0.5) * 0.02, send: 0, bus: 'sfx' });
   }
 
+  // ------------------------------------------------------------ pitched voices: bell, horn, peal (bells.js)
+  // Notes that ring long have a pool of their own, so a peal of twelve does not take the one-shots' voices; past
+  // MAX_TONAL the oldest note gives way with a short fade.
+
+  const tonals = [];   // { src, g, start, end, cut, own } one per sounding note; own: the note's own chain, if any
+  const peals = [];
+
+  // a chain for something sounding at pos (in listener space: an array, a function that returns one, or nothing)
+  function tonalChain(pos, radius, send) {
+    const b = bus.sfx, g = ctx.createGain();
+    const P = { posFn: typeof pos === 'function' ? pos : null, pos: Array.isArray(pos) ? pos : null, radius, send, g, panner: null, lp: null, wet: null };
+    P.wet = ctx.createGain();
+    if (P.posFn || P.pos) {
+      P.lp = ctx.createBiquadFilter(); P.lp.type = 'lowpass'; P.lp.Q.value = 0.5; P.lp.frequency.value = 20000;
+      P.panner = makePanner(radius);
+      g.connect(P.lp); P.lp.connect(P.panner); P.panner.connect(b.dry);
+      P.wet.gain.value = 0; g.connect(P.wet); P.wet.connect(b.wet);
+      placeLoop(P, ctx.currentTime, false);
+    } else {
+      g.connect(b.dry); P.wet.gain.value = WET * send; g.connect(P.wet); P.wet.connect(b.wet);
+    }
+    return P;
+  }
+
+  function soundNote(buf, t, rate, vol, dest, own, peal) {
+    let live = 0;
+    for (let i = 0; i < tonals.length; i++) if (!tonals[i].cut) live++;
+    if (live >= MAX_TONAL) {
+      const now = ctx.currentTime;
+      for (let i = 0; i < tonals.length; i++) {
+        const o = tonals[i];
+        if (o.cut) continue;
+        o.cut = true;
+        try { o.g.gain.cancelScheduledValues(now); o.g.gain.setValueAtTime(o.g.gain.value, now); o.g.gain.linearRampToValueAtTime(0, now + 0.25); o.src.stop(now + 0.3); } catch (e) { /* not started yet */ }
+        o.end = Math.min(o.end, now + 0.35);
+        break;
+      }
+    }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
+    const g = ctx.createGain(); g.gain.value = Math.max(0, vol);
+    src.connect(g); g.connect(dest); src.start(t);
+    tonals.push({ src, g, start: t, end: t + buf.duration / rate + 0.05, cut: false, own, peal: peal || null });
+  }
+
+  // bell(note, o): one stroke. note: midi (60) or a name ('C4', 'Eb5'). o: { pos, vol, size: 'tower' | 'hand',
+  // muffled, pitch, delay, radius, send }. Returns the time it sounds (context seconds), or null.
+  function bell(note, o) {
+    if (!ready) return null;
+    const p = o || {}, m = noteNumber(note);
+    if (m === null) { warn('bell: no note ' + note); return null; }
+    const kind = p.size === 'hand' ? 'hand' : 'tower', mm = clamp(Math.round(m), 24, 108);
+    const rate = Math.pow(2, (m - mm) / 12) * (p.pitch || 1);
+    const t = ctx.currentTime + Math.max(0, p.delay || 0) + 0.002;
+    const own = tonalChain(p.pos, p.radius || (kind === 'hand' ? 1.5 : 6), p.send === undefined ? 1 : p.send);
+    soundNote(bellBuffer(eng, mm, kind, p.muffled), t, rate, (p.vol === undefined ? 1 : p.vol) * BELL_GAIN[kind], own.g, own);
+    return t;
+  }
+
+  // horn(note, o): one held note. o: { pos, vol, length (seconds held, rounded to 0.4, 0.8, 1.5, 2.5, 4 or 6),
+  // kind: 'horn' | 'reed', pitch, delay, radius, send }
+  function horn(note, o) {
+    if (!ready) return null;
+    const p = o || {}, m = noteNumber(note);
+    if (m === null) { warn('horn: no note ' + note); return null; }
+    const kind = p.kind === 'reed' ? 'reed' : 'horn', mm = clamp(Math.round(m), 24, 100);
+    const rate = Math.pow(2, (m - mm) / 12) * (p.pitch || 1);
+    const t = ctx.currentTime + Math.max(0, p.delay || 0) + 0.002;
+    const own = tonalChain(p.pos, p.radius || 3, p.send === undefined ? 0.9 : p.send);
+    soundNote(hornBuffer(eng, mm, p.length || 1.5, kind), t, rate, (p.vol === undefined ? 1 : p.vol) * HORN_GAIN[kind], own.g, own);
+    return t;
+  }
+
+  // peal(o): a ring of bells ringing rounds or a method from one place. Returns { stop(fade), playing(), row() }.
+  // o: { notes (treble first; default a ring of twelve), method: 'rounds' | 'plain-hunt' | 'plain-bob' | place
+  // notation | rows, start, end (rows of rounds before and after, 2), max (method rows at most), row (seconds a row
+  // takes, n x 0.26), gap (beats of the handstroke gap, 1), size, muffled (true | 'half': backstrokes muffled),
+  // pos, vol, radius, send, delay, loop, rest (seconds between touches when looping, 20), onRow(i, row), onEnd() }
+  function peal(o) {
+    const p = o || {}, dead = { stop() {}, playing: () => false, row: () => -1 };
+    if (!ready) return dead;
+    const notes = (Array.isArray(p.notes) && p.notes.length ? p.notes : RING12).map(noteNumber).filter((m) => m !== null);
+    const n = notes.length;
+    if (!n) return dead;
+    const kind = p.size === 'hand' ? 'hand' : 'tower';
+    const rows = n > 1 ? pealRows(n, p.method || 'plain-hunt', { start: p.start, end: p.end, max: p.max }) : [[0], [0], [0], [0]];
+    const pending = [];
+    for (const m of notes) {
+      const mm = clamp(Math.round(m), 24, 108);
+      if (p.muffled !== true) pending.push([mm, false]);
+      if (p.muffled) pending.push([mm, true]);
+    }
+    const row = p.row || n * 0.26;
+    const H = {
+      p, notes, n, kind, rows, pending, chain: tonalChain(p.pos, p.radius || 8, p.send === undefined ? 1 : p.send),
+      beat: row / n, open: p.gap === undefined ? 1 : p.gap, r: 0, t: ctx.currentTime + 0.25 + Math.max(0, p.delay || 0),
+      vol: (p.vol === undefined ? 1 : p.vol) * BELL_GAIN[kind], done: false, stopped: false, endAt: 0,
+    };
+    peals.push(H);
+    return { stop: (f) => stopPeal(H, f === undefined ? 1.5 : f), playing: () => !H.done && !H.stopped, row: () => H.r };
+  }
+
+  function stopPeal(H, f) {
+    if (H.stopped) return;
+    H.stopped = true;
+    const t = ctx.currentTime, g = H.chain.g.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + Math.max(0.02, f));
+    H.endAt = t + Math.max(0.02, f) + 0.1;
+    // its notes stop with it, so they free their voices at once
+    for (const v of tonals) if (v.peal === H) { try { v.src.stop(H.endAt); } catch (e) { /* ignore */ } v.end = Math.min(v.end, H.endAt + 0.05); v.cut = true; }
+  }
+
+  function tickPeals(now) {
+    for (let k = peals.length - 1; k >= 0; k--) {
+      const H = peals[k];
+      if (H.chain.posFn) placeLoop(H.chain, now, true);
+      if (H.stopped || H.done) {
+        if (now > H.endAt) { garbage.push({ t: now + 0.1, nodes: [H.chain.g, H.chain.lp, H.chain.panner, H.chain.wet] }); peals.splice(k, 1); }
+        continue;
+      }
+      // render the bells first, a few a frame, and start once they are all ready
+      if (H.pending.length) {
+        const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+        while (H.pending.length && (offline || performance.now() - t0 < 4)) { const [m, mu] = H.pending.shift(); bellBuffer(eng, m, H.kind, mu); }
+        if (H.pending.length) continue;
+        H.t = Math.max(H.t, now + 0.15);
+      }
+      while (H.t < now + LOOKAHEAD + 0.2 && H.r < H.rows.length) {
+        const r = H.r, order = H.rows[r], hand = r % 2 === 0;
+        if (hand && r > 0) H.t += H.beat * H.open;
+        const mu = H.p.muffled === true || (H.p.muffled === 'half' && !hand);
+        for (let j = 0; j < order.length; j++) {
+          const b = order[j], m = H.notes[b], mm = clamp(Math.round(m), 24, 108);
+          const t = H.t + j * H.beat + (rnd() - 0.5) * H.beat * 0.12;
+          const weight = H.n > 1 ? 0.7 + 0.3 * b / (H.n - 1) : 1;
+          soundNote(bellBuffer(eng, mm, H.kind, mu), Math.max(now + 0.005, t), Math.pow(2, (m - mm) / 12), H.vol * weight * (0.9 + 0.2 * rnd()), H.chain.g, null, H);
+        }
+        H.t += H.beat * H.n;
+        H.r++;
+        if (H.p.onRow) { try { H.p.onRow(r, order.slice()); } catch (e) { warn('peal onRow: ' + e.message); } }
+      }
+      if (H.r >= H.rows.length && H.t < now + LOOKAHEAD + 0.2) {
+        if (H.p.loop) { H.r = 0; H.t += H.p.rest === undefined ? 20 : H.p.rest; }
+        else {
+          H.done = true;
+          H.endAt = H.t + bellLength(Math.min.apply(null, H.notes), H.kind, false) + 0.5;
+          if (H.p.onEnd) { try { H.p.onEnd(); } catch (e) { warn('peal onEnd: ' + e.message); } }
+        }
+      }
+    }
+  }
+
+  // warmBells(notes, o): render a ring's bells in idle moments before it is first rung (o: { size, muffled })
+  function warmBells(notes, o) {
+    const p = o || {}, kind = p.size === 'hand' ? 'hand' : 'tower', list = (notes || RING12).map(noteNumber).filter((m) => m !== null);
+    let i = 0;
+    const run = () => {
+      if (!eng) return;
+      if (i < list.length) { const mm = clamp(Math.round(list[i++]), 24, 108); bellBuffer(eng, mm, kind, !!p.muffled); setTimeout(run, 30); }
+    };
+    run();
+  }
+
+  function tickTonals(now) {
+    for (let i = tonals.length - 1; i >= 0; i--) {
+      const v = tonals[i];
+      if (v.own && v.own.posFn && now < v.end) placeLoop(v.own, now, true);
+      if (now > v.end) {
+        const nodes = [v.g];
+        if (v.own) nodes.push(v.own.g, v.own.lp, v.own.panner, v.own.wet);
+        garbage.push({ t: now + 0.1, nodes });
+        tonals.splice(i, 1);
+      }
+    }
+  }
+
   function stepBuffer(surface, bucket, land) {
     const w = [0.08, 0.35, 0.65, 1][bucket];
     return getBuffer('step:' + surface + ':' + bucket + (land ? ':land' : ''), land ? 3 : 4,
@@ -419,7 +616,8 @@ export function createAudio(game, options) {
   function footstep(surface, o) {
     if (!ready) return;
     const p = o || {};
-    const s = SURFACES.indexOf(surface) >= 0 ? surface : 'stone';
+    const sf = resolveSurface(surface, region);
+    const s = SURFACES.indexOf(sf) >= 0 ? sf : 'stone';
     const g = clamp(p.g === undefined ? 1 : p.g, 0.03, 1);
     const w = Math.pow((g - 0.03) / 0.97, 0.7);
     const bucket = w < 0.2 ? 0 : w < 0.5 ? 1 : w < 0.8 ? 2 : 3;
@@ -538,13 +736,45 @@ export function createAudio(game, options) {
 
   // ------------------------------------------------------------ ambience beds
 
+  // o: { fade, cell (the block key of the zone, or null outside the city), region (a region object, instead of cell) }
+  // Without either, the player is somewhere no region owns (a cab, a landmark): only the drum's own choices apply.
   function ambience(id, o) {
     const f = o && typeof o.fade === 'number' ? o.fade : 2;
+    where(o && o.region !== undefined ? o.region : o && o.cell !== undefined ? o.cell : null);
     const want = BED_IDS.indexOf(id) >= 0 ? id : 'none';
     if (id && id !== 'none' && want === 'none') warn('unknown ambience ' + id);
-    if (want === wantBed && (!ready || (bed && bed.id === want) || (!bed && want === 'none'))) return;
+    const key = want === 'none' ? 'none' : bedFor(want, region, clockNow()).key;
+    if (want === wantBed && (!ready || (bed && bed.key === key) || (!bed && want === 'none'))) return;
     wantBed = want; wantBedFade = f;
     if (ready) startBed(want, f);
+  }
+
+  // where the player is: a block key ('L:i:j'), a region object, or null. Cheap: quarters are cached.
+  function where(w) {
+    let r = null;
+    if (w && typeof w === 'object') r = w;
+    else if (typeof w === 'string' && w) {
+      r = regionCache.get(w);
+      if (r === undefined) {
+        try { const c = parseKey(w); const q = quarterOf(c.L, c.i, c.j); r = q && q.region && q.region.id ? q.region : null; } catch (e) { r = null; }
+        if (regionCache.size > 2000) regionCache.clear();
+        regionCache.set(w, r);
+      }
+    }
+    whereKey = w || null;
+    if (r === region) return region;
+    region = r;
+    voiceStyle = resolveVoice(region);
+    if (voiceSynth) voiceSynth.style(voiceStyle);
+    return region;
+  }
+
+  // the drum's clock, for sounds that keep hours (null where there is none, as on the dev page)
+  function clockNow() {
+    const c = game && game.clock;
+    if (!c || typeof c.hours !== 'number') return null;
+    let dayName = null; try { dayName = c.dayName ? c.dayName() : null; } catch (e) { dayName = null; }
+    return { hours: c.hours, day: c.day, dayName };
   }
 
   function startBed(id, f) {
@@ -567,13 +797,26 @@ export function createAudio(game, options) {
     const wet = ctx.createGain(); wet.gain.value = WET * 0.5;
     out.connect(wet); wet.connect(bus.amb.wet);
     let inst;
-    try { inst = createBed(eng, id, out); } catch (e) { warn('bed ' + id + ': ' + e.message); inst = { stop() {} }; }
-    bed = { id, out, wet, inst };
+    const spec = bedFor(id, region, clockNow());
+    const built = voiceStyle.pitch !== 1 ? Object.assign({}, spec, { vpitch: voiceStyle.pitch }) : spec;
+    try { inst = createBed(eng, id, out, built); } catch (e) { warn('bed ' + id + ': ' + e.message); inst = { stop() {} }; }
+    bed = { id, key: spec.key, spec, out, wet, inst };
   }
 
   function room(id) {
-    wantRoom = ROOM_IDS.indexOf(id) >= 0 ? id : 'none';
+    askedRoom = id;
+    const mapped = resolveReverb(id, region);
+    wantRoom = ROOM_IDS.indexOf(mapped) >= 0 ? mapped : ROOM_IDS.indexOf(id) >= 0 ? id : 'none';
     if (ready) reverb.set(wantRoom, 1);
+  }
+
+  // a timed bed (layers that keep hours, quarters that sleep by day) is checked against the clock every few seconds
+  function checkTime(now) {
+    if (now < timeCheck) return;
+    timeCheck = now + 3;
+    if (!bed || !bed.spec || !bed.spec.timed) return;
+    const key = bedFor(bed.id, region, clockNow()).key;
+    if (key !== bed.key) startBed(bed.id, 3);
   }
 
   // ------------------------------------------------------------ music
@@ -702,7 +945,10 @@ export function createAudio(game, options) {
         garbage[i] = garbage[garbage.length - 1]; garbage.pop();
       }
     }
+    tickPeals(now);
+    tickTonals(now);
     reverb.update(now);
+    checkTime(now);
   }
 
   // ------------------------------------------------------------ unlock
@@ -723,21 +969,52 @@ export function createAudio(game, options) {
     return n;
   }
 
+  // debug(): what the drum's sound is doing now. The bed asked for and the one built, the region, the mix of each
+  // kind of sound, brightness, level, the extra layers, the room, the voices and the music's style.
+  function debugNow() {
+    const spec = wantBed === 'none' ? null : bed && bed.id === wantBed ? bed.spec : bedFor(wantBed, region, clockNow());
+    const st = musicStyle();
+    return {
+      ready, bed: bed ? bed.id : 'none', asked: wantBed, fading: fading.length, tonal: tonals.filter((v) => !v.cut).length, peals: peals.length, built: spec ? spec.bed : 'none', key: spec ? spec.key : 'none',
+      region: region ? region.id : null, where: whereKey, mix: spec && spec.mix ? Object.assign({}, spec.mix) : null,
+      bright: spec ? spec.bright : 0, level: spec ? spec.level : 1,
+      layers: spec ? spec.add.map((L) => L.kind + (L.character || L.machine || L.water || L.pattern || L.crowd || L.cue ? ':' + (L.character || L.machine || L.water || L.pattern || L.crowd || L.cue) : '') + (L.level !== undefined ? '@' + L.level : '')) : [],
+      room: reverb ? reverb.id : wantRoom, roomAsked: askedRoom, voice: Object.assign({}, voiceStyle),
+      steps: SURFACES.reduce((o, sf) => { const m = resolveSurface(sf, region); if (m !== sf) o[sf] = m; return o; }, {}),
+      music: { cue: cue ? cue.id : null, shift: st.shift, mode: st.deg.join(','), tempo: st.tempo.slice(), wander: st.wander },
+      clock: clockNow(),
+    };
+  }
+  const debug = debugNow;
+  Object.assign(debug, {
+    activeVoices, loops: () => loops.length, bed: () => (bed ? bed.id : 'none'), cue: () => (cue ? cue.id : null),
+    room: () => (reverb ? reverb.id : 'none'), ducking: () => (ctx ? ctx.currentTime < duckUntil : false), tick,
+    eng: () => eng, master: () => master, warmed: () => warmed, slowWarm: () => slowWarm.slice(),
+    profile: (on) => { if (on) prof = {}; const p = prof; if (on === false) prof = null; return p; },
+    region: () => region,
+  });
+
+  // for the dev page and tests: hear another drum's sound (undefined goes back to this drum's own)
+  function drumSoundSet(sd) {
+    setDrumSound(sd);
+    voiceStyle = resolveVoice(region);
+    if (voiceSynth) voiceSynth.style(voiceStyle);
+    if (ready && wantBed !== 'none') startBed(wantBed, wantBedFade);
+    return drumSound();
+  }
+
   return {
-    unlock, update, play, loop, ambience, reverb: room, music, musicParam, voice, footstep, ui, setVolumes, duck,
+    unlock, update, play, loop, ambience, where, reverb: room, music, musicParam, voice, footstep, ui, setVolumes, duck,
+    bell, horn, peal, warmBells, noteNumber,
+    drumSound: drumSoundSet,
     names: Object.keys(SFX).concat(Object.keys(LOOPS)),
     lists: {
       sfx: Object.keys(SFX), loops: Object.keys(LOOPS), beds: BED_IDS.slice(), reverbs: ROOM_IDS.slice(),
-      cues: Object.keys(CUES), ui: Object.keys(UI_SFX), surfaces: SURFACES.slice(), timbres: TIMBRES.slice(),
+      cues: Object.keys(CUES), ui: Object.keys(UI_SFX), surfaces: SURFACES.slice(), timbres: TIMBRES.slice(), layers: LAYER_KINDS.slice(),
     },
     get context() { return ctx; },
     get ready() { return ready; },
-    debug: {
-      activeVoices, loops: () => loops.length, bed: () => (bed ? bed.id : 'none'), cue: () => (cue ? cue.id : null),
-      room: () => (reverb ? reverb.id : 'none'), ducking: () => (ctx ? ctx.currentTime < duckUntil : false), tick,
-      eng: () => eng, master: () => master, warmed: () => warmed, slowWarm: () => slowWarm.slice(),
-      profile: (on) => { if (on) prof = {}; const p = prof; if (on === false) prof = null; return p; },
-    },
+    debug,
     dispose() { if (timer) clearInterval(timer); timer = null; },
   };
 }

@@ -10,7 +10,7 @@ import {
   street, side, shell, streetGlow, unit, pilaster, pier, thresholdArch, bench, drinkingTap, noticePillar, publicClock, chalk,
   sweeperNiche, streetPlanter, rowPath, stations, signBoard, letterFlaps, FIN, read,
 } from '../places/street_parts.js';
-import { FAMILY, NOTICES, STAIR_LINES as STAIR_NOTES } from '../content/city.js';
+import { FAMILY, NOTICES, STAIR_LINES as STAIR_NOTES, WORDS, pickLine, keeps } from '../core/content.js';
 import { LOT_H } from './plan.js';
 
 const P = (text, sub) => ({ kind: 'street', text, sub });
@@ -24,7 +24,7 @@ const STAIR_LINES = [
 export async function buildStreets(s, plan, game, tick) {
   const info = plan.info, H = plan.H, court = plan.court, r = new Rng(info.seed ^ 0x51ed270b);
   const stA = street('x', plan.avenue.hw, H, plan.avenue.z), stS = street('z', plan.street.hw, H, plan.street.x);
-  const festive = game.clock ? game.clock.day <= 3 : true;
+  const festive = game.clock ? game.clock.festive : true;
   const fam = () => FAMILY[r.i(0, FAMILY.length - 1)];
   const g = s.g, blankFin = FIN[(info.style * 2 + 1) % FIN.length], bandTint = mixHex(blankFin.tint, blankFin.trim, 0.35);
   let flaps = 0;
@@ -150,12 +150,12 @@ export async function buildStreets(s, plan, game, tick) {
     // a board of pointers a bay in from the court
     {
       const a = arm.dir > 0 ? lines[Math.min(1, lines.length - 1)] : lines[Math.max(0, lines.length - 2)];
-      const toCourt = [P(info.name.toUpperCase() + ' COURT', 'the block court'), P('THE LONG TABLE', info.cook.split(' ')[0] + '’s hall · ' + info.dish[0]), P('CABS', 'the lift core · stairs')];
+      const toCourt = [P(info.name.toUpperCase() + ' COURT', 'the block court'), keeps('halls') ? P('THE LONG TABLE', info.cook.split(' ')[0] + '’s hall · ' + info.dish[0]) : P(WORDS.theCentre.toUpperCase(), info.dish[0]), P('CABS', 'the lift core · stairs')];
       const away = ex.open ? [P(ex.name.toUpperCase(), axisX ? (arm.dir > 0 ? 'spinward' : 'anti') : (arm.dir > 0 ? 'toward the back' : 'toward the front'))] : [P(ex.cap === 'front' ? 'THE FRONT CAP' : ex.cap === 'back' ? 'THE BACK CAP' : 'NO WAY THROUGH', 'the street ends')];
       signBoard(s, st, a, arm.dir > 0 ? -1.6 : 1.6, arm.dir > 0 ? toCourt : away, arm.dir > 0 ? away : toCourt);
     }
     // a clock on the avenue's spinward arm and a tap by the court on the anti arm
-    if (arm.key === 'spin') publicClock(s, st, a0 + len / n * 0.5, 0, 2.62, { r: 0.3, label: { kind: 'plate', text: info.avenue.toUpperCase(), lines: ['wound on the Quiet'] } });
+    if (arm.key === 'spin') publicClock(s, st, a0 + len / n * 0.5, 0, 2.62, { r: 0.3, label: { kind: 'plate', text: info.avenue.toUpperCase(), lines: [pickLine('wound on the Quiet', 'wound by hand')] } });
     if (arm.key === 'anti') { const sp = stripsOf(arm).find((q) => q.items.some((it) => it.kind === 'pier' && it.a1 >= a1 - 0.1)); if (sp) drinkingTap(s, side(st, sp.side < 0 ? -hw : hw, sp.side < 0 ? 1 : -1), a1 - 1.0); }
 
     // ---- walkways and places to stand
@@ -190,7 +190,7 @@ function endWall(s, st, a, dir, ex, info, clip) {
   g.mat('cast', '#b08a45'); st.box(g, dir > 0 ? A0 - 0.03 : A1, -hw, dir > 0 ? A0 : A1 + 0.03, hw, 1.1, 1.16, { faces: (dir > 0 ? 'a' : 'A') + 'yY' });
   s.flush({ tier: 's' });
   st.solid(s, A0, -hw, A1, hw, 0, H);
-  const cap = ex.cap === 'front' ? 'THE FRONT CAP' : ex.cap === 'back' ? 'THE BACK CAP' : (ex.name || 'CANDLEWICK').toUpperCase();
+  const cap = ex.cap === 'front' ? 'THE FRONT CAP' : ex.cap === 'back' ? 'THE BACK CAP' : (ex.name || WORDS.homeBlock).toUpperCase();
   const sub = ex.cap ? (ex.cap === 'front' ? 'the power end · the street stops here' : 'the heat end · the street stops here') : 'no way through · go round by its avenue';
   const face = st.faceA(-dir), at = dir > 0 ? A0 - 0.035 : A1 + 0.035;
   sign(s, { kind: 'letters', text: cap, font: 'caps', palette: ['#ffe3a8'] }, ...st.pt(at, 2.25, 0), { face, w: Math.min(3.6, 2 * hw - 1.2), h: 0.36, glow: 2.2 });
@@ -198,7 +198,7 @@ function endWall(s, st, a, dir, ex, info, clip) {
   for (const sg of [-1, 1]) lamp(s, 'sconce', ...st.pt(at, 2.3, sg * (hw - 1.0)), { face, power: 1.0, K: 2600, clip, range: 4.5 });
   const ip = st.pt(dir > 0 ? A0 - 0.6 : A1 + 0.6, 1.4, 0);
   const lines = ex.cap ? ['Behind this wall the decks stop. Past it are the cap, the jacket and the cold.', ex.cap === 'front' ? 'This is the power end: a hundred and sixty gigawatts come in through the front axle, and you would never know it by ear.' : 'This is the heat end: the same hundred and sixty gigawatts go out through the back axle as a river of ammonia.']
-    : ['The street stops at the back of ' + (ex.name || 'the next block') + "'s hall. The way in is round by its avenue."];
+    : ['The street stops at the back of ' + (ex.name || 'the next block') + "'s " + WORDS.centre + '. The way in is round by its avenue.'];
   s.interact({ x: ip[0], y: ip[1], z: ip[2], radius: 1.7, prompt: 'Read the plate', onUse(game) { read(game, cap, lines); } });
   void info;
 }

@@ -87,7 +87,8 @@ export function setupSystems(game) {
     if (z !== game.zone) {
       const prev = game.zone; game.zone = z;
       game.events.emit('zone', { zone: z, prev });
-      if (game.audio) { game.audio.ambience((z && z.ambience) || 'none', { fade: 1.5 }); game.audio.reverb((z && z.reverb) || 'room'); }
+      // cell: the zone's block, so the bed, room and footsteps are its region's (src/audio/drumsound.js)
+      if (game.audio) { game.audio.ambience((z && z.ambience) || 'none', { fade: 1.5, cell: (z && z.cell) || null }); game.audio.reverb((z && z.reverb) || 'room'); }
     }
     const target = Object.assign({}, base, z && z.env, game.envOverride);
     const k = 1 - Math.exp(-dt * 2.5);
@@ -135,7 +136,7 @@ export function setupSystems(game) {
 
   // ---- cheap extra culling: other frames are never in view, and inside a layer of the city only the decks you could see are
   // drawn. A court (Wick Court, any block's atrium) is open through several decks; everything else is one deck at a time.
-  world.courts.push({ frame: null, frameId: 'candlewick', x0: -35.5, x1: 35.5, z0: -21.5, z1: 27.5, scope: null });
+  if (game.profile && game.profile.handBuilt) world.courts.push({ frame: null, frameId: 'candlewick', x0: -35.5, x1: 35.5, z0: -21.5, z1: 27.5, scope: null });      // Wick Court
   let camLevel = 0, camFrame = null, camCity = false;
   const openCourts = [];                 // the courts the camera is in or near, this frame
   game.events.on('prerender', () => {

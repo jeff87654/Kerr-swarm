@@ -17,6 +17,7 @@ import { createStack, trapTab } from './stack.js';
 import { createHud } from './hud.js';
 import { createTalk } from './talk.js';
 import { createVenue } from './venue.js';
+import { createTravel } from './travel.js';
 import { createScreens } from './screens.js';
 import { createJournal } from './journal.js';
 import { createMap } from './map.js';
@@ -137,6 +138,7 @@ export function createUI(game) {
   const hud = createHud(ctx);
   const talk = createTalk(ctx);
   const venue = createVenue(ctx);
+  const travel = createTravel(ctx);
   const screens = createScreens(ctx);
   const journal = createJournal(ctx);
   const map = createMap(ctx);
@@ -211,6 +213,8 @@ export function createUI(game) {
     choose: (speaker, prompt, options) => talk.choose(speaker, prompt, options),
     menu: (o) => venue.menu(o),
     pickHour: (o) => venue.pickHour(o),
+    // the Glide's departures board: { drums, here } -> Promise of a drum id or null
+    travel: { open: (o) => travel.open(o), close: () => travel.close(), get isOpen() { return travel.isOpen; } },
 
     pause: screens.pause,
     journal: { open: (tab) => journal.open(tab), close: () => journal.close(), get isOpen() { return journal.isOpen; } },

@@ -9,6 +9,7 @@ import { buildStreets } from './streets.js';
 import { buildCourt } from './court.js';
 import { lotBuilder, orient } from './lots.js';
 import { LAYERS, BLOCK_Z, cellKey, cellAt, wrapI, signedI, J_MIN, J_MAX } from '../core/layout.js';
+import { setLook } from '../world/look.js';
 
 const LOAD_D = 150, DROP_D = 235;          // a neighbour is wanted when its border is nearer than LOAD_D, and let go beyond DROP_D
 const SLICE = 5, SLICE_FAST = 26;          // milliseconds of building per frame: while walking, while riding a cab
@@ -38,8 +39,9 @@ export function createStreamer(game, city) {
     let debt = 0, prevGroup = null;
     // this block's signs go to its own group; a slice puts back whatever group was being drawn before it (a landmark may
     // be building in the same frames)
-    const enter = () => { if (atlas) { prevGroup = atlas.group === gid ? null : atlas.group; atlas.begin(gid); } };
-    const leave = () => { if (atlas) atlas.group = prevGroup; };
+    // ... and it is drawn in its region's colours (src/world/look.js), which are put away again between slices
+    const enter = () => { if (atlas) { prevGroup = atlas.group === gid ? null : atlas.group; atlas.begin(gid); } setLook(info.look, info.region); };
+    const leave = () => { if (atlas) atlas.group = prevGroup; setLook(null); };
     const tick = async () => {
       const el = performance.now() - t0, bud = budget();
       if (el < bud) return;

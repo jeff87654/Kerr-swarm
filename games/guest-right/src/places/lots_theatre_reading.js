@@ -9,7 +9,8 @@ import { sign } from '../world/signs.js';
 import { LOT_H } from '../city/plan.js';
 import { Rng, mixHex, shadeHex, clamp } from '../core/util.js';
 import { local, pickBy, someBy, say, sitHere, getUp, feltHang, baffle, openLeaves, FELTS } from './lots_theatre_kit.js';
-import { COLUMNS, DIAL_TINTS, QUIET_COLUMNS, COLUMN_HABITS, BOOKS, LEND, LETTERS, LAMPS } from './lots_theatre_words.js';
+import { COLUMNS, DIAL_TINTS, quietColumns, COLUMN_HABITS, BOOKS, LEND, LETTERS, LAMPS } from './lots_theatre_words.js';
+import { WORDS } from '../core/content.js';
 
 const HF = 3.3, HT = 5.2;
 const SCHEMES = [
@@ -175,7 +176,7 @@ export async function buildReading(s, lot, plan, game, tick) {
       L.prop('lots-theatre.bigdial', p, 3.95, QF - 0.08, Math.PI, { face: DIAL_TINTS[k % 6], a: lagAges[k % 12] }, { noCollide: true });
     }
     await tick('dials');
-    sign(s, { kind: 'board', title: 'By light', lines: ['Herb Row|under a thousandth of a second', 'down the row|seconds', 'across Merrow|under a minute', 'a passing raft|minutes to hours', 'across the Shade|up to eight years', 'the frontier|centuries'], palette: ['#1d2a26', '#f3e6c8', S.trim] }, ...(() => { const c = L.P(pc, QF - 0.1); return [c[0], 3.85, c[1]]; })(), { face: L.face(0, -1), w: 1.3, h: 0.85 });
+    sign(s, { kind: 'board', title: 'By light', lines: [WORDS.row + '|under a thousandth of a second', 'down the row|seconds', 'across Merrow|under a minute', 'a passing raft|minutes to hours', 'across the Shade|up to eight years', 'the frontier|centuries'], palette: ['#1d2a26', '#f3e6c8', S.trim] }, ...(() => { const c = L.P(pc, QF - 0.1); return [c[0], 3.85, c[1]]; })(), { face: L.face(0, -1), w: 1.3, h: 0.85 });
     s.deco(() => { g.mat('cast', S.trim, { rough: -0.2 }); L.box(1.2, 3.42, QF - 0.12, W - 1.2, 3.46, QF - 0.08); L.box(1.2, 4.46, QF - 0.12, W - 1.2, 4.5, QF - 0.08); });
     L.lamp('strip', 1.4, HT - 0.06, QF - 1.2, { to: [W - 1.4, HT - 0.06, QF - 1.2], K: 3300, power: 0.9, clip: clipF, range: 6 });
     // beams across the tall ceiling, felt between them, banners of felt down the side walls
@@ -209,7 +210,7 @@ export async function buildReading(s, lot, plan, game, tick) {
     // reading today's columns: one place at the window desk, one at the far row
     const colLines = (gm, salt) => {
       const day = gm.clock ? gm.clock.day : 1;
-      if (day === 2) return QUIET_COLUMNS.slice();
+      if (gm.clock && gm.clock.quiet) return quietColumns(gm.clock.dayName());
       const pick = someBy((lot.seed >>> 0) + day * 7919, salt, COLUMNS, 3);
       return [...pick.map((c) => 'From ' + c.f + ', ' + c.age + ' old. ' + c.t), pickBy(lot.seed + day, salt + 3, COLUMN_HABITS)];
     };

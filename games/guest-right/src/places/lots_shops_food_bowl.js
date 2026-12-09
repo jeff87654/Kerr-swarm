@@ -4,6 +4,7 @@
 import { defineProp, prop } from '../world/props.js';
 import { Rng, hashStr, shadeHex } from '../core/util.js';
 import { say, note } from '../city/lots.js';
+import { ifKeeps } from '../core/content.js';
 import { frameOf, shell, windowBed, plateRail, counterAcross, shopPaths, queueSpots, lidBowlL, cupL, keeperName, bandOf, isOpen, hourOf, hourWord, buy, meter, LINEN, BRASS } from './lots_shops_food_kit.js';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -57,7 +58,7 @@ const NMENU = [
   { id: 'noodles', name: 'Pulled noodles in broth', desc: 'Pulled this morning, in broth held on the loop since yesterday. Under a lid.', price: 0.96, line: 'Under the lid. Lift it when it reaches you, not before.' },
   { id: 'steak-noodles', name: 'Noodles with seared mycelium steak', desc: 'The same bowl, with mycelium seared for exactly as long as the power is worth.', price: 1.4, line: 'Seared once, hot and short. Searing is the one thing here that costs.' },
   { id: 'cold-noodles', name: 'Cold noodles in black vinegar', desc: 'Tossed cold with chili oil and vinegar. The only bowl allowed no lid.', price: 0.8, line: 'Cold, and no lid. The aunts allow it once a week.' },
-  { id: 'broth', name: 'A cup of broth', desc: 'Just the broth, in a lidded cup, for the walk.', price: 0.2, line: 'For the walk. The cup comes back to any shop with a lid on its sign.' },
+  { id: 'broth', name: 'A cup of broth', desc: 'Just the broth, in a lidded cup, for the walk.', price: 0.2, line: ifKeeps('lids', 'For the walk. The cup comes back to any shop with a lid on its sign.', 'For the walk. Bring the cup back when you pass.') },
   { id: 'small-bowl', name: "A child's bowl", desc: 'Half the noodles, cut short, the broth a little cooler.', price: 0.45, bands: ['low'], line: 'Cut short, and the broth a little cooler.' },
   { id: 'night-bowl', name: 'The lamp-night bowl', desc: 'A big bowl for the crews going on at midnight, with an egg from the Vats.', price: 1.1, bands: ['middle'], when: (h) => h >= 21 || h < 2, line: 'For the crews. The egg is from the Vats; it has never met a hen.' },
   { id: 'soft-noodles', name: 'Soft noodles, cut short', desc: 'Pulled anyway, then cut short and cooked soft, for elders.', price: 0.85, bands: ['high'], line: 'Pulled first. Cutting them short afterwards is allowed. Not pulling them is not.' },
@@ -67,7 +68,7 @@ const NASK = [
   ['Noodles are Mill starch, Vat protein, water and a cook\'s arms. Ninety-six hundredths a bowl, and most of that is arms.', 'The flour is free at the Mill. The arms are not.'],
   ['Everything comes under a lid. The air here takes the heat out of a bowl four times faster than you would think, so lift it when it reaches you and not before.'],
   ['The broth has sat on the loop at sixty-five degrees since yesterday. Holding is free. Boiling costs, so I boil once, at five, and never again.'],
-  ['Six stools. That is the whole shop. A queue is a compliment; a crowd is a hall.', 'If you want company, go to the hall. If you want noodles, sit here.'],
+  ifKeeps('halls', ['Six stools. That is the whole shop. A queue is a compliment; a crowd is a hall.', 'If you want company, go to the hall. If you want noodles, sit here.'], ['Six stools. That is the whole shop. A queue is a compliment; a crowd is a party.', 'If you want company, go to the court. If you want noodles, sit here.']),
   ['I learned to pull from a cook in Dulse, on a terrace at a third of a g. There the strand hangs a long time before it breaks.', 'Here it breaks sooner. You learn to be quicker than the weight.'],
 ];
 const NBAND = {
@@ -83,7 +84,7 @@ const NCLOSED = [
 ];
 const NBOARD = [
   'Under it: Everything under a lid. Lift it when it reaches you.',
-  'Under it, smaller: Six stools. If they are full, the hall is open.',
+  ifKeeps('halls', 'Under it, smaller: Six stools. If they are full, the hall is open.', 'Under it, smaller: Six stools. If they are full, wait.'),
   'Under it, in another hand: Searing costs. Holding is free. Hence the prices.',
   'At the bottom: Lids come back. Bowls come back. The noodles do not.',
 ];
@@ -210,7 +211,7 @@ const TMENU = [
 const TASK = [
   ['Where did you sleep, and have you eaten? Then sit, and I will pour it long.', 'A long pour cools it a little and puts air in it. It also lands a little anti, so I stand a little spinward of the cup.'],
   ['Coffee is grown in a vat, cell by cell. Fifteen hundredths, the same as the tea. We do not argue about it.'],
-  ['The cups are lent. Take one out with you and bring it back to any shop with a lid on its sign, and the next person drinks from it.', 'We count the cups on Booking Day. We are always three over and nobody knows why.'],
+  [ifKeeps('lids', 'The cups are lent. Take one out with you and bring it back to any shop with a lid on its sign, and the next person drinks from it.', 'The cups are lent. Take one out with you and bring it back when you pass, and the next person drinks from it.'), 'We count the cups on Booking Day. We are always three over and nobody knows why.'],
   ['Every cup has a lid. The air would take the heat out of it in a minute otherwise. Lift the lid, drink, put the lid back.'],
   ['The tea is grown in the Keel under lamps and picked by hand, two leaves and a bud. That is the line on every tin on the Row, and it is true.'],
   ['Amazake is rice and koji, brewed overnight at sixty degrees on the loop. It costs me a pot and the night.', 'People who cannot sleep come in for it at six. People who cannot wake come in for coffee at seven.'],
@@ -230,9 +231,9 @@ const TCLOSED = [
   'The urns are cold-side and the cups are on their hooks. Tea from six.',
   'Shut. The pouring pot is upside down on a cloth. Six in the morning till nine at night.',
   'Nobody behind the counter. The amazake is brewing overnight on the loop. Open at six.',
-  'The chairs are up on the tables. A card: Cups back to any shop with a lid on its sign.',
+  ifKeeps('lids', 'The chairs are up on the tables. A card: Cups back to any shop with a lid on its sign.', 'The chairs are up on the tables. A card: Cups back on the hooks, please.'),
 ];
-const CUPS = ['The lent cups hang on hooks, each with a lid on a string. Somebody has painted a different small mark on every lid.', 'A shelf of lidded cups, mismatched: celadon, brown, white with a blue rim. Mended ones have gold in the cracks.', 'A card by the hooks: Cups lent. Bring them back to any cart, any shop, any hall. They know the way.', 'Over the cups, in pencil on the wall, a tally: cups out, cups back. The two columns never agree.'];
+const CUPS = ['The lent cups hang on hooks, each with a lid on a string. Somebody has painted a different small mark on every lid.', 'A shelf of lidded cups, mismatched: celadon, brown, white with a blue rim. Mended ones have gold in the cracks.', ifKeeps('lids', 'A card by the hooks: Cups lent. Bring them back to any cart, any shop, any hall. They know the way.', 'A card by the hooks: Cups lent. Bring them back here. They know the way.'), 'Over the cups, in pencil on the wall, a tally: cups out, cups back. The two columns never agree.'];
 
 export async function buildTea(s, lot, plan, game, tick0) {
   const M = meter(s, game, lot, tick0), tick = M.tick;
@@ -329,8 +330,8 @@ export async function buildTea(s, lot, plan, game, tick0) {
   } });
   F.interact(s, C.cm, 1.6, qc - 0.1, { radius: 0.7, prompt: (gm) => (gm.inv && gm.inv.has && gm.inv.has('lidded-cup') ? 'Give back the lent cup' : 'Borrow a lidded cup'), onUse: async (gm) => {
     const has = gm.inv && gm.inv.has && gm.inv.has('lidded-cup');
-    if (has) { if (gm.inv.take) gm.inv.take('lidded-cup'); await say(gm, who, ['Back where it belongs. Any shop with a lid on its sign would have taken it.', CUPS[(lot.seed >>> 6) % CUPS.length]]); }
-    else { if (gm.inv && gm.inv.give) gm.inv.give('lidded-cup'); await say(gm, who, ['Lent, not sold. Bring it back to any cart or shop with a lid on its sign.', CUPS[((lot.seed >>> 6) + 1) % CUPS.length]]); }
+    if (has) { if (gm.inv.take) gm.inv.take('lidded-cup'); await say(gm, who, [ifKeeps('lids', 'Back where it belongs. Any shop with a lid on its sign would have taken it.', 'Back where it belongs. Thank you.'), CUPS[(lot.seed >>> 6) % CUPS.length]]); }
+    else { if (gm.inv && gm.inv.give) gm.inv.give('lidded-cup'); await say(gm, who, [ifKeeps('lids', 'Lent, not sold. Bring it back to any cart or shop with a lid on its sign.', 'Lent, not sold. Bring it back when you pass.'), CUPS[((lot.seed >>> 6) + 1) % CUPS.length]]); }
   } });
   s.loop('murmur', ...(() => { const w = F.L(ts * (iw - 1.0), (tq0 + tq1) / 2); return [w[0], 1.2, w[1]]; })(), { vol: 0.12, radius: 6, param: 0.2 });
   s.zoneBox({ id: lot.id, place: 'city-shop', box: [lot.x0, -0.5, lot.z0, lot.x1, 3.4, lot.z1], name: lot.name, sub: info.name + ' · ' + (lot.onCourt ? 'on the court' : F.o.alongX ? info.avenue : info.street), ambience: 'shop', reverb: 'felt', cell: info.key, trade: lot.trade, front: lot.front });

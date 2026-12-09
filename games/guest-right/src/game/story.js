@@ -1,9 +1,6 @@
 // Story machinery: the journal (threads, things found, people met, customs seen, cards), what the player carries,
 // conversations written as small scripts, and saving. The words live in src/content/; this file only runs them.
-import { ITEMS } from '../content/items.js';
-import { CAST } from '../content/cast.js';
-import { DISCOVERIES } from '../content/discoveries.js';
-import { CUSTOMS } from '../content/customs.js';
+import { ITEMS, CAST, DISCOVERIES, CUSTOMS } from '../core/content.js';
 
 // A conversation node (src/content/dialogue/*.js exports arrays of these, keyed by cast id):
 //   { id, when: { day, days: [..], flag, notFlag, has (item), hours: [from, to], place (zone place id) } | (game) => bool,
@@ -193,7 +190,7 @@ export function setupStory(game) {
     try {
       if (w.region && game.regions) await game.regions.load(w.region);
       let f = game.world.frames.get(w.frame);
-      if (!f && game.city && /^layer\d+$/.test(w.frame)) f = game.city.frame(parseInt(w.frame.slice(5), 10));
+      if (!f && game.city && game.city.layerOfId(w.frame) >= 0) f = game.city.frame(game.city.layerOfId(w.frame));
       if (!f) return false;
       if (game.city && game.city.ensureAt) await game.city.ensureAt(f, w.x, w.z);
       game.player.place(f, w.x, w.y + 0.05, w.z, w.yaw); game.clock.day = w.day; game.clock.minutes = w.minutes; return true;

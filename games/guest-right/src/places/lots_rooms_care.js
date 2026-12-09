@@ -4,6 +4,7 @@ import { Rng, shadeHex } from '../core/util.js';
 import { say, note } from '../city/lots.js';
 import { local, shell, ceilingWorks, trims, partition, pickBy, fill, sayPick, hourOf, gHere, nameBy, KIT_T } from './lots_rooms_kit.js';
 import { jar } from './civic_parts.js';
+import { WORDS, pickLine, ifKeeps } from '../core/content.js';
 
 // ---------------------------------------------------------------------------------------------------------------
 // props
@@ -91,10 +92,10 @@ const CLINIC_PAL = [
 ];
 const NURSE_LINES = [
   ['Where did you sleep last night? Have you eaten? Then sit. The kettle is on the loop and the cups have lids.', 'The clinic is commons, like the air and the lit streets. Nobody here has ever been asked for a kay.', 'If you only came in to sit somewhere with someone in it, that is allowed. Half of {name} does it.'],
-  ['A guest. I can tell by the shoes. Nobody in {name} wears shoes with that much tread.', 'I have nursed this block {years} years. Chervil hires its own people first, so the clinic knows everybody, and everybody knows which of us lies about their knees.', 'Have some Nine before you go. You look peaky, and it is free on the hall table.'],
+  ['A guest. I can tell by the shoes. Nobody in {name} wears shoes with that much tread.', pickLine('I have nursed this block {years} years. Chervil hires its own people first, so the clinic knows everybody, and everybody knows which of us lies about their knees.', 'I have nursed this block {years} years. The clinic knows everybody, and everybody knows which of us lies about their knees.'), ifKeeps('halls', 'Have some Nine before you go. You look peaky, and it is free on the hall table.', 'Have some Nine before you go. You look peaky, and it is free on the table by the door.')],
   ['People live about a hundred and twenty years here, so mostly I see the same faces for a very long time.', 'Bones grow best heavy. That is why the families live low, and why the old come down for their bone days.', 'You are {g} of what you would weigh at the rim, here. Stand on the plate if you want the dial to say it.'],
   ['Every birth in the block is seen here and written in the book, proofread or not. A child is a child.', 'Two names on every naming: the child\'s, and the name of the one whose share they carry. I write both. My hand is very tired by Booking Day.', 'Sit down if you are dizzy. Guests often are, the first week, from the turning.'],
-  ['Nothing here is new. The couch covers are on their fourth set of seams, and you can see every one.', 'A new couch is a hundred kilos of mass at twenty-five kays a kilo. We would rather mend the old one and spend the kays on a nurse\'s hours.', 'An hour of anyone\'s time in Chervil is about six kays. Mine is paid from the commons, so yours costs you nothing.'],
+  ['Nothing here is new. The couch covers are on their fourth set of seams, and you can see every one.', 'A new couch is a hundred kilos of mass at twenty-five kays a kilo. We would rather mend the old one and spend the kays on a nurse\'s hours.', 'An hour of anyone\'s time in ' + WORDS.drum + ' is about six kays. Mine is paid from the commons, so yours costs you nothing.'],
 ];
 const HIGH_NURSE = [
   ['Up here it is mostly the old, and mostly their bones. Half a g is kind to knees and unkind to everything inside them.', 'Bone days are on the board: a morning down on the Low decks, at nearly a full weight, walking about and complaining. They come back hungry, which is the point.'],
@@ -261,7 +262,7 @@ export async function buildClinic(s, lot, plan, game, tick) {
   L.detail(() => { const rh = new Rng(lot.seed ^ 9); g.mat('soil', '#ffffff'); L.box(2.75, 0.84, -0.29, 2.65 + ww, 0.86, -0.07); for (let p = 2.9; p < 2.6 + ww; p += 0.22) { g.mat(rh.chance(0.5) ? 'leafB' : 'leafA', '#ffffff', { sway: 0.4 }); const c = L.P(p + rh.f(-0.05, 0.05), -0.18); g.card(c[0], 0.85, c[1], 0.22, rh.f(0.18, 0.3), rh.f(0, 3)); } });
   L.sign({ kind: 'plate', text: 'ALWAYS FREE', lines: ['from the commons · walk in'] }, dp - 0.75, 1.45, -0.02, [0, -1], { w: 0.36, h: 0.15 });
   // the notice by the door (one sign: bone days, by band)
-  const BONE = band === 'high' ? { kind: 'notice', title: 'Bone days', lines: ['Tuesdays: a cab down to', 'the Low decks, a morning', 'at nearly a full weight.', 'Back for the hall lunch.', 'Sticks provided.'] }
+  const BONE = band === 'high' ? { kind: 'notice', title: 'Bone days', lines: ['Tuesdays: a cab down to', 'the Low decks, a morning', 'at nearly a full weight.', ifKeeps('halls', 'Back for the hall lunch.', 'Back in time for lunch.'), 'Sticks provided.'] }
     : band === 'low' ? { kind: 'notice', title: 'Bone days', lines: ['Every child measured once', 'a year, in their birthday', 'week, here at ' + info.g.toFixed(2) + ' g.', 'Shoes off. Bring an aunt.', 'Nobody is too old. Ask.'] }
       : { kind: 'notice', title: 'The nurse is in', lines: ['Seven till seven: ' + nurse, 'Lamp-night: ring the bell', 'and someone comes down.', 'Always free.', 'Have some Nine.'] };
   L.sign(BONE, W - 0.18, 1.55, KIT_T + 0.9, [-1, 0], { w: 0.26, h: 0.34 });

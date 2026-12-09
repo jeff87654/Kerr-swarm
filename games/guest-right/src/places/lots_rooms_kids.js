@@ -5,6 +5,7 @@ import { Rng } from '../core/util.js';
 import { say } from '../city/lots.js';
 import { local, shell, ceilingWorks, trims, partition, pickBy, fill, sayPick, hourOf, nameBy, nearLoop, KIT_T } from './lots_rooms_kit.js';
 import { civicParts } from './civic_parts.js';
+import { pickLine, ifKeeps } from '../core/content.js';
 
 // ---------------------------------------------------------------------------------------------------------------
 // props
@@ -42,14 +43,14 @@ const NURSERY_PAL = [
   { wall: '#f4e4d4', dado: '#5b7fb0', floor: '#dcb890', accent: '#e9b23c', soft: ['#d4878a', '#5fb3b3', '#e8705a', '#3b4f8f', '#f2c879', '#8a4a6a'], sign: ['#3b4f8f', '#fff3dc', '#f2c879'] },
 ];
 const FLOOR_LINES = [
-  ['You put a hand flat on the floor. It is warm, about as warm as a hand, all over, with no hot places.', 'Under the boards runs a loop of the food plant\'s waste heat, the same 65 degrees that holds the hall\'s pots and heats the baths, let down through an exchanger until it is only kind.'],
+  ['You put a hand flat on the floor. It is warm, about as warm as a hand, all over, with no hot places.', ifKeeps('halls', 'Under the boards runs a loop of the food plant\'s waste heat, the same 65 degrees that holds the hall\'s pots and heats the baths, let down through an exchanger until it is only kind.', 'Under the boards runs a loop of the food plant\'s waste heat, the same 65 degrees that holds the kitchens\' pots and heats the baths, let down through an exchanger until it is only kind.')],
   ['Warm, everywhere. A baby is asleep face down on it in the middle of the room, arms out, as flat as a dropped coat.', 'The heat is free: it is the plant\'s, and would go to the radiators otherwise. A warm floor is one of the few warm things in the drum that costs nobody anything.'],
   ['The floor is warm through your socks. The minder says you are allowed to lie on it if you want: "Everybody does, the first time. Then they ask if we take adults."', 'They do not.'],
   ['A brass grille along the wall breathes warm air from the loop. The children\'s shoes are lined up along it to dry.', 'By the far wall, a glass hatch in the floor shows the pipes underneath, lagged in felt, with a child\'s drawing taped beside it: "THE WARM".'],
 ];
 const MINDER_LINES = [
   ['Where did you sleep last night? Have you eaten? Sit on the floor, then. Mind the small ones; they bite when they are teething and they are always teething.', 'Every child here has a table: the parents, and three or four aunts who stood at the naming. Half the aunts in {name} have done a shift on this floor.'],
-  ['Nobody posts a price for a child in Chervil. Two by right, a third by the block\'s leave. We take them all, the same.', 'That one is named for her great-great-aunt, whose share she carries. The aunt\'s family brought a cot to the naming. That one, by the wall.'],
+  [pickLine('Nobody posts a price for a child in Chervil. Two by right, a third by the block\'s leave. We take them all, the same.', ifKeeps('ledger', 'Nobody posts a price for a child here. Two by right, a third by the block\'s leave. We take them all, the same.', 'Every child in the block comes through this floor sooner or later. We take them all, the same.')), 'That one is named for her great-great-aunt, whose share she carries. The aunt\'s family brought a cot to the naming. That one, by the wall.'],
   ['The block pays me, from the commons. The block hires its own people first. I was on this floor myself, forty years ago, and the minder then had been on it before her.', 'Bones grow best heavy, so the families live low. This floor is {g} of a g. They walk early here and fall hard.'],
   ['Children learn the rule before they can read: axis flies true, spin sinks, anti floats. Watch that one with the ball.', 'Every time she drops it, it lands a little anti. She has noticed. She is cross about it.'],
 ];
