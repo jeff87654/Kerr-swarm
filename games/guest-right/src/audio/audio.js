@@ -21,7 +21,7 @@ import { LOOPS, BED_IDS, createBed, bedWarmJobs } from './beds.js';
 import { CUES, createCue, warmMusic } from './music.js';
 import { bedFor, resolveReverb, resolveSurface, resolveVoice, drumSound, setDrumSound, musicStyle } from './drumsound.js';
 import { LAYER_KINDS, layerWarmJobs } from './layers.js';
-import { noteNumber, bellBuffer, bellLength, hornBuffer, pealRows } from './bells.js';
+import { noteNumber, bellBuffer, bellLength, hornBuffer, pealRows, HORN_LENGTHS } from './bells.js';
 import { quarterOf, REGIONS } from '../city/regions.js';
 import { parseKey } from '../core/layout.js';
 
@@ -34,7 +34,16 @@ const WET = 0.6;              // reverb send at the reference distance
 const SCORE_SEND = 0.4;       // non-positional music into the score reverb
 const MAX_TONAL = 36;         // bells and horns sounding at once (a peal of twelve rows needs about thirty)
 const BELL_GAIN = { tower: 0.19, hand: 0.13 };
-const HORN_GAIN = { horn: 0.3, reed: 0.26 };
+const HORN_GAIN = { horn: 0.3, reed: 0.26, slide: 0.32 };
+// pitched notes a place can play by name, through play(name, { note, pitch, dur, vol, pos }) and game.sfxAt:
+// what each is, and its note when none is given (midi)
+const PITCHED = {
+  'bell-note': { bell: 'tower', note: 72 },     // a tower bell, rings five to ten seconds
+  'hand-bell': { bell: 'hand', note: 84 },      // a hand bell, two or three seconds
+  'horn-note': { horn: 'horn', note: 57 },      // a horn held for dur seconds
+  'reed-note': { horn: 'reed', note: 62 },      // a reed held for dur seconds
+  'slide-note': { horn: 'slide', note: 46 },    // a low brass slide: it glides up to its note
+};
 const RING12 = [79, 77, 76, 74, 72, 71, 69, 67, 65, 64, 62, 60];   // a ring of twelve, treble first: C major, tenor C4
 
 // Buffers are context-independent; cache them for the life of the page, per sample rate.
@@ -415,6 +424,7 @@ export function createAudio(game, options) {
 
   function play(name, o) {
     if (!ready) return;
+    if (PITCHED[name]) { playNote(name, o || {}); return; }
     const d = SFX[name];
     if (!d) { warn('unknown sound ' + name); return; }
     const p = o || {};
@@ -473,7 +483,21 @@ export function createAudio(game, options) {
     const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
     const g = ctx.createGain(); g.gain.value = Math.max(0, vol);
     src.connect(g); g.connect(dest); src.start(t);
-    tonals.push({ src, g, start: t, end: t + buf.duration / rate + 0.05, cut: false, own, peal: peal || null });
+    const v = { src, g, start: t, end: t + buf.duration / rate + 0.05, cut: false, own, peal: peal || null };
+    tonals.push(v);
+    return v;
+  }
+
+  // play('bell-note', { note, pitch, dur, vol, pos, ... }): note is midi or a name; pitch alone is a ratio on the
+  // default note; with a note, pitch multiplies it. Notes are always in tune (no random detune, as other sounds have).
+  function playNote(name, p) {
+    const d = PITCHED[name];
+    let note = p.note !== undefined ? noteNumber(p.note) : null, pitch = 1;
+    if (note === null) { note = d.note + (p.pitch > 0 ? 12 * Math.log2(p.pitch) : 0); } else if (p.pitch > 0) pitch = p.pitch;
+    const o = Object.assign({}, p, { pitch, vol: (p.vol === undefined ? 1 : p.vol) * (p.exact ? 1 : 1 + (rnd() - 0.5) * 0.1) });
+    if (d.bell) { o.size = d.bell; return bell(note, o); }
+    o.kind = d.horn; o.length = p.dur !== undefined ? p.dur : p.length;
+    return horn(note, o);
   }
 
   // bell(note, o): one stroke. note: midi (60) or a name ('C4', 'Eb5'). o: { pos, vol, size: 'tower' | 'hand',
@@ -490,17 +514,33 @@ export function createAudio(game, options) {
     return t;
   }
 
-  // horn(note, o): one held note. o: { pos, vol, length (seconds held, rounded to 0.4, 0.8, 1.5, 2.5, 4 or 6),
-  // kind: 'horn' | 'reed', pitch, delay, radius, send }
+  // horn(note, o): one held note. o: { pos, vol, length (seconds held, 0.2 to 6), kind: 'horn' | 'reed' | 'slide',
+  // from (semitones it starts away from the note: -2 for a slide, 0 otherwise), glide (seconds to reach it), pitch,
+  // delay, radius, send }
   function horn(note, o) {
     if (!ready) return null;
     const p = o || {}, m = noteNumber(note);
     if (m === null) { warn('horn: no note ' + note); return null; }
-    const kind = p.kind === 'reed' ? 'reed' : 'horn', mm = clamp(Math.round(m), 24, 100);
+    const kind = p.kind === 'reed' ? 'reed' : p.kind === 'slide' ? 'slide' : 'horn', mm = clamp(Math.round(m), 24, 100);
     const rate = Math.pow(2, (m - mm) / 12) * (p.pitch || 1);
     const t = ctx.currentTime + Math.max(0, p.delay || 0) + 0.002;
+    const want = clamp(p.length || 1.5, 0.2, 6);
+    let L = HORN_LENGTHS[HORN_LENGTHS.length - 1];
+    for (const x of HORN_LENGTHS) if (x >= want - 0.02) { L = x; break; }
     const own = tonalChain(p.pos, p.radius || 3, p.send === undefined ? 0.9 : p.send);
-    soundNote(hornBuffer(eng, mm, p.length || 1.5, kind), t, rate, (p.vol === undefined ? 1 : p.vol) * HORN_GAIN[kind], own.g, own);
+    const v = soundNote(hornBuffer(eng, mm, L, kind), t, rate, (p.vol === undefined ? 1 : p.vol) * HORN_GAIN[kind], own.g, own);
+    // the held length asked for: the next longer note, let go at that time
+    if (L > want + 0.05) {
+      const rel = kind === 'reed' ? 0.04 : 0.08;
+      v.g.gain.setTargetAtTime(0, t + want, rel);
+      v.src.stop(t + want + rel * 8); v.end = Math.min(v.end, t + want + rel * 8 + 0.05);
+    }
+    const from = p.from !== undefined ? p.from : kind === 'slide' ? -2 : 0;
+    if (from) {
+      const gl = p.glide || 0.18;
+      v.src.playbackRate.setValueAtTime(rate * Math.pow(2, from / 12), t);
+      v.src.playbackRate.linearRampToValueAtTime(rate, t + gl);
+    }
     return t;
   }
 
@@ -1007,10 +1047,10 @@ export function createAudio(game, options) {
     unlock, update, play, loop, ambience, where, reverb: room, music, musicParam, voice, footstep, ui, setVolumes, duck,
     bell, horn, peal, warmBells, noteNumber,
     drumSound: drumSoundSet,
-    names: Object.keys(SFX).concat(Object.keys(LOOPS)),
+    names: Object.keys(SFX).concat(Object.keys(LOOPS), Object.keys(PITCHED)),
     lists: {
       sfx: Object.keys(SFX), loops: Object.keys(LOOPS), beds: BED_IDS.slice(), reverbs: ROOM_IDS.slice(),
-      cues: Object.keys(CUES), ui: Object.keys(UI_SFX), surfaces: SURFACES.slice(), timbres: TIMBRES.slice(), layers: LAYER_KINDS.slice(),
+      pitched: Object.keys(PITCHED), cues: Object.keys(CUES), ui: Object.keys(UI_SFX), surfaces: SURFACES.slice(), timbres: TIMBRES.slice(), layers: LAYER_KINDS.slice(),
     },
     get context() { return ctx; },
     get ready() { return ready; },

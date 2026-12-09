@@ -87,6 +87,19 @@ Any of `rooms`, `xl`, `l`, `court` may be given by band instead: `{ low: [...], 
 While a block is being built, the look is its region's: `LOOK.region` (`src/world/look.js`) is the region itself, for
 a lot that wants to know where it stands.
 
+A region may keep lamp hours of its own: `lamps: [{ from: 8, to: 16, level: 0.3 }, { from: 16, to: 8, level: 1 }]`
+(hours on the drum's clock; a span may run past midnight; level 1 is lamps fully up, 0.22 is the drum's night level).
+Outside the spans the drum's own lamp hours hold. The level eases in as the player walks into the region. It dims
+everything the lamps light, so day-sleepers' streets can be dark at noon and lit at 03:00.
+
+One block can be given what its region would only give by chance: an entry of `PROFILE.named` may carry
+`middle: '<a court middle's key>'` and `centre: '<a centre kind>'` beside its `name`, `hall`, `cook` and `dish`.
+
+The home block and the arrival station are at `[0, 0, 3]` in every drum, which is Ring Two (a block's ring is
+`floor(j / 2) + 1`, One to Nine along the drum): the Glide comes in at the same ring everywhere. Where a design
+puts home or its station in another ring, the ring yields and the names stay. A landmark that the design puts in
+Ring Five takes a cell with `j` 8 or 9.
+
 ### Lots, centres and court middles
 
 A drum's place module registers what it builds, at its top level:
@@ -158,6 +171,13 @@ everywhere (settings, which drums they have been to). Chervil keeps the keys it 
 
 `game.travel.open()` shows the board of sixteen drums; `game.travel.go(id)` leaves now. The list is
 `src/drums/index.js`. Arriving from another drum skips the title screen and puts the player at the spawn `start`.
+`game.travel.cameFrom` is the drum this visit began from (an id, or null if it began at the title screen) and
+`game.travel.nameOf(id)` its name: the visits are not a chain, so a line about where the player has just been must
+ask, and say nothing when there is no answer.
+`game.travel.been()` is the drums visited so far (`{ id: { first } }`), `game.travel.flagsOf(id)` the story flags
+set in a visit to another drum, and `game.travel.did(id, flag)` whether one is set: so a drum may remember what
+the player did elsewhere (how many drums' starters went into Pell's mother; what they told Marit on the fourth
+morning). Everything else in a visit (the journal, the wallet, where you stood) belongs to that drum alone.
 
 ## Testing a drum
 
@@ -501,11 +521,26 @@ one steel bell; these are pitched. Notes are midi numbers (60 is C4) or names wi
 `game.toListener(frame, x, y, z)`, or for something long a function that returns it, so it stays put as the player
 walks.
 
+The simplest way is by name, through the same path as every other sound:
+`game.sfxAt(name, frame, x, y, z, { note, dur, vol })` or `game.audio.play(name, { note, pos, ... })`. `note` is
+midi or a name. `pitch` alone is a ratio on the sound's own note; given with a note, it multiplies that note. These are
+always in tune: they do not vary at random as other sounds do.
+
+| name | what it is (its note when none is given) |
+|---|---|
+| `bell-note` | a tower bell, struck once, ringing five to ten seconds; twelve a third of a second apart overlap as a ring does (72) |
+| `hand-bell` | a hand bell, two or three seconds, for a naming or a hand-bell team (84) |
+| `horn-note` | a horn held for `dur` seconds (0.2 to 6, default 1.5), scooping up to pitch and opening as it swells (57) |
+| `reed-note` | a reed held for `dur` seconds: nasal, steady (62) |
+| `slide-note` | a low brass slide held for `dur` seconds, gliding up a tone into its note (`from`, `glide` change that) (46) |
+
+The Ledger's `bell` is unchanged. The functions below take more options:
+
 ```js
 // one stroke: returns the context time it sounds
 game.audio.bell(note, { pos, vol: 1, size: 'tower' | 'hand', muffled: false, pitch: 1, delay: 0, radius, send });
 // one held note of a horn or a reed
-game.audio.horn(note, { pos, vol: 1, length: 1.5, kind: 'horn' | 'reed', pitch: 1, delay: 0, radius: 3, send });
+game.audio.horn(note, { pos, vol: 1, length: 1.5, kind: 'horn' | 'reed' | 'slide', from, glide, pitch: 1, delay: 0, radius: 3, send });
 // a ring of bells from one place: returns { stop(fade), playing(), row() }
 const ringing = game.audio.peal({
   notes: [79, 77, 76, 74, 72, 71, 69, 67, 65, 64, 62, 60],   // treble first (this is the default: C major, tenor C4)
@@ -533,9 +568,10 @@ game.audio.warmBells(notes, { size, muffled });   // render a ring in idle momen
 - **Muffled** strokes are duller, shorter and quieter.
 - In a peal the tenor strikes heavier than the treble, each stroke a little early or late, and a peal starts once its
   bells are rendered (a few frames). `warmBells` at a landmark's build saves even that.
-- **Horns** scoop up to pitch and open as they swell; **reeds** are nasal and steadier. Held lengths are rounded to
-  0.4, 0.8, 1.5, 2.5, 4 or 6 seconds. Sloe's Din (forty horns) is forty `horn` calls with delays and positions spread
-  round a street; for horns far off in a bed, use the `calls` layer instead.
+- **Horns** scoop up to pitch and open as they swell; **reeds** are nasal and steadier; a **slide** is broad low
+  brass that glides into its note (Dulse's trombone). A held note may be any length from 0.2 to 6 seconds. Sloe's Din
+  (forty horns) is forty `horn-note` calls with delays and positions spread round a street; for horns far off in a
+  bed, use the `calls` layer instead.
 - A bed's `bells` layer is distant bells as part of the background; `bell` and `peal` are the bells of one place, near.
 
 Carillon's Thursday peal from a tower, 19:00 to 22:00, checked in the landmark's update:

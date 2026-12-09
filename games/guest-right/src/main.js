@@ -164,6 +164,7 @@ async function start(opts) {
     fpsT += dt; fpsN++; if (fpsT >= 0.5) { game.fps = fpsN / fpsT; fpsT = 0; fpsN = 0; }
 
     if (!game.paused) clock.update(dt);
+    clock.easeLamps(dt);
     const perf = game.perf, t0 = performance.now();
     if (player.frame) {
       if (!game.paused) { player.update(dt); events.emit('update', dt); }

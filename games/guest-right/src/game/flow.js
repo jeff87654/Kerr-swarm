@@ -251,14 +251,25 @@ export function setupFlow(game) {
   // is saving this one, saying where to, and loading the page again (one drum is loaded at a time: src/core/profile.js).
   const been = () => game.shared.get('drums', {});
   const visit = () => { const b = been(); if (!b[DRUM_ID]) { b[DRUM_ID] = { first: Date.now() }; game.shared.set('drums', b); } };
+  // What the player did in each drum goes with them: the flags of a visit are kept, by drum, where every drum can read them.
+  const keepFlags = () => { try { const all = game.shared.get('flags', {}); all[DRUM_ID] = Object.keys(game.flags || {}).filter((k) => game.flags[k]); game.shared.set('flags', all); } catch (e) { /* ignore */ } };
+  game.events.on('zone', () => { if (game.started && !game.busy) keepFlags(); });
   game.travel = {
     here: DRUM_ID, drums: DRUMS, been,
+    // flagsOf('chervil'): the story flags set in a visit to another drum (an array of names; empty if never there).
+    // did('chervil', 'home_bakery'): whether one of them is set
+    flagsOf: (id) => (id === DRUM_ID ? Object.keys(game.flags || {}).filter((k) => game.flags[k]) : (game.shared.get('flags', {})[id] || [])),
+    did: (id, flag) => game.travel.flagsOf(id).indexOf(flag) >= 0,
+    // the drum this visit began from (an id from src/drums/index.js), or null for a visit that began at the title screen:
+    // a line that says where the player has just been must ask this, and say nothing when it is null
+    cameFrom: game.save.get('cameFrom', null), nameOf: (id) => { const d = DRUMS.find((x) => x.id === id); return d ? d.name : ''; },
     // go(id): leave for another drum now
     async go(id) {
       if (!id || id === DRUM_ID || !DRUMS.find((d) => d.id === id)) return false;
       game.busy++;
       try {
         if (game.started && game.saveGame) game.saveGame();
+        keepFlags();
         game.shared.set('travel', { to: id, from: DRUM_ID, at: Date.now() });
         if (game.audio) game.sfx('glide-release', { vol: 0.7 });
         if (ui) await ui.fade(true, 1.2);
@@ -297,6 +308,7 @@ export function setupFlow(game) {
     const tr = game.shared.get('travel', null);
     if (tr && tr.to === DRUM_ID && Date.now() - (tr.at || 0) < 10 * 60 * 1000) {
       game.shared.remove('travel');
+      if (tr.from) { game.save.set('cameFrom', tr.from); game.travel.cameFrom = tr.from; }
       if (ui) { ui.hud.show(false); await ui.fade(true, 0.01); }
       const had = game.hasSave();
       if (had) { await begin(false); go('start'); if (ui) ui.banner(WORDS.drum, WORDS.station + ' · back again'); } else await begin(true);
@@ -315,6 +327,7 @@ export function setupFlow(game) {
     spin();
     if (choice.action === 'travel') { if (choice.drum) { await game.travel.go(choice.drum); return; } const left = await game.travel.open(); if (left) return; return game.run(); }
     if (ui) await ui.fade(true, 0.8);
+    if (choice.action !== 'continue') { game.save.remove('cameFrom'); game.travel.cameFrom = null; }      // a visit begun at the title came from nowhere in particular
     if (choice.action === 'continue') await begin(false);
     else if (choice.action === 'chapter' && choice.chapter) { await begin(true); game.events.emit('ui:chapter', choice.chapter); }
     else await begin(true);

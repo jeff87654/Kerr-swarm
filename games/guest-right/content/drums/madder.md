@@ -9,7 +9,7 @@
 - **Motto.** **"Keep the difference."** (merrow-rows.md, The drums at a glance). It is painted over the Ledger at Ring 4 and, in this design, used for everything from the Margin to the change from a kay.
 - **Lamps.** Up at 06:30, fading at 23:00 (merrow-rows.md; daily-life.md). The sunline keeps the standard day: dawn 06:00 to 09:00, full noon 09:00 to 15:00, dusk to 18:00. Its dawn opens rose and stays rose for the first hour, "a red dawn, for the dye" (three-nights 15-canon.js, palette note, adopted as custom).
 - **The Hollow and the High decks.** "Hollow hours by lottery now, in place of the old rationing" (merrow-rows.md). Everyone draws about three-quarters of an hour a week (economy.md, The Hollow and the high decks); guests have an hour on the floor every day (three-nights 15-canon.js, adopted). The High decks go by age, as they did before the Count, with one exception: the **Aside flats**, High-deck flats given for life during the stop to couples who stood aside from the licence draw (invented; people.md names a high-deck flat among the honours for the childless).
-- **What the row says.** "Pigment Row says Madder has cried at a board twice this year and is planning a third" (merrow-rows.md). This design reads the three boards as the Booking Day count that kept the difference, the Ledger going up at Ring 4, and the derby board at nine all (merrow-rows.md, The third board Madder cried at). A year on, the row says Madder is planning a fourth, and it is: Board Day. Madder says of Ochre that its grinders "have never once been wrong, and it's insufferable" (merrow-rows.md).
+- **What the row says.** "Pigment Row says Madder has cried at a board twice this year and is planning a third" (merrow-rows.md). This design reads the three boards as the Booking Day count that kept the difference, the Ledger going up at Ring 4, and the derby board at nine to eight (merrow-rows.md, The third board Madder cried at). A year on, the row says Madder is planning a fourth, and it is: Board Day. Madder says of Ochre that its grinders "have never once been wrong, and it's insufferable" (merrow-rows.md).
 - **How it holds its numbers.** By places and the fitting, like any holdings drum, with the Margin kept (open-drums.md, A Margin). The Ledger at every ring reads 200,000,000 shares and a Margin of 3,800,000 (merrow-rows.md, The Ledger square). The Count before it ran fourteen years. *Sum (invented, to fit the canon figures): the stop began ~5.1% over par, 210.2 M; licences ran ~0.6 M a year against ~1.6 M deaths, a fall of ~1.0 M a year; 210.2 − 14 × 1.0 = 196.2 M, which is 200 − 3.8.* Only ~8.4 M children were born in those fourteen years (14 × 0.6 M), against ~23.4 M at par (14 × 1.67 M): children under fourteen are ~4% of Madder, against ~12% in a drum at par. That gap is the **hollow**, and it shows in every school (§3).
 - **How it lodges a stranger.** Guest-right outright, since the week the Count came down: three nights in a **first-year flat**, one of the ~1.69 M places the drum holds, most of them freed during the stop when a holder died with no heir of household age (invented; *Chervil holds 2,673,000 at a 3% Margin: 2,673,000 × 1.9 ÷ 3 ≈ 1,690,000*). "New to guest-right and proud of it" (three-nights 15-canon.js). The desks are run by volunteers and say so.
 - **The price of an hour.** About **3.1 kWh**, the planning case (economy.md, The price of an hour: a quarter of wallets on people's time and ~1,000 hours an adult). The trial halls are trying to push it up by hiring their own; nobody has counted yet whether they have.
@@ -96,7 +96,7 @@ Six kinds. Shares are of each band's quarters and add to 100 a band. Every kind 
 | The Blues | `blues` | 0 | 4 | 52 | they dye blue, wear no red, and some of them stood aside from the draw for a flat |
 | The Swatches | `swatches` | 16 | 10 | 8 | red is thirty colours out of four hundred, and guests are good for trade |
 
-People by kind, for scale (raft-habitat.md's bands of ~67 M, ~102 M and ~30 M, scaled to Madder's 196.4 M: ~66.2 M, ~100.6 M, ~29.6 M): Vatcourts ~35.9 M, Rootyards ~23.2 M, Pegs ~60.4 M, Waits ~34.6 M, Blues ~19.4 M, Swatches ~23.1 M. *Sums: Vatcourts 0.18 × 66.2 + 0.22 × 100.6 + 0.06 × 29.6 = 11.9 + 22.1 + 1.8 = 35.8; Rootyards 17.2 + 6.0 = 23.2; Pegs 19.9 + 32.2 + 8.3 = 60.4; Waits 6.6 + 26.2 + 1.8 = 34.6; Blues 4.0 + 15.4 = 19.4; Swatches 10.6 + 10.1 + 2.4 = 23.1; total 196.5 M, within rounding of 196.4.*
+People by kind, for scale (raft-habitat.md's bands of ~67 M, ~102 M and ~30 M, scaled to Madder's 196.4 M: ~66.2 M, ~100.6 M, ~29.6 M): Vatcourts ~35.8 M, Rootyards ~23.2 M, Pegs ~60.4 M, Waits ~34.6 M, Blues ~19.4 M, Swatches ~23.1 M. *Sums: Vatcourts 0.18 × 66.2 + 0.22 × 100.6 + 0.06 × 29.6 = 11.9 + 22.1 + 1.8 = 35.8; Rootyards 17.2 + 6.0 = 23.2; Pegs 19.9 + 32.2 + 8.3 = 60.4; Waits 6.6 + 26.2 + 1.8 = 34.6; Blues 4.0 + 15.4 = 19.4; Swatches 10.6 + 10.1 + 2.4 = 23.1; total 196.5 M, within rounding of 196.4.*
 
 ### 3.1 The Vatcourts (`vats`)
 - **Share:** Low 18, Middle 22, High 6.
@@ -110,7 +110,7 @@ People by kind, for scale (raft-habitat.md's bands of ~67 M, ~102 M and ~30 M, s
   - "Stand spinward of a wet length. This is not advice."
   - "Vat 4 is resting. It is not broken. It is resting. A vat that has done six reds in a week is allowed a day."
   - "Lost: one apron, oxblood, name on the strap. It looks like every other apron. That is why the name is on the strap."
-  - "Spinball, Saturday: Hoist End against Dipwater. Last time 11 to 4. Dipwater say the floor favoured us. It is the same floor."
+  - "Quoits, Saturday: Hoist End against Dipwater. Last time 11 to 4. Dipwater say the drift favoured us. It is the same drift."
   - "Cradle cloth this court, on order: 212 lengths. Done: 198. If yours is one of the fourteen, it is on rail six and it is nearly dry."
   - "The steep room is booked Monday to Thursday by the works and Friday by everyone else. If you are everyone else, bring your own alum."
   - "Choir, Wednesday, 19:00, in the steep room because it has tiles. New voices wanted. Old voices also wanted. Any voices."
@@ -131,11 +131,11 @@ People by kind, for scale (raft-habitat.md's bands of ~67 M, ~102 M and ~30 M, s
 - **Centre:** `boardroom` (night form). **Court middles:** `rinsepool`, games, market. **Shops:** `rootstall` (two), noodle bench, tea, `beetbroth`, mender, second-hand, laundry, baker. **Rooms:** `rateroom`, `whites`, clinic, laundry, block office. **Large:** `steeproom`. **XL:** `rootshed` (most blocks), `washhouse` (nearly every block), baths, second-hand market.
 - **Notices:**
   - "Root shed 3 · lifted today 1.4 t · washed 1.4 t · on the racks 6.2 t · ground 0.9 t · sweep before you go."
-  - "Third-year root only on the mats. If it snaps like a carrot it is second-year. Put it back. It is not ready and neither are you."
+  - "Third-year root only on the mats. If it bends, it is second-year. Put it back. It is not ready and neither are you."
   - "Wash bags on the step from 00:30. Not before. The stair is a stair."
   - "Dust coats: shake them in the shed, not on the avenue. The avenue is somebody's front room."
   - "Quern 2 is out. Quern 2 has been out since the derby. We think somebody used it to grind something they shouldn't. Own up."
-  - "Spinball, Thursday, Grinders' End against Washbeck, 22:00, after the late shift. Bring a lamp. Bring a second lamp."
+  - "Quoits, Thursday, Grinders' End against Washbeck, 22:00, after the late shift. Bring a lamp. Bring a second lamp."
   - "Thanks to whoever left a crock of night stew at the shed door at four. We know it was you, Ilunga. Thank you anyway."
   - "Settling crew, this week: Mon to Thu nights, Fri the day crew, Sat and Sun whoever drew the short root."
 - **Overheard:**
@@ -196,7 +196,7 @@ People by kind, for scale (raft-habitat.md's bands of ~67 M, ~102 M and ~30 M, s
 
 ### 3.5 The Blues (`blues`)
 - **Share:** Low 0, Middle 4, High 52.
-- **Quarters:** Woad Ridge, Blue Doors, Standing Aside, Flower Vat, Airing Rails, Greenturn, Sugar Vat, Lime Hythe, Woadmere, Dipstair, Third Dip, Cold Blue, Pale Bank, Bluegill, Upper Woad, Copper Flower, Stillvat, Half Weight, Thanks Bank, Quiet Doors, Long Airing, Kept Doors.
+- **Quarters:** Woad Ridge, Blue Doors, Standing Aside, Flower Vat, Airing Rails, Greenturn, Sugar Vat, Lime Hythe, Woadmere, Dipstair, Third Dip, Cold Blue, Pale Bank, Lidded Vats, Upper Woad, Copper Flower, Stillvat, Half Weight, Thanks Bank, Quiet Doors, Long Airing, Kept Doors.
 - **Who:** three kinds of people, who mostly get on. The old blue families, who have dyed woad and indigo on the High decks for as long as the slates go back, and say the reds went down to the Low decks with the big vats and good riddance. The elders who came up by age. And the **Asides**: couples who, during the stop, stood aside from the licence draw for good and were given a High-deck flat for life, with an indigo door. *About 1.1 M couples did so in fourteen years, ~2.2 M people, one in thirteen of the High decks (2.2 ÷ 29.6). Invented.* Comfortable wallets, light steps, more floor than most.
 - **The reds and the Count:** no red. "Reds are for the Low decks." On the Count they voted to keep the difference, firmly, and some of them say so a little too often. A few Asides are trying for a child at fifty, which is allowed now and was the thing they promised not to do. Most are tired of hearing about babies and live directly over the Waits, who have them.
 - **Streets:** woad walls, indigo doors, unbleached trim, planks underfoot; 3,500 K. Short blue lengths airing on rails by the doors, going from green to blue as you walk past. The Aside doors carry a small brass plate: "Stood aside · year 3 of the stop". Outside doors: an indigo pot with a lid, sandals, blue gloves on a hook, a chair. Very quiet, except for slow stirring.
@@ -291,7 +291,7 @@ Madder names things the way a dyer labels a vat: plants that give colour, the mo
 3. Its school has 300 desks and lent 190 of them to the Waits.
 4. It took in its first 9 guests this year and fed every one of them twice.
 5. Its oldest resident is 114 and has cried at all three boards.
-6. Its spinball side has lost to the block across the avenue 31 times in a row and beat it once, which is the one we talk about.
+6. Its quoits side has lost to the block across the avenue 31 times in a row and beat it once, which is the one we talk about.
 7. Its steep room has held 60,000 baths at sixty-five on the loop and paid for the heat of none of them.
 8. 61 babies have been born to it since the board came down, against 24 in a year at par.
 9. It keeps 3 whites rooms and has had 0 pink shirts out of them.
@@ -372,11 +372,11 @@ Numbers used below: Madder ~196.4 M in ~69,000 blocks, ~2,850 a block. *A block'
 
 **`rootshed`** · XL · Rootyards (most blocks), Vatcourts (one in five).
 - *For:* washing, drying, chopping and grinding the root lifted in the Keel's root racks and the Hollow's beds.
-- *Layout:* five bays from the street inward: (1) intake and wash troughs; (2) drying racks, six tiers to 6 m, warmed from the 65 °C loop, with the dark root store off it; (3) chopping benches; (4) two querns and a hammer mill behind a felt screen; (5) a sieve chute 3 m tall over a catch bin, and the sacking table, with the **shed board** on the end wall.
+- *Layout:* five bays from the street inward: (1) intake and wash troughs; (2) drying racks, six tiers to 6 m, warmed from the 65 °C loop, with the dark root store off it; (3) chopping benches; (4) two querns and a hammer mill behind a felt curtain; (5) a sieve chute 3 m tall over a catch bin, and the sacking table, with the **shed board** on the end wall.
 - *People:* lifters in dust coats bringing barrows in; a quern hand; two sievers; a packer.
 - *Do and read:*
   - The shed board (§3.2's first notice), figures from the seed.
-  - The root mat: "Third-year root only. If it snaps like a carrot it is second-year. Put it back."
+  - The root mat: "Third-year root only. If it bends, it is second-year. Put it back."
   - Turn a quern for a minute. The quern hand: "Slower. It's not a race. Well. It's a bit of a race."
   - The plate on the chute: "Bin 9 cm anti of the chute. It is not crooked. The drum is."
 - *Varies:* tonnes on the board, how dusty the light is.
@@ -484,7 +484,7 @@ Five. The three places merrow-rows.md gives Madder are kept at their decks and s
   - Watch a dosing from the gallery: the dark water clouds, and the cloud starts to sink.
   - Find your own rinse (§9): the crew hand reads the drain log and points to tank 18.
   - Take a pinch of lake in a paper twist from the paste floor. The crew hand: "That's this week. Everybody's washing. Yours is in it."
-  - The crew room slate: "Night crew breakfast from 02:00. Jook, eggs, tea. Day crew: there is no day crew breakfast. You had breakfast at home."
+  - The crew room slate: "Night crew breakfast from 02:00. Jook, vat eggs, tea. Day crew: there is no day crew breakfast. You had breakfast at home."
 - **Set piece:** the dosing. At the hour the gallery hand opens the dosing valve over tank 1; a pale plume runs down the inflow; within a minute the red-brown water clouds from the top down like steam in a cold room; the cloud is left to settle for a week.
 - **Sum:** a 1 µm grain of lake (Δρ ~1,200 kg/m³ against water) settles at *(2/9) × 1,200 × 9.72 × (10⁻⁶)² ÷ 10⁻³ = 2.6 × 10⁻⁶ m/s*, so through the 1.5 m of a tank in *1.5 ÷ 2.6 × 10⁻⁶ ≈ 580,000 s ≈ 6.7 days*. On the Hollow floor at half a g it would take twice as long, which is why the tanks are in the Keel at a full g. Plate: "A week down here. A fortnight anywhere lighter." *(g at deck 8: 0.0572² × 2,972 = 9.72 m/s². Rise of the tank row: 80² ÷ (2 × 2,972) = 1.08 m. Jars: 300 years × 52 = 15,600.)*
 - **Sound:** station room tone; reverb station; water running, a valve, pumps, a cup on a rail.
@@ -589,7 +589,7 @@ The flight's plan, made exact (merrow-rows.md: a lake right round the drum, dye 
 - **Dye gardens:** z 750 to 1,700 and z 2,050 to 3,000, from s 6,285 round through 0 to s 3,140 (two-thirds of the way round, centred on the home meridian). Beds 60 by 40 m in a patchwork with 4 m lanes between: madder 45 in 100 beds (green, with lifted roots red on mats in the lanes), weld 20 (yellow in flower), woad 15 (blue-green), indigo 10 (darker), safflower and alkanet 10 (orange-yellow, and a dull green). There is no soil: the beds root in inert medium on recycled nutrient (element-cycles.md). A stake at every bed's corner.
 - **Drying grounds:** strips z 1,700 to 1,775 and z 1,975 to 2,050, inside the garden arc, lines of crimson, rose, weld and indigo lengths on frames 3 m tall, except where the square stands.
 - **Works yards,** twelve paved yards 80 by 60 m with four vats, a grinding pavilion under a pale roof and racks of pigment cakes: six at z 1,100 and six at z 2,650, at s = 524, 1,571, 2,618, 6,807, 7,854 and 8,901.
-- **The common,** s 3,140 to 6,285: lawns at both lengths; an **orchard** of plums and pears at s 3,600 to 4,400, z 2,200 to 2,800; **allotments** at s 3,300 to 3,900, z 900 to 1,600; six **spinball pitches** at s 5,000 to 5,900, z 1,000 to 1,500; a **kite lawn** at s 4,600 to 5,600, z 2,300 to 2,900.
+- **The common,** s 3,140 to 6,285: lawns at both lengths; an **orchard** of plums and pears at s 3,600 to 4,400, z 2,200 to 2,800; **allotments** at s 3,300 to 3,900, z 900 to 1,600; six **quoits greens** at s 5,000 to 5,900, z 1,000 to 1,500, where a ring thrown 10 m drifts a hand's width anti and the good throwers aim for it; a **kite lawn** at s 4,600 to 5,600, z 2,300 to 2,900.
 - **The Ledger square:** s 0 to 80, z 1,700 to 1,780, paving and bunting (§6.5).
 
 **Paths.** The two shore paths, right round both banks (9.4 km each). Nine axial paths, wall to wall, at s = 524 + k × 1,047 (k = 0 to 8), 4 m wide, gravel. Two ring paths at z 750 and z 3,000 along the edge of the fern gardens. Garden lanes between beds. **Pavilions:** eighteen glass lift pavilions among the beds and lawns, on the axial paths at z 1,300 and z 2,450.
@@ -600,9 +600,9 @@ The flight's plan, made exact (merrow-rows.md: a lake right round the drum, dye 
 
 **Who may go where, and when.** Hollow hours by lottery (merrow-rows.md): everyone draws about three-quarters of an hour a week (economy.md). Gardeners and works-yard crews work the beds by shift, 06:00 to 14:00. Guests have an hour on the floor every day, by the token from the desk (three-nights 15-canon.js). The woad terraces belong to the Blues; anyone may walk them, nobody may pick. The square is open to everyone at any hour, by custom since the week of the Ledger.
 
-**Looking up.** The far bank is the same patchwork upside down: beds of green, yellow and blue-green, crimson lengths on their frames, a works yard with its vats like four coins. The lake rises on both sides and closes overhead as a band of water 120 m wide, and the far half of it is right above you, with a footbridge on it.
+**Looking up.** The far bank is the same patchwork upside down: beds of green, yellow and blue-green, crimson lengths on their frames, a works yard with its vats like four buttons. The lake rises on both sides and closes overhead as a band of water 120 m wide, and the far half of it is right above you, with a footbridge on it.
 
-**A kilometre of it.** Out of the pavilion at s 524, z 1,300, among madder beds, with root mats in the lanes and a smell like sweet earth. A works yard on the left, four vats steaming a little, steam leaning spinward, and a grinding pavilion where someone is turning a quern by hand for the show of it. A rinse channel beside the path, running rose today, with a child's paper boat going along it. The drying grounds: crimson and rose lengths standing still on their frames until you walk past and they move. A settling pond with reeds, the water pink at one end and clear at the other. The shore path, the lake, a footbridge; from its top, the whole ring of water going up both ways and over. On the far bank the beds are weld, and yellow. Turn spinward along the shore and in a kilometre the gardens end and the common begins: lawns, a spinball game, allotments with somebody's beans, and nothing dyed at all.
+**A kilometre of it.** Out of the pavilion at s 524, z 1,300, among madder beds, with root mats in the lanes and a smell like sweet earth. A works yard on the left, four vats steaming a little, steam leaning spinward, and a grinding pavilion where someone is turning a quern by hand for the show of it. A rinse channel beside the path, running rose today, with a child's paper boat going along it. The drying grounds: crimson and rose lengths standing still on their frames until you walk past and they move. A settling pond with reeds, the water pink at one end and clear at the other. The shore path, the lake, a footbridge; from its top, the whole ring of water going up both ways and over. On the far bank the beds are weld, and yellow. Turn spinward along the shore and in a kilometre the gardens end and the common begins: lawns, a quoits match, allotments with somebody's beans, and nothing dyed at all.
 
 ## 8. Arriving
 
@@ -633,3 +633,358 @@ Under the figures, the names, each newborn beside the dead whose share they carr
 
 **The home block.** **Twice Dipped**, a Pegs block in the quarter of **Clothes Prop**, Ring 4, decks 16 to 21 (r 2,940 to 2,920 m, 0.98 to 0.97 g). Its avenue is **Blush Sweep** and its street **Alum Leat**; they cross at **Twice Dipped Court**, four decks tall, with a `pegging` green in the middle and the block's washing on it. Its centre is a `trialhall` on night 212 of 365, cooked by **Gwilym Sarpong** (KEEP THE COOK? Yes 1,904 · No 611). It keeps a `washhouse` of 48 machines, a `whites` room, a `rateroom`, a clinic, a school with 300 desks and 104 children, and a `beetbroth` on the corner.
 - **The player's flat:** 3-14, on the third terrace, a first-year flat with a window on the court. Its door plate keeps the last holder's name, as Madder does with a place that ended without an heir: "WILFRED JALLOW · held this place 61 years · died in year 9 of the stop · kept by the block" (invented custom). Inside: a bed, a lamp at 200 lux, a lidded jug from the 65 °C tap, a chair, a hook, a basket by the door for the length, and a slate: "Guest · three nights · wash slot Tue 01:00 · machine 9 · Wilfred liked it tidy". On the shelf, a card: "Write your card home here."
+
+## 9. Three nights
+
+**The thread: the guest white.** Every guest in Madder is handed a length of white cloth at the desk and asked to bring it back on Board Day any colour but white (§8). So the shape is a small piece of making, in the right order, with each step in a different part of the drum and somebody there with an opinion: scour it at the night rate with three hundred strangers, lift a root out of the Hollow and grind it, steep it in alum beside a man who waited fourteen years for his daughter, dip it at sixty-five degrees while two dyers argue about which red, follow its rinse water down to the Keel, decide whether to let the blues upstairs dip one end, and tie it under the old board on the first Board Day with everyone else's. Nobody agrees what colour it should be. It is the player's to choose.
+
+**Calendar.**
+- **Day one, Monday.** Nothing much. The Dye House is hanging every red it makes for Board Day, all day. Trial halls do Monday supper. The night rate starts at one, as always.
+- **Day two, Tuesday.** Lot day on the Quaysides at Ring 4: buyers from Ochre and along the row, 08:00 to 14:00. The beds marked "lift today" are lifted. At 18:00 the old board's last evening in the Ledger square; a crowd stands about not reading.
+- **Day three, Wednesday: Board Day,** a year since the Count came down (invented). 08:30 the Ledger is read at every ring: DAYS SINCE THE COUNT CAME DOWN 365. 17:00 the old board is carried from the square to its pavilion and down to Ring 4. Shops shut at five. 18:00 at Ring 4 it goes up on its hooks beside the Ledger, as Chervil hangs its own (wander-year.md: "They want to hang theirs the same way"), and everyone ties a length on the rail under it. 19:00 Count stew and naming buns in every board room and trial hall.
+
+**Steps.**
+1. **Day one, 09:41. Station Ring 4, then Twice Dipped** (the Keel; Swatches round the ring; Pegs). Off the glide from Ochre; the Ledger and the empty frame; the broth and the red leaf; the First-Year Desk; the guest white. Up to Twice Dipped and flat 3-14. At the trial hall Gwilym Sarpong, peeling beets at ten in the morning, says lunch is at one and "if you want to know what to do with that white, go to the Dye House. They'll tell you. That's all they do." Flag `madder.white`.
+2. **Day one, 15:00. The Dye House** (`madder-cradle`; Vatcourts). Every red at once. Magdalena Okwu looks at the length and says it is greasy, and gives the order: scour tonight at the night rate on the dyers' rank at Rootyard, root from the Hollow tomorrow, alum, then back to her after three. Bente Truong, after school, shows the slate and owns up to the one canon mark for weld. On the third terrace the cradle has twenty-seven tacks. Flag `madder.dyehouse`.
+3. **Night one, 00:50. The Rootyard Wash House** (`madder-wash`; Rootyards). Brannagh Teale at the dyers' rank, not on duty, scrubbing anyway because she owes Tuesday. Soda, hot, no soap, machine 288. The minute to one; the start; the green wave; No. 301 under the player's hand; a hand of cards. "Drying room. Collect it at breakfast." Flag `madder.scoured`.
+4. **Day two, 08:30. The Ledger square and the dye gardens** (`madder-gardens`; the Hollow, in the guest hour). Collect the length on the way. Olek Varnier on the bench by the old board. A stake: "Madder · third year · lift today · guests welcome · gloves on the post". Olek shows how to snap a root to test it. The player lifts a bag of root, about 200 g, and grinds it at the nearest works yard's pavilion, where somebody is always turning a quern for visitors, and is given a twist of alum. Flag `madder.root`.
+5. **Day two, 12:30. A steep room in At Last** (`steeproom`; Waits). Ruairi Dorsey in bath 1, mordanting rose cot lengths with Ilona, three weeks old, asleep in a sling. The player takes bath 2: a spoon of alum, an hour at sixty-five. Ruairi talks about fourteen draws, the clinic, the vote, and the pram from Ochre in the pram house next door. Flag `madder.mordant`.
+6. **Day two, 15:00. The Dye House: the dip.** Magdalena and Bente argue the red in front of the player, who chooses: **rose** (twenty minutes), **madder** (an hour), or **crimson** (an hour, a rinse, and a second dip). Brick is not offered: "I will not make brick on purpose." The hoist; the lean; rail 20; stand spinward. The last rinse runs down the trough drain, and Bente says where it goes. Flags `madder.dyed`, `madder.red` = rose | madder | crimson.
+7. **Day three, 07:30. The Settling Hall** (`madder-settling`; the Keel). The crew hand reads the drain log and points to tank 18, yesterday's, with the player's rinse in it and everybody else's. A dosing at eight. The jar wall, and the dark jar from the week of the Ledger. A pinch of this week's lake in a paper twist. At 08:30, next door at Ring 4, the Ledger is read: 365. Flag `madder.settled`.
+8. **Day three, 11:00. The Blue House** (`madder-blue`; Blues). Rosalba Lindo in the dip room. The turning. She offers to dip one end of the length in indigo, three verses, and says red under blue goes purple "and nobody in Madder will forgive you". The player chooses. She says she is not going to Ring 4 tonight. Flag `madder.blue` = yes | no.
+9. **Day three, 18:00. Station Ring 4: Board Day.** Four settling-crew hands lift the old board onto its hooks beside the Ledger. The rail under it is tied with lengths, every red there is, a yellow one tied low by Bente, a blue one near the end that nobody will admit to. The player ties the guest white, which is not white, under a small tag: GUESTS. All six of §9's people are there: Olek at the front, Magdalena and Bente arguing about the rail, Ruairi holding Ilona up to the board, Brannagh "for the broth", Rosalba at the very back. A slow many-voiced piece. Then Count stew. Flag `madder.board`.
+10. **Day four, morning. Station Ring 4.** The card home.
+
+**The card home** (for the player; editable; the colour words follow the flags):
+"Madder gave me a length of white cloth at the station and nobody could bear it. I scoured it at one in the morning with three hundred strangers, lifted a root out of the Hollow and ground it, steeped it beside a man with a three-week-old daughter he waited fourteen years for, and dipped it at sixty-five degrees while two dyers argued. It came out <rose | madder red | crimson>. <If blue: Then a woman upstairs dipped one end in indigo, and it went purple, and I have not been forgiven.> Everybody told me it was the wrong red. It is tied under an old board at Ring 4 now, with everybody else's, and none of them match. I kept a thread for you. It is in this card."
+
+**People.**
+
+**Magdalena Okwu**, 58 · master of vats at the Dye House · lives on the fifth terrace of the Dye House block.
+- *Looks:* medium build, tall (1.78 m); skin `#5e3b26`; hair `#1c1816` cropped short, grey at the temples `#8f8a84`; oxblood apron `#3a080e` over a rose shirt `#d76a74`; forearms stained madder `#9a1c18` to the elbow; spectacles.
+- *Where:* the works floor 07:00 to 17:00; the Dipwater trial hall 18:30 to 20:00; Board Day, Ring 4 from 17:30.
+- *Thinks:* madder red, the drum's own; kept the difference and would again.
+- *Lines:*
+  - "Put it down. Not there, that's a vat. There."
+  - "It's greasy. Everything new is greasy. Somebody folded that with a sticky bun in the other hand."
+  - "Scour first. Tonight, at the rate, on the dyers' rank at Rootyard. Brannagh's there. She'll tell you she isn't."
+  - "Then alum. Then root, your own if you can get it. The floor's yours for an hour. Use it."
+  - "Sixty-five. Not seventy. Over seventy it goes brown and you've made brick, and I will not make brick on purpose."
+  - "Which red. Madder red. The drum's named for it. It's the only answer that isn't an opinion."
+  - "Crimson is madder that's been talked into something."
+  - "She voted weld. In this court. I've known her since she was a number on a list, and she voted weld."
+  - "That cradle's had twenty-seven children in it. Twenty-six before the Count and one since. We lined it rose. I know. I know about rose."
+  - "We kept the difference because a drum that spends its spare on itself has nothing for the next bad year. I was here for the last bad year."
+  - "Stand spinward of a wet length. Everyone says it. Everyone gets dripped on once anyway."
+  - "Up it goes. Watch it lean. There. Now it hangs. That's a red."
+  - "Rose, then. Twenty minutes. It'll fade first. I'll tell you that for nothing and I'll be right."
+  - "The blues will offer to dip the end. Let them, if you must. Don't bring it back in here."
+  - "Board Day. I cried last year. I'm planning to again. I've booked the evening off for it."
+
+**Bente Truong**, 14 · at school till two, at the Dye House after · one of the first children born with a number, in year one of the stop · lives in Dipwater with her parents, who are expecting.
+- *Looks:* slight, short (1.52 m); skin `#d9a87c`; hair `#7a4a2a` in two plaits; weld-yellow apron `#d9bd48` over an oxblood jumper `#3a080e`; satchel.
+- *Where:* school 08:30 to 14:00; the Dye House 14:30 to 18:00 (on day two she waits for the player at the troughs); Board Day, Ring 4.
+- *Thinks:* weld; Madder cannot see past red; she will go wandering at twenty.
+- *Lines:*
+  - "You're the guest with the white. Everyone's going to tell you what to do with it. So am I."
+  - "That mark on the old slate, Weld 1, the week the board came down. That was me. I was thirteen. I'm still right."
+  - "Weld's yellow. It's the oldest yellow there is. It just isn't red, so nobody here can see it."
+  - "I was a number. Year one of the stop. There were nine of us in my school year. We practically had a teacher each."
+  - "My brother's due next month and he won't be a number. He'll just be a baby. Lucky him."
+  - "She says madder red because the drum's called Madder. That's not a reason. That's a name."
+  - "Rose fades first. She's right about that. Don't tell her I said so."
+  - "Crimson's a second dip after the rinse, and you have to wait, and nobody likes waiting except dyers."
+  - "I hang one weld length on rail nineteen every year. They say it's a mistake. Read the tag."
+  - "There are thirty-one marks for weld now. Thirty-one. That's a movement."
+  - "The newest tack in the cradle is for a baby called Ilona. Her dad cried at the tack. Everyone here cries at everything."
+  - "It goes down the drain to the Keel. They get the colour back out and sell it. Your rinse is going to be paint."
+  - "When I'm twenty I'm going wandering. First thing I'll buy is something yellow."
+  - "You chose that one. That's fine. It's wrong, but it's fine."
+
+**Brannagh Teale**, 66 · root lifter for forty years, now dyes at home · on the scrubbing rota for the dyers' rank, Tuesdays and, this week, Thursdays (merrow-rows.md: "Thu Brannagh (still owes Tuesday)") · lives in Rootyard.
+- *Looks:* broad, short (1.58 m); skin `#8a5a3a`; hair `#b9b4ac` in a knot under a rose kerchief `#d76a74`; dust-grey coat `#8c8580` over a rose cardigan; forearms stained madder and indigo; kerchief.
+- *Where:* the Rootyard Wash House, dyers' rank, 00:30 to 03:00 every night; asleep till three in the afternoon; Board Day, Ring 4 at 18:00, by the broth.
+- *Thinks:* tired of hearing about the Count; signed the midnight petition; red is for other people.
+- *Lines:*
+  - "Dyers' rank. You're not a dyer. Nobody's a dyer at your age. Give it here."
+  - "Scour, not wash. Soda, hot, no soap. It's got to be clean enough to take a colour. Like a conscience."
+  - "Thumb on the button. Not yet. Not yet. Now."
+  - "Hear that. Three hundred. All at once and the lamps would go on six decks. So the house starts them in a row. Clever house."
+  - "Hand on 301. Feel it. That's the drum. It's been trying to turn that machine round since before I was born."
+  - "I chalked that by the door. The Count came down, the price board stays up. People think it's about the Count. It's about the price board."
+  - "A year. A whole year of the Count. It's down. I'm glad. Can we talk about something else now. Socks. Anything."
+  - "I signed for midnight. One's too late for a woman my age. Forty-one people disagree with me, and they're all asleep."
+  - "I owe Tuesday. I've owed Tuesday since the derby."
+  - "Whites at your own risk. I put that up thirty years ago. Somebody's taken it as a challenge every week since."
+  - "Forty years lifting root and never wore red. This cardigan was a present. Rose isn't red. Rose is a mistake red made."
+  - "Cards. Sit down. We play till the spin. Nobody wins. Okafor cheats."
+  - "Drying room. It'll be dry by breakfast. Mine never are."
+  - "I've come for the broth. If I cry, it's the broth."
+
+**Rosalba Lindo**, 54 · indigo dyer at the Blue House · an Aside: she and her partner Ottokar stood aside from the draw in year three of the stop · lives behind an indigo door on the Aside terrace, deck 344.
+- *Looks:* medium build, tall (1.75 m); skin `#b07b52`; hair `#c9c2b4`, cropped; indigo smock `#283a66`, woad scarf `#5878b0`; hands blue to the wrist; scarf.
+- *Where:* the dip room 09:00 to 15:00; the Aside terrace 15:00 to 18:00; Board Day, she says she will not go, and is at the very back of Ring 4 at 18:00.
+- *Thinks:* kept the difference, firmly; blue; tired of hearing about babies.
+- *Lines:*
+  - "Red. You've brought red up here. Never mind. Everyone does once."
+  - "Three verses. Lower, hold, lift. And don't talk to it while it's turning. It doesn't like it and neither do I."
+  - "Green, greener, blue. Watch the bottom of it. There."
+  - "We stood aside in year three, Ottokar and me. They gave us a flat, a blue door and a plate that says thank you. I still like the door."
+  - "We meant it. Most of us meant it. A few of us are trying now, at fifty, and I'm happy for them from a distance."
+  - "Under this floor is the Waits. Fourteen years of nothing and now everything at once, at three in the morning, through my floor."
+  - "Keep the difference. I voted for it. A Margin is a drum with a cupboard. You don't eat the cupboard."
+  - "Reds are for the Low decks. My grandmother said it, and she never went below three hundred in her life."
+  - "I'll dip the end, if you want. Red under blue goes purple. Nobody in Madder will forgive you. I'll enjoy that."
+  - "Indigo doesn't fade like red. It wears. It goes paler where you live in it. That's the honest kind."
+  - "At half a g one person can lift a length. That's why we're up here. That, and down there smells of root."
+  - "The weld child at the Dye House. Tell her the blues have a yellow too. Tell her to come up."
+  - "Board Day. No. Everybody crying in a station. I've done my crying."
+  - "I'm not here. Stand in front of me."
+
+**Ruairi Dorsey**, 47 · cab engineer · held a place from thirty-two and entered fourteen draws · father of Ilona, three weeks old · lives in At Last (Waits).
+- *Looks:* medium build, average height (1.74 m); skin `#6b4a32`; hair `#2a1f1a`, curly, with one grey streak; oat jacket `#cdbb9a`; rose sling `#d76a74` with Ilona in it; shawl (the sling).
+- *Where:* the pram house 07:00 to 10:00; the steep room in At Last 12:00 to 15:00; at home after, walking up and down; Board Day, Ring 4 at 18:00, at the front with Ilona.
+- *Thinks:* the Margin should have gone to the families who waited; refill; but he is not angry, mostly tired.
+- *Lines:*
+  - "Bath two's yours. I'm in one. Mind the dial. She's sixty-five and she means it."
+  - "This is Ilona. Three weeks. Fourteen years and three weeks, if you count the waiting, and I do."
+  - "We had the place at thirty-two. We put our name in every year. Fourteen draws."
+  - "Then the board came down and we walked into the clinic. Walked in. The woman at the desk cried. I hadn't expected the woman at the desk."
+  - "Refill, we said. Spend the Margin on the families who waited. We lost, six hundred and twelve to three hundred and seventy-one."
+  - "Keep the difference. It's easy to say when your children are grown. That's not fair. It's a bit fair."
+  - "I'm dyeing her cot lengths rose because everyone does. I wanted blue. Don't tell the Dye House."
+  - "Her pram's from Ochre. The card says four children rode in it there. I've read that card more than any book."
+  - "My mother's eighty-one and a grandmother for the first time. She took up the flute the same week. Our flat is very loud."
+  - "People ask how it felt. Like a queue. A very long queue where you can't see the front."
+  - "They put a tack in the Dye House cradle for her. I didn't know I was going to cry at a tack."
+  - "You're a guest. You've no vote. Good. Then you can tell me honestly whether we were wrong to want it."
+  - "Asleep. Don't move. I'm not moving. Nobody move."
+  - "I'll hold her up to the board. She won't care. One day she will."
+
+**Olek Varnier**, 101 · retired dyer, fifty years at the Dye House vats · the old man at the board, who told a wanderer from Chervil that his granddaughter had got her place, and then could not say anything else (wander-year.md, Day 222; his name and the rest are invented) · lives in Airing Bank (Pegs), deck 210.
+- *Looks:* slight elder, short (1.63 m); skin `#e8b894`; hair `#ece8e0`, thin; faded crimson coat `#8a2a32` with its mends in rose; cane.
+- *Where:* the bench by the old board in the Ledger square 07:00 to 10:00; his block's Mill table at noon; day two, the square again at 18:00; Board Day, beside the board as it is carried at 17:00, at the front at Ring 4 at 18:00.
+- *Thinks:* the board should stay in the square; madder red; the Count was a mistake made by frightened people, and the Margin is a decent way out of it.
+- *Lines:*
+  - "Sit. It's a long bench. It was put here for people standing about not reading."
+  - "I stood just there a year ago. A wanderer from Chervil was next to me. I told her my granddaughter had her place. Then I couldn't say anything else."
+  - "Fourteen years I looked at that board every morning at Ring 4. You get so you don't see it. Then it's gone and you see it all day."
+  - "Look where the tiles were. A little less faded. You can still read the last figures if you know them, and I know them."
+  - "Three boards last year, the row says. The vote, the Ledger, the derby. I cried at all three. I'm a hundred and one. I've earned it."
+  - "Here. It should stay here. This is where we cried. The assembly says Ring 4. The assembly is a thousand people drawn by lot, and I wasn't drawn."
+  - "My great-granddaughter is forty days old. Juno Kaczmarek, for Honora Kaczmarek. It's on the Ledger. Read it if you're down at Ring 4."
+  - "Fifty years at the vats. Madder red. Don't let them talk you into crimson."
+  - "Snap it. Like a twig. Third year. If it bends, it isn't ready, and neither are you."
+  - "Grind it at the pavilion. Somebody's always grinding there for the visitors. Ask for alum."
+  - "Tomorrow they carry it down. I'll walk beside it to the pavilion. Then I'll take the cab like a sensible man."
+  - "We counted because we were too many and frightened. Then we counted too long and were too few. Now we keep the difference. It's not a bad way out of a mistake."
+  - "There it goes. On its hooks, beside the Ledger. Like Chervil. Well. All right. It looks right."
+
+## 10. Things said and things found
+
+### Sixty overheard lines
+Tags: region · place · hour · who. A slash marks a second speaker. Twenty of the sixty are about the reds or the Count; the rest are about lids, lamps, quoits, birthdays and the washing.
+
+1. vats · court · morning · anyone: "Who hung brick on rail six." / "Nobody hung brick. It was crimson. It went brick."
+2. vats · foldroom · midday · anyone: "Corners." / "I've got corners." / "You've got three corners."
+3. vats · street · evening · elders: "Birthday tea for Ursula, a hundred and four. Bring a cup. She's got cake and no cups."
+4. vats · court · morning · children: "If you stand under the rails you get dripped on red."
+5. vats · boardroom · night · anyone: "Somebody's taken my lid." / "They're all the same lid." / "Mine had a dent."
+6. vats · court · midday · anyone: "Born twenty-seven this year. Twenty-seven. In this block. We had nine the year I came."
+7. rootyards · washhouse · night · anyone: "Thumbs." / "Thumbs."
+8. rootyards · washhouse · night · elders: "Okafor's cheating." / "Okafor's dealing." / "Same thing."
+9. rootyards · rootshed · morning · anyone: "That's second-year. Feel it bend. Back in the bed with it."
+10. rootyards · street · morning · anyone: "You smell of root." / "Everyone in this street smells of root. You smell of root."
+11. rootyards · washhouse · night · anyone: "Midnight. I said midnight. I'll say it till I'm dead and then I'll haunt the petition."
+12. rootyards · beetbroth · night · anyone: "Same again." / "It's one in the morning." / "Same again, at the night rate."
+13. rootyards · rootshed · midday · children: "Can I turn the quern." / "Slowly." / "Slowly's boring." / "Slowly's the job."
+14. rootyards · street · evening · elders: "The Count. Always the Count. Twenty years I lifted root and nobody asked me a thing about it."
+15. pegs · pegging · morning · anyone: "Whose sheets." / "Tuesday's." / "It's Friday." / "Then they're the block's."
+16. pegs · trialhall · evening · anyone: "Pass the jook." / "Lids up when it reaches you." / "It's reached me." / "Then lid up."
+17. pegs · trialhall · evening · anyone: "I voted no and I'm eating it. That's democracy."
+18. pegs · school · midday · children: "Miss, there's a baby in the corridor." / "There's a baby in every corridor this year. Sit down."
+19. pegs · boardroom · midday · elders: "Noodles again." / "It's Tuesday." / "It's been Tuesday for forty years."
+20. pegs · street · evening · anyone: "Quoits tonight, the Pegs against the Swatches." / "The Swatches have a woman who throws for the drift." / "So have we. He's asleep."
+21. pegs · clinic · morning · anyone: "Walk in, it says. I walked in. Then I sat down for an hour like everyone else."
+22. pegs · whites · morning · anyone: "Shh."
+23. pegs · street · night · anyone: "Wash slot?" / "Tuesday, one o'clock, machine nine." / "Lucky. I'm machine two hundred and eighty."
+24. waits · pramhouse · morning · anyone: "This one's from Ochre." / "Ochre had babies?" / "Ochre had ours."
+25. waits · steeproom · midday · anyone: "Rose." / "Everyone does rose." / "Then everyone's right."
+26. waits · street · night · anyone: "Lamps down a third after eight. I walked into the post again."
+27. waits · clinic · morning · elders: "I'm a grandmother. At seventy-nine. I've taken up the flute."
+28. waits · boardroom · evening · anyone: "Refill." / "Keep." / "Six hundred and twelve." / "I know the number, I was there."
+29. waits · school · morning · children: "There are nine of us in my class and nine in every class, and twenty-seven in the nursery."
+30. waits · pegging · midday · anyone: "Somebody's pegged a nappy on my line." / "Somebody's pegged a nappy on everybody's line."
+31. waits · street · evening · anyone: "Fourteen draws. Fourteen. Don't tell me about the Margin."
+32. blues · dip room · morning · anyone: "Second verse." / "I know which verse it is."
+33. blues · court · midday · elders: "My grandmother never went below three hundred." / "Your grandmother never went anywhere."
+34. blues · street · evening · anyone: "Babies through the floor again. Three, by the sound." / "Two. One of them's a flute."
+35. blues · court · midday · children: "It's green." / "Wait." / "It's blue." / "Told you."
+36. blues · street · morning · elders: "Red's for the Low decks. I'll say it if nobody else will." / "Nobody else will."
+37. blues · book room · evening · anyone: "The new one's in." / "Which one." / "The one everybody's pretending to have read."
+38. blues · street · evening · anyone: "Tea dance on Friday." / "I don't dance." / "Nobody up here dances. We stand near the music."
+39. swatches · swatchhall · midday · anyone: "That's not rose." / "It's rose to Lovage." / "Lovage has never seen a rose."
+40. swatches · matcher · morning · anyone: "Twenty minutes for a red. For anything else, Ochre's one glide."
+41. swatches · street · evening · anyone: "Ochre sent the colour back. Said it was R4-18, not R4-17." / "Was it?" / "Of course it was. They're never wrong."
+42. swatches · swatchhall · midday · anyone: "Kittiwake wants forty lengths of grey." / "Grey." / "They say it hides the wet."
+43. swatches · Quaysides · morning · anyone: "Tansy's in, with a sample book the size of a door."
+44. swatches · street · night · elders: "Quiz night. We lost the colour round to Ochre by one." / "We always lose to Ochre by one."
+45. any · cab · morning · anyone: "Gallery two's shut, they're painting it." / "What colour." / "Grey. For a change."
+46. any · cab · evening · anyone: "Who's got the night slot on machine nine." / "Me. And I'm not swapping."
+47. any · Hollow · midday · anyone: "My hour's Thursday at ten." / "Mine's Sunday at five." / "Swap." / "Never."
+48. any · Hollow · midday · children: "Why doesn't the washing move." / "No wind." / "What's wind."
+49. any · Hollow · morning · elders: "Third year. Snap it. There. That's a root."
+50. any · beetbroth · morning · anyone: "Red." / "It's broth." / "It's red broth." / "Everything here is red broth."
+51. any · Ring 4 · morning · anyone: "The 09:41's late." / "The glide's never late." / "Then I'm early."
+52. any · Ring 4 · evening · elders: "Juno Kaczmarek, for Honora. Read it. That's mine."
+53. any · rateroom · night · anyone: "Night rate in four minutes." / "I know. I've got a clock." / "We've all got a clock. We look at the board anyway."
+54. any · street · midday · anyone: "Allotment fourteen's got beans again." / "How." / "Nobody knows. She won't say."
+55. any · street · evening · anyone: "Choir practice." / "Is it good." / "It's loud."
+56. any · Settling Hall · night · anyone: "Pump three's knocking." / "Pump three's been knocking since I started." / "Then it's nearly due."
+57. any · washhouse · night · children: "Is it one yet." / "Go back to sleep." / "Is it one now."
+58. any · clinic · morning · anyone: "No number needed." / "I know. I just like reading it."
+59. any · trialhall · night · anyone: "Keep the cook. I'll put my mark on yes." / "You put it on no yesterday." / "That was yesterday's dish."
+60. any · street · morning · elders: "Two boards last year, the row said, and Olek cried at both." / "Three." / "He's planning a fourth."
+
+### Twenty-four discoveries
+1. **Keep the difference.** Madder was counted for fourteen years after a vat fire, and the stop ran past par. On Booking Day its assembly voted to keep the 1.9% as a Margin of 3.8 million shares, 200 million × 1.9%. *Where:* the Ledger at Ring 4. *Hint:* read the board on arrival.
+2. **The empty hooks.** Every block hung a copy of the Count with its own licences for fourteen years. The hooks are still there, with a card. *Where:* any `boardroom`. *Hint:* look beside the block board.
+3. **Walk in.** A couple with a place may have their implant out at a clinic without a number. The notice is still up at the Dye House, gone soft. *Where:* the Dye House terrace. *Hint:* the third terrace wall.
+4. **Twenty-seven tacks.** The Dye House cradle is three hundred years old and has a brass tack for each child who has slept in it. Twenty-six came before the Count and one since. *Where:* the Dye House. *Hint:* the window on the third terrace.
+5. **Which red.** The house has kept a tally since the week the Count came down. Madder 2,114 leads crimson by 24, and weld has 31. *Where:* the Dye House slates. *Hint:* the first marks are still at the top.
+6. **Stand spinward.** A drip from the Dye House rails, 22 m up, lands 2 m anti of the length it fell from. Every hoist stands at the spinward end of its trough. *Where:* the Dye House floor. *Hint:* watch a hoist.
+7. **The lean.** A length hoisted at 1.1 m/s leans 0.9° spinward while it rises and hangs plumb when it stops. *Where:* the Dye House. *Hint:* the reel at three o'clock.
+8. **Sixty-five, not seventy.** Madder gives its best red at about 65 °C, which is the heat of the loop. Over seventy it goes brown. *Where:* any `steeproom`. *Hint:* read the dial plate.
+9. **The start.** Three hundred machines are started 15 ms apart, a wave of 4.5 s, so that the lights stay on. *Where:* the Rootyard Wash House. *Hint:* one in the morning.
+10. **No. 301.** A drum of washing at spin carries about 92 N m s. Set crosswise, the drum's turn twists it with 5.3 N m, and it walks. *Where:* the Rootyard Wash House. *Hint:* the bolted one.
+11. **Eight hundredths.** A load at the night rate costs 0.16, against 0.24 by day. A wash house of 300 saves 24 kWh a night. *Where:* any `washhouse`. *Hint:* the rate board.
+12. **The bin is not crooked.** Root powder falling 3 m down a chute lands 9 cm anti, so the bin is set off. *Where:* any `rootshed`. *Hint:* the chute's plate.
+13. **A week down.** A grain of lake takes about 6.7 days to fall through 1.5 m of tank in the Keel at a full g. On the Hollow floor it would take a fortnight. *Where:* the Settling Hall. *Hint:* the plate by the tanks.
+14. **Nothing leaves coloured.** The drum's rinse water gives back about 412 tonnes of lake a year, sold to the row as paint. *Where:* the Settling Hall. *Hint:* the hall's board.
+15. **The jar of the Ledger.** One jar a week for three hundred years is 15,600 jars. One is darker than the rest. *Where:* the Settling Hall jar wall. *Hint:* look for a hand-written label.
+16. **The turning.** Indigo comes out of the vat yellow-green and turns blue in the air in about a minute. A length drawn up at 0.3 m/s climbs 18 m while it turns. *Where:* the Blue House. *Hint:* watch the bottom of a length.
+17. **Half a weight.** At deck 340 a wet 10 kg length weighs 5.5 kg, so one dipper draws it up by hand. *Where:* the Blue House. *Hint:* try the pulley.
+18. **Blue doors.** Some couples stood aside from the draw during the stop and were given High-deck flats with indigo doors. About 1.1 million couples hold one. *Where:* the Blue House Aside terrace. *Hint:* read the plates.
+19. **The common.** A third of the Hollow, from 3,140 m to 6,285 m round, is lawns, orchard, allotments and quoits greens, where nothing is dyed. *Where:* the Hollow. *Hint:* walk spinward along the shore.
+20. **The ring of water.** The lake is 120 m wide, 2 m deep and has no ends: 2.26 million tonnes, all the way round. *Where:* a footbridge in the Hollow. *Hint:* look up.
+21. **Six seconds of swing.** A 6 m drying length touched on the Hollow floor swings once in 5.8 s, against 4.1 s at the rim. *Where:* the drying grounds. *Hint:* walk along a line.
+22. **Prams coming home.** Madder lent its prams up the row during the stop. This year they are coming back, with cards. *Where:* any `pramhouse`. *Hint:* read a card.
+23. **Keep the name.** A first-year flat whose holder died without an heir keeps the holder's name on the door. *Where:* flat 3-14, Twice Dipped. *Hint:* your door.
+24. **The hollow in the school.** Children under fourteen are about 4% of Madder against about 12% at par. Every class in a block school has nine or ten in it, and this year the nursery has twenty-seven. *Where:* any school. *Hint:* count the desks.
+
+### Twelve customs
+- **Keep the difference.** The drum's motto and the assembly's vote: the spare 1.9% of shares is kept as a Margin, not spent. It is said at the end of a meeting the way other drums say goodnight.
+- **The night rate.** Washing costs less from one till five, so Madder washes at one in the morning, together. At a minute to one, thumbs go on buttons.
+- **Stand spinward.** Drips fall anti, so you stand on the spinward side of anything wet. Everyone says it and everyone gets dripped on once.
+- **Whites at your own risk.** Nothing in Madder stays white long. A white shirt is a kind of dare.
+- **Which red.** The argument, kept on a slate, about which of the drum's reds is its own. It is not settled and nobody wants it to be.
+- **A dip is three verses.** In the Blue House a dip is timed by a song: lower, hold, lift. You do not talk to a length while it turns.
+- **The guest white.** Each guest is given a length of white and asked to bring it back dyed. It is tied under the old board on Board Day.
+- **Board Day.** A year since the Count came down: the old board goes up beside the Ledger at Ring 4, and everyone ties a length on the rail under it. Count stew after.
+- **Numbers.** The children born in the stop, under fourteen, who each had a licence. They call themselves numbers and nobody else is allowed to.
+- **The cradle tack.** A brass tack in the Dye House cradle for each child who sleeps in it. The parents push it in themselves.
+- **Keep the name.** A place that ends with no heir keeps its last holder's name on the door. The next holder adds theirs under it.
+- **Pink.** What white turns into in Madder. Said of anything that has not turned out as planned: "it went pink".
+
+### Twelve loading-screen lines
+1. Madder kept the difference: 3.8 million shares it could have spent.
+2. Stand spinward of a wet length.
+3. The night rate starts at one. There is a petition about that.
+4. Madder red, crimson, rose, oxblood, brick. Weld has thirty-one votes.
+5. A drip from 22 m lands 2 m anti.
+6. Over seventy degrees, madder goes brown.
+7. The lake goes all the way round. Look up from a bridge.
+8. Three verses to a dip.
+9. Whites at your own risk.
+10. Nothing leaves Madder coloured but cloth.
+11. Twenty-seven tacks in the cradle.
+12. Your length is any colour but white.
+
+### Forty notices
+1. "QUOITS · THIS YEAR'S WINS · Pegs 31 · Swatches 29 · Rootyards 22 · Vatcourts 20 · Waits 14 · Blues 8 (the Blues say they were not trying)"
+2. "Choir. Tuesdays. All voices. Some voices more than others."
+3. "Lost: one glove, rose, left. Found: one glove, rose, left. Are you the same person."
+4. "The steep room will be closed Thursday for the baths to be scraped. You know what you did."
+5. "Petition: that the trial hall's tables be made to match. FOR 211 · AGAINST 409. Reply: 'The not matching is the point.'"
+6. "Allotment 14 has beans. Allotment 15 would like to know how."
+7. "Thanks to whoever mended the pram with the squeak. It now has a different squeak."
+8. "Quern hands wanted. Root sheds, Rootyards. Slow hands preferred."
+9. "No dyeing in the whites room. This includes 'just a rinse'."
+10. "Board Day. Shops shut at five. Count stew at seven. Bring a length."
+11. "The nursery needs twenty more cots. The school has two hundred spare desks. The joiner says she can do something. We are carrying desks to her on Saturday."
+12. "Flute lessons for new grandparents. Ask at the clinic. Please, ask at the clinic."
+13. "Night crew, Settling Hall: jook at two. Day crew: you had breakfast at home."
+14. "Whoever keeps writing 'Weld' on the tally slate in yellow chalk: we can all see it is you. It is still a vote."
+15. "To the person who dyed the block's sheets: they are very nice. They were white. We wanted them white."
+16. "Reply: Nobody in Madder wants anything white."
+17. "Lift today: beds 41 to 48. Third-year. Gloves on the post. Barrows by the pavilion."
+18. "Drying ground, front shore: frames 1 to 30 booked for the Dye House till Thursday."
+19. "Woad terraces: walk, look, do not pick. The Blues."
+20. "Reply, in red: We were not going to pick it. It is woad."
+21. "Kite lawn: no kites. There is no wind. It is a lawn for lying on and saying 'kite lawn'."
+22. "Trial hall, night 212: tonight, beet dumplings. Cook: Gwilym. Keep the cook? Mark the board."
+23. "FOUND on the Blue House stairs: one length, crimson. Owner may collect it from the bottom of the stairs."
+24. "Wash house, machine 44: out of order. Machine 45: in order, but sulking."
+25. "Swatches against Ochre, quiz night, colour round. Ochre are favourites. Ochre are always favourites."
+26. "Asides' terrace: residents only after 20:00. Quiet hours. This means the flute."
+27. "The pram house thanks Ochre and the rest of the row for the loan. Prams home this year: 212."
+28. "Quoits greens, Hollow: rings left out go to the pavilion. Rings left in the lake are the lake's."
+29. "Petition: that Board Day be a holiday every year. FOR 1,212 · AGAINST 4. The four would like it known they will come anyway."
+30. "Rinse pool: today's colour, crimson. Children: bathers, not dyers. Out by five."
+31. "Lost: one brass tack, Dye House floor. Do not pick it up. It is somebody's."
+32. "Reading group: this month, a long book about the Glide. Nobody has finished it. Come anyway."
+33. "Rootyard wash house: cards at the night rate. Okafor is not allowed to deal."
+34. "Reply, in different chalk: Okafor has never been allowed to deal."
+35. "Settling Hall tours, Sundays at ten. See your washing go clear. Children love it. Adults pretend not to."
+36. "Ring 4 rail: tie your length low. The top rail is for the old board's ribbons."
+37. "The Mill table in Dye House block has run out of lids. Bring yours back. You know who you are."
+38. "Gone wandering: Teale, Hamish, to Kittiwake. Back, he says, when the night rate starts at midnight."
+39. "Clinic hours: walk in. Seriously, walk in. You do not need to knock."
+40. "Thanks. To the drum, from the Dorsey family. Fourteen draws and a pram from Ochre. We'll keep the difference too."
+
+## 11. Canon ledger
+
+**Taken from `docs/`.**
+- merrow-rows.md: Pigment Row and Ochre; counted drum newly open; the motto "Keep the difference."; lamps 06:30; Hollow hours by lottery; the row's saying about crying at boards; Ochre's grinders "never once been wrong"; Rootyard, the Dye House, Grinders' Arcade; the Ledger square (copy under bunting, 200,000,000 and 3,800,000, the old board with its tiles off, cloth that moves only when people walk the lines); the Dye House (48 × 28 m court six decks tall, 12 vats, 2 troughs, 20 rails, 540 lengths up to 20 m, the cradle order 1,940, the first tally, the 300-year-old cradle with 26 tacks, the clinic notice, "Stand spinward of a wet length"); the Rootyard Wash House (deck 22, 300 machines in four ranks, 105 × 15 m, rates 0.24 and 0.16 from one till five, the 4.5 s start, 5.3 N m and 92 N m s, No. 301, the tea hatch, the rota, the whites notice and its pencil additions, the petition for midnight with 60 marks, "Salt, a lemon and no talking", DYERS ONLY, "Wake me at spin", the chalked line about the price board); the Hollow as the flight draws it; the Method sums; What is not adopted (drums keep the implant); the derby board.
+- wander-year.md, Day 222: the vat fire, fourteen years counted, the stop past par, the Booking Day vote, 1.9% and 3.8 M, the Ledger in place of the Count at Ring 4, walking into a clinic without a number, the old man whose granddaughter got her place, Chervil hanging its board the same way; Kelp Row and Thimble Row as the slow line's neighbours.
+- people.md (Counted drums, rungs, licences by lot, three babies in five start shareless, the high-deck flat as an honour for the childless); families.md (the fitting); open-drums.md (Margins, guest-right, cooked halls, names read beside the dead); economy.md (price of an hour 3.1, Hollow hours ~3/4 h a week); daily-life.md (wallet 21.6, lamp hours, the standard day, 250 lm/W); raft-habitat.md (bands, the sunline's shortened line, lake size); element-cycles.md (lake kept starved and clear, beds in inert medium); food-system.md (the 65 °C loop); habitat-design.md (21 kPa oxygen); ashgrove.md and eating-out.md (court lighting, the Gate, ring counters, Mill tables).
+
+**Taken from the earlier games.**
+- every-row src/worlds madder_wash.js, madder_cradle.js, madder_gardens.js: signs and jokes ("Whites at your own risk. This is Madder.", "Lost. One white shirt. Now pink.", "Put a hand on it and feel it try.", the weld length hung by mistake), the hoist lean, the place ids.
+- three-nights src/content/15-canon.js: broth red with beet and a little sour, guests an hour a day on the floor, the "Madder rose" palette and "a red dawn, for the dye", "new to guest-right and proud of it", the hall label.
+- Guest-Right content/brief.md (voice, "colour weighs nothing"); the drum brief.
+
+**Inventions, one line each.**
+- The visit falls a year after the Count came down; day three is the first Board Day, when the old board is hung beside the Ledger at Ring 4 and lengths are tied under it.
+- The demographic sum: the stop began ~5.1% over par; licences ~0.6 M a year; ~8.4 M children in fourteen years; under-fourteens ~4%; the "hollow".
+- Born 1,874,000, died 1,662,000, people 196,412,000, guests 41,600, wanderers out 212,000, days since 363.
+- The Ledger's places line (90,000,000, held by the drum 1,690,000) and the first-year flats, freed when holders died with no heir.
+- The three boards read as the Booking Day count, the Ledger and the derby; the fourth is Board Day.
+- Kind still unsettled; one block in eight trying a cooked hall for a year (`trialhall`, KEEP THE COOK? tallies).
+- The Aside flats and indigo doors for couples who stood aside from the draw; ~1.1 M couples.
+- The six region kinds, their shares, quarters, notices and overheard lines; the Pegs as the plainly ordinary kind.
+- The colour-trade, home-dyer, wearing-red and no-red figures; the assembly's 612 to 371 with 17 blank; the tally a year on.
+- The palette, lamp temperatures, materials, music, the dyers' wrist thread per ten years.
+- All names in §4 and all six named people; Olek Varnier as the canon old man's name.
+- The sixteen lot kinds in §5, including block boards with empty Count hooks, the pram house and prams lent up the row, whites rooms in every block.
+- The Settling Hall in the Keel: 18 tanks, a week of rinse, 412 t of lake a year, the jar wall, the jar of the week of the Ledger.
+- The Blue House on decks 340 to 345: sugar vats at 50 °C, the turning on the climb, the dip room, a dip as three verses.
+- Rings for the canon landmarks (Rootyard Ring 3, Dye House Ring 6), the cradle's 27th tack, the tally kept going, "Still true." under the clinic notice.
+- The Ledger copy kept in the square; the old board's last evening there; the assembly's vote on where it goes (541, 302, 157).
+- The Hollow's exact plan: the lake ring, nine bridges, settling ponds, the common with orchard, allotments and quoits greens, works yards, root troughs, woad terraces.
+- Rose quay lights; the First-Year Desk; the guest white and its tag; the rice ball in a red shiso leaf.
+- Twice Dipped in Clothes Prop, flat 3-14, Wilfred Jallow's name kept on the door as custom.
+- The thread, the calendar (lot day on Tuesday), the card home; the AGAINST: 41 reply to the midnight petition.
+- Quoits as Madder's game; the choir in the laundries; Brannagh Teale as the canon "Brannagh" of the rota.
+
+**Where the sources disagree, and what this design chose.**
+- *Kind.* Three Nights calls Madder a hall drum; merrow-rows.md calls it a counted drum newly open. Docs win; the design says its kind is not settled and has it trying halls block by block.
+- *The fitting.* Three Nights and Guest-Right's own Yoav (cast.js, hollow.js) say Madder no longer fits fourteen-year-olds; merrow-rows.md (What is not adopted) and families.md keep the implant. Docs win: Madder still fits at fourteen. Yoav's lines need a change.
+- *How long ago.* Yoav puts the Count's fall nine months back; this design puts it a year back, so that Board Day can be the anniversary. Either Yoav's line or the anniversary moves.
+- *The rinse water.* The flight shows coloured rinse running into the lake; element-cycles.md keeps the lake starved and clear. The design lets the channels run coloured into reed settling ponds on the shore, and the lake stays clear.
+- *The Ledger copy.* merrow-rows.md hangs it in the square "for the week"; this design keeps it there since, and says so as an invention.
+- *The ring.* The flight sets Station Ring 4 in the Keel; kept.
+- *Oxblood.* The canon tally includes Oxblood, which names an animal; kept because it is canon, and used only as a colour name. Builders may prefer a plant word elsewhere.
+- *The season.* wander-year.md names a season for when the old man's granddaughter got her place; the design leaves it out, since drums have none.
+
+**Sums that would not come out.** None failed. One is close rather than exact: the region populations add to 196.5 M against 196.4 M, by rounding. The demographic path to 196.2 M is constructed to fit the canon Margin, not derived from anything.

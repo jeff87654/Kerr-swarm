@@ -50,24 +50,25 @@ export function bellLength(m, kind, muffle) {
 }
 
 // A held horn or reed. A horn's tone opens as it swells (more upper partials at full breath) and has a small scoop
-// up to pitch; a reed is nasal (odd partials strong) and steadier. Lengths are rounded to a few held lengths.
+// up to pitch; a reed is nasal (odd partials strong) and steadier; a slide is a broad low brass tone (the engine glides
+// it up to pitch). Lengths are rounded to a few held lengths.
 export const HORN_LENGTHS = [0.4, 0.8, 1.5, 2.5, 4, 6];
 function hornRender(sr, r, m, len, kind) {
-  const f = mtof(m), reed = kind === 'reed';
-  const att = reed ? 0.06 : 0.12, rel = reed ? 0.12 : 0.22, n = samples(sr, len + rel + 0.05);
+  const f = mtof(m), reed = kind === 'reed', slide = kind === 'slide';
+  const att = reed ? 0.06 : slide ? 0.09 : 0.12, rel = reed ? 0.12 : slide ? 0.3 : 0.22, n = samples(sr, len + rel + 0.05);
   const b = new Float32Array(n);
   const H = Math.max(1, Math.min(18, Math.floor(sr * 0.42 / f)));
   const vRate = 4.6 + r() * 0.8, vDepth = reed ? 0.0025 : 0.004, vDelay = Math.min(0.5, len * 0.35);
   let ph = 0, vph = r() * TAU;
   const amps = new Float32Array(H + 1), bright = new Float32Array(H + 1);
   for (let h = 1; h <= H; h++) {
-    amps[h] = reed ? (h % 2 ? 1 : 0.38) / Math.pow(h, 0.9) : 1 / Math.pow(h, 1.25);
-    bright[h] = reed ? 1 : Math.max(0, 1 - (h - 1) * 0.11);
+    amps[h] = reed ? (h % 2 ? 1 : 0.38) / Math.pow(h, 0.9) : 1 / Math.pow(h, slide ? 1.0 : 1.25);
+    bright[h] = reed ? 1 : Math.max(0, 1 - (h - 1) * (slide ? 0.07 : 0.11));
   }
   for (let i = 0; i < n; i++) {
     const t = i / sr;
     const env = t < att ? t / att : t < len ? 1 - (reed ? 0.08 : 0.15) * Math.min(1, (t - att) / Math.max(0.1, len - att)) : Math.max(0, 1 - (t - len) / rel);
-    const scoop = reed ? 1 : 1 - 0.012 * Math.exp(-t / 0.05);
+    const scoop = reed || slide ? 1 : 1 - 0.012 * Math.exp(-t / 0.05);
     const vib = t > vDelay ? vDepth * Math.min(1, (t - vDelay) / 0.4) * Math.sin(vph) : 0;
     vph += TAU * vRate / sr;
     ph += TAU * f * scoop * (1 + vib) / sr;
@@ -86,7 +87,7 @@ export function hornLength(len) {
   return best;
 }
 export function hornBuffer(eng, m, len, kind) {
-  const L = hornLength(len), k = kind === 'reed' ? 'reed' : 'horn';
+  const L = hornLength(len), k = kind === 'reed' ? 'reed' : kind === 'slide' ? 'slide' : 'horn';
   return eng.buffer('phorn:' + k + ':' + m + ':' + L, 1, (sr, r) => ({ sr: BELL_SR, data: hornRender(BELL_SR, r, m, L, k) }));
 }
 

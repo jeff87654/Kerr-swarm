@@ -41,7 +41,16 @@ const CK = Object.assign({ days: ['Thursday', 'the Quiet', 'Booking Day', 'the f
 export const CALENDAR = CK;
 export const DAY_NAMES = [''].concat(CK.days);
 export class Clock {
-  constructor(game) { this.game = game; this.day = CK.start[0]; this.minutes = Math.round(CK.start[1] * 60); this.paused = false; this.rate = 1; }
+  constructor(game) { this.game = game; this.day = CK.start[0]; this.minutes = Math.round(CK.start[1] * 60); this.paused = false; this.rate = 1; this.regionLamps = null; this._lw = 0; this._lv = 1; }
+  // A region may keep its own lamp hours (a region's `lamps`: [{ from, to, level }, ...], hours on the drum's clock; a
+  // span may run past midnight). The level is eased in over a second or two as the player walks into the region.
+  easeLamps(dt) {
+    const rl = this.regionLamps; let tgt = null;
+    if (rl) { const h = this.hours; for (const e of rl) { const a = e.from, b = e.to; if (a <= b ? (h >= a && h < b) : (h >= a || h < b)) { tgt = e.level; break; } } }
+    const k = Math.min(1, dt * 1.2);
+    if (tgt !== null) { this._lv = this._lw > 0.001 ? this._lv + (tgt - this._lv) * k : tgt; this._lw = Math.min(1, this._lw + dt / 1.5); }
+    else if (this._lw > 0) this._lw = Math.max(0, this._lw - dt / 1.5);
+  }
   get festive() { return this.day <= CK.festive; }
   get quiet() { return CK.quiet > 0 && this.day === CK.quiet; }
   get hours() { return this.minutes / 60; }
@@ -58,7 +67,8 @@ export class Clock {
   // advance to the next time the clock reads `hour` (0..24)
   skipTo(hour) { const target = hour * 60; if (target <= this.minutes + 0.5) { this.day++; this.game.events.emit('clock:day', this.day); } this.minutes = target; this.game.events.emit('clock:jump'); }
   // 0..1 home and street lamps: ramp from 06:30 over 20 minutes, fade from 23:00 over 30
-  lamps() { const h = this.hours, u = CK.lampsUp, d = CK.lampsDown; if (h < u) return 0.22; if (h < u + 0.3333) return 0.22 + 0.78 * (h - u) / 0.3333; if (h < d) return 1; if (h < d + 0.5) return 1 - 0.78 * (h - d) / 0.5; return 0.22; }
+  lamps() { const b = this.lampsBase(); return this._lw > 0.001 ? b + (this._lv - b) * this._lw : b; }
+  lampsBase() { const h = this.hours, u = CK.lampsUp, d = CK.lampsDown; if (h < u) return 0.22; if (h < u + 0.3333) return 0.22 + 0.78 * (h - u) / 0.3333; if (h < d) return 1; if (h < d + 0.5) return 1 - 0.78 * (h - d) / 0.5; return 0.22; }
   // 0..1 the sunline: dawn 06:00-09:00, full sun to 15:00, dusk to 18:00 (linear ramps, as the docs take them)
   sun() { const h = this.hours, a = CK.dawn, b = CK.dusk; if (h < a[0]) return 0; if (h < a[1]) return (h - a[0]) / (a[1] - a[0]); if (h < b[0]) return 1; if (h < b[1]) return 1 - (h - b[0]) / (b[1] - b[0]); return 0; }
   night() { return clamp(1 - this.sun() * 4, 0, 1); }

@@ -86,7 +86,7 @@ export function planCell(L, i, j) {
 
   // ---- the hall along the court's front side, east of the street
   const hallLen = Math.min([56, 70, 84][r.i(0, 2)], HU - 9);
-  const hall = lot('hall', 3.2, -27.5, 3.2 + hallLen, -CN, 's', { onCourt: true, courtSpan: [X(3.2), X(CW)].sort((a, b) => a - b), name: info.hall, cook: info.cook, dish: info.dish, centre: RM.centre || PM.centre || null,
+  const hall = lot('hall', 3.2, -27.5, 3.2 + hallLen, -CN, 's', { onCourt: true, courtSpan: [X(3.2), X(CW)].sort((a, b) => a - b), name: info.hall, cook: info.cook, dish: info.dish, centre: info.centre || RM.centre || PM.centre || null,
     kitchen: (() => { const a = X(18), b = X(42), c = Z(-34), d = Z(-27.5); return { x0: Math.min(a, b), x1: Math.max(a, b), z0: Math.min(c, d), z1: Math.max(c, d) }; })() });
   // ---- rooms on the court: one beside the hall, two on the back side
   const cnw = roomLot(-CW + 2, -27.5, -3.2, -CN, 's', { onCourt: true });
@@ -148,7 +148,7 @@ export function planCell(L, i, j) {
 
   // ---- the court and what stands on each of its sides (spans in absolute coordinates, low to high)
   const xa = X(-CW), xb = X(CW), za = Z(-CN), zb = Z(CS);
-  const court = { x0: Math.min(xa, xb), x1: Math.max(xa, xb), z0: Math.min(za, zb), z1: Math.max(za, zb), decks, top: decks * 4 - 0.6, style: info.style, sides: {}, middles: byBand(RM.court || PM.court, info.band) || null };
+  const court = { x0: Math.min(xa, xb), x1: Math.max(xa, xb), z0: Math.min(za, zb), z1: Math.max(za, zb), decks, top: decks * 4 - 0.6, style: info.style, sides: {}, middles: info.middle ? [[info.middle, 1]] : (byBand(RM.court || PM.court, info.band) || null) };
   const spanX = (list) => list.map((q) => { const a = X(q[0]), b = X(q[1]); return { a0: Math.min(a, b), a1: Math.max(a, b), kind: q[2], lot: q[3] }; }).sort((p, q) => p.a0 - q.a0);
   const spanZ = (list) => list.map((q) => { const a = Z(q[0]), b = Z(q[1]); return { a0: Math.min(a, b), a1: Math.max(a, b), kind: q[2], lot: q[3] }; }).sort((p, q) => p.a0 - q.a0);
   const frontSide = spanX([[-CW, -CW + 2, 'wall'], [-CW + 2, -3.2, 'lot', cnw.id], [-3.2, -3, 'wall'], [-3, 3, 'street'], [3, 3.2, 'wall'], [3.2, CW, 'lot', hall.id]]);

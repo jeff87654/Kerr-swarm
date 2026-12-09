@@ -166,7 +166,7 @@ People by kind, for scale (raft-habitat.md's bands of ~67 M, ~102 M and ~30 M): 
   - "How was Madder?" / "Red." / "And the work?" / "Also red."
   - "They asked me at lunch if Ochre's grinders are really never wrong. I said yes. I've never met one."
   - "Four minutes between glides and I still run for every one."
-  - "Our Hollow turn's Saturday." / "Derby Saturday?" / "No, that's next week." / "Then I'll come."
+  - "Our Hollow turn's Saturday." / "League Saturday?" / "No, that's next week." / "Then I'll come."
   - "My mother went up at ninety-nine. Flat on deck 340. She says the lift's the best thing that ever happened to her knees."
   - "Where've you slept?" / "Madder, two nights." / "Then you've heard about us. Ignore all of it."
 
@@ -192,7 +192,7 @@ People by kind, for scale (raft-habitat.md's bands of ~67 M, ~102 M and ~30 M): 
   - "I've fostered eleven. Every one of them told me about the River for a week."
   - "Second kitchen. You learn your mother's food at home and mine here. Then you know there's more than one way to do a lid."
   - "Guest in the back room's from Spelt. Fourteen nights on the slow line, they said. I've put two blankets on."
-  - "Not at the table." / "I only said—" / "Not at the table."
+  - "Not at the table." / "I only said my mum makes it thicker." / "Not at the table."
 
 ### 3.5 The Painted Courts (`painted`)
 - **Share:** Low 8, Middle 24, High 26. The drum's evenings out, its loud streets and most of its theatres. The league hall stands in one (Brushfall, §6.4).
@@ -214,7 +214,7 @@ People by kind, for scale (raft-habitat.md's bands of ~67 M, ~102 M and ~30 M): 
 - **Overheard:**
   - "What's the strip this year?" / "A queue." / "A queue?" / "A good queue. Thursday's."
   - "Grandad's on the mural three times. Once he painted himself. Twice someone painted him not looking."
-  - "I've never asked who ground it. Does a loaf ask who threshed it?" / "In Spelt it does."
+  - "I've never asked who ground it. A loaf doesn't ask who threshed it." / "In Spelt it does."
   - "Re-dyed it for the derby. A tenth of a kay. Wore it once. Worth it."
   - "Paint the River? I haven't seen the River. Go and look at the baths and stop asking me."
   - "Two in the morning and the bandstand's still going." / "They're up at half five like the rest of us." / "That's why it's two in the morning."
@@ -446,7 +446,7 @@ Numbers used below: ~200 M in ~69,000 blocks, ~2,900 a block; ~24 births a block
 - *People:* the matcher (twelve to a hundred and ten), a customer, sometimes a child apprentice with good eyes.
 - *Do and read:*
   - The card on the chair: "Describe it. Do not show me. If you show me I will match the thing and not the colour."
-  - The price board: "A match 0.52 · a jar of it 0.30 more · colours nobody has seen: not done (no sky, no rain, no sea)".
+  - The price board: "A match 0.52 · a jar of it 0.30 more · colours nobody here has seen: not done".
   - The certificate: "Passed the ten minutes. 61st year."
   - The chip book: "The lining of a coat that went to Madder with my brother · matched 9 min 40 s · he says it is right."
   - The matcher: "Tell me where it was, and what time, and who was there. The colour is in the rest of it."
@@ -469,7 +469,7 @@ Numbers used below: ~200 M in ~69,000 blocks, ~2,900 a block; ~24 births a block
 
 ### Court middles
 
-**`settlingpan`** · Grounds, Heat Yards (rare). A round pan 6 m across and 0.3 m deep under a glass lid, with this week's colour settling in it, and a clock on a post: "CLEAR AT 16:40". Children watch the cloud go down. *Do:* read the clock card ("Poured at 14:20. Clear in about two hours twenty at this deck."); read the colour ("This week: green earth, from Pourgate"). *Sum:* 13.2 cm an hour at the rim × the deck's weight: at deck 16 (0.98 g) 12.9 cm an hour, 0.3 m in 2 h 20 min; at deck 120 (0.84 g) 11.1 cm an hour, 2 h 42 min. *Room tone:* court; a pour at the hour.
+**`settlingpan`** · Grounds, Heat Yards (rare). A round pan 6 m across and 0.3 m deep under a glass lid, with this week's colour settling in it, and a clock on a post: "CLEAR AT 16:40". Children watch the colour sink. *Do:* read the clock card ("Poured at 14:20. Clear in about two hours twenty at this deck."); read the colour ("This week: green earth, from Pourgate"). *Sum:* 13.2 cm an hour at the rim × the deck's weight: at deck 16 (0.98 g) 12.9 cm an hour, 0.3 m in 2 h 20 min; at deck 120 (0.84 g) 11.1 cm an hour, 2 h 42 min. *Room tone:* court; a pour at the hour.
 
 **`leavingboard`** · Fosterage. A long board on a stand under its own lamp, covered in painted chips, one for every fosterling who went home from the block in the last ten years (~580), each with a name, a year and the colour's name in the child's hand: "Yara Okonjo · went home 9 years ago · 'Aunt's kitchen at five in the morning'". *Do:* read chips; find this week's empty space with Ama's name pencilled in it. *Room tone:* court.
 
@@ -503,7 +503,7 @@ Six. The four merrow-rows.md gives Ochre come first, at its decks and sizes; two
 ### 6.2 The Pans at Settle Water (`ochre-pans`)
 - **Where:** the Hollow floor (0.5 g, r 1,500 m, V 85.8 m/s), on the front shore of Settle Water, the main lake (§7). **Size:** about 400 m round the floor by 250 m along it.
 - **What it is:** the old works, where the fine colours are settled by hand and the matchers' earths dried: 240 settling pans in twelve rows, drying floors, four grinding pavilions under terracotta roofs, and the pigment gardens between the pans and the water (merrow-rows.md: "settling pans of coloured water, drying floors of pure pigment, and rinse channels"; the layout is invented).
-- **The one big view:** from the pan rows at lamps-up: the pans in rows, each a different colour and each holding a little of the lamp-light; the lake; at one end of the sky the chart wall standing as a wheel of colour, at the other the white back wall; and overhead the far bank's own works, three kilometres up and upside down, its pans like a paintbox and every colour on it the true colour, because heliox has no haze (brief.md; merrow-rows.md, What is not adopted).
+- **The one big view:** from the pan rows at lamps-up: the pans in rows, each a different colour and each holding a little of the lamp-light; the lake; at the front end of the Hollow the chart wall standing as a wheel of colour, at the other the white back wall; and overhead the far bank's own works, three kilometres up and upside down, its pans like a paintbox and every colour on it the true colour, because heliox has no haze (brief.md; merrow-rows.md, What is not adopted).
 - **Smaller places:** *the pan rows*, with *the guest pans* 1 to 40 at the end of row twelve; *the drying floors*, warm stone over the loop; *the grinding pavilions*, slabs and mullers in the shade of their roofs; *the pigment gardens* in bands of weld yellow, woad and a bed of madder labelled "Sent from Madder. It is a plant here."; *the keepers' hut*, a wall of clocks, one for each pan in use.
 - **Who and when:** pan keepers from 05:00; grinders through the full noon, 08:00 to 14:00; the decks whose turn it is, six hours at a time; guests for their hour; children and their aunts at lamps-up on birthdays.
 - **Do and read:**
@@ -539,3 +539,462 @@ Six. The four merrow-rows.md gives Ochre come first, at its decks and sizes; two
 - **Sums:** *the lift's lean:* going up at 12 m/s, the sideways push 2 × 0.0572 × 12 = 1.37 m/s² equals the spin's pull 0.0572² × r at r = 420 m. *The stopping rail:* stopping from 3 m/s takes v² ÷ (2 μ g): with μ = 0.6, 0.76 m at the rim and 3.1 m at a quarter of a g.
 - **Sound:** terrace by day; spindle at the top; reverb open; brushes (mullers) in the yards; a chime at each terrace in the cab.
 - **The cab's list:** "The chart wall · the grinders' yards" and "The Spindle lift, front".
+
+### 6.4 The Pigment Row derby (`ochre-derby`)
+- **Where:** deck 236 (r 2,060 m, 0.69 g, V 117.8 m/s), decks 236 to 240, Ring Four, in **Brushfall**, a Painted Courts quarter (merrow-rows.md for the deck; the quarter is invented). **Size:** 190 m round the drum, 66 m across, five decks tall, with stands for about ten thousand named for **Grindstone** and **Panel Yard** (merrow-rows.md).
+- **What it is:** Ochre's league hall, where Pigment Row plays spinball: nine a side at hoops 1.5 m in radius set 6.5 m up the two end walls, nobody running with the ball, and the ball carrying a lamp so the whole hall can watch it break (merrow-rows.md). The hoops are at the spinward and anti ends, so every shot at goal is thrown round the drum and breaks; passes across the hall run along the axis and fly true.
+- **The one big view:** the lamp in the ball going the length of the hall under the lamps, rising, hanging and dropping, ten thousand people turning their heads together to follow it.
+- **Smaller places:** *the concourse* on deck 238 behind the stands, with the pie counter and the scarf stall; *the umpires' high chairs*; *the flip-tile board* over the anti hoop; *Madder's end*, in red, behind the spinward hoop on derby nights; *the Painted Courts' rows*, 1 to 6 of the Grindstone stand, under a banner that is never quite dry.
+- **Who and when:** league games most evenings at 19:00; the Pigment Row derby twice a season, once in each drum (invented). This week's is Ochre's home game, **Wednesday at 19:00**, and Madder has come over on the glide.
+- **Do and read:**
+  - The rule along the walls: "Axis flies true" · "Spin sinks" · "Anti floats" (merrow-rows.md).
+  - The parapets: Madder's "Planning a third" and "Keep the difference"; Ochre's "Never once wrong" and "Sign for the dose" (merrow-rows.md).
+  - The board at the end: "OCHRE 8 · MADDER 8 · 0:09", then "OCHRE 8 · MADDER 9".
+  - The pie counter: "Pies 0.40 · lidded · the crust is Ochre's, the filling is Madder's beet, because it is a derby".
+  - The broths in the concourse: "Toasted barley broth" for Ochre and "Beet broth, a little sour" for Madder (every-row `ochre_derby.js`).
+  - The distances painted on the floor: "12 m · 24 m · 48 m · half" with a small arrow, "anti floats", on Madder's half tonight.
+  - A steward: "Scarves are fine. Hand lamps are fine. Throwing anything is spinball and only the nine may do it."
+  - At half time: the reel from the stands, a small band and three thousand people stamping in time, which at 0.69 g is not as loud as it is at home.
+- **Set piece: the last throw.** Eight all, nine seconds left, Madder attacking anti. Their long thrower, slight, takes the ball 24 m inside his own half and throws at 27.5 m/s, nearly all of it anti. The lamp rises to 17.5 m under lamps hung at 19, hangs, and sails the length of the hall, and comes down through the hoop ~120 m off after ~5 s. Madder nine, Ochre eight (merrow-rows.md: "The third board Madder cried at").
+- **Sums (merrow-rows.md, Method):** 25.0 of the 27.5 m/s is anti, so the ball weighs (1 − 25.0 ÷ 117.8)² = 0.62 of its rest weight; it tops out at ~17.5 m and is back at hoop height after ~5.0 s, ~120 m off. Thrown spinward it would have been down in 2.3 s.
+- **Sound:** hall; reverb hall; applause, laughter, a gong at the start and the end; a reel at half time.
+- **The cab's list:** "The league hall · Brushfall, deck 236".
+
+### 6.5 A shift behind the radiators (`ochre-backcrew`)
+- **Where:** outside the drum, on the raft's back face (merrow-rows.md). The way in starts at **the Signing Room**, the dose clinic at the foot of the back end wall (Hollow floor, 0.5 g), and goes up the back Spindle lift, through the back axle and a despun chamber, along a shielded track to **the dock**. The cab's list can reach only the Signing Room.
+- **What it is:** where Ochre takes a guest for one shift with a back crew, "if you sign for the dose, about a tenth of a millisievert by the board" (wander-year.md, Day 226). The dock at the back axle is a round housing with twelve berths for closed sleds; the crews work panel rows 46 m wide with service tracks between them, and trunk pipes run out from the axle like spokes. Nobody is outside in a suit (raft-transport.md); all that shows of the crews is their lamps. Ochre keeps Windows of its own, twelve galleries in a ring round the dock (merrow-rows.md).
+- **The one big view:** from the sled's port, the River right across the sky, pale gold, frayed at its edges into brown-violet, the fainter Shelf above and below, black shapes where other rafts hide it, and under it the plain of black panels running out to a flat horizon, with the lamps of other sleds crawling along the tracks (ashgrove.md, Day four; wander-year.md).
+- **Smaller places:** *the Signing Room*, felt-hung, a counter, the dose cards and the badges; *the back axle hall*, weightless, with hand-lines; *the despun chamber*; *the dock*, with its dose board, its bet board and the twelve Window doors round it, red-lit; *Sled 31*, Tilde's (invented): three hands' seats and a guest's, a water port the size of a table top, a pump rack.
+- **Who and when:** 120 sleds on three shifts, 06:00, 14:00 and 22:00, three hands to a sled; at a shift change the dock turns them in forty minutes, ten to a berth at four minutes each. Guest seats: one a sled a shift. The day and back seats go weeks ahead; the night seat is nearly always free.
+- **Do and read:**
+  - The dose card, signed twice: "I have been told what a dose is. This shift is about a tenth of a millisievert by the board. A Window visit is about an eighth of that. I am riding by choice. Signed. Witnessed."
+  - The badge: "GUEST · 0.00 mSv · read it at the dock when you come back".
+  - The back lift's plate: "BACK SPINDLE LIFT · up the white wall · 1.5 km · near the top, down goes sideways".
+  - The despun chamber: "The room is stopping. You are not moving. The drum is. A little under two minutes."
+  - The dock board: "SLEDS OUT 117 · IN THE SHOP 3 · HANDS ON 357 · GUESTS ABOARD 76 · LAST SHIFT 0.09 mSv A HAND".
+  - The bet board at the dock: "Old Orange behind the Lid · Thursday · crews may not bet".
+  - The plate inside the sled: "Nothing weighs anything out here. Clip it, or lose it."
+  - Hold the pump while Tilde swears at it (wander-year.md, Day 226).
+  - Lunch at 02:00 from a sled tin, eaten with a clip spoon.
+  - At the dock in the morning, the badge read aloud: "Point zero nine. Sign here." The player signs.
+- **Set piece: the night shift, step by step.** 20:30, the Signing Room: the card, the badge, ten minutes of the clinic hand explaining. 21:15, up the white back wall in the lift: the weight drains, the cab swings near the top, and at the axle there is no up. Through the despun chamber, where the whole hall wheels round once and stops. The armoured car along the shielded track to the dock. 22:00, into Sled 31 with Tilde and two hands; the sled leaves its berth and runs out along a service track between panel rows. The port: the River. At a header a pump's seal weeps ammonia; the player holds the pump, which weighs nothing and still has to be held, while Tilde swears at it. The Windows' ring goes by, twelve small red galleries, empty at this hour. 02:00 lunch. 05:40 back to the dock, badge read, signed. 06:20 back down the wall in the lift.
+- **Sums:** *the dose:* 0.06 to 0.12 mSv a shift in a sled of ~4 t/m² (raft-transport.md); a Window visit of 80 minutes is ~12 µSv, so a shift is about eight visits (100 ÷ 12 = 8.3); 0.1 mSv × 240 shifts = 24 mSv a year, and the 1 Sv career cap is 42 years of shifts. *The despun chamber:* the drum turns once in 110 s, so the room wheels round once (ashgrove.md). *The lift:* as §6.3, the cab leans above r ≈ 420 m.
+- **Sound:** spindle in the axle hall; quiet in the sled, with its fans as room tone and reverb room (small); Tilde; the pump's knock (drum taps); a chime at the dock for each sled berthed.
+- **The cab's list:** "The Signing Room · foot of the back wall".
+
+### 6.6 The crews' baths (`ochre-baths`)
+- **Where:** deck 366 (r 1,540 m, 0.51 g), decks 366 to 367, Ring Nine, off **Crew Street** (merrow-rows.md), in the Heat Yards' High rows. **Size:** a hall about 20 by 71 m; the pool 14 by 60 m and 1.2 m deep, heated free off the food plant's 65 °C loop (merrow-rows.md), under a barrel vault two decks tall, a half cylinder 8 m in radius on piers (every-row `ochre_baths.js`).
+- **What it is:** the baths of the retired back crews of Crew Street, who over forty years have tiled the vault with the River from memory in Pigment Row's glazes: the gold band frayed at its edges, its rifts in bruise, the Shelf above and below, and plain black tile where other rafts hide it. A 4 cm tile is set for every shift someone worked, ~890,000 in all (merrow-rows.md). The far end is still bare, with the drawing pinned up and a scaffold under it.
+- **The one big view:** floating on your back in the middle of the pool at half a g, the whole River overhead in tile, and the same River lying in the black-lined water round you.
+- **Smaller places:** *the robing room*, steam in the doorway; *the tea shelf*; *the pool*, broad steps down from the robing room; *the scaffold* at the unfinished end, with the tile trays; *the book shelf*, where hands leave their shift books for the setters to count.
+- **Who and when:** retired hands most of the day; the night shift in at 06:40 to float before sleep; the setters on the scaffold 10:00 to 16:00; a guest only with a hand.
+- **Do and read:**
+  - The vault slate: "Set 831,660 / To set 57,615 / A tile a shift. Bring your book." (merrow-rows.md)
+  - The board over the door: "Thirteen seconds across" (merrow-rows.md).
+  - The notice by it: "Lids on cups. Tea climbs at half a g." (merrow-rows.md)
+  - The robing room: "Robes · Take a dry one. Hang the wet one." The tea shelf: "Tea · Rinse your cup." (every-row `ochre_baths.js`)
+  - The tally on the mural: "The Shelf · Too bright 31 · About right 4 · The setter 1" (merrow-rows.md). The one vote for "the setter" is Wim's own.
+  - On the scaffold, in chalk: "Too bright, says Tilde" (merrow-rows.md).
+  - Find a tile with initials scratched in its glaze: "W.S., night, the year of the long leak".
+  - The drawing pinned at the bare end: the Shelf in pencil, with three corrections in three hands.
+  - Float on your back and look up. Count to thirteen while your ripple crosses.
+- **Set piece:** in from the night shift with Tilde. Robes, tea, down the steps, and float. Wim on the scaffold calls down that the Shelf is right; Tilde, floating, says it is too bright and she was looking at it four hours ago.
+- **Sums (merrow-rows.md, Method):** a ripple crossing 14 m in 13 s has a wavelength of 1.45 m, and at the rim it would cross in 9.3 s. The vault: 20 m of arc × 71 m ÷ (0.04 m)² ≈ 890,000 tiles; 831,660 + 57,615 = 889,275. A forty-year career at 240 shifts a year is 9,600 tiles, so the vault is about 93 careers (889,275 ÷ 9,600).
+- **Sound:** baths; reverb tile; splashes, cups; the slow many-voiced hum after the night shift.
+- **The cab's list:** "The crews' baths · Crew Street, deck 366".
+
+## 7. The Hollow
+
+The floor is lawns with the grinders' works scattered over them, two lakes ringed with pigment gardens, a wood under each end wall, the chart wall at the front and a white wall at the back (merrow-rows.md: "Woods fill the Dim Ends. Out on the floor the grinders' works lie among lawns ... The lakes are ringed with pigment gardens in bands of colour, with grinding pavilions under terracotta roofs"; 15-canon.js: "pigment gardens and grinding pavilions by a small lake"). Shapes and numbers are invented, following the flight's plan (every-row `ochre_chart.js`) where it gives one.
+
+**Coordinates.** s is the distance round the floor from the front lift's vermilion spoke, 0 to 9,425 m, increasing spinward. z is the distance along the axis from the front wall's foot, 0 to 3,750 m.
+
+**Water.**
+- **Settle Water**, the main lake: an ellipse centred at s 3,960, z 1,900, with semi-axes 520 m round the floor and 300 m along it (z 1,600 to 2,200), its shore wobbling a little; 4 m deep in the middle, a 1 m shelf for 30 m round the edge. A shore path 36 m wide.
+- **The Rinse**, the small lake below the lift's spoke: centred at s 760, z 1,260, semi-axes 360 by 150 m; 1.5 m deep, faintly yellow near its mouths.
+- **Rinse channels**, 1.5 m wide and 0.4 m deep, one from each works to the nearer lake, falling 1 in 500 over a floor shaped for them; each runs the colour its works is washing that day.
+
+**Ground.**
+- z 0 to 60: **the yard walk**, paved, 26 m wide, right round the floor at z 30, with the 24 grinders' yards between it and the wall.
+- z 60 to 360: **the Umber Wood**, round-headed trees with brown-red leaves, a lamp-lit glade every ~800 m round.
+- z 360 to 600: lawns with beds of flowers grown for colour.
+- z 600 to 3,100: **the works country**: lawns, with ~140 works of pans and drying floors, each ~60 by 40 m, thickest within 1,200 m of s 0 and round Settle Water; the Pans (§6.2) on Settle Water's front shore, s 3,760 to 4,160, z 1,350 to 1,600; pigment gardens 120 m deep round both lakes in bands of yellow, blue-green, red and grey-green; ~60 grinding pavilions under terracotta roofs along the walks.
+- z 3,100 to 3,390: **the Back Lawns**, meadow and four spinball pitches.
+- z 3,390 to 3,690: **the Pale Wood**, birches, the light falling grey-white off the wall behind.
+- z 3,690 to 3,750: a paved ring at the back wall's foot with the Signing Room and the back lift station.
+
+**Paths.** The game's walk grid, every 170 m both ways, with a lift pavilion at each crossing (ARCHITECTURE.md). Over it, twelve wide walks along the axis on the chart's hue boundaries, s = 393 + 785k, each with a post at its front end painted in the two hues it divides; and five wide walks round the floor at z 600, 1,250, 1,900 (bending round Settle Water by its shore path), 2,550 and 3,200. Lamp posts every 40 m on the wide walks.
+
+**The end walls' feet.** Front: the chart wall, the yard walk, the 24 yards and the front lift station on the vermilion spoke. Back: **the white wall**, thirty terraces limewashed white by a drum vote of 61 to 39, 212 years ago (invented), its houses' doors bare wood; the Signing Room and the back lift station; the crews go up it at a quarter to every shift.
+
+**Light and hours.**
+- The sunline: dawn 05:00 to 08:00 on the Earth ramp, `#21170e` to `#7a5428` to `#d9a65a` to `#fff3dc` (15-canon.js); full noon 08:00 to 14:00; dusk 14:00 to 17:00, the ramp backwards; then the lamp-night. The night lamps on the walks go out as the dawn reaches them.
+- Walk lamps 3,000 K from 17:00 to 22:00, then at a third. The Pans' keepers' hut stays lit all night.
+
+**Who may go where, and when.**
+- The decks by turn: six hours about every eight weeks (ashgrove.md), one deck band at a time, posted on every lift pavilion.
+- The works' hands all day, by their works' gate; anyone may cross the works on the walks.
+- Guests: an hour a day on a token from the guest desk (15-canon.js), anywhere on the floor, the Pans' guest pans included.
+- Birthdays: a child and one grown-up at lamps-up, 05:00 to 06:00, by the pavilion nearest their block (invented).
+- Crews on their way to the back lift at any hour, by the axis walk at s 0.
+
+**Looking up.** The far bank three kilometres overhead and upside down, sharp to the last pan: the works like a paintbox spilt on a green cloth, the two lakes, the Rinse faintly yellow, the woods dark at each end. At the front end the chart wall stands as a wheel; at the other the white wall, which the sunline at dusk turns brown, then grey, then nothing.
+
+**A kilometre of it.** From the Pans, walking spinward along the z 1,250 walk: the keepers' hut and its clocks; four rows of drying floors with trays of red set out to dry and a woman turning them with a flat wooden paddle; a grinding pavilion where two grinders are mulling at slabs and arguing about a green; a rinse channel running brown under a plank bridge; 300 m of lawn with a school class lying on it looking up; a works with its gate open and a carrier resting on her trolley; a bed of weld in yellow flower; the hue post where gold ochre turns to brown ochre; a lift pavilion with a birthday family coming out of it an hour late; another works, grey-green; the shore of the Rinse, a jetty, and children floating paper boats that turn slowly yellow.
+
+## 8. Arriving
+
+- **Where.** Station Ring Six, the Keel, decks 1 to 4, 1.00 g, z ≈ 2,293 (invented choice of ring). Built like every drum's station ring (merrow-rows.md, Station Ring 2): a platform right round the drum, glide trains in berths behind glass, three galleries of cab doors, a ring counter, a guest desk and a board down the middle of the platform. The player comes from Madder on the glide; from the car the last thing seen is Ochre's ring of quay lights, which are a yellow-brown (raft-transport.md gives each drum its own colour; this one is invented).
+- **The board.** Ochre is steady: no Ledger and no Count. Its board, **the Back**, shows the drum's heat going out and the crews who send it. It turns slowly between its lines and today reads, exactly:
+  - "OCHRE · THE BACK · STATION RING SIX"
+  - "Heat going out 401 GW"
+  - "Panels in service 99.7%"
+  - "Sleds out 117 of 120 · in the shop 3"
+  - "Hands on shift 1,071"
+  - "Board dose, last shift: 0.09 mSv a hand"
+  - "Guest seats tonight: day full · back full · night 41 free"
+  - "Signed for the dose today: 344"
+  - The heat figure moves through the day, highest at lamp-noon (economy.md: power dearest at lamp-noon). *Sum: ~2.0 kW a person (open-drums.md, A Margin) × 200 M = 400 GW, all of which ends as heat on the panels.*
+- **Beside it, the Book**, slate, chalk: "OLD ORANGE BEHIND THE LID · THURSDAY · favourite 02:41 · the crews say 02:44 · the matchers say 02:41 and will not be moved · stakes 0.1 at any counter".
+- **The ring counter.** A free cup of Mill broth, "earthy, with toasted barley" (15-canon.js), and a sticky rice ball (eating-out.md, The Ring Counters), and with them **the chip of the day**: a card with one painted chip and its name (invented). The hatch chalks it: "Toasted barley broth · a rice ball · today's chip: Brown ochre, terrace 6". On the back of the chip: "Matched to: the lid of this counter's first urn, which is older than the counter." The counter hand: "Drink it here. The barley's starch. Nobody's had real barley. It's a ritual grain."
+- **The guest desk.** A long umber counter, two clerks, a signing book the size of a tray. What the desk says: "Welcome to Ochre. Three nights with a household, a seat at its table, and an hour on the Hollow floor a day. Your host has signed for you: Hester Oyelaran, Settleford, Second Kitchen. She fosters. You will be the short fosterling. She will tell you about it." Then: "You can sign for the dose and ride a shift. Day and back seats are gone till next month. The night seat is free tonight. Sign at the Signing Room by half past eight. Nobody minds if you don't." And, handing over a pencil on a string: "You'll sign for things here. Keep it."
+- **What it gives.** A host card ("Guest of Hester Oyelaran · Settleford 3-07 · three nights · signed"); a brass Hollow token, good for an hour a day; a clinic slip for the night seat; a card map of the decks above Ring Six; the pencil.
+- **Where it sends you.** "Straight up. Settleford, decks 16 to 21. The mill room serves at half twelve. Hester will be at the long table with too many children. That's her."
+- **The home block.** **Settleford**, a Fosterage block in **Second Kitchen**, decks 16 to 21, Ring Six, 0.98 g, the generated block straight above the station's lifts. Its avenue is **Cone Brae**, its street **Sieve Level**. Court middles: games and the `leavingboard`. The room: Hester's back room in flat 3-07 on the court's third terrace, a fosterling's room between fosterlings: a narrow bed with a mended quilt, a pegboard with one empty peg, a jar shelf with eleven small jars on it, each holding a thumb's smear of a colour (one from each fosterling she has sent home), a herb pot, and a card on the pillow: "Guest room · three nights · Hester signed for you, so be in by ten · the eleven jars are not for borrowing · breakfast is at half five, because it is Ochre."
+
+## 9. Three nights
+
+### The thread: grind your own
+Ochre fosters, and a fosterling going home at fourteen takes a **leaving jar**: a jar of colour she has made herself from raw earth, washed, settled, dried and mulled, in a colour she chose. A guest, being a short fosterling, makes one too (invented). In the player's host household **Ama Restrepo**, thirteen, goes home on Thursday after seven years with her foster aunt **Hester Oyelaran**, and has not chosen her colour. Every jar at her school is the River. The player and Ama make their jars together over three days: wash in the Keel, settle in the Hollow, dry, and mull at the chart wall under a matcher who has never once been wrong. On the first night the player rides the night seat behind the radiators, because Ama cannot till she is eighteen and asks to be told what colour the sky is. On the third morning she chooses her own colour, at lamps-up, and that evening the player walks her home to the Limewash, where her mother cuts the colour's name above the inside of her door. All invented.
+
+- **How it plays.** Each step moves both jars on: a can, a pan, a tray, a jar. The journal holds the colours the player has seen; at the chart wall the player describes one of them to the matcher (from a short list of descriptions unlocked by the steps) and grinds it. A player who skips steps is lent a can of washed yellow at the yard and can still finish; the jar's label then says "lent earth".
+
+### The calendar
+- **Day one, Tuesday.** The first Tuesday of the month: every Limewash street is limewashed by its own people from 06:00 to noon, buckets out and brushes back by twelve. The Book is open on Old Orange. The kitchen schools cook Tuesday supper.
+- **Day two, Wednesday.** The Grounds' works close at noon, as on every Wednesday (invented). The derby at 19:00 in Brushfall: Ochre against Madder, Madder's visit, and the third board Madder cries at (merrow-rows.md).
+- **Day three, Thursday.** At 02:43 Old Orange goes behind the Lid; the Book's favourite was 02:41 and the crews' 02:44, so nobody had it and the stakes roll on. First Window round at 06:30, four fosterlings from Settleford. Ama's leaving at the court at 17:00.
+
+### The steps
+1. **Station Ring Six, Tuesday 10:40.** The Back board and the Book; broth, a rice ball and the chip of the day at the counter; the guest desk signs you to Hester and offers the night seat (§8).
+2. **Settleford, Tuesday 12:30** (Fosterage). Lunch in the mill room, at the end by the urn. Hester ("Not at the table") and Ama, who explains the leaving jar and that you are making one too. Ama: "Look at the sky for me." Hester gives you each a lidded can and a tag.
+3. **The Wet Floors, Tuesday 15:00** (through Grindstone in the Grounds and down the Ring Five lifts). Wash your earth at the guest bench beside Ama (§6.1); the gallery's view of the runners and the climbing channels. The washer tags both cans and says to take them to a Hollow pan "tomorrow, when your hour comes".
+4. **The Signing Room and the night shift, Tuesday 20:30 to Wednesday 06:20.** Sign for the dose; up the white back wall; the despun chamber; the dock; Sled 31 with Tilde; the River, the bruise, a weeping seal, a pump held for an hour; lunch at two; the badge read at the dock: "Point zero nine. Sign here." (§6.5).
+5. **The crews' baths, Wednesday 06:40** (the Heat Yards' High rows, Crew Street). In with the night shift. Robes, tea, float on your back under the River in tile; Wim on the scaffold and Tilde in the water disagree about the Shelf. Then bed till noon (§6.6).
+6. **The Pans at Settle Water, Wednesday 13:00** (the guest hour, and Ama's leaving-week hour). Pour both cans into guest pans 17 and 18, chalk the time. Tell Ama about the sky. She listens, and decides she does not want the River: "Everyone's got the River." She remembers lamps-up on her birthdays. You agree to come back at lamps-up to pour off (§6.2).
+7. **The derby, Wednesday 19:00** (Brushfall, a Painted Courts quarter). With Hester, who is there for the pies, and Ama, at her last derby in Ochre, in the Painted Courts' rows of the Grindstone stand. The reel at half time. Eight all; the last throw; Madder nine, Ochre eight (§6.4).
+8. **The Pans at lamps-up, Thursday 05:00 to 05:40.** The sunline's dawn begins in umber; the walk lamps go out across the floor as it reaches them; the far bank goes gold before the near side is lit. Ama looks up and chooses: that gold, at that minute. Pour off both pans, scrape the paste onto trays, set them on the drying floor by a keeper's lamp. Back for breakfast at half five.
+9. **The chart wall, Thursday 13:00** (the grinders' yards; the Hollow by the yard walk). The trays, dry, in a tray box. At Ten Minutes, Anand Kovach puts you both in the chair with your backs to him; Ama describes her gold, you describe yours. He matches hers in nine minutes forty: yellow ochre, a breath of burnt, a little white. "The most Ochre colour there is. Of course it is." He shows you both how to mull your own earth into it at the slabs, leaning, because the muller weighs half. Jars, labels, signed. If you like, ride the lift up the vermilion spoke and back (§6.3).
+10. **Serif Row, the Limewash, Thursday 17:00 to 19:00.** The leaving at Settleford's court: Ama's chip goes up on the leaving board, the fosterlings' choir sings badly, Hester does not cry until later. Then you and Hester walk Ama home, by cab and on foot through an Undercoat quarter (Madderside) into Serif Row, fresh white from Tuesday. At **Plumbsett**, decks 120 to 125, Ilka Restrepo's door is white. Inside, Ama paints the inside of her bedroom door; Ilka cuts the colour's name, small, on the lintel above it. White broth. At lamp-fade the Limewash's one flute plays its one tune. Write the card home at the block's letter room: "From Serif Row, Ochre. I washed and ground a jar of colour from the earth up, beside a girl going home after seven years. She picked the far bank at lamps-up, and the matcher said it was ochre, of all the colours. I did a night behind the radiators and held a pump. It's brown-violet at the edges, like they say. Yours is the morning one. Back soon."
+
+Neighbourhoods passed through: Fosterage (Settleford), Grounds (Grindstone, on the way to the Keel), Heat Yards (Crew Street), Painted Courts (Brushfall), Undercoat (Madderside), Limewash (Serif Row). Every landmark is on the way. Nothing on the third night turns on a count: it turns on a colour chosen at a minute past five in the morning, and a door.
+
+### The people
+They do not agree. The game picks among each person's lines by hour and step.
+
+**Hester Oyelaran, 68.** Foster aunt, Settleford 3-07; eleven fosterlings in forty years. Broad, 1.62 m. Skin `#6B4430`, hair `#C9C4BC` grey, in a short twist. Oat cardigan `#CDBFA0`, green earth skirt `#5F7A52`, bone apron `#D9D1BF`; spectacles on a cord. Hours: the mill room 05:30 to 08:00, 12:30 to 14:00 and 18:00 to 19:30; Wednesday 19:00 the derby; Thursday 17:00 the court, 18:00 Serif Row.
+1. "You're the guest. Sit at the end by the urn. Ama will talk to you. Ama talks to everyone."
+2. "In this flat a guest is a short fosterling. You get a peg, a room and a rota. You're on lids."
+3. "Not at the table. Forty years of crews and colours at this table. Tell me what you ate in Madder."
+4. "Ama goes home on Thursday. Seven years. She came with one shoe on and a cold."
+5. "The leaving jar. You grind it yourself, from the earth up. You'll do one too. Guests do."
+6. "They all want to be on the crews. Then they're eighteen and they want to be a cook."
+7. "The night seat? Go if you like. I signed for you, not for your dose. You sign for that."
+8. "Eleven Windows at eight. Eleven weeks of the River at breakfast. It is a very good River. I have heard about it."
+9. "I go to the derby for the pies. Madder's beet in our crust. The only fair thing about a derby."
+10. "Her mother's in the Limewash. Ilka's a good woman. The door will be white. Inside's another matter."
+11. "Lamps-up on her birthdays, every year. We stood by the Pans and looked at the far bank. I didn't know she was keeping it."
+12. "Don't make her cry on Thursday. She's asked. I'll be doing it for both of us."
+13. "Breakfast is at half five because the crews go at six. Nobody in this flat is on the crews. Half five."
+14. "Take your jar home. Tell them in Spelt we've got more than two things."
+
+**Ama Restrepo, 13.** Fosterling, Settleford 3-07, going home to Serif Row on Thursday. Child build, 1.58 m. Skin `#A0704E`, hair `#2A1E18` in two plaits. Straw jumper `#E6D48A`, green earth trousers `#5F7A52`, vermilion cap `#B8362C`; a satchel. Hours: with the player at steps 2, 3, 6 to 10; school mornings otherwise; the fosterlings' choir.
+1. "You're the guest. I'm Ama. I go home Thursday. I've got to grind my jar and I haven't picked the colour."
+2. "You can ride the night seat. I can't till I'm eighteen. Look at it for me. Tell me what colour it is."
+3. "Wash it, settle it in the Hollow, dry it, mull it. Hester says three days if you don't hurry, and longer if you do."
+4. "Everybody's jar at school is the River. Bruise and gold. Forty jars of River."
+5. "Was it brown-violet, like they say? Or do they just say it?"
+6. "Then I don't want it. Everyone's got the River. I want something nobody handed me."
+7. "Lamps-up, on my birthday. Every year the far bank went gold before we did. That's mine."
+8. "My mum's door is white. Outside. The inside's mine. I'm allowed."
+9. "Madder nine. Off their own half. I'll remember that when I'm a hundred and it'll still be wrong."
+10. "Back to him, and you can't point. I'm going to describe it so well he'll be annoyed."
+11. "He says it's ochre. Seven years, and I picked the colour of the drum."
+12. "It's the right one. It's the one from the morning."
+13. "Mum, it's for the inside. I'll do the door. You can cut the name."
+14. "Write that I picked ochre. Write that it was the morning one, not the drum one."
+
+**Tilde, 54.** Back-crew hand, Sled 31, nights this month (wander-year.md; 15-canon.js; merrow-rows.md: "Tilde is still on the crews"). Medium, 1.71 m. Skin `#D9B49A`, hair `#8A6E5A` ash-brown, cropped. Panel-black overalls `#1C1D20`, bruise cuff `#6C4A6A`, dose badge; a bruise kerchief at the neck. Hours: the crew hall 21:20; the night shift 22:00 to 06:00; the baths 06:40 to 08:00; asleep till five.
+1. "Night seat. Good. Nobody wants nights, and it's the same sky. Out there it's always night."
+2. "Sign for the dose at the clinic, then come and hold a pump for eight hours. You'll see the River." (15-canon.js)
+3. "Clip it or lose it. Nothing weighs anything out here, and that includes your lunch."
+4. "Look out the port. Go on. That's what you came for. Then hold this."
+5. "We call that colour bruise. Where the River frays into the Shelf." (15-canon.js)
+6. "That seal. That seal. Pump shop sent it with a note and I'm sending it back with a better one."
+7. "Thirty-one years. Seven hundred and forty-four on the board. Ten more and they'll send me up to the baths to argue in person."
+8. "The Limewash says a dose isn't a souvenir. They're right. It's a shift. You held the pump. It counts."
+9. "That's Old Orange. Thursday it goes behind the Lid. I'm not allowed to bet. I know the minute."
+10. "The Shelf on that vault is too bright. I was looking at it four hours ago. Wim was looking at it thirty years ago."
+11. "Tell the girl it's brown-violet at the edges. Then tell her to pick her own. Every jar in that school is my sky. It's a nice sky. It's mine."
+12. "Point zero nine. Sign here. There. Now you've done a night."
+13. "Baths, then bed. Float on your back and count thirteen. Don't tell Wim I said the vault was good."
+14. "Two forty-three. I said forty-four. A minute's nothing out there. It's a lot in a book."
+
+**Anand Kovach, 66.** Matcher, Ten Minutes, the yard on the vermilion spoke. Slight, 1.74 m. Skin `#8C5A3C`, hair `#E8E4DC` white, short and neat. Cobalt shirt `#3A78B0` under an apron stained umber `#3A2B20`; the apron is the accent. Hours: the yard 08:00 to 17:00; Wednesday 19:00 the Panel Yard stand.
+1. "Sit with your back to me. Describe it. Don't show me. Showing is for people who want the thing, not the colour."
+2. "Ten minutes. Sometimes nine. Madder says never once wrong. Madder means it as a complaint."
+3. "I matched a cook's bruise on her wander year, from Chervil. She was cross it took ten minutes. I think she wanted it to take a year."
+4. "Pigment Row grinds for half the raft. I grind for whoever sits in that chair. Today, you two."
+5. "Where was it? What time? Who was beside you? The colour is in the rest of it."
+6. "The crews get the sky and the High decks first. I get my eyes, until about ninety. Then I get a chair facing the wrong way."
+7. "Far bank, lamps-up, the first gold before you're lit. Yellow ochre, a breath of burnt, a little white. The most Ochre colour there is. Of course it is."
+8. "Good earth. Washed once, settled at half a g. Patient earth. Lean on the muller. Here it weighs half."
+9. "Don't breathe on the cone. Not for your sake. For the cone's."
+10. "Nine minutes forty. Write it on the label. She'll want to know when she's my age."
+11. "The derby? Panel Yard stand. He threw it anti from his own half and I knew at the top. Never wrong. Not happy."
+12. "The Limewash won't buy from me. They cut their names. I respect that. A cut letter doesn't fade. Neither does a good earth."
+13. "Two forty-one was a guess, not a match. I'd like that written down too."
+14. "Take the lift up the spoke if you want to see my trade from the outside. Thirty terraces of other people's chips."
+
+**Wim Saarinen, 97.** Retired back-crew hand, thirty-eight years; the setter at the crews' baths. Elder, 1.80 m, stooped. Skin `#F0D8C8`, hair `#F4F1EA` white, long, tied back. Bone robe `#D9D1BF` with a bruise cuff `#6C4A6A` sewn on; a cane. Hours: the baths 06:00 to 16:00, the scaffold 10:00 to 16:00.
+1. "In from the night? Robe, tea, water. In that order. The vault will wait. It's been waiting forty years."
+2. "A tile a shift. Bring your book. Nobody lies about a shift. They lie about the colour."
+3. "I went up at seventy-one on thirty-eight years. Service first. There were nine of us on this street that year."
+4. "The Shelf is right. I set it. One vote on that tally says 'the setter'. That's me. I'm allowed."
+5. "Tilde's on nights. Night eyes are greedy. Everything's bright to night eyes."
+6. "Float. Look up. Thirteen seconds for your ripple to cross. At the rim it'd be nine."
+7. "That black patch at the crown is a raft. You don't tile over a raft."
+8. "Fifty-seven thousand to go. I won't see the end. Somebody will. That's what a tile is for."
+9. "Guests? I took them out for thirty years. They hold the pump very carefully. Better than the new hands."
+10. "Gold in the middle, bruise at the edges, frayed. You never get the fray right from memory. We try."
+11. "The Limewash want the guest seats stopped. My granddaughter signed. She's never been out. She worries about me. I'm ninety-seven."
+12. "Initials in the glaze? Mine. Night shift, the year of the long leak. We weren't meant to. Everyone did."
+13. "Tell Tilde the Shelf's right. She'll tell you it's too bright. We'll both be pleased."
+
+**Ilka Restrepo, 47.** Letter-cutter, Serif Row; Ama's mother. Medium, 1.68 m. Skin `#8E5E40`, hair `#1E1A16` black going grey, cropped. Undyed oat smock `#CDBFA0`, white plaster apron `#EEEBE2`; a slate-grey scarf `#555A60`. Hours: the cutter's shop on Serif Row 08:00 to 16:00; home from 16:30; Thursday 18:00 the leaving.
+1. "You're the guest who's been grinding with my daughter. Come in. Shoes off. White floors."
+2. "A dose is not a souvenir. I signed, and I'd sign again. Tilde says you held the pump well. Both things are true."
+3. "Outside the door is everybody's. Inside is your own. She's known the rule since she was seven."
+4. "We cut names. Paint flakes. A cut letter only gets shallower, and it takes three hundred years."
+5. "She left white and comes back with a jar of the drum's own colour. I could laugh. I am laughing."
+6. "Ochre, on the inside of the door. Fine. I'll cut its name on the lintel, inside, small."
+7. "First Tuesday I limewash the avenue with sixty neighbours. You'd be surprised what you can say across a wet wall."
+8. "The back wall's white. When you went up it on Tuesday night, that was us."
+9. "I don't hate the chart. I see it from the Hollow on our turn. I like it best from a long way off."
+10. "Hester. Seven years. Sit. There's white broth. It's white. That's the point."
+11. "The flute plays the same tune every night. Voted. She used to hum something else under it. Now she can again."
+12. "Tell Spelt we're not all colour here. Some of us are the wall it goes on."
+
+## 10. Things said and things found
+
+### Sixty overheard lines
+
+Tags: region kind · place kind · hour · who. Regions: Gr grounds, HY heat, U undercoat, F foster, PC painted, Li limewash, any.
+
+1. Gr · wetshop · morning · anyone: "Tank seven at twenty past." "I know." "Not nineteen past." "I know."
+2. Gr · street · midday · anyone: "You've got yellow to the elbow." "It's Tuesday. Everyone's got yellow to the elbow."
+3. Gr · millroom · evening · elders: "Sixty years washing earth and I've never once seen a sack of it dry." "You've seen the jars." "Jars aren't earth. Jars are finished."
+4. Gr · court · morning · children: "Mine's clear first." "Mine's green. Green's slower." "Green's not slower, you just poured it late."
+5. Gr · avenue · night · anyone: "Night rate, so the ovens are on." "Then it's red tomorrow."
+6. Gr · shop · midday · anyone: "Colour is stock, Nell." "It's on my sleeve. Is my sleeve stock?"
+7. HY · crewhall · morning · anyone: "How was it?" "Soup first."
+8. HY · crewhall · night · elders: "Who's got the guest tonight?" "Thirty-one." "Poor guest." "Lucky pump."
+9. HY · pumpshop · midday · anyone: "Note on this one says 'fine, just wanted you to know'." "That's Tilde." "That's always Tilde."
+10. HY · street · evening · anyone: "Floor Club tonight?" "Can't. My sister's back from Madder and she'll want to talk about it."
+11. HY · betroom · evening · anyone: "Two forty-one at three to one." "You've never seen Old Orange." "I've never seen a lot of things I've won money on."
+12. HY · court · midday · children: "My nan's got seven hundred on the board." "Mine's in the baths. She sets tiles." "Setting's not shifts." "It is the shifts. It's all of them."
+13. HY · avenue · night · anyone: (quiet) "Night seat's free again." "It's always free. Nobody likes nights."
+14. U · satchelroom · morning · anyone: "Seven sixteen?" "Seven twenty. My cup's not lidded yet."
+15. U · glide · morning · anyone: "Madder's got the scarves out already." "It's only Tuesday." "They'll be out till Thursday."
+16. U · millroom · evening · anyone: "What did Madder do today?" "Planned a third. Same as yesterday."
+17. U · street · evening · anyone: "Do you work in Madder?" "Everybody on this street works in Madder." "I don't." "You're a matcher. You don't count."
+18. U · court · midday · elders: "Signed neither petition." "Same." "Should we have?" "We'd have had to read them."
+19. U · avenue · morning · children: "When I'm big I'm going to commute." "To where?" "Anywhere. You get a satchel."
+20. U · shop · midday · anyone: "Pigment, to Madder, at cost." "And they sell it back to us as a coat." "Dyed. A dyed coat."
+21. F · fosterroom · evening · children: "'I am fine' is allowed." "I wrote 'I am fine and the soup was red'." "Better."
+22. F · millroom · morning · anyone: "How many at the table today?" "Eleven of mine, nine of Ruth's and a guest." "Ruth's got the loud ones." "Ruth is the loud one."
+23. F · kitchenschool · evening · children: "Lid, then walk, then lift." "I lifted." "Then it's cold, and it's yours."
+24. F · court · evening · elders: "Seven years and they leave on a Thursday." "They always leave on a Thursday." "Why's that?" "Fridays they're fourteen."
+25. F · street · morning · children: "When do you go home?" "Five years two months." "That's ages." "It's not on the peg. On the peg it's nothing."
+26. F · leavingboard · midday · anyone: "Who's 'Aunt's kitchen at five in the morning'?" "Yara. She's a cook now. In Madder." "Course she is."
+27. F · avenue · night · anyone: "Bed by ten." "I'm the guest." "Then especially."
+28. PC · court · midday · anyone: "Paint what you've seen." "I've seen this wall." "Paint something else you've seen."
+29. PC · street · morning · anyone: "Strip four's wet." "Strip four's been wet since Booking Day." "That's why it's still my favourite."
+30. PC · millroom · evening · anyone: "Derby tomorrow." "I'm sitting with Grindstone." "You live in Brushfall." "The painters always sit with Grindstone. Ask anybody."
+31. PC · matcher · midday · anyone: "Describe it." "The door of my gran's flat." "What time of day?" "When she opened it."
+32. PC · avenue · evening · children: "No skies." "Why not?" "Nobody's seen one." "Tilde has." "Tilde can paint her own."
+33. PC · jars · morning · anyone: "Jar back, deposit back." "There's still colour in it." "Then thank you as well."
+34. Li · street · morning · anyone: "First Tuesday. Old clothes." "These are my old clothes." "Then you'll have white old clothes."
+35. Li · limeroom · midday · elders: "Pit one, forty-one years." "Older than you." "Spreads better than me, too."
+36. Li · cutter · midday · anyone: "Spell it twice." "R-U-T-H." "R-U-T-H." "That's four letters, not twelve." "I like to be sure."
+37. Li · court · evening · anyone: "The flute." "Same tune." "Voted." "We could vote again." "We could. We won't."
+38. Li · millroom · evening · anyone: "Did you sign?" "Against the seats. You?" "Against. My boy's on the crews and I'd still sign it."
+39. Li · avenue · night · anyone: "White in the lamplight. You can find your way by it." "You can find your way by anything if you live here."
+40. Li · namestones · morning · children: "That's me, year two hundred and four." "That's a different Cato." "There aren't two Catos." "There's three."
+41. any · Hollow · morning · anyone: "Far bank's gold." "It's lamps-up. It's always gold at lamps-up." "Not like that."
+42. any · Hollow · midday · children: "The boats go yellow." "That's the Rinse." "Can we keep one?" "It's paper. It's already yours."
+43. any · Hollow · evening · elders: "Our turn comes Thursday." "Then we'll miss the derby rematch." "There's no rematch." "There's always a rematch."
+44. any · station · morning · anyone: "Chip of the day?" "Brown ochre, terrace six." "Matched to?" "The first urn's lid."
+45. any · station · night · anyone: "Madder's going home." "Let them. They won."
+46. any · lift · morning · anyone: "Up to the Third?" "Down to the Keel. I make the stuff, I don't look at it."
+47. any · glide · evening · anyone: (in the car) "Lids." "Lidded." "Hundred and forty seconds." "I know."
+48. any · street · midday · anyone: "Sign for the chair." "It's a chair." "Sign for it anyway. That's Ochre."
+49. any · court · night · elders: "Up at seventy on the crews." "Up at a hundred for the rest of us." "We're all going up." "Some of us sooner."
+50. any · millroom · midday · anyone: "Red-roast again." "It's Tuesday." "It's always red-roast on a Tuesday." "That's why it's Tuesday."
+51. any · avenue · morning · anyone: "Lamps up at half five." "Half five's not morning, it's a decision."
+52. any · court · midday · children: "My aunt's a matcher." "My aunt's a crew hand." "My aunt fosters you both." "She fosters everyone."
+53. any · shop · evening · anyone: "Is that ultramarine?" "It's cobalt." "How can you tell?" "I grew up on terrace eleven."
+54. any · street · night · anyone: "Guest?" "Three nights." "Who signed for you?" "Hester." "Then you'll be fed."
+55. any · lift · evening · anyone: "Are you going to the derby?" "I'm from Madder." "Then you're going to the derby."
+56. any · millroom · morning · elders: "Madder says we've never been wrong." "And?" "And it's true, and they mind."
+57. any · Hollow · night · anyone: "The keepers' hut is lit." "Somebody's pan is due." "Somebody's always due."
+58. any · court · evening · anyone: "Where's Ama going?" "Home. Serif Row." "The white end." "She's taking a jar." "Course she is."
+59. any · avenue · midday · anyone: "You're the Spelt one." "Wanderer." "Spelt one. Have you got bread?" "Not on me."
+60. any · street · morning · anyone: "Sign for the dose." "I'm going to the shops." "Sign for the shops, then. Everyone says it."
+
+### Twenty-four discoveries
+
+1. **Sign for the dose.** Ochre's motto. A guest may ride one shift behind the radiators if they sign twice for about a tenth of a millisievert; people say it of any choice made with open eyes. *Found:* the Signing Room card. *Hint:* the foot of the white wall.
+2. **Four hundred gigawatts.** Everything the drum's two hundred million people use, about 2 kW each, ends as heat that the back crews keep flowing out to the panels. *Found:* the Back board. *Hint:* Station Ring Six, the second line.
+3. **Eight Window visits.** A shift in a sled is about 0.1 mSv; an 80-minute Window visit is about 12 µSv. One shift is eight visits. *Found:* the dose card. *Hint:* read it before you sign it.
+4. **Forty-two years.** At 24 mSv a year a hand reaches the career cap of 1 Sv in about forty-two years of shifts. Tilde has 744 mSv on the board. *Found:* a crew hall's dose board. *Hint:* the Heat Yards.
+5. **Up at seventy.** Crews go up to the High decks first, at about seventy; everybody else by age, at about a hundred. It fills about one flat in two thousand. *Found:* Wim, at the baths. *Hint:* ask how he came to live on Crew Street.
+6. **Weight grinds.** A 3 t runner presses 29.3 kN in the Keel and half that in the Hollow. Another 3 t to make up the difference would cost 75,000 kWh of new mass, so earth goes down to the runners. *Found:* runner B-14's plate. *Hint:* the Wet Floors.
+7. **Made earth.** Ochre's yellows come from iron the recyclers take out of worn things, settled out as yellow, washed and ground. Roasted at about three hundred degrees, yellow turns red and never goes back. *Found:* Roasting Row. *Hint:* the ovens run at the night rate.
+8. **Every grain falls.** A grain of earth four microns across settles 13.2 cm an hour at the rim and half that in the Hollow. *Found:* a wet shop's pour clock. *Hint:* the Grounds.
+9. **Twice as forgiving.** At half a g a pan clears in three hours, not one and a half, so a pour that must be on the minute in the Keel can be two minutes late at the Pans. *Found:* a Pans keeper. *Hint:* the Hollow, Settle Water.
+10. **The true colour.** Heliox has no haze, so a pan on the far bank three kilometres overhead shows its true colour. *Found:* the pan rows at lamps-up. *Hint:* look up.
+11. **Thirty terraces of chips.** Every house on the front wall is one swatch of a twelve-hue chart, deep at the foot and pale at the axis. Each hue spans 785 m at the foot and 39 m at the top. *Found:* a swatch house's plate. *Hint:* Cobalt, terrace 11.
+12. **Down goes sideways.** Climbing at 12 m/s, the Spindle lift's sideways push equals the spin's pull above the twenty-second terrace, so the cab leans. *Found:* the lift station. *Hint:* the vermilion spoke.
+13. **Back to the counter.** A matcher's customer sits facing away, so they describe a colour and cannot point at it. A match costs 0.52, ten minutes of an hour. *Found:* any matcher's chair. *Hint:* the Painted Courts.
+14. **Anti floats.** The derby was won by a throw going 25 of its 27.5 m/s against the spin, so the ball weighed 0.62 of itself and flew about 120 m. *Found:* the derby hall's walls. *Hint:* Wednesday, Brushfall.
+15. **Thirteen seconds across.** A ripple takes thirteen seconds to cross the crews' pool at half a g; at the rim it would take 9.3. *Found:* the board over the baths' door. *Hint:* Crew Street.
+16. **A tile a shift.** The baths' vault has a tile for every shift the crews of Crew Street worked: 831,660 set, 57,615 to go, about ninety-three careers. *Found:* the vault slate. *Hint:* bring a shift book.
+17. **The white wall.** The back end wall was limewashed white by a drum vote of 61 to 39, 212 years ago, and stays white because it is washed every first Tuesday. *Found:* the white wall's foot. *Hint:* the Pale Wood.
+18. **Two-thirds the light.** Limewash gives back about 0.80 of the light against 0.53 for plain plaster, so a Limewash street is as bright as any on two-thirds of the lamp power. *Found:* a limeroom. *Hint:* Serif Row.
+19. **The short fosterling.** Ochre has no Margin. A guest lodges with a household, mostly a foster one; the host signs for them and is paid 4 kWh a night. *Found:* the guest desk. *Hint:* ask who signed.
+20. **Seven to fourteen.** Two in five Ochre children are fostered from seven to fourteen, about 4.7 million, and go home on the Thursday before their birthday with a jar they ground themselves. *Found:* a leaving board. *Hint:* the Fosterage.
+21. **The Book.** Ochre bets 0.1 kWh at a time on when a named star in the River will go behind a raft's edge. Crews may not bet on a star they will be watching. *Found:* any bet room. *Hint:* Old Orange, Thursday.
+22. **Starch barley.** The counter's toasted barley broth is made with pearls of Mill starch: real barley is a ritual grain. *Found:* the ring counter. *Hint:* ask the counter hand.
+23. **Lids at the glide.** The glide falls free for 140 s, and unlidded tea leaves the cup as a ball. *Found:* the satchel room's urn. *Hint:* the Undercoat.
+24. **Inside is your own.** In the Limewash the outside of every door is white and everybody's; the inside is painted by whoever sleeps behind it. *Found:* Ilka. *Hint:* Plumbsett, Thursday evening.
+
+### Twelve customs
+
+- **Sign for it.** Ochre signs for things: a chair taken out, a ladder borrowed, a guest, a dose. The block's book hangs by the mill room door, and people say "sign for it" for any choice they mean.
+- **The night seat.** Every sled carries a guest seat on every shift. The night seat is nearly always free, and nobody in Ochre thinks less of a guest who leaves it empty.
+- **No sky talk till the soup's done.** In a crew hall nobody asks a hand about the shift until they have eaten. After the soup they will tell you more than you asked.
+- **The leaving jar.** A fosterling going home grinds a jar of colour from raw earth in a colour of their own choosing. The chip goes on the block's leaving board; the jar goes home.
+- **Short fosterling.** A guest is lodged and fed like a fosterling for as long as they stay, with a peg, a rota and a bedtime. They say it fondly, and they mean the bedtime.
+- **Not at the table.** In a foster house nobody talks about home at meals; letters, the fosterroom and the walk to school are for that. It keeps a table of children from different blocks a table.
+- **Limewash day.** On the first Tuesday of the month every Limewash street is washed white by its own people between six and noon. Anyone may help; nobody comes back clean.
+- **Paint what you have seen.** The Painted Courts' rule for murals. There are no skies on any court wall except where a crew hand has painted one.
+- **Back to the counter.** You describe a colour to a matcher with your back to them. Showing is thought slightly rude, as if you did not trust your words.
+- **Birthday lamps-up.** On a child's birthday a grown-up takes them to the Hollow for the first hour of dawn, outside the turns.
+- **A tile a shift.** A retired hand takes their shift book to the baths, and a tile is set for each shift in it. Nobody checks the books.
+- **Out of the book.** Crews may not bet on a star they will be watching, and they tell you the minute anyway.
+
+### Twelve loading lines
+
+1. Sign for the dose. People here say it about everything.
+2. The back crews keep 400 GW of heat flowing out to the panels. All you will see of them out there is their lamps.
+3. Colour is stock. Nothing leaves in a pocket.
+4. Every grain falls. The small ones take their time.
+5. At half a g a pour is twice as forgiving.
+6. A guest is a short fosterling. Be in by ten.
+7. Sit with your back to the matcher. Describe it. Do not point.
+8. A shift behind the radiators is about eight Window visits.
+9. Lids on cups. Tea climbs at half a g.
+10. The outside of a Limewash door is everybody's. The inside is yours.
+11. Madder says Ochre has never once been wrong. Madder means it as a complaint.
+12. Lamps up at half five. Breakfast is at half five because it is Ochre.
+
+### Forty notices
+
+1. "FOUND: one muller, glass, by the Rinse. It has been somebody's for a long time. At the keepers' hut."
+2. "LOST: one vermilion cap, child's, on the 07:20 to Madder. It will be in Madder. If you are going, ask."
+3. "SIGNED OUT: the court's long ladder, by 4-02. It has been signed out since Booking Day. 4-02, we can see it on your terrace."
+4. "To whoever keeps washing their brushes in the settling pan: it settles too. Everyone can see what you painted."
+5. "PETITION (Limewash, again): that guest seats be stopped and the fund go to the clinic. Sign at the cutter's. 2,412,000 signed last time. We are patient."
+6. "REPLY, pinned under it: The clinic has the fund already. Ask them. Signed, a clinic hand who would also like a chair."
+7. "LEAGUE TABLE, Ochre: Panel Yard 31 · Brushfall 29 · Grindstone 27 · Serif Row 12 (they are trying)."
+8. "THANK YOU to the guest who held the pump on Sled 31 last Tuesday. Tilde says you held it like a full cup. That is the right way. The crew."
+9. "FLOOR CLUB · Thursdays · back room of the pump shop · members who have never been out: 212,004 · members who have been down to the Wet Floors: most."
+10. "COMPLAINT: the drying loft door was left open on Sunday and the corridor was warm all night. The corridor would like you to know it enjoyed it. The trays would like you to know they did not."
+11. "KITCHEN SCHOOL SUPPER, Tuesday: Ama Restrepo's white broth. It is white. Eat it anyway."
+12. "BIRTHDAYS THIS WEEK, Settleford: Ama, 14, Friday. Lamps-up on Thursday, by request, because Friday she will be in Serif Row."
+13. "WANTED: hands for the first Tuesday. Bring old clothes. Brushes provided. Lunch provided. Whiteness guaranteed."
+14. "THE BOOK, settled: Little Red behind the Ladle, 03:12. Favourite was 03:10. Paid out to: one matcher, again. Matchers, please spread out."
+15. "NOTICE from the Wet Floors: sacks sent up to a matcher must come back. A matcher is never wrong. A matcher is often late."
+16. "MURAL, strip 9: who painted a sky. Paint what you have seen. If you have seen a sky, come to the court meeting and tell us about it."
+17. "REPLY: I was on the crews for twenty years. I have seen it. It's mine. Signed, strip 9."
+18. "REPLY TO THE REPLY: Then it stays. Make the edges browner. The court."
+19. "GLIDE NOTICE: on derby night Madder goes home on the 21:12, 21:16 and 21:20. Let them through. They won last time. They may win again."
+20. "LOST PROPERTY, satchel room: one book about Madder, read; one glove, ultramarine; one loaf from Spelt, hard. The loaf goes Friday."
+21. "FOSTER AUNTS' MEETING: Wednesday 15:00. Agenda: bedtimes, again; the guest rota; who is doing the leaving choir and how badly."
+22. "THE CHOIR would like it known that it sings badly on purpose. You try singing well at someone who is leaving."
+23. "MATCHER WANTED, Painted Courts: good eyes, bad temper acceptable. Ten minutes or under. Apprentices from twelve."
+24. "PIT 3 (slaked 6 years ago) IS NOT READY. Please stop opening it to check. It knows you are there."
+25. "TO THE PUMP SHOP: thank you for the seal. It held. I'm sending the next one anyway. T."
+26. "HOLLOW TURN, decks 116 to 121: Thursday 08:00 to 14:00. Swaps on the board. No swaps for the derby; the derby is on Wednesday, and you know it."
+27. "LETTER-CUTTING, children's evening: cut your own initials in an offcut. Everybody's first R is wrong. Bring it home anyway."
+28. "WINDOW LIST, first round Thursday: four from Settleford. Kofi has chosen the cook. The cook is very touched."
+29. "PIES at the derby: 0.40, lidded, Madder's beet in Ochre's crust. Last time someone asked for it the other way round. We are thinking about it."
+30. "WET SHOP 7 RULE: if your tank is clear early, it is not clear. Look again."
+31. "PRAMS: the nine Madder lent this block in year 2 of their stop go home on Friday's glide. Tie a card on each: how many children rode in it. Madder will want the number. So would we."
+32. "NOTICE from the clinic: dose badges are not jewellery. Hand them back. You may keep the card."
+33. "SETTLEFORD LEAVING, Thursday 17:00, the court: Ama Restrepo, seven years. Bring a cup. Do not make her cry; she has asked."
+34. "THE BATHS: a tile a shift. Bring your book. If you lost your book, we believe you. Bring a friend who remembers."
+35. "PANEL YARD v BRUSHFALL, Monday 19:00. Brushfall have painted the hoop. Again. It is not dry. Again."
+36. "THANKS to whoever left a jar of olive on the namestones for the new stone. It has been put away. Nothing is painted here, but it was kind."
+37. "COMPLAINT to Madder, from the counter: you took eleven of our lids home in your pockets. Lids are not souvenirs. Neither, we are told, is a dose."
+38. "FOUND: one shift book, Tilde's, volume nine. On the baths' book shelf. She says she knows. She says leave it."
+39. "THE FLUTE will play at lamp-fade as voted. Requests for another tune go to the next vote, which is in nine years."
+40. "BLOCK BOOK: Signed for: one guest, three nights. Signed back: one guest, one jar, one card home. Thank you, Spelt. Hester."
+
+## 11. Canon ledger
+
+### Taken from docs/
+- merrow-rows.md: Ochre on Pigment Row, one glide from Madder; steady; "Sign for the dose"; back-crew service counts first for the High decks; Madder's "never once been wrong" line; the Hollow (woods in the Dim Ends, grinders' works of settling pans, drying floors and rinse channels, lakes ringed with pigment gardens, grinding pavilions under terracotta roofs); the chart wall (thirty terraces of swatches, twelve hues, pale pilasters, grinders' yards at the foot, children stopping on the Quarter, the Spindle lift on the vermilion spoke); the derby (deck 236, the hall, stands named Grindstone and Panel Yard, the 9 to 8 result and the throw's sums, the parapet slogans, "Axis flies true"); the back crews (dock, twelve berths, panel rows 46 m wide, about 0.1 mSv, Ochre's own Windows); the baths (deck 366, Crew Street, the pool, the tile count and slate, "Thirteen seconds across", "Lids on cups", the Shelf tally, "Too bright, says Tilde"); the Method's tier height of 47.5 m.
+- wander-year.md, Day 226: the guest's shift if you sign for the dose; Tilde swearing at a pump; the grinder who matched Marit's bruise in about ten minutes, which annoyed her.
+- raft-transport.md: sleds of about 4 t/m², 0.06 to 0.12 mSv a shift, the 1 Sv career cap, a Window visit of about 12 µSv; nobody outside in a suit; the glide's 140 s free fall at 174 m/s; each drum's quay colour.
+- ashgrove.md: the despun chamber, the shielded track and car, the River, the Shelf and "bruise", rafts as black shapes; Hollow turns of six hours about every eight weeks.
+- drum-transport.md: about 8½ minutes door to door; the Spindle cab swinging so down goes sideways.
+- economy.md: about 3.1 kWh an hour; power dearest at lamp-noon. daily-life.md: new mass about 25 kWh a kilogram. open-drums.md: about 2 kW a person; steady drums and guest-right.
+- eating-out.md: Mill tables run by robots and regulars; the ring counter's free broth and rice ball. brief.md (this game): heliox pulls heat about four times as fast; no haze; the player from Spelt.
+- sorrel.md: the Take-Apart; "the oldest casing outranks everything in the room"; an old bet board on the still side.
+
+### Taken from earlier games
+- three-nights `15-canon.js`: lamps up 05:30; neighbourhoods Grindstone and Panel Yard, Crew Street; Tilde, 54, betting on occultations; "earthy, with toasted barley"; gin near cost; a guest's hour on the floor a day; Windows kept and guests let in; the sunline's Earth ramp colours.
+- every-row `ochre_chart.js`, `ochre_derby.js`, `ochre_backcrew.js`, `ochre_baths.js`: the twelve pigment colours; the yard sign "Any colour you can describe"; Madder's beet broth; the baths' vault as a half cylinder 8 m in radius, "Take a dry one. Hang the wet one.", "Rinse your cup."; the two lakes' places and sizes.
+- guest-right `ARCHITECTURE.md` and Chervil's content: block sizes, lot kinds, the 170 m Hollow walk grid. Madder's design (`madder.md`): the prams Madder lent up the row during its Count, coming home with cards.
+
+### Every invention
+- The six region kinds, their shares and people (§3), and every quarter name but Grindstone, Panel Yard and Crew Street.
+- The 4.7 M fosterlings from seven to fourteen; the leaving jar, the leaving board and the Thursday leaving.
+- No Margin: guests lodged with households as short fosterlings, 4 kWh a night to the host.
+- Crews up at about seventy, others at about a hundred; about one High flat in 2,000.
+- Crew numbers (7,200 hands, 120 sleds, 60 crews), 360 guest seats a day, the night seat nearly always free.
+- The Limewash petition (2,412,000 against, 3,960,000 for) and the 96 in 100 who signed neither.
+- The white back wall, its 61 to 39 vote 212 years ago, and first-Tuesday limewash day.
+- The Floor Club; the Book and its star names (Old Orange, the Lid, the Twins, the Ladle and the rest).
+- "Colour is stock", "Paint what you have seen", "Not at the table", "No sky talk till the soup's done".
+- All thirteen lots and three court middles of §5 and their sums.
+- The Wet Floors entire: made earths from reclaimed iron, the runners, the Levels, Roasting Row, the Ring Seven chemistry halls.
+- The Pans' layout, the guest pans, the keepers' hut and the madder bed.
+- The yard named Ten Minutes and Anand Kovach; the swatch house on Cobalt, terrace 11; the 24 yards.
+- The derby in Brushfall, twice a season, this week's home game on Wednesday at 19:00; the pies.
+- The Signing Room, the back lift up the white wall, Sled 31, the guest badge; Wim Saarinen as the setter and his initials in the glaze.
+- The Hollow's coordinates, names (Settle Water, the Rinse, the Umber Wood, the Pale Wood, the Back Lawns), the hue walks and birthday lamps-up.
+- Station Ring Six, the Back board's lines, the chip of the day, the yellow-brown quay lights.
+- Settleford, Second Kitchen, Cone Brae, Sieve Level; Plumbsett in Serif Row; Madderside and Brushfall.
+- Hester, Ama, Anand, Wim and Ilka, and everything Tilde says beyond the canon lines.
+- The palette names and every colour not in the flight; the Grounds' Wednesday half day; Old Orange at 02:43.
+- The names lists, dishes and proud-of lines of §4; every line, discovery, custom and notice of §10 that does not cite a source.
+
+### Where sources disagree
+- **Barley.** 15-canon.js gives the broth toasted barley; other docs keep grains for ritual. Chosen: the "barley" is Mill starch pearls, and the counter hand says so.
+- **The lift's spoke.** merrow-rows.md puts the Spindle lift on the vermilion spoke; a comment in every-row's `ochre_chart.js` says yellow ochre. Docs win: vermilion, and the hue order starts there.
+- **The Hollow's length.** The games use 3.75 km between the end walls; the docs give about 4.1 km. Chosen: 3,750 m, so the game's Hollow fits; the 38.7° view of the chart wall uses it.
+- **Lakes.** three-nights says "a small lake"; the flight and merrow-rows.md give lakes. Chosen: two, Settle Water and the small Rinse.
+- **Who fills the High decks.** merrow-rows.md leaves it open how many High flats the crews take. Chosen: crews first at about seventy, which fills about one flat in 2,000.
+- **Sums.** All came out. The Wet Floors' settling figure is 13.2 × 0.995 = 13.1 cm an hour; the lift's 1.5 km at 12 m/s is 125 s, "a little over two minutes".
