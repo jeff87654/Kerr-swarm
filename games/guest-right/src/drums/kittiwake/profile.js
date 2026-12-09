@@ -3,7 +3,8 @@
 // Data only: the looks, regions, words and settings are in the modules imported here.
 import { BASE_LOOK } from './looks.js';
 import { REGIONS } from './regions.js';
-import { STATION, HOLLOW, PEOPLE, SOUND } from './setting.js';
+import { STATION, PEOPLE, SOUND } from './setting.js';
+import { HOLLOW } from './hollow.js';
 import { BLOCK_FIRST, BLOCK_LAST, BLOCK_WHOLE, AVENUE_LAST, STREET_LAST, STREET_FIRST, FAMILY, GIVEN, TRADES, HALL_DISHES, BLOCK_PRIDE, NOTICES, BAND_LINES, STAIR_LINES, COURT_CARDS } from './content_city.js';
 import { PLACES, DISCOVERIES, CUSTOMS, ITEMS, TIPS } from './content_world.js';
 import { CHATTER } from './content_chatter.js';
@@ -13,7 +14,7 @@ export const profile = {
   title: { kicker: 'A maker drum on Gull Row', sub: 'Three nights in Kittiwake' },
   titleSpawn: ['home', 1, 18.6],
   words: {
-    centre: 'bench', theCentre: 'the bench', centres: 'benches',
+    centre: 'bench', theCentre: 'the bench', centres: 'benches', centreSign: 'THE BENCH',
     centreBoast: 'a soup counter and a workroom', centreToday: 'On the counter', centrePrompt: 'Ask at the counter',
     guest: 'guest', station: 'Station Ring Two', stationSub: 'the glide platform, the Ledger and the Turn Board, the guest desk',
   },

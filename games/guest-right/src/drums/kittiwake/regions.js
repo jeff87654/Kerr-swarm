@@ -4,6 +4,7 @@
 //   centre.bench, centre.loft; special.cordhall, special.spinhall, special.netloft, special.patternroom, special.floorroom;
 //   room.turndesk, room.shoes; shop.bulbs, shop.cobbler, shop.seconds; middles hoops, drop, lines.
 import { COMMON, SHED, LEAGUE, LOFT, NIGHT, TERRACE } from './looks.js';
+import { NOTICES_COMMON, NOTICES_LEAGUE, NOTICES_LOFT, NOTICES_NIGHT, NOTICES_SHED, NOTICES_TERRACE, STAIRS_COMMON, STAIRS_LEAGUE, STAIRS_LOFT, STAIRS_NIGHT, STAIRS_SHED, STAIRS_TERRACE } from './content_regions.js';
 import { DISHES_SHED, DISHES_LEAGUE, DISHES_NIGHT, DISHES_TERRACE, DISHES_LOFT } from './content_city.js';
 
 // rooms a block keeps: [use, sign, sub]
@@ -33,7 +34,7 @@ const common = {
     'Spin Cycle', 'Folding', 'Fourteen Stairs'],
   tags: ['ordinary', 'washing'],
   look: COMMON,
-  names: { centreNames: ['{block} Bench', '{block} Bench', "{first}'s Bench", 'The {street} Bench'] },
+  names: { centreNames: ['{block} Bench', '{block} Bench', "{first}'s Bench", 'The {street} Bench'], NOTICES: NOTICES_COMMON, STAIR_LINES: STAIRS_COMMON },
   mix: {
     rooms: [R.clinic, R.office, R.laundry, R.nursery, R.choir, R.shoes, R.turndesk],
     xl: [['school', 3], ['baths', 2], ['playhall', 2], ['market', 2], ['cordhall', 4], ['spinhall', 1]],
@@ -60,7 +61,7 @@ const shed = {
     'Cloth Hoist', 'Greyfield'],
   tags: ['cloth', 'shifts'],
   look: SHED,
-  names: { HALL_DISHES: DISHES_SHED, centreNames: ['{block} Bench', "{first}'s Bench", 'The {avenue} Bench'] },
+  names: { HALL_DISHES: DISHES_SHED, centreNames: ['{block} Bench', "{first}'s Bench", 'The {avenue} Bench'], NOTICES: NOTICES_SHED, STAIR_LINES: STAIRS_SHED },
   mix: {
     rooms: [R.clinic, R.laundry, R.choir, R.turndesk, R.notes],
     xl: [['workshops', 4], ['baths', 2], ['market', 2], ['school', 2], ['netloft', 0.4], ['cordhall', 1], ['spinhall', 1]],
@@ -93,7 +94,7 @@ const league = {
     'Whistle Row'],
   tags: ['spinball', 'heavy'],
   look: LEAGUE,
-  names: { HALL_DISHES: DISHES_LEAGUE, centreNames: ['{block} Bench', "{first}'s Bench", 'The {avenue} Bench'] },
+  names: { HALL_DISHES: DISHES_LEAGUE, centreNames: ['{block} Bench', "{first}'s Bench", 'The {avenue} Bench'], NOTICES: NOTICES_LEAGUE, STAIR_LINES: STAIRS_LEAGUE },
   mix: {
     rooms: [R.clinic, R.nursery, R.shoes, R.turndesk, R.office, R.laundry],
     xl: [['spinhall', 4], ['school', 3], ['baths', 2], ['playhall', 2], ['cordhall', 1]],
@@ -124,7 +125,7 @@ const loft = {
     'Long Cord', 'Wingfold'],
   tags: ['flying', 'sleeves'],
   look: LOFT,
-  names: { HALL_DISHES: DISHES_LOFT, centreNames: ['{block} Loft', '{block} Loft', "{first}'s Loft", 'The {street} Loft'] },
+  names: { HALL_DISHES: DISHES_LOFT, centreNames: ['{block} Loft', '{block} Loft', "{first}'s Loft", 'The {street} Loft'], NOTICES: NOTICES_LOFT, STAIR_LINES: STAIRS_LOFT },
   mix: {
     rooms: [R.turndesk, R.shoes, R.clinic, R.nursery, R.choir],
     xl: [['cordhall', 8], ['school', 2], ['baths', 1], ['workshops', 1]],
@@ -158,7 +159,7 @@ const night = {
   look: NIGHT,
   // street lamps dim while the crews sleep, fully up through the night (src/drums/README.md, Regions)
   lamps: [{ from: 8, to: 16, level: 0.3 }, { from: 16, to: 8, level: 1 }],
-  names: { HALL_DISHES: DISHES_NIGHT, centreNames: ['{block} Bench', "{first}'s Bench", 'The {avenue} Bench'] },
+  names: { HALL_DISHES: DISHES_NIGHT, centreNames: ['{block} Bench', "{first}'s Bench", 'The {avenue} Bench'], NOTICES: NOTICES_NIGHT, STAIR_LINES: STAIRS_NIGHT },
   mix: {
     rooms: [R.clinicNight, R.laundryNight, R.letters, R.notes, R.turndesk],
     xl: [['netloft', 5], ['baths', 3], ['inn', 2]],
@@ -195,7 +196,7 @@ const terrace = {
     'Sixty Years', 'Kept Sleeves'],
   tags: ['elders', 'remaking'],
   look: TERRACE,
-  names: { HALL_DISHES: DISHES_TERRACE, centreNames: ['{block} Tea Bench', '{block} Bench', "{first}'s Tea Bench"] },
+  names: { HALL_DISHES: DISHES_TERRACE, centreNames: ['{block} Tea Bench', '{block} Bench', "{first}'s Tea Bench"], NOTICES: NOTICES_TERRACE, STAIR_LINES: STAIRS_TERRACE },
   mix: {
     rooms: [R.clinic, R.tea, R.letters, R.notes, R.worlds, R.turndesk],
     xl: [['reading', 3], ['baths', 2], ['dancehall', 3]],

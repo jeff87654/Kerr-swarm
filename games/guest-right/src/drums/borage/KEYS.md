@@ -59,7 +59,7 @@ at most). Nobody has built any of these yet; until they are registered each fall
 |---|---|---|---|
 | **`room.returndesk`** | the return desk: bid boxes, clearing board, slip printer | every region | 5, `returndesk` |
 | **`special.keptroom`** | the kept room: 24 plates, three listening booths (L) | weekday 4, evens 4, early 4, lease 5 | 5, `keptroom` |
-| **`room.recipedesk`** | the recipe desk: OUT and IN boxes, the wall of answers | arrivals (twice) | 5, `recipedesk` |
+| **`room.recipedesk`** | the recipe desk: OUT and IN boxes, the wall of answers | arrivals (twice); weekday as `special.recipedesk` (L, about one block in ten) | 5, `recipedesk` |
 | **`special.culturehouse`** | the culture house: benches, sequencer bay, vat floor (XL) | arrivals 4, weekday 0.4 | 5, `culturehouse` |
 | **`shop.phials`** | stands and engraving for a phial come home | weekday, early, lease | 5, `phials` |
 | `shop.lightstall` | one received dish, eaten standing | arrivals (three times), lantern (twice), weekday | 5, `lightstall` |
@@ -68,8 +68,9 @@ at most). Nobody has built any of these yet; until they are registered each fall
 | `special.rigshop` | the test wall, stitching tables, nozzle bench, chain rail (XL) | gantry 4, lantern 1 | 5, `rigshop` |
 | `shop.shades` | lantern skins, shades and gels | lantern, gantry, lease | 5, `shades` |
 
-Weekday's recipe desk (one block in ten in the design) is left out: a room listed once in a region with six rooms comes
-up far more often than one in ten. The design's "one block in three" for shops cannot be said exactly either; trades are
+Weekday's recipe desk (one block in ten in the design) is in its `l` list as `['recipedesk', 0.8]` of 8.1, so its key
+there is **`special.recipedesk`**: register the same builder under both `room.recipedesk` and `special.recipedesk`.
+Rooms are dealt round-robin and take no weights, which is why it is not a room there. The design's "one block in three" for shops cannot be said exactly either; trades are
 dealt round-robin, so a trade listed twice comes up about twice as often.
 
 Places: `borage-returndesk`, `borage-keptroom`, `borage-recipedesk`, `borage-culturehouse`, `borage-phials`,
@@ -111,8 +112,10 @@ pinch of each one's salts in glass, with name and age". Say nothing of it that i
 Engine x runs round the floor, z along it. Canals A to F stand at x = 785, 2356, 3927, -3927, -2356, -785, 22 m wide,
 z 300 to 3450, with round pools at both ends. Squares at z = 420 + 320 j (j 0 to 9); kind (j + canal) mod 3: ring,
 long basin, dancing. Canal A: z 2020 is a dancing square, z 2660 the Great Fountain (basin 250 m). `hollow.js` exports
-`CANALS`, `SQUARE_Z`, `GREAT`, `DANCE_A` and `squareKind(c, j)` for the fountain builder. Only canal A's squares are
-named zones; the others are paving (the land costs too much with sixty greens).
+`CANALS`, `SQUARE_Z`, `GREAT`, `DANCE_A` and `squareKind(c, j)` for the fountain builder. All sixty
+squares are named zones (`borage-fountains`, `-great`, `-dancing`). On Sundays (day 3) from the blue hour (19:20) to
+01:00, canal A's ten squares are laid in rose paving (`showlit`, an area with `at`), the show. The end walls are in
+`HOLLOW.walls`: the back wall has the Seat Stair as bands at 458 to 542 m up above canal A.
 
 ## Station (section 8)
 

@@ -41,8 +41,8 @@ registerLot('special.bellshelf', async (s, lot, plan, game, tick) => {
   const pc = lay === 0 ? W / 2 + 1.0 : lay === 1 ? W * 0.42 : W / 2;
   const doorP = lay === 0 ? Math.max(3.2, W * 0.24) : lay === 1 ? Math.min(W - 3.2, W * 0.76) : W / 2 - 4.2;
   const tq0 = 5.0, tq1 = D - (lay === 2 ? 4.4 : 2.6);
-  const sideA = { along: 'q', c: 0.06, dir: 1, u0: 1.3, u1: D - 0.4 }, sideB = { along: 'q', c: W - 0.06, dir: -1, u0: 1.3, u1: D - 0.4 };
-  const back = { along: 'p', c: D - 0.06, dir: -1, u0: 0.1, u1: W - 0.1 };
+  const sideA = { along: 'q', c: 0.13, dir: 1, u0: 1.3, u1: D - 0.5 }, sideB = { along: 'q', c: W - 0.13, dir: -1, u0: 1.3, u1: D - 0.5 };
+  const back = { along: 'p', c: D - 0.13, dir: -1, u0: 0.15, u1: W - 0.15 };
 
   // ---------------- the shell ----------------
   L.floor(0, 0.27, W, D, 0, region === 'peal' ? 'planks' : 'terrazzo', region === 'peal' ? '#6a5040' : mixHex(CR.cream, '#b8ab94', 0.45));
@@ -106,10 +106,43 @@ registerLot('special.bellshelf', async (s, lot, plan, game, tick) => {
     g.mat('wood', shadeHex(wood, 0.8)); L.box(ip - 0.32, 0, isl.u0, ip, 1.2, isl.u1); s.flush({ tier: 's' }); L.solid(ip - 0.32, 0, isl.u0, ip, 1.2, isl.u1);
     for (let q = isl.u0 + 0.3; q < isl.u1 - 0.2; q += 0.4) { g.mat('cast', bronzeOf(), { rough: -0.25 }); for (const yy of [0.25, 0.65, 1.21]) { const rr = 0.045; L.lathe(ip + 0.17, q, [[rr, yy], [rr * 0.8, yy + 0.04], [rr * 0.45, yy + 0.085], [0, yy + 0.1]], { segs: 5, capBottom: false }); } }
     g.mat('wood', wood); for (const yy of [0.2, 0.6]) L.box(ip, yy, isl.u0, ip + 0.34, yy + 0.03, isl.u1, { faces: 'yYP' });
+    // its back, toward the table: a cap, framed panels, and children's name cards pinned in a row
+    g.mat('wood', shadeHex(wood, 1.12)); L.box(ip - 0.36, 1.2, isl.u0 - 0.03, ip + 0.37, 1.24, isl.u1 + 0.03, { bevel: 0.01 });
+    for (let q = isl.u0; q <= isl.u1 + 0.01; q += (isl.u1 - isl.u0) / 6) L.box(ip - 0.35, 0, q - 0.03, ip - 0.32, 1.2, q + 0.03);
+    L.box(ip - 0.35, 0.06, isl.u0, ip - 0.32, 0.14, isl.u1);
+    for (let k = 0; k < 12; k++) { const q = isl.u0 + 0.35 + k * (isl.u1 - isl.u0 - 0.7) / 11; g.mat('paper', [CR.cream, CR.primrose, '#f2e6d8', CR.cream][k % 4]); L.box(ip - 0.338, 0.78 + (k % 3) * 0.05, q - 0.09, ip - 0.33, 0.98 + (k % 3) * 0.05, q + 0.09); }
     s.flush({ tier: 'd' });
     L.prop('rug', ip + 1.6, 0, (isl.u0 + isl.u1) / 2, L.yaw(1, 0), { w: 2.4, d: 1.8, a: region === 'peal' ? CR.plum : CR.primrose, b: CR.cream });
     for (let k = 0; k < 3; k++) L.prop('stool', ip + 1.2 + (k % 2) * 0.9, 0, isl.u0 + 1.4 + k * 0.9, k, { h: 0.32, wood });
     benches.push({ p: ip + 1.2, q: isl.u0 + 1.4, dp: -1, dq: 0, low: true });
+  }
+  await T();
+  // either side of the table: benches facing the shelves, a glass case of bells, a family table with chairs
+  const cases = [];
+  for (const sd of [-1, 1]) {
+    if (lay === 1 && sd > 0) continue;
+    const wallE = sd < 0 ? 1.4 : W - 1.4, tabE = pc + sd * 1.95, zw = Math.abs(tabE - wallE);
+    if (zw < 2.6) continue;
+    const bp = wallE - sd * 1.15;
+    for (const q of [D * 0.36, D * 0.66]) { feltBench(L, bp, q, 'q', 1.8, wood, benchFelt); benches.push({ p: bp, q, dp: sd, dq: 0 }); }
+    if (zw > 4.2) {
+      const cpp = (wallE + tabE) / 2 - sd * 0.4, cq = D * 0.51;
+      L.block(cpp - 0.35, 0, cq - 0.85, cpp + 0.35, 0.82, cq + 0.85, 'wood', shadeHex(wood, 0.9), { bevel: 0.02 });
+      g.mat('felt', felt); L.box(cpp - 0.31, 0.82, cq - 0.81, cpp + 0.31, 0.83, cq + 0.81, { faces: 'Y' });
+      for (let k = 0; k < 5; k++) { const rr = 0.05 + k * 0.008, qq = cq - 0.6 + k * 0.3; g.mat('cast', region === 'peal' ? shadeHex(CR.bronze, 0.7 + k * 0.05) : shadeHex(CR.bronze, 1.12)); L.lathe(cpp, qq, [[rr, 0.83], [rr * 0.82, 0.83 + rr * 0.95], [rr * 0.45, 0.83 + rr * 1.9], [0, 0.83 + rr * 2.2]], { segs: 8, capBottom: false }); g.mat('paper', CR.cream); L.box(cpp + 0.14, 0.83, qq - 0.05, cpp + 0.2, 0.84, qq + 0.05, { faces: 'Y' }); }
+      s.flush({ tier: 'd' });
+      L.glass(cpp - 0.33, 1.12, cq - 0.83, cpp + 0.33, 1.12, cq + 0.83, { opacity: 0.1 });
+      for (const a of [-0.33, 0.33]) { L.glass(cpp + a, 0.84, cq - 0.83, cpp + a, 1.12, cq + 0.83, { opacity: 0.1 }); L.glass(cpp - 0.33, 0.84, cq + a * 2.5, cpp + 0.33, 1.12, cq + a * 2.5, { opacity: 0.1 }); }
+      g.mat('cast', CR.bronze); for (const [a, b] of [[-0.33, -0.83], [0.33, -0.83], [-0.33, 0.83], [0.33, 0.83]]) L.box(cpp + a - 0.012, 0.82, cq + b - 0.012, cpp + a + 0.012, 1.13, cq + b + 0.012);
+      s.flush({ tier: 'd' });
+      cases.push([cpp, cq, sd]);
+      if (zw > 5.6) {
+        const fq = lay === 2 ? 3.4 : D - 4.2, fp = (wallE + tabE) / 2;
+        L.prop('table', fp, 0, fq, 0, { round: true, w: 0.9, h: 0.74, wood });
+        for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + 0.4; L.prop('chair', fp + Math.cos(a) * 0.72, 0, fq + Math.sin(a) * 0.72, L.yaw(-Math.cos(a), -Math.sin(a)), { wood }); }
+        L.prop('cup', fp + 0.1, 0.74, fq, 0, { glaze: CR.cream, lid: region === 'peal' ? CR.plum : CR.primrose }, { noCollide: true });
+      }
+    }
   }
   await T();
   // the keeper's mending bench at the back (layout 2): a bell on its side, felt strips, a pot of handles
@@ -172,7 +205,7 @@ registerLot('special.bellshelf', async (s, lot, plan, game, tick) => {
   await T();
 
   const ctx = { s, lot, plan, game, L, g, W, D, H, info, seed, r, region, lay, mir, h, day, open, saturday, thursday, school, keeper, nm, wood, felt, dk,
-    pc, tq0, tq1, ht, doorP, regP, regQ, benches, mend, lent, walls, sideA, sideB, back, feat, entries, oldC, noCard, dented, cubAt, named, count, empty, wallT, T };
+    pc, tq0, tq1, ht, doorP, regP, regQ, benches, mend, lent, cases, walls, sideA, sideB, back, feat, entries, oldC, noCard, dented, cubAt, named, count, empty, wallT, T };
   await addBellshelfPlay(ctx);
   if (game && game.params && game.params.citylog) console.log('[bellshelf] ' + lot.id + ' ' + region + ' layout ' + lay + (mir ? ' mirrored' : '') + ', ' + W.toFixed(1) + ' x ' + D.toFixed(1) + ', ' + count + ' bells, ' + Math.round(trisOf(s) - tris0) + ' triangles (static), ' + ((s.lights ? s.lights.length : 0) - l0) + ' lights, ' + (work + performance.now() - mark).toFixed(0) + ' ms work [' + slices.join(' ') + '], ' + (performance.now() - t0).toFixed(0) + ' ms with waits');
 });

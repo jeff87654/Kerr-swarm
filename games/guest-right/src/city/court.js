@@ -28,11 +28,14 @@ const FEATURES = ['fountain', 'bandstand', 'garden', 'market', 'games', 'tables'
 const MIDDLES = new Map(), PAINTED = new Set();
 // o: { paint: true } dyes a drum's own middle in the region's colours as the shared ones are (src/world/look.js).
 export function registerMiddle(key, fn, o) { MIDDLES.set(key, fn); if (sharedModules() || (o && o.paint)) PAINTED.add(key); else PAINTED.delete(key); }
+// A list may name 'default' for the engine's own choice, so a region can keep its courts as they were and add one:
+// court: [['default', 9], ['modelhollow', 1]] (the nine in ten that take 'default' keep exactly the middle they had).
 function pickMiddle(info, list) {
-  if (!list || !list.length) return FEATURES[(info.seed >>> 5) % FEATURES.length];
+  const own = FEATURES[(info.seed >>> 5) % FEATURES.length];
+  if (!list || !list.length) return own;
   let t = 0; for (const e of list) t += e[1];
-  let x = ((info.seed >>> 5) % 9973) / 9973 * t; for (const e of list) { x -= e[1]; if (x <= 0) return e[0]; }
-  return list[0][0];
+  let x = ((info.seed >>> 5) % 9973) / 9973 * t; for (const e of list) { x -= e[1]; if (x <= 0) return e[0] === 'default' ? own : e[0]; }
+  return list[0][0] === 'default' ? own : list[0][0];
 }
 const STALL_LINES = [
   ['Jars with cloth caps, each with a card: who made it, and which deck the fruit grew on.', 'Nothing has a price on it. The keeper looks at what you carry and names one.'],
@@ -89,8 +92,8 @@ export async function buildCourt(s, plan, game, tick) {
   g.mat('hex', '#58625b');
   g.box(X0, 0, Z0, X1, 0.008, Z0 + 0.5, { faces: 'Y' }); g.box(X0, 0, Z1 - 0.5, X1, 0.008, Z1, { faces: 'Y' }); s.flush({ tier: 's' });
   g.box(X0, 0, Z0 + 0.5, X0 + 0.5, 0.008, Z1 - 0.5, { faces: 'Y' }); g.box(X1 - 0.5, 0, Z0 + 0.5, X1, 0.008, Z1 - 0.5, { faces: 'Y' }); s.flush({ tier: 's' });
-  g.mat('mosaic', pal.band); g.lathe(CX, CZ, [[5.2, 0.01], [3.9, 0.01]], { segs: 48 });
-  g.mat('cast', '#b8914a', { rough: -0.2 }); g.lathe(CX, CZ, [[5.26, 0.012], [5.2, 0.012]], { segs: 48 }); g.lathe(CX, CZ, [[3.9, 0.012], [3.84, 0.012]], { segs: 48 });
+  g.mat('mosaic', pal.band); g.lathe(CX, CZ, [[5.2, 0.01], [3.9, 0.01]], { segs: 48, capTop: false, capBottom: false });
+  g.mat('cast', '#b8914a', { rough: -0.2 }); g.lathe(CX, CZ, [[5.26, 0.012], [5.2, 0.012]], { segs: 48, capTop: false, capBottom: false }); g.lathe(CX, CZ, [[3.9, 0.012], [3.84, 0.012]], { segs: 48, capTop: false, capBottom: false });
   g.mat('terrazzo', mixHex(pal.field, '#ffffff', 0.25)); g.lathe(CX, CZ, [[3.84, 0.011], [0, 0.011]], { segs: 48 });
   s.flush({ tier: 's' });
   await tick();

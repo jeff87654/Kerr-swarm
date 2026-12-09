@@ -8,7 +8,7 @@ import { bench } from '../../places/street_parts.js';
 import { sign } from '../../world/signs.js';
 import { prop } from '../../world/props.js';
 import { Rng } from '../../core/util.js';
-import { LC, regionOf, toast, find, custom, flag, setFlag, sfx, pickOf, n0, piece, scrawl, tallies } from './middles_lovage.js';
+import { LC, midLog, courtRound, regionOf, toast, find, custom, flag, setFlag, sfx, pickOf, n0, piece, scrawl, tallies } from './middles_lovage.js';
 import { BOARD_SETS, CHALK, CHALK_AGAIN, PETITION, PETITION_COUNT, PETITION_SIGN, PETITION_AGAIN, NIGHT_MORE, QUESTION, QUESTION_MORE, LOTS_FOOT, PLEDGE, PLEDGE_AGAIN, BOARD_HEAD } from './middles_words.js';
 
 // The four faces of a kiosk of half-width H about (cx, cz): n the outward normal, rt the reader's right.
@@ -26,6 +26,7 @@ function wrap(t, n) { const out = []; let line = ''; for (const w of t.split(' '
 const fill = (t, info, deck) => t.replace(/\{quarter\}/g, info.quarter || info.name).replace(/\{block\}/g, info.name).replace(/\{deck\}/g, String(deck));
 
 registerMiddle('board', async (s, c) => {
+  const done = midLog(s, 'board', c.info);
   const { g, info, game, tick, CX, CZ, CLIP, say } = c;
   const reg0 = regionOf(info), home = info.key === '0:0:3' || info.name === 'Weighpost', seed = info.seed >>> 0, R = new Rng(seed ^ 0x5bd1e995);
   const reg = ['lots', 'rota', 'shift', 'middling'].indexOf(reg0) >= 0 ? reg0 : 'middling';
@@ -33,6 +34,7 @@ registerMiddle('board', async (s, c) => {
   const deck = R.i(info.d0, info.d1), sets = home ? BOARD_SETS.home : BOARD_SETS[reg], set = sets[(seed >>> 6) % sets.length].map((t) => fill(t, info, deck));
   const plinthT = reg === 'lots' ? ['slate', '#3a4446'] : reg === 'shift' ? ['concrete', '#b8b4a8'] : reg === 'rota' ? ['block', '#d8d0bc'] : ['terrazzo', '#d9d2c2'];
   const body = reg === 'lots' ? LC.green : reg === 'shift' ? '#3A4A52' : reg === 'rota' ? '#5a6a58' : LC.ink;
+  courtRound(s, CX, CZ, reg === 'lots' ? LC.slate : reg === 'shift' ? LC.vermilion : reg === 'rota' ? '#7a8a74' : LC.green, reg === 'lots' ? '#c8c4b8' : '#e6dfcf', LC.brass);
   // ---- the plinth (a vermilion stripe in the Shift Rows), the body, the cork and slate panels, the cap and the roof
   g.mat(plinthT[0], plinthT[1]); g.box(CX - 1.15, 0, CZ - 1.15, CX + 1.15, Y0, CZ + 1.15, { bevel: 0.02, aoBottom: 0.7 });
   if (reg === 'shift') { g.mat('paint', LC.vermilion); g.box(CX - 1.155, 0.08, CZ - 1.155, CX + 1.155, 0.13, CZ + 1.155); }
@@ -100,7 +102,7 @@ registerMiddle('board', async (s, c) => {
   // ---- the region's own sheets: tonight's lots, the rota and the Question, the petition, a notice and its answer
   const day = Math.max(1, Math.min(4, (game && game.clock && game.clock.day) || 1));
   const count = (gm) => PETITION_COUNT[Math.max(1, Math.min(4, (gm.clock && gm.clock.day) || 1)) - 1] + (flag(gm, 'lovage-petition') ? 1 : 0);
-  const f0 = F[0], f1 = F[1], c0 = f0.P(-0.305, 0.03), dayName = (game && game.clock && game.clock.dayName) ? game.clock.dayName() : 'Thursday';
+  const f0 = F[0], f1 = F[1], c0 = f0.P(-0.305, 0.03), dayName = ['Wednesday', 'Thursday', 'Friday', 'Saturday'][day - 1];      // tomorrow, in Lovage's week (the visit starts on a Tuesday)
   const lots = [
     'Back room, deck ' + R.i(info.d0, info.d1) + ', ' + R.i(8, 14) + ' m²', 'A turn of the court’s light, ' + dayName, 'Shopfront, ' + (R.i(70, 110) / 10).toFixed(1) + ' m',
     'Terrace bench, deck ' + R.i(info.d0, info.d1), 'Dawn plots, Plot Lawn row ' + R.i(10, 60), 'Spare room, deck ' + R.i(info.d0, info.d1) + ', by the week',
@@ -187,6 +189,7 @@ registerMiddle('board', async (s, c) => {
   { const gx = CX + 4.3, gz = CZ - 0.4; for (let k = 0; k < 3; k++) { const t = k / 3 * Math.PI * 2 + 0.3, px = gx + Math.cos(t) * 0.55, pz = gz + Math.sin(t) * 0.55; s.spot('chat', px, 0, pz, Math.atan2(gx - px, gz - pz), { tags: ['court', 'board', reg] }); } }
   if (reg !== 'lots') { const gx = CX - 4.3, gz = CZ + 0.5; for (let k = 0; k < 3; k++) { const t = k / 3 * Math.PI * 2, px = gx + Math.cos(t) * 0.6, pz = gz + Math.sin(t) * 0.6; s.spot('play', px, 0, pz, Math.atan2(gx - px, gz - pz), { tags: ['kids', 'court'] }); } }
   prop(s, 'lovage.mid-chalkbox', ...((p) => [p[0], 0.665, p[1]])(F[2].P(0.5, 0.04)), F[2].yaw, {}, { noCollide: true });
+  done();
   await tick();
 });
 

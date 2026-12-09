@@ -113,7 +113,10 @@ const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360
 function hash01(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10007) / 10007; }
 
 const ctxs = new WeakMap(); let nctx = 0;
-function paintFor(look, region) {
+function paintFor(look0, region) {
+  // a block's look (PROFILE.blockLook) lies over the tables only: what the paint keeps and dyes toward is the quarter's
+  // look under it, so an Hour's accent neither switches the paint on nor shelters Chervil colours near its hue
+  const look = look0 && Object.prototype.hasOwnProperty.call(look0, 'under') ? look0.under : look0;
   let ctx = null;
   const own = region && region.look ? true : !!(region && look && look !== region.fullLook);       // a quarter's own look counts
   if (look && own && look.paint !== false && (!PROFILE.handBuilt || look.paint)) {        // Chervil's colours are at home in Chervil

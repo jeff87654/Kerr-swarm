@@ -45,6 +45,7 @@ registerLot('special.quiethouse', async (s, lot, plan, game, tick) => {
   if (D - 0.3 - (QL + nps * QH.PITCH + 0.4) - (turn ? 1.8 : 0) < 4.5) { turn = false; nps = 3; }
   const QR = QL + nps * QH.PITCH + 0.4, QX = turn ? QR + 1.8 : QR, QB = D - 0.3;
   const wallT = mixHex(look.felt[0] || CR.charcoal, ring ? CR.slate : CR.charcoal, 0.55);
+  const corT = mixHex(look.felt[0] || CR.charcoal, ring ? CR.cream : CR.oatmeal, 0.42);   // the corridor felt, lighter so the low lamps carry
   const lobbyT = mixHex(look.felt[1 % look.felt.length] || CR.oatmeal, CR.oatmeal, 0.55), plasterT = mixHex(look.pal.wall, CR.cream, 0.5);
   const keeper = someone(r);
 
@@ -83,6 +84,7 @@ registerLot('special.quiethouse', async (s, lot, plan, game, tick) => {
   g.mat('felt', wallT, { sway: 0.06 });
   for (const w of F.wins) { const a = w[0] - w[1] / 2 - 0.1, b = w[0] + w[1] / 2 + 0.1; L.sheet([a, 2.5, 0.42], [b, 2.5, 0.42], [b, 0.95, 0.46], [a, 0.95, 0.46], { sag: 0.02, ripple: 0.06, nu: 6, nv: 3 }); }
   s.flush({ tier: 'd', cast: false });
+  await T();
   L.sign({ kind: 'plate', text: PLATE[reg][0], lines: [PLATE[reg][1]] }, dP + 1.55, 1.5, -0.008, [0, -1], { w: 0.5, h: 0.22 });
   await T();
   // the lobby's walls: felt, a wooden dado; its back wall has the two corridor doors (and the flap, see the play)
@@ -114,12 +116,12 @@ registerLot('special.quiethouse', async (s, lot, plan, game, tick) => {
   for (const cp of [cA, cB]) for (const sd of [-1, 1]) {
     const pw = cp + sd * QH.CW, outer = (cp === cA && sd < 0) || (cp === cB && sd > 0), q1 = turn && outer ? QX : QR;
     const ops = c.rooms.filter((o) => o.sl.cp === cp && o.sl.sd === sd).map((o) => o.opening).sort((a, b) => a[0] - b[0]);
-    L.wallQ(pw, QL, q1, 0, QH.HC, { mat: 'felt', tint: wallT, t: 0.12, skirt: false, openings: ops.map((op) => ({ at: op[0] - QL, w: op[1] - op[0], h: QH.HC })) });
-    pleats(L, 'q', pw - sd * 0.06, -sd, QL + 0.1, q1 - 0.1, 0.04, 2.48, wallT, 0.34, ops);
+    L.wallQ(pw, QL, q1, 0, QH.HC, { mat: 'felt', tint: corT, t: 0.12, skirt: false, openings: ops.map((op) => ({ at: op[0] - QL, w: op[1] - op[0], h: QH.HC })) });
+    pleats(L, 'q', pw - sd * 0.06, -sd, QL + 0.1, q1 - 0.1, 0.04, 2.48, corT, 0.34, ops);
   }
   if (turn) {
-    L.wallP(QR, cA + QH.CW, cB - QH.CW, 0, QH.HC, { mat: 'felt', tint: wallT, t: 0.12, skirt: false });
-    pleats(L, 'p', QR + 0.06, 1, cA + QH.CW + 0.1, cB - QH.CW - 0.1, 0.04, 2.48, wallT, 0.34);
+    L.wallP(QR, cA + QH.CW, cB - QH.CW, 0, QH.HC, { mat: 'felt', tint: corT, t: 0.12, skirt: false });
+    pleats(L, 'p', QR + 0.06, 1, cA + QH.CW + 0.1, cB - QH.CW - 0.1, 0.04, 2.48, corT, 0.34);
   }
   await T();
   g.mat('felt', shadeHex(CR.oatmeal, 0.7));

@@ -87,7 +87,7 @@ async function buildTalk(s, lot, plan, game, tick) {
   const bp = dp + side * 1.05;
   L.sign({ kind: 'chalk', title: quiet ? 'THE QUIET ROOM' : night ? 'TALKROOM · NIGHTS' : 'TALKROOM', lines: book }, bp, 1.55, -0.03, [0, -1], { w: 0.55, h: 0.75 });
   const card = pickBy(lot.seed, 'card', quiet ? INNER_CARD_QUIET : INNER_CARD);
-  L.sign({ kind: 'label', text: card, palette: [C.oat, C.black] }, dp, 2.45, qi - 0.07, [0, -1], { w: 1.3, h: 0.12 });
+  L.sign({ kind: 'plate', text: quiet ? 'THE QUIET ROOM' : 'INSIDE', lines: [card] }, dp, 2.42, qi - 0.07, [0, -1], { w: 1.3, h: 0.26 });
   L.lamp('bulb', dp, H - 0.3, qi * 0.55, { clip, power: 0.18, K: 2600, range: 1.6 });
   await T();
 

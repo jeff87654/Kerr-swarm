@@ -162,8 +162,8 @@ function plainLobby(s, lot, plan, game) {
     for (const b of [o.box(0.09, 0.4, 0.1, o.D - 0.09), o.box(o.W - 0.1, 0.4, o.W - 0.09, o.D - 0.09), o.box(0.09, o.D - 0.1, o.W - 0.09, o.D - 0.09)]) g.box(b[0], 1.1, b[1], b[2], 1.3, b[3]);
     s.flush({ tier: 's' });
     const c = o.P(o.W / 2, o.D * 0.5);
-    g.mat('mosaic', tint); g.lathe(c[0], c[1], [[2.3, 0.004], [1.9, 0.004]], { segs: 40 });
-    g.mat('cast', '#b8914a', { rough: -0.2 }); g.lathe(c[0], c[1], [[2.34, 0.006], [2.3, 0.006]], { segs: 40 }); g.lathe(c[0], c[1], [[1.9, 0.006], [1.86, 0.006]], { segs: 40 });
+    g.mat('mosaic', tint); g.lathe(c[0], c[1], [[2.3, 0.004], [1.9, 0.004]], { segs: 40, capTop: false, capBottom: false });
+    g.mat('cast', '#b8914a', { rough: -0.2 }); g.lathe(c[0], c[1], [[2.34, 0.006], [2.3, 0.006]], { segs: 40, capTop: false, capBottom: false }); g.lathe(c[0], c[1], [[1.9, 0.006], [1.86, 0.006]], { segs: 40, capTop: false, capBottom: false });
     s.flush({ tier: 's' });
     g.mat('felt', tint); for (const pp of [0.25, 0.5, 0.75]) { const b = o.box(o.W * pp - 0.03, 1.2, o.W * pp + 0.03, o.D - 1.2); g.box(b[0], H - 0.42, b[1], b[2], H - 0.02, b[3], { bevel: 0.01 }); }
     s.flush({ tier: 's' });
@@ -269,7 +269,7 @@ async function plainHall(s, lot, plan, game, tick) {
   s.path([o.P(t0 - 0.6, tq - 1.6), o.P(t0 - 0.6, tq + 1.6)]); s.path([o.P(t1 + 0.6, tq - 1.6), o.P(t1 + 0.6, tq + 1.6)]);
   for (const a of arches) { s.path([o.P(mid(a), -0.8), o.P(mid(a), 0.9), o.P(mid(a), tq - 1.6)], { width: 1.4 }); }
   s.loop('murmur', ...(() => { const q = o.P(o.W / 2, tq); return [q[0], 1.2, q[1]]; })(), { vol: 0.4, radius: 26, param: 0.5 });
-  s.zoneBox({ id: lot.id, place: 'city-hall', box: [lot.x0, -0.5, lot.z0, lot.x1, H, lot.z1], name: info.hall, sub: 'the long table · ' + info.name, ambience: 'hall', reverb: 'hall', cell: info.key });
+  s.zoneBox({ id: lot.id, place: 'city-hall', box: [lot.x0, -0.5, lot.z0, lot.x1, H, lot.z1], name: info.hall, sub: (WORDS.hallTable || 'the long table') + ' · ' + info.name, ambience: 'hall', reverb: 'hall', cell: info.key });
   void mixHex;
 }
 

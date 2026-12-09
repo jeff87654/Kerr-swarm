@@ -226,21 +226,14 @@ export const HOUR_PAIRS = [
 ];
 export const HOURS = { count: 12, startDeg: -45, names: HOUR_NAMES };
 
-// A block's Hour on top of its region's look (PROFILE.blockLook): the Hour's colour on the court rail (and so the
-// notice pillars) and on the mosaic bands across the street floor at every bay. The design's rule is "never paint a
-// wall in an Hour colour: rails, bands, banners and cloth only"; doors, runners, fronts and shops stay the region's, so
-// a region still reads as itself. The Crew Rows keep Wolf's crimson rails on every stair, as their streets are drawn,
-// and take their Hour on the bands only. One object per region and Hour: the engine caches merged looks by identity.
-const hourLooks = new Map();
+// A block's Hour on top of its region's look (PROFILE.blockLook): the first colour of the Hour's pair on the mosaic
+// bands across the street floor at every bay, and nothing else. The design's rule is "never paint a wall in an Hour
+// colour: rails, bands, banners and cloth only"; doors, runners, fronts and shops stay the region's, so a region still
+// reads as itself. Not the court rail: the court palettes are among the paint's dyes, so an Hour colour there would be
+// spread over the shared lots' frames and awnings. One object per Hour, made once: the engine caches merged looks by
+// identity.
+const HOUR_LOOKS = HOUR_PAIRS.map(([a]) => ({ street: { band: a } }));
 export function hourLook(info) {
-  const r = info && info.region, h = info && info.hour;
-  if (!r || !r.id || !(h >= 1 && h <= 12)) return null;
-  const key = r.id + ':' + h;
-  let o = hourLooks.get(key);
-  if (o) return o;
-  const [a] = HOUR_PAIRS[h - 1], look = r.fullLook || r.look || BASE_LOOK;
-  o = { street: { band: a } };
-  if (r.id !== 'crewrows' && look && look.court) o.court = look.court.map((p) => Object.assign({}, p, { rail: a }));
-  hourLooks.set(key, o);
-  return o;
+  const h = info && info.hour;
+  return h >= 1 && h <= 12 ? HOUR_LOOKS[h - 1] : null;
 }

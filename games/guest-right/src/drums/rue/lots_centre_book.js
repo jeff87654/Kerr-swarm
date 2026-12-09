@@ -3,10 +3,10 @@
 // plate, a sink between two, a shelf, a locker over it with a padlock of its owner's colour, a borrowed curtain under the
 // worktop. Two long tables down the middle for eating standing up or sitting. The booking slate by the door, half-hour
 // columns from 06:00 to 01:00 and a row a bay; the player can book a plate on it and cook there. At the far end the pot.
-import { registerLot } from '../../city/lots.js';
+import { registerLot, say, note } from '../../city/lots.js';
 import { warm } from '../../world/kit.js';
 import { shadeHex, Rng } from '../../core/util.js';
-import { RUE, T, centre, shell, zone, tubeLights, walkways, mover, scatter, timer, say, note, within, found, bump, hhmm, persist } from './lots_centre_kit.js';
+import { RUE, T, centre, shell, zone, tubeLights, walkways, mover, scatter, timer, within, found, bump, hhmm, persist } from './lots_centre_kit.js';
 import { BOOK_KEEPER, BOOK_NAMES, BOOK_COOK, BOOK_ROOM } from './lots_centre_words.js';
 
 const PADLOCK = [RUE.flower, RUE.pink, RUE.leaf, '#d06a3a', '#4a78b0', RUE.plum, '#e0e0d8', '#2a2f2e', '#7aa6a0', '#c98a2e'];
@@ -14,7 +14,7 @@ const CURTAIN = ['#c94f4f', '#e2b23a', '#5a8fbf', '#7c988e', '#b4aec0', '#d9579b
 const S0 = 6, S1 = 25;            // the slate's half hours run from 06:00 to 01:00
 
 registerLot('centre.bookkitchen', async (s, lot, plan, game, tick0) => {
-  const TM = timer(tick0), tick = TM.tick;
+  const TM = timer(tick0, s), tick = TM.tick;
   const C = centre(s, lot, plan, game), { g, W, D, info } = C, h = C.hr;
   const open = within(h, 6, 1);                              // 06:00 to 01:00
   const thu = C.dayName === 'Thursday';

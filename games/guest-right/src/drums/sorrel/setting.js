@@ -66,7 +66,7 @@ export const STATION = {
 // about 4712. So the lake (Fox to Stag) lies at x 1963 to 4320, the orchards (Heron to Bee) at -393 to 1963, the
 // grounds (Wolf to Hare) at -2749 to -393, and the lawns (Swift to Moth) run across the wrap.
 const TH = (theta) => { let x = (theta - 45) * 26.18; if (x > 4712) x -= 9425; if (x < -4712) x += 9425; return Math.round(x); };
-// Bench Island (theta 176, z 1720) and the end of its jetty, 80 m past the plinth toward the Robe House (theta 186, z 1232)
+// Bench Island (theta 176, z 1720) and the end of its jetty, 80 m past the island toward the Robe House (theta 186, z 1232)
 const ISLAND = [TH(176), 1720];
 const JETTY = (() => { const dx = TH(186) - ISLAND[0], dz = 1232 - ISLAND[1], d = Math.hypot(dx, dz), k = (30 + 80) / d; return [Math.round(ISLAND[0] + dx * k), Math.round(ISLAND[1] + dz * k)]; })();
 const pitches = [];
@@ -125,14 +125,12 @@ export const HOLLOW = {
   wall: { kind: 'plaza', depth: 20 },
   // the lake: a rounded rectangle, Fox to Stag, Rings Four to Six, with a pewter-grey stone kerb (section 7). Bench
   // Island is "a round pavilion 60 m across ... standing up through the lake bed", no beach and no causeway, so it is a
-  // round stone plinth 60 m across raised out of the water (a causeway of no length is a disc; a lake's islands need an elliptical
-  // lake and come with a shore). The jetty runs 80 m from it toward the Robe House. The round pavilion itself, the
+  // stone island 60 m across with a crisp edge, 0.8 m out of the water. The jetty runs 80 m from it toward the Robe
+  // House, 6 m wide so it reaches its full height (a narrower causeway is a low ridge). The round pavilion itself, the
   // Last Stair and the dive stand are the sorrel-lake landmark's to build.
   water: [{ kind: 'pool', name: 'the lake', rect: [TH(120), 1251, TH(210), 2502], corner: 300, edge: 'stone',
-    causeways: [
-      { from: ISLAND, to: ISLAND, width: 60, kind: 'quay', top: 0.8 },
-      { from: ISLAND, to: JETTY, width: 4, kind: 'quay', top: 0.6 },
-    ] }],
+    islands: [{ x: ISLAND[0], z: ISLAND[1], r: 30, kind: 'quay', shore: 'stone', top: 0.8 }],
+    causeways: [{ from: ISLAND, to: JETTY, width: 6, kind: 'quay', top: 0.6 }] }],
   waterLook: { body: [0.05, 0.11, 0.12], shallow: [0.16, 0.26, 0.24], deep: [0.03, 0.07, 0.09] },
   paths: { step: [785, 417], x0: 393, z0: 417, wander: 0, skip: 0.06, width: 4, tex: 'gravel', tint: [226, 220, 204], lamps: 0.3, axis: true, round: true },
   // plain dawn: warm, then white. Nothing painted

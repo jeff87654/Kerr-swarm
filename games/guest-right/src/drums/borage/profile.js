@@ -24,7 +24,7 @@ export const profile = {
   titleSpawn: ['home', 1, 20.6],
   words: {
     centre: 'tasting hall', theCentre: 'the tasting hall', centres: 'tasting halls',
-    centreBoast: 'the arrival, free on guest-right', centreToday: "Today's arrival", centrePrompt: 'Read the card on the lid', guest: 'wanderer',
+    centreSign: 'TASTING HALL', centreBoast: 'the arrival, free on guest-right', centreToday: "Today's arrival", centrePrompt: 'Read the card on the lid', guest: 'wanderer',
     // The engine puts every drum's glide platform under the home block, which is Ring Two (the design says Ring Three:
     // KEYS.md). Ring Two is what the player's block cards say, so the station is that.
     station: 'Station Ring Two', stationSub: 'the glide platform, the Arrivals Board, the Arrivals Desk',

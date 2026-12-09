@@ -110,7 +110,7 @@ registerLot('special.copyhouse', async (s, lot, plan, game, tick) => {
     for (let i = 0; i <= n; i++) for (let j = 0; j < k; j++) stacks.push({ along: 'p', c: stacksA.q0 + 0.45 + i * pitch, a0: sp0 + 0.4 + j * (rl + 1.8), a1: sp0 + 0.4 + j * (rl + 1.8) + rl });
   }
   let area = (wallFace.a1 - wallFace.a0) * 2.36; for (const st of stacks) area += 2 * (st.a1 - st.a0) * 1.9;
-  const dsz = drawerSize(area, 5500);
+  const dsz = drawerSize(area, 4600);
   L.block(wallFace.a0 - 0.1, 0, D - 0.56, wallFace.a1 + 0.1, 2.58, D - 0.1, 'wood', wood, { bevel: 0.01 });
   drawerFace(L, Object.assign({ wood, colW: dsz.colW, rowH: dsz.rowH, per: 5 }, wallFace));
   s.structure(() => { g.mat('cast', CR.bronze, { rough: -0.2 }); L.tube([[wallFace.a0, 2.38, D - 0.66], [wallFace.a1, 2.38, D - 0.66]], 0.018, { segs: 6 }); });

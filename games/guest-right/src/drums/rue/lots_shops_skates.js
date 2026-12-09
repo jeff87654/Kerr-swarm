@@ -103,9 +103,9 @@ async function buildSkates(s, lot, plan, game, tick0) {
   F.draw(s, 'detail', (g) => { g.mat('brushed', '#c8cac6'); g.box(bed[0] + 0.1, 2.15, 0.36, bed[1] - 0.1, 2.17, 0.38, { faces: 'yYzZ' }); });
   const nPair = Math.max(1, Math.min(4, Math.floor((bed[1] - bed[0]) / 0.7)));
   for (let k = 0; k < nPair; k++) { const x = bed[0] + 0.35 + k * (bed[1] - bed[0] - 0.7) / Math.max(1, nPair - 1); for (const dx of [-0.07, 0.07]) F.prop(s, 'rue.skate', x + dx, 1.62 + (k % 2) * 0.12, 0.37, Math.PI / 2 * 0 + Math.PI, { boot: BOOTS[(seed + k) % BOOTS.length], wheel: WHEELS[(seed + k * 2) % WHEELS.length] }); }
-  const falls = { h: 3 + (seed % 9), l: seed % 3, f: 0, w: 5 + (seed % 14) }; falls.f = falls.h + falls.l;
+  const falls = { h: 2 + (seed % 7), l: 9 + (seed % 17), f: 0, w: 5 + (seed % 14) }; falls.f = falls.h + falls.l;
   const fallsTxt = () => fill(FALLS[seed % FALLS.length], Object.assign({}, falls, { h: falls.h + ((game.flags && game.flags.rue_falls) || 0) }));
-  F.sign(s, { kind: 'notice', title: 'Falls board', lines: ['Block rink, this week', 'heavy side|' + falls.h, 'light side|' + falls.l, 'nobody hurt|'] }, (bed[0] + bed[1]) / 2 + (bed[1] - bed[0]) * 0.3, 0.95, 0.4, Math.PI, { w: 0.5, h: 0.42 });
+  F.sign(s, { kind: 'notice', title: 'Falls board', lines: ['Block rink, this week', 'heavy side|' + falls.h, 'light side|' + falls.l, 'people fall where|they show off'] }, (bed[0] + bed[1]) / 2 + (bed[1] - bed[0]) * 0.3, 0.95, 0.4, Math.PI, { w: 0.5, h: 0.42 });
   if (!openNow) shutter(s, F, SH.beds, shifts ? 1.0 : 1.4, shifts ? RUE.plum : pal.frame);
   await tick();
 
@@ -207,7 +207,7 @@ async function buildSkates(s, lot, plan, game, tick0) {
   F.interact(s, A.press[0], 1.15, A.press[1], { radius: 1.0, priority: -0.1, prompt: () => (open() ? 'Watch a wheel go on' : 'Look at the press'), onUse: async (gm) => {
     if (!open()) { await say(gm, lot.name, ['The press is wrapped in a cloth, a wheel still in its jaws.']); return; }
     spin(2.6); sfxAt(gm, s, 'clunk', pw[0], 1.1, pw[1], { vol: 0.5 });
-    await say(gm, lot.name, ['The lever comes down, the wheel seats with a clunk, and the mender spins it with a thumb to hear the bearing. It runs a long time.', pickBy(seed + tally(gm, key + '.p', 1), 'pr', ['"That one\'s for the left. They all go on the left first."', '"Hear that? That\'s a wheel that\'ll last a month on the heavy side."', '"Bearings out of the tin, ' + (seed % 2 ? 'oiled' : 'dry') + '. Dry for the Roundhouse, they skate too fast for oil."', '"Last one of the set. Then tea."'])]);
+    await say(gm, lot.name, ['The lever comes down, the wheel seats with a clunk, and the mender spins it with a thumb to hear the bearing. It runs a long time.', pickBy(seed + tally(gm, key + '.p', 1), 'pr', ['"That one\'s for the left. They all go on the left first."', '"Listen to that. That\'s a wheel that\'ll last a month on the heavy side."', '"Bearings out of the tin, ' + (seed % 2 ? 'oiled' : 'dry') + '. Dry for the Roundhouse, they skate too fast for oil."', '"Last one of the set. Then tea."'])]);
   } });
   F.interact(s, A.trays[0], 1.0, A.trays[1] - 0.4, { radius: 1.0, priority: -0.12, prompt: 'Look at the trays of wheels', onUse: (gm) => say(gm, lot.name, ['Five trays of wheels sorted by wear, bright and new at the top, grey and flat at the bottom. Nearly all the flat ones are lefts.', 'A card on the side, in the mender\'s hand: "Anticlockwise only, every rink. On this deck the heavy side wears a wheel ' + wear + ' per cent faster than the light. Lefts first, always."']) });
   F.interact(s, rackSide * (iw - 0.5), 1.3, (rackQ0 + rackQ1) / 2, { radius: 1.2, priority: -0.12, prompt: 'Look inside a boot', onUse: async (gm) => {

@@ -25,7 +25,7 @@ export const PLATE_MORE = [
   'Under the plate, in chalk: "Eight point seven a day. Cheaper than a sofa. Better than a sofa."',
 ];
 // The slate's last line, below the names.
-export const SLATE_FOOT = ['Draw: Tuesdays at eight', 'Catchers stand a hand anti', 'Names stay when people move', 'Picker: whoever is tallest', 'Ask at the Meter Room'];
+export const SLATE_FOOT = ['Draw: Tuesdays at eight', 'Catchers: a hand anti', 'Names stay on the slate', 'Picker: the tallest', 'Ask at the Meter Room'];
 // Reading the slate: the custom, and a line by region.
 export const SLATE_MORE = {
   middling: [
@@ -86,7 +86,7 @@ export const LOB = [
   '{cm} cm spinward on deck {deck}: the floor took it.',
   'It lands {cm} cm spinward of the line. Deck {deck}. Somebody on the bench chalks "the floor".',
   '{cm} cm spinward. On deck {deck} the floor takes that much of a nine metre lob, every time.',
-  'Short of the jack and {cm} cm spinward. "The floor," says a watcher. "Not you. Mostly not you."',
+  'Past the jack and {cm} cm spinward. "The floor," says a watcher. "Not you. Mostly not you."',
 ];
 export const LOB_SLATE = 'The higher you play, the more the floor takes.';
 

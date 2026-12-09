@@ -121,9 +121,10 @@ async function addFlap(c) {
   for (let k = 0; k < 14; k++) L.ball(p0 + 0.15 + rs.f(0, 0.7), y0 + 0.12 + rs.f(0, 1.5) * (k < 8 ? 0.25 : 1), qs + 0.22 + rs.f(0, 0.3), rs.f(0.09, 0.16), rs.f(0.07, 0.12), { segs: 7, rings: 4 });
   // three layers of felt at the cut edge, and the panel itself folded back into the room on a cord
   for (let k = 0; k < 3; k++) { g.mat('felt', shadeHex(lobbyT, 0.75 + k * 0.12)); L.box(p0 - 0.04, y0, QL - 0.07 + k * 0.045, p0, y1, QL - 0.03 + k * 0.045); }
-  g.mat('felt', lobbyT); const tp = p1 + 0.48, tq = QL - 0.86;
+  const pf = mixHex(CR.charcoal, lobbyT, 0.35); g.mat('felt', pf); const tp = p1 + 0.48, tq = QL - 0.86;
   L.quad([p1, y0, QL - 0.07], [tp, y0, tq], [tp, y1, tq], [p1, y1, QL - 0.07], { double: true });
-  g.mat('felt', shadeHex(lobbyT, 0.8)); L.quad([p1 + 0.02, y0, QL - 0.1], [tp + 0.02, y0, tq - 0.03], [tp + 0.02, y1, tq - 0.03], [p1 + 0.02, y1, QL - 0.1], { double: true });
+  g.mat('felt', shadeHex(pf, 0.8)); for (let k = 1; k < 4; k++) { const f = k / 4, a = [p1 + (tp - p1) * f, QL - 0.07 + (tq - QL + 0.07) * f]; L.box(a[0] - 0.012, y0, a[1] - 0.012, a[0] + 0.012, y1, a[1] + 0.012); }
+  L.quad([p1 + 0.02, y0, QL - 0.1], [tp + 0.02, y0, tq - 0.03], [tp + 0.02, y1, tq - 0.03], [p1 + 0.02, y1, QL - 0.1], { double: true });
   g.mat('weave', '#cdbf9e'); L.tube([[tp, 1.9, tq], [p1 + 1.05, 1.98, QL - 0.08]], 0.006, { segs: 4 });
   g.mat('cast', CR.bronze); L.box(p1 + 1.03, 1.95, QL - 0.1, p1 + 1.08, 2.0, QL - 0.07);
   g.mat('paper', CR.paper); L.box(p1 + 0.6, 1.3, QL - 0.075, p1 + 0.85, 1.48, QL - 0.07);
@@ -171,14 +172,14 @@ async function addMore(c, x) {
     [0.22, 0.55, 0.86].forEach((t, k) => {
       const sd = k % 2 ? 1 : -1; let q = QL + (q1 - QL) * t;
       for (let i = 0; i < 6 && ops.some(([d, op]) => d === sd && q > op[0] - 0.3 && q < op[1] + 0.3); i++) q += 0.4;
-      L.lamp('sconce', cp + sd * (QH.CW - 0.08), 0.55, q, { faceL: [-sd, 0], clip: clipC, power: 0.42, K: lk - 200, range: 4 });
+      L.lamp('sconce', cp + sd * (QH.CW - 0.08), 0.55, q, { faceL: [-sd, 0], clip: clipC, power: 0.75, K: lk - 200, range: 4.6 });
     });
   }
-  if (turn) L.lamp('sconce', cm, 0.55, QX - 0.1, { faceL: [0, -1], clip: L.clip(cA, QR, cB, QX, -0.2, QH.HC + 0.1, 0.05), power: 0.42, K: lk - 200, range: 4 });
+  if (turn) L.lamp('sconce', cm, 0.55, QX - 0.1, { faceL: [0, -1], clip: L.clip(cA, QR, cB, QX, -0.2, QH.HC + 0.1, 0.05), power: 0.75, K: lk - 200, range: 4.6 });
   L.lamp('globe', c.dP, 2.3, QL * 0.42, { drop: QH.HL - 2.3, K: lk, power: 0.9, clip: x.clipL, range: 6 });
-  L.glow(LA0, 0, 0.3, LA1, QH.HL, QL, { sky: '#e8d2b0', ground: '#7a6a58', power: 0.12 });
+  L.glow(LA0, 0, 0.3, LA1, QH.HL, QL + 0.75, { sky: '#e8d2b0', ground: '#7a6a58', power: 0.12 });
   L.glow(LA0, 0, QX, LA1, QH.HQ, QB, { sky: '#e0c8a4', ground: '#6a5a48', power: 0.08 });
-  for (const cp of [cA, cB]) L.glow(cp - QH.CW, 0, QL, cp + QH.CW, QH.HC, turn ? QX : QR, { sky: '#d8c0a0', ground: '#5a4a3c', power: 0.06 });
+  for (const cp of [cA, cB]) L.glow(cp - QH.CW, 0, QL, cp + QH.CW, QH.HC, turn ? QX : QR, { sky: '#d8c0a0', ground: '#5a4a3c', power: 0.11 });
   await T();
   await addLife(c, Object.assign(x, { chairs, nb }));
 }
@@ -226,7 +227,10 @@ async function addLife(c, x) {
     const v = await choose(gm, keepN, 'Which room. Two hours, 0.6 kWh', opts.concat([{ label: 'Not now', sub: '', value: '__no' }]));
     if (!v || v === '__no') return;
     if (v === 7) await tell(gm, keepN, [WD.KEEPER_SEVEN[n4(seed, 7)]]);
-    if (gm.wallet && gm.wallet.spend && !gm.wallet.spend(0.6, 'A quiet room, two hours')) return tell(gm, keepN, [WD.KEEPER_SHORT[n4(seed, 9)]]);
+    // free to the lamp-night shift: in the hours after it ends, the keeper asks, and takes your word
+    const hh = gm.clock ? gm.clock.hours : 13;
+    const shift = hh >= 6.5 && hh < 12 ? await choose(gm, keepN, ['Off the lamp-night. It is free if you are.', 'Lamp-night shift. Then it is free.', 'If you were on the lamp-night, it is free. The shift sleeps for nothing.', 'Off a shift. Lamp-nights sleep for nothing here.'][n4(seed, 13)], [{ label: 'I was on the lamp-night', sub: 'free', value: 'yes' }, { label: 'No, I will pay', sub: '0.6 kWh', value: 'no' }]) : 'no';
+    if (shift !== 'yes' && gm.wallet && gm.wallet.spend && !gm.wallet.spend(0.6, 'A quiet room, two hours')) return tell(gm, keepN, [WD.KEEPER_SHORT[n4(seed, 9)]]);
     st.key = v; setFlag(gm, 'cr.qh.key:' + lot.id, v);
     if (x.keys[v]) x.keys[v].hide(true);
     if (x.cLess) { x.cNow.hide(true); x.cLess.hide(false); }
@@ -243,7 +247,7 @@ async function addLife(c, x) {
     await sitAWhile(L, gm, o.bed.p, o.bed.q, o.bed.dp, o.bed.dq, 0, null, o.bed.y);
     if (o.door && o.door.set) o.door.set(false, gm);
     if (o.lit) o.lit.hide(true);
-    if (o.light) o.light.scale = 0.1;
+    if (o.light) o.light.scale = 0.22;
     if (o.shoes) o.shoes.hide(false);
     custom(gm, 'Shoes outside');
     await passTime(gm, 120);
@@ -305,7 +309,14 @@ async function addLife(c, x) {
   // ---------------- the zone, and almost nothing to hear ----------------
   const zn = ring ? 'The quiet house · day sleepers' : 'The quiet house';
   const zs = info.name + ' · ' + c.N + ' rooms · ' + (c.nFree <= 1 ? 'nearly full' : c.nFree + ' free') + ' · felt three layers deep';
-  L.zone({ place: 'carillon-quiethouse', name: zn, sub: zs, ambience: 'quiet', reverb: 'felt', cell: info.key, top: QH.HL + 0.2, env: { warmth: 0.32, bloom: 0.06, vignette: 0.34 } });
+  // (qh: viewpoints for the test tools that step inside: [x, z, yaw, pitch])
+  const V = (p, q, dp, dq, pitch) => { const a = L.P(p, q); return [a[0], a[1], L.look(dp, dq), pitch || 0]; };
+  const fr = c.rooms.find((o) => o.bed && o.state === 'free'), tk = c.rooms.find((o) => o.state === 'taken');
+  const views = { door: V(c.dP, 1.0, 0, 1), desk: V(cm, 1.4, (x.pd - cm) * 0.3, 1), board: V(cm, QL - 2.6, 0, 1, 0.05), corr: V(cA, QL + 0.5, 0, 1, -0.05), reading: V(cm, QX + 0.9, 0.2, 1, -0.05), flap: V(c.flapAt[0] + 0.4, QL - 2.4, 0.1, 1, -0.1) };
+  if (fr) views.room = V(fr.pi + fr.sl.sd * 0.6, fr.dm, fr.bed.p - fr.pi - fr.sl.sd * 0.6, fr.bed.q - fr.dm, -0.2);
+  if (fr) views.roomdoor = V(fr.pw - fr.sl.sd * 1.5, fr.dm - 2.4, fr.sl.sd * 0.8, 1, -0.05);
+  if (tk) views.shoes = V(tk.pw - tk.sl.sd * 0.8, tk.dm + (tk.shoeAt[1] > tk.dm ? -1.4 : 1.4), tk.sl.sd * 0.6, tk.shoeAt[1] > tk.dm ? 1 : -1, -0.25);
+  L.zone({ place: 'carillon-quiethouse', name: zn, sub: zs, ambience: 'quiet', reverb: 'felt', cell: info.key, top: QH.HL + 0.2, env: { warmth: 0.32, bloom: 0.06, vignette: 0.34 }, qh: { c: L.P(cm, QL), views } });
   const rp = L.P(cm, (QX + QB) / 2);
   s.loop('air', rp[0], 1.5, rp[1], { vol: 0.025, radius: 14 });
   void QB;

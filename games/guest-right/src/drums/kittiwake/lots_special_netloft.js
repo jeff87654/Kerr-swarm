@@ -6,9 +6,9 @@
 // of 5.2 kN/m, gives as far as the numbers say, the bag bounces and settles, and the result is chalked on the slate.
 import { registerLot } from '../../city/lots.js';
 import { local, meter, tell, toast } from '../../places/lots_market_kit.js';
-import { Rng, mixHex } from '../../core/util.js';
+import { Rng, mixHex, shadeHex } from '../../core/util.js';
 import { KW, pick, someone, firstOf, regionOf, deckOf, lookNow, within, hourOf, found, custom, tally, bump, sfx, mover, shellFront, windows, f1, f2 } from './lots_special_kit.js';
-import { testNet, dropFrame, bag, rope, hook, netTable, airRail, dayBeds, curtain, spliceBench, urn } from './lots_special_netloft_parts.js';
+import { testNet, inspectFrame, bales, panelMap, dropFrame, bag, rope, hook, netTable, airRail, dayBeds, curtain, spliceBench, urn } from './lots_special_netloft_parts.js';
 import { NET_NAMES, plateLines, tagLines, tagShort, rotaLines, ROTA_MORE, curtainCard, KNOCK, NOBODY, URN, URN_COLD, SPLICE, LEAD, SHUT, CALLS, resultLine, AFTER, doneLines, BOARD } from './lots_special_netloft_words.js';
 
 const H = 7.0, A = 5.0, TOP = 6.62, KNET = 5200, MBAG = 72, ZETA = 0.2;
@@ -30,15 +30,15 @@ registerLot('special.netloft', async (s, lot, plan, game, tick) => {
     const nBeds = rg === 'night' ? (W >= 48 ? 6 : 5) : 3;
     const wallToday = ({ Monday: 'front wall', Thursday: 'front wall', Saturday: 'front wall', Tuesday: 'back wall', Friday: 'back wall', Sunday: 'back wall' })[dayName] || 'asleep';
     // ---------------- the numbers: a speed at the net of 6 to 7 m/s, the drop that gives it on this deck ----------------
-    const vMax = Math.floor(Math.sqrt(2 * dk.g * 4.0) * 10) / 10;
+    const vMax = Math.floor(Math.sqrt(2 * dk.g * 3.7) * 10) / 10;
     const vT = Math.min(6.0 + 0.1 * (seed % 11), vMax), hD = vT * vT / (2 * dk.g), tF = vT / dk.g;
-    const yN = Math.max(1.0, Math.min(1.8, 5.0 - hD)), d0 = MBAG * dk.g / KNET;
+    const yN = 1.25, d0 = MBAG * dk.g / KNET;
     const panel0 = 120 + (seed % 3780), wall0 = WALLS[(seed >>> 2) % 2], sector0 = 1 + (seed >>> 4) % 12;
     const nm = pick(seed, 1, NET_NAMES[rg]), lead = someone(r);
     // ---------------- the plan: three layouts ----------------
     const lay = (seed >>> 3) % 3, mir = lay === 1, M = (p) => (mir ? W - p : p);
     const bayW = nBeds * 1.6 + 0.4, qc = D - 3.0;
-    let pf, qf, tables, bay, benches, rail, urnAt;
+    let pf, qf, tables, bay, benches, rail, urnAt, frames, shelf;
     if (lay < 2) {
       pf = M(6.6); qf = D / 2 + 1.5;
       const tp0 = 13.2, tp1 = Math.min(tp0 + 40, W - 1.6), qa = Math.round(D * 0.27 * 10) / 10;
@@ -51,19 +51,24 @@ registerLot('special.netloft', async (s, lot, plan, game, tick) => {
       for (let k = 0; k < nb; k++) benches.push([M(tp0 + 2.2 + k * 5.5), D - 5.6, 0]);
       rail = { along: 'q', c: M(0.17), a0: 2.0, a1: D - 2.0, dir: mir ? -1 : 1 };
       urnAt = [M(W - 3.0), 1.5];
+      const qI = tables[tables.length - 1].q1 + 3.2, nF = Math.min(5, Math.floor((tp1 - tp0 + 1.6) / 6.6)), fw = (tp1 - tp0 + 1.6) / Math.max(1, nF);
+      frames = []; for (let k = 0; k < nF; k++) { const f = span(tp0 + k * fw, tp0 + (k + 1) * fw - 1.6); frames.push({ along: 'p', a0: f[0], a1: f[1], c: qI }); }
+      const sh = span(tp0 + 0.5, W - 1.3 - bayW); shelf = sh[1] - sh[0] > 2 ? { along: 'p', c: D - 0.17, a0: sh[0], a1: sh[1], dir: -1 } : null;
     } else {
       pf = W / 2; qf = D - 7.4;
       const left = ((seed >>> 5) & 1) === 0;
-      tables = [-1, 1].map((sg, i) => { const pc = W / 2 + sg * 9.8; return { p0: pc - 0.85, q0: 5.5, p1: pc + 0.85, q1: D - 5.4, along: 'q', edge: i }; });
+      tables = (W >= 48 ? [-15.8, -9.8, 9.8, 15.8] : [-9.8, 9.8]).map((off, i) => { const pc = W / 2 + off; return { p0: pc - 0.85, q0: 5.5, p1: pc + 0.85, q1: D - 5.4, along: 'q', edge: off < 0 ? 0 : 1 }; });
       if (rg === 'shed') tables[1].q1 = 5.5 + (D - 10.9) * 0.6;
       bay = left ? { b0: 0.5, b1: 0.5 + bayW } : { b0: W - 0.5 - bayW, b1: W - 0.5 };
       benches = [[left ? W - 3.0 : 3.0, D - 2.2, Math.PI], [left ? W - 3.0 : 3.0, D - 6.6, Math.PI]];
       rail = { along: 'q', c: left ? W - 0.17 : 0.17, a0: 3.0, a1: D - 9.5, dir: left ? -1 : 1 };
       urnAt = [left ? 3.0 : W - 3.0, 1.5];
+      frames = [{ along: 'p', a0: W / 2 - 7.6, a1: W / 2 - 1.4, c: 8.6 }, { along: 'p', a0: W / 2 + 1.4, a1: W / 2 + 7.6, c: 8.6 }];
+      shelf = { along: 'q', c: left ? 0.17 : W - 0.17, a0: 4.0, a1: qc - 1.2, dir: left ? 1 : -1 };
     }
-    const R = A / 2 + 1.5, ctrl = [pf - 1.7, qf - R - 0.55], slateAt = [pf + 1.5, qf - R - 0.45];
+    const R = A / 2 + 1.5, ctrl = [pf - 1.7, qf - R - 0.55], slateAt = [pf - 3.3, qf - R - 0.45];
     const tint = rg === 'night' ? KW.rose : KW.robin;
-    const wall = mixHex(look.pal.wall, rg === 'night' ? KW.pale : KW.mist, 0.5), dado = { h: 1.2, mat: 'panel', tint: rg === 'night' ? KW.wingtip : KW.slate };
+    const wall = rg === 'night' ? mixHex(mixHex(look.pal.wall, KW.pale, 0.5), KW.slate, 0.4) : mixHex(look.pal.wall, KW.mist, 0.5), dado = { h: 1.2, mat: 'panel', tint: rg === 'night' ? KW.wingtip : KW.slate };
     const pw = mode === 'work' ? 1 : mode === 'quiet' ? 0.3 : 0.1;
 
     // ---------------- the shell ----------------
@@ -92,7 +97,7 @@ registerLot('special.netloft', async (s, lot, plan, game, tick) => {
     T0.lap('roof');
     dropFrame(L, pf, qf, A, yN, TOP, { lit: mode === 'work' });
     await T();
-    const net = mover(L, [pf, yN, qf], (G, Hh) => testNet(Hh, pf, yN, qf, A, 0.25), { radius: A * 0.75, cy: -0.4, far: 70 });
+    const net = mover(L, [pf, yN, qf], (G, Hh) => testNet(Hh, pf, yN, qf, A, 0.16), { radius: A * 0.75, cy: -0.4, far: 70 });
     const yRest = yN - d0;
     const bagM = mover(L, [pf, yRest, qf], (G, Hh) => bag(Hh, pf, yRest, qf), { radius: 0.6, cy: 0.35, far: 70 });
     const ropeM = mover(L, [pf, YBLOCK, qf], (G, Hh) => rope(Hh, pf, YBLOCK, qf), { radius: 5, cy: -2.5, far: 70 });
@@ -103,7 +108,24 @@ registerLot('special.netloft', async (s, lot, plan, game, tick) => {
     // ---------------- the tables, the panels hung to air, the day beds, the benches, the urn ----------------
     const cords = rg === 'night' ? KW.cord : mixHex(KW.cord, KW.mist, 0.25);
     for (const tb of tables) { netTable(L, tb.p0, tb.q0, tb.p1, tb.q1, tb.along, { edge: tb.edge, cord: cords }); await T(); }
-    airRail(L, rail.along, rail.c, rail.a0, rail.a1, rail.dir, cords);
+    airRail(L, rail.along, rail.c, rail.a0, rail.a1, rail.dir, rg === 'night' ? cords : mixHex(cords, KW.slate, 0.3));
+    await T();
+    // the frames panels are hung in to be looked over, lit from in front; the shelves of folded panels
+    frames.forEach((fr, k) => inspectFrame(L, fr.along, fr.a0, fr.a1, fr.c, 5.2, k % 3 === 2 ? mixHex(cords, KW.mist, 0.3) : cords, seed + k));
+    // the panel map over the shelves (or the side wall), and the shelves themselves, at most fourteen metres of them
+    let mapAt = null, nDown = 0;
+    if (shelf) {
+      const m = (shelf.a0 + shelf.a1) / 2, len = Math.min(14, shelf.a1 - shelf.a0); shelf.a0 = m - len / 2; shelf.a1 = m + len / 2;
+      const ml = Math.min(12, Math.max(6, len)); nDown = panelMap(L, shelf.along, shelf.c, m, ml, shelf.dir, seed);
+      mapAt = shelf.along === 'p' ? [m, shelf.c + shelf.dir * 1.6] : [shelf.c + shelf.dir * 1.6, m];
+    }
+    if (shelf) bales(L, shelf.along, shelf.c, shelf.a0, shelf.a1, shelf.dir, [cords, shadeHex(cords, 0.9), rg === 'night' ? KW.mist : mixHex(KW.cord, KW.robin, 0.15)]);
+    // a low step in front of the barrier, so those watching see down into the net
+    {
+      const sp0 = pf + 0.8, sp1 = pf + R - 0.1, sq = qf - R - 1.75;
+      L.block(sp0, 0, sq, sp1, 0.24, sq + 1.0, 'wood', KW.ash, { bevel: 0.015 });
+      s.structure(() => { g.mat('paint', KW.goldfinch); L.box(sp0, 0.24, sq - 0.001, sp1, 0.25, sq + 0.06); });
+    }
     await T();
     const beds = dayBeds(L, bay.b0, bay.b1, qc, D, nBeds, rg === 'night' ? [KW.rose, KW.slate, KW.charcoal, KW.mist] : [KW.robin, KW.mist, KW.slate]);
     // which beds are slept in: shoes in pairs outside the curtain, a rose ribbon on each pair
@@ -158,9 +180,11 @@ registerLot('special.netloft', async (s, lot, plan, game, tick) => {
     };
     drawTally();
     L.sign({ kind: 'plate', text: 'DROP ' + f2(hD) + ' m', lines: [f1(vT) + ' m/s at the net', 'deck ' + dk.deck + ' · bag 72 kg'] }, pf - A / 2 - 0.05, 2.0, qf - A / 2 - 0.12, [0, -1], { w: 0.75, h: 0.3 });
+    await T();
     const front = 30 + (seed % 23), back = 24 + ((seed >>> 3) % 21), week = 2 + (seed % 5);
     const rotaP = W / 2 - 4.4, doneP = W / 2 + 4.4;
     L.sign({ kind: 'chalk', title: rg === 'night' ? 'NET CREW ROTA' : 'SHIFT BOARD', lines: rotaLines(rg, dayName, wallToday) }, rotaP, 1.75, 0.4, [0, 1], { w: 1.9, h: 1.2 });
+    await T();
     L.sign({ kind: 'chalk', title: 'PANELS DONE', lines: doneLines(rg, front, back, week) }, doneP, 1.75, 0.4, [0, 1], { w: 1.6, h: 1.1 });
     await T();
     T0.lap('signs');
@@ -170,14 +194,16 @@ registerLot('special.netloft', async (s, lot, plan, game, tick) => {
       const lit = mode === 'work' ? 1.3 : tb === tables[0] ? 0.45 : 0.05;
       if (lit < 0.1 && mode !== 'work') continue;
       const a = tb.along === 'p' ? [tb.p0 + 1, H - 1.6, (tb.q0 + tb.q1) / 2] : [(tb.p0 + tb.p1) / 2, H - 1.6, tb.q0 + 1], b = tb.along === 'p' ? [tb.p1 - 1, H - 1.6, (tb.q0 + tb.q1) / 2] : [(tb.p0 + tb.p1) / 2, H - 1.6, tb.q1 - 1];
+      s.structure(() => { g.mat('cast', KW.wingtip); for (const k of [0, 0.5, 1]) { const x = a[0] + (b[0] - a[0]) * k, z = a[2] + (b[2] - a[2]) * k; L.box(x - 0.02, H - 1.62, z - 0.02, x + 0.02, H - 0.38, z + 0.02); } });
       L.lamp('strip', a[0], a[1], a[2], { to: b, K: 3800, power: lit * (mode === 'shut' ? 0.1 : 1), clip, range: 9 });
     }
     for (const dp of [-1, 1]) L.lamp('globe', pf + dp * (A / 2 + 1.1), H, qf, { drop: 1.5, K: 4000, power: 1.6 * pw, clip, range: 9 });
     L.lamp('globe', urnAt[0], H, urnAt[1] + 0.6, { drop: 3.6, K: 2800, power: mode === 'shut' ? 0.5 : 1.0, clip, range: 6 });
     L.lamp('globe', W / 2, H, 2.2, { drop: 3.6, K: 3000, power: mode === 'work' ? 1.0 : 0.35, clip, range: 7 });
     L.lamp('globe', (bay.b0 + bay.b1) / 2, H, qc - 1.6, { drop: 3.8, K: 2600, power: mode === 'work' ? 0.6 : 0.2, clip, range: 6 });
+    for (const fr of frames.slice(0, 3)) L.lamp('strip', fr.a0 + 0.4, 5.9, fr.c - 1.2, { to: [fr.a1 - 0.4, 5.9, fr.c - 1.2], K: 4200, power: 0.9 * pw, clip, range: 7 });
     for (const b of benches) L.lamp('globe', b[0], H, b[1], { drop: 4.2, K: 3200, power: 0.9 * pw, clip, range: 5 });
-    L.glowBox(0, 0, 0.3, W, H, D, { sky: '#e9eef5', ground: '#8d969f', power: mode === 'work' ? 0.36 : mode === 'quiet' ? 0.16 : lampNight ? 0.06 : 0.1 });
+    L.glowBox(0, 0, 0.3, W, H, D, { sky: '#e9eef5', ground: '#8d969f', power: mode === 'work' ? 0.36 : mode === 'quiet' ? 0.2 : lampNight ? 0.13 : 0.16 });
     await T();
     T0.lap('light');
 
@@ -249,8 +275,7 @@ registerLot('special.netloft', async (s, lot, plan, game, tick) => {
           const held = run.held;
           bump(gm, keyHere); bump(gm, 'kw.net.all'); if (held) bump(gm, keyHeld);
           drawTally(); sfx(L, gm, 'chalk', slateAt[0], 1.3, slateAt[1], { vol: 0.5 });
-          toast(gm, resultLine(run.panel, run.v, run.give, held, run.tHit));
-          say(gm, pick(seed + nDrop, 53, AFTER), 3.2);
+          toast(gm, resultLine(run.panel, run.v, run.give, held, run.tHit) + ' ' + pick(seed + nDrop, 53, AFTER));
           nDrop++;
         }
       } else if (st === 'relatch') {
@@ -283,6 +308,7 @@ registerLot('special.netloft', async (s, lot, plan, game, tick) => {
       act(tp[0], 1.0, tp[1], 1.5, 'Read the panel\'s tag', (gm) => { found(gm, 'net-weight'); return tell(gm, tagShort(tagN, wallT, sector0), tagLines(tagN, wallT, sector0, spl, fnd, kg)); });
     }
     act(rotaP, 1.6, 0.9, 1.5, rg === 'night' ? 'Read the rota' : 'Read the shift board', (gm) => tell(gm, rg === 'night' ? 'The rota' : 'The shift board', [rotaLines(rg, dayName, wallToday).join(' · '), pick(seed, 12, ROTA_MORE[rg])]));
+    if (mapAt) act(mapAt[0], 1.6, mapAt[1], 2.2, 'Read the panel map', (gm) => { found(gm, 'net-weight'); return tell(gm, 'The panel map', ['The whole night net drawn as a strip of squares over the shelves: twelve sectors, front wall over back wall, every square a panel of 50 m by 20 m. Robin squares are down for mending: ' + nDown + ' on this stretch. Kingfisher ones were tested this week.', 'Painted under it: "3.9 square kilometres. About 3,900 panels. 120 to 190 tonnes, unrolled at dusk, stowed by day."']); });
     act(doneP, 1.6, 0.9, 1.5, 'Read the panels board', (gm) => tell(gm, 'Panels done', [doneLines(rg, front, back, week).join(' · '), 'Pinned beside it: ' + pick(seed, 13, BOARD[rg])]));
     let nKnock = 0;
     act(knockAt[0], 1.0, knockAt[1], 1.4, () => (asleep ? 'Knock on the table' : curtainOpen ? 'Draw the curtain' : 'Draw the curtain back'), (gm) => {

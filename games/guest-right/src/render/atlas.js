@@ -5,11 +5,13 @@
 // The pages after those are a POOL shared by GROUPS: a region that loads later (a landmark you ride a cab to, a block
 // of the city streaming in round you) draws its signs between begin(id) and end(), and release(id) hands back the
 // slots it used when it unloads. A freed slot is taken again by the next sign of the same size, so the pool holds
-// what is loaded now and nothing else. Each sign is drawn on a scratch canvas and copied straight into the texture,
-// so no page keeps a canvas of its own.
+// what is loaded now and nothing else. A sign with a key that another loaded group has already painted is shared, not
+// painted again. Each sign is drawn on a scratch canvas and only its rectangle is copied into the texture, so no page
+// keeps a canvas of its own. What a sign costs, and why: ARCHITECTURE.md, "What a sign costs".
 import * as THREE from 'three';
 
-const PROBE = typeof location !== 'undefined' && /[?&]signlog\b/.test(location.search);
+const PROBE = typeof location !== 'undefined' && /[?&]signlog\b/.test(location.search);      // ?signlog: a [signs] line for every sign
+const MIP_EVERY = 8;             // while signs keep coming, rebuild the mipmaps at most once in this many frames
 
 export class Atlas {
   constructor(renderer, opts = {}) {
@@ -43,8 +45,12 @@ export class Atlas {
     this.pool = { sky: {}, free: new Map(), live: 0, px: 0 };
     for (let i = this.pages; i < this.total; i++) this.pool.sky[i] = [{ x: 2, y: 2, w: this.size - 4 }];
     this.group = null;               // the group now being drawn, or null
+    this.shared = new Map();         // key -> { r, sl }: a sign painted for one group, lent to any other that asks for the same
     this.mips = false;               // mipmaps need rebuilding
+    this.fresh = false;              // something was painted since the last flush()
+    this.mipAge = MIP_EVERY;         // frames since the mipmaps were last rebuilt
     this.count = 0;
+    this.stats = { painted: 0, shared: 0, hits: 0, ms: 0 };       // what add() did, and the milliseconds painting and uploading took
   }
   // Signs added from now until end() belong to a group, on pages lent to it.
   begin(id) { this.group = id; if (!this.groups.has(id)) this.groups.set(id, { slots: [], cache: new Map(), px: 0 }); }
@@ -53,7 +59,11 @@ export class Atlas {
   release(id) {
     const g = this.groups.get(id); if (!g) return;
     const P = this.pool;
-    for (const sl of g.slots) { const k = sl.w + 'x' + sl.h; let a = P.free.get(k); if (!a) P.free.set(k, a = []); a.push(sl); P.live--; P.px -= sl.w * sl.h; }
+    for (const sl of g.slots) {
+      if (--sl.refs > 0) continue;               // another group still shows this sign
+      if (sl.key) { const e = this.shared.get(sl.key); if (e && e.sl === sl) this.shared.delete(sl.key); sl.key = null; }
+      const k = sl.w + 'x' + sl.h; let a = P.free.get(k); if (!a) P.free.set(k, a = []); a.push(sl); P.live--; P.px -= sl.w * sl.h;
+    }
     // nothing left in use: start the pool afresh, so odd sizes do not silt it up
     if (P.live <= 0) { P.live = 0; P.px = 0; P.free.clear(); for (let i = this.pages; i < this.total; i++) P.sky[i] = [{ x: 2, y: 2, w: this.size - 4 }]; }
     this.groups.delete(id); if (this.group === id) this.group = null;
@@ -81,8 +91,9 @@ export class Atlas {
       let sl = fl && fl.length ? fl.pop() : null;
       if (!sl) for (let i = this.pages; i < this.total && !sl; i++) { const r = this._sky(P.sky, i, sw, shh); if (r) sl = { page: r.page, x: r.x, y: r.y, w: sw, h: shh }; }
       if (!sl) return null;
+      sl.refs = 1; sl.key = null;
       G.slots.push(sl); G.px += sw * shh; P.live++; P.px += sw * shh;
-      return { page: sl.page, x: sl.x, y: sl.y, sw, sh: shh };
+      return { page: sl.page, x: sl.x, y: sl.y, sw, sh: shh, sl };
     }
     for (let i = 0; i < this.pages; i++) { const r = tryPage(i); if (r) return r; }
     return null;
@@ -113,30 +124,41 @@ export class Atlas {
     return { page, x: best.x, y: best.y };
   }
   // cw, ch: the size of the slot when it is bigger than the sign (the rest is cleared, so nothing of an old sign shows)
+  // Only the sign's own rectangle is sent to the graphics card; the mipmaps follow in flush().
   _paint(page, x, y, pw, ph, w, h, draw, cw, ch, k) {
-    const c = this.scratch, S = this.scale * (k || 1);
-    const T0 = performance.now();
+    const c = this.scratch, S = this.scale * (k || 1), T0 = performance.now();
     c.width = cw || pw; c.height = ch || ph;        // resizing clears it and resets the context
     const ctx = this.sctx;
-    const T1 = performance.now();
     ctx.save(); ctx.scale(S, S);
     try { draw(ctx, w, h); } catch (e) { console.error('[atlas] draw failed', e); }
     ctx.restore();
-    const T2 = performance.now();
+    if (PROBE) { const T = performance.now(); ctx.getImageData(0, 0, 1, 1); this._raster = performance.now() - T; }      // the canvas records what it is told and draws it when read: make it draw now, to time the two apart
+    const T1 = performance.now();
     const gl = this.gl, st = this.renderer.state;
     st.bindTexture(gl.TEXTURE_2D_ARRAY, this.glTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, x, y, page, c.width, c.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, c);
     st.unbindTexture();
-    const T3 = performance.now();
-    this.mips = true;
-    this.lastProbe = [T1 - T0, T2 - T1, T3 - T2, c.width, c.height];
+    const T2 = performance.now();
+    this.mips = true; this.fresh = true; this.stats.ms += T2 - T0;
+    return [T1 - T0, T2 - T1];
   }
   // Reserve w x h pixels (at full-size scale) and draw into them. draw(ctx, w, h) is called with the origin at the rect's corner.
-  // Returns { page, u0, v0, u1, v1, w, h } (v0 is the top edge). key: optional cache key (per group).
+  // Returns { page, u0, v0, u1, v1, w, h } (v0 is the top edge). key: optional cache key. A sign with a key is painted once
+  // while it is loaded anywhere: a group asking for a key finds it among its own signs, then among the permanent ones,
+  // then among those of any other group still loaded (the slot is then shared, and given back when the last of them goes).
   add(w, h, draw, key) {
     const G = this.group ? this.groups.get(this.group) : null, cache = G ? G.cache : this.cache;
-    if (key && cache.has(key)) { if (PROBE) console.log('[signs] hit'); return cache.get(key); }
+    if (key) {
+      let r = cache.get(key);
+      if (r) { this.stats.hits++; return r; }
+      if (G) {
+        r = this.cache.get(key);
+        if (r && !r.blank) { G.cache.set(key, r); this.stats.hits++; return r; }
+        const e = this.shared.get(key);
+        if (e) { e.sl.refs++; G.slots.push(e.sl); G.px += e.sl.w * e.sl.h; G.cache.set(key, e.r); this.stats.shared++; if (PROBE) console.log('[signs] share ' + String(key).slice(0, 60)); return e.r; }
+      }
+    }
     const S = this.scale; let pw = Math.max(1, Math.ceil(w * S)), ph = Math.max(1, Math.ceil(h * S)), k = 1;
     // a picture too big for a page (with its margins, and a lent slot's rounding) is drawn a little smaller, not left out
     const lim = this.size - 16;
@@ -144,32 +166,38 @@ export class Atlas {
     const at = this._place(pw, ph);
     if (!at) {
       if (!this._warned) { console.warn('[atlas] full' + (this.group ? ' (group ' + this.group + ')' : '') + ': later signs reuse a blank rect'); this._warned = true; }
-      const r0 = { page: 0, u0: 0.001, v0: 0.001, u1: 0.002, v1: 0.002, w, h }; if (key) cache.set(key, r0); return r0;
+      const r0 = { page: 0, u0: 0.001, v0: 0.001, u1: 0.002, v1: 0.002, w, h, blank: true }; if (key) cache.set(key, r0); return r0;
     }
-    this._paint(at.page, at.x, at.y, pw, ph, w, h, draw, at.sw, at.sh, k);
-    if (PROBE) { const q = this.lastProbe; console.log('[signs] add ' + q[3] + 'x' + q[4] + ' resize ' + q[0].toFixed(1) + ' draw ' + q[1].toFixed(1) + ' upload ' + q[2].toFixed(1) + ' (' + (key ? String(key).slice(0, 60) : '-') + ')'); }
+    const q = this._paint(at.page, at.x, at.y, pw, ph, w, h, draw, at.sw, at.sh, k);
+    if (PROBE) console.log('[signs] add ' + (at.sw || pw) + 'x' + (at.sh || ph) + ' draw ' + q[0].toFixed(1) + ' (raster ' + (this._raster || 0).toFixed(1) + ') upload ' + q[1].toFixed(1) + ' (' + (key ? String(key).slice(0, 60) : '-') + ')');
     const r = { page: at.page, u0: (at.x + 0.5) / this.size, v0: (at.y + 0.5) / this.size, u1: (at.x + pw - 0.5) / this.size, v1: (at.y + ph - 0.5) / this.size, w, h };
     if (k !== 1) r.k = k;
-    if (key) cache.set(key, r);
-    this.count++;
+    if (key) { r.key = key; cache.set(key, r); if (at.sl) { at.sl.key = key; this.shared.set(key, { r, sl: at.sl }); } }
+    this.count++; this.stats.painted++;
     return r;
   }
-  // Redraw an existing rect (a changing board).
+  // Redraw an existing rect (a changing board). It is no longer the sign its key named, so nobody else is given it.
   redraw(r, draw) {
+    if (r.key) {
+      const e = this.shared.get(r.key); if (e && e.r === r) { this.shared.delete(r.key); e.sl.key = null; }
+      if (this.cache.get(r.key) === r) this.cache.delete(r.key);
+      r.key = null;
+    }
     const S = this.scale, k = r.k || 1, x = Math.round(r.u0 * this.size - 0.5), y = Math.round(r.v0 * this.size - 0.5);
     let pw = Math.max(1, Math.ceil(r.w * S)), ph = Math.max(1, Math.ceil(r.h * S));
     if (k !== 1) { pw = Math.max(1, Math.floor(pw * k)); ph = Math.max(1, Math.floor(ph * k)); }
     this._paint(r.page, x, y, pw, ph, r.w, r.h, draw, undefined, undefined, k);
   }
-  // Rebuild the mipmaps if anything was drawn. Call once a frame (cheap when nothing changed).
+  // Rebuild the mipmaps if anything was drawn. Call once a frame (cheap when nothing changed). Rebuilding them is one
+  // pass over every page (a few milliseconds of the graphics card), so while signs keep coming (a block being built, its
+  // signs not yet seen) it is done at most once in MIP_EVERY frames, and again in the first frame with nothing new.
   flush() {
-    if (!this.mips) return;
+    const fresh = this.fresh; this.fresh = false;
+    if (!this.mips || (fresh && this.mipAge < MIP_EVERY)) { this.mipAge++; return; }
     const gl = this.gl, st = this.renderer.state;
     st.bindTexture(gl.TEXTURE_2D_ARRAY, this.glTex);
-    const T0 = performance.now();
     gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
     st.unbindTexture();
-    if (PROBE) console.log('[signs] mips ' + (performance.now() - T0).toFixed(1));
-    this.mips = false;
+    this.mips = false; this.mipAge = 0;
   }
 }

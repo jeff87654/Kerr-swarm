@@ -27,7 +27,16 @@ export const pickOf = (arr, seed, k) => arr[((seed >>> (k || 0)) % arr.length + 
 export const n0 = (v) => Math.round(v).toLocaleString('en-GB');
 export const hourOf = (gm) => (gm && gm.clock ? gm.clock.hours : 13);
 // a flat ring on the floor (outer to inner faces up), and an upright band
-export function ring(g, x, z, r, w, y) { g.lathe(x, z, [[r + w / 2, y], [r - w / 2, y]], { segs: 48 }); }
+export function ring(g, x, z, r, w, y) { g.lathe(x, z, [[r + w / 2, y], [r - w / 2, y]], { segs: 48, capTop: false, capBottom: false }); }
+// The court's own round at the crossing (court.js) closes its thin brass rings into a brass disc 5.2 m across: a middle
+// lays its own round over it, a band and a pale centre with fine brass lines, in the middle's own colours.
+export function courtRound(s, x, z, band, field, brass) {
+  const g = s.g, y = 0.0135;
+  g.mat('mosaic', band); ring(g, x, z, 4.55, 1.3, y);
+  g.mat('terrazzo', field); g.lathe(x, z, [[3.9, y], [0, y]], { segs: 48, capBottom: false });
+  g.mat('cast', brass, { rough: -0.25 }); ring(g, x, z, 5.23, 0.06, y + 0.0015); ring(g, x, z, 3.87, 0.06, y + 0.0015);
+  s.flush({ tier: 's' });
+}
 
 // A small mesh of its own that can move or hide while the scope lives (a thrown boule, a tag that appears when tied).
 // draw(G) draws about (0, 0, 0); the piece stands at (x, y, z) in the court's frame.
@@ -56,6 +65,13 @@ export function scrawl(g, R, axis, u0, u1, y, d, n, o = {}) {
   }
 }
 // Tallies in groups of five (four up, one across), along u from u0, at height y.
+// The middle's own cost, for the console: triangles it added to the court's scope (built meshes and batches not yet built), its
+// lights and its build time. midLog(s, key) at the start returns done() for the end.
+function scopeTris(s) { let n = 0; for (const m of s.meshes) { const ix = m.geometry && m.geometry.index; if (ix) n += ix.count / 3; } for (const ch of s.chunks.values()) if (ch.bufs) for (const k in ch.bufs) n += ch.bufs[k].ni / 3; return n; }
+export function midLog(s, key, info) {
+  const t0 = performance.now(), n0 = scopeTris(s), l0 = s.lights.length;
+  return () => console.log('[middle] lovage ' + key + ' at ' + info.key + ' (' + (info.regionId || '') + '): ' + Math.round(scopeTris(s) - n0) + ' tris, ' + (s.lights.length - l0) + ' lights, ' + Math.round(performance.now() - t0) + ' ms');
+}
 export function tallies(g, axis, u0, y, d, count) {
   for (let i = 0; i < count; i++) {
     const grp = Math.floor(i / 5), k = i % 5, u = u0 + grp * 0.11 + k * 0.018;
@@ -128,15 +144,16 @@ function drawTree(s, g, R, x, z, y0, T, kind) {
 }
 
 registerMiddle('tubtree', async (s, c) => {
+  const done = midLog(s, 'tubtree', c.info);
   const { g, info, tick, CX, CZ, TOP, D, CLIP, say } = c;
   const reg = regionOf(info), seed = info.seed >>> 0, R = new Rng(seed ^ 0x1e40a7);
   const kind = reg === 'gilt' ? 'olive' : reg === 'rota' ? 'bay' : (reg === 'middling' && (seed >>> 9) % 5 < 2) ? 'kumquat' : 'lemon';
   const T = TREES[kind], gilt = reg === 'gilt', dims = reg === 'dims';
   const brass = dims ? '#a8894c' : gilt ? '#e2bc58' : LC.brass, LVt = Math.max(0, D - 1), RD = 2.4;
   // ---- the floor: a brass ring inlaid round the disc (two in the Gilt), and a pale round of stone inside it
-  g.mat('terrazzo', gilt ? '#efe8d6' : dims ? '#d8ccb4' : '#e6dfcf'); g.lathe(CX, CZ, [[RD, 0.013], [0, 0.013]], { segs: 48 });
-  g.mat('cast', brass, { rough: -0.3 }); ring(g, CX, CZ, RD + 0.04, 0.08, 0.016); if (gilt) ring(g, CX, CZ, RD + 0.22, 0.03, 0.016);
-  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.cyl(CX + Math.sin(a) * (RD + 0.04), 0.012, CZ + Math.cos(a) * (RD + 0.04), 0.07, 0.008, { segs: 10 }); }
+  courtRound(s, CX, CZ, gilt ? LC.ink : dims ? LC.umber : reg === 'rota' ? '#7a8a74' : LC.green, gilt ? '#efe8d6' : dims ? '#d8ccb4' : '#e6dfcf', brass);
+  g.mat('cast', brass, { rough: -0.3 }); ring(g, CX, CZ, RD + 0.05, 0.12, 0.016); if (gilt) ring(g, CX, CZ, RD + 0.22, 0.03, 0.016);
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.cyl(CX + Math.sin(a) * (RD + 0.04), 0.014, CZ + Math.cos(a) * (RD + 0.04), 0.07, 0.008, { segs: 10 }); }
   s.flush({ tier: 's' });
   // ---- the plinth and the tub: polished brass with a rolled rim (old and dulled in the Dims, gilt-banded in the Gilt)
   g.mat(dims ? 'tile' : 'stone', gilt ? LC.ink : dims ? '#8a7a62' : '#d6cdb8'); g.lathe(CX, CZ, [[1.05, 0], [1.05, 0.2], [0.98, 0.24], [0, 0.24]], { segs: 32 });
@@ -150,19 +167,19 @@ registerMiddle('tubtree', async (s, c) => {
   const crown = drawTree(s, g, R, CX, CZ, 0.9, T, kind);
   await tick();
   // ---- the light-well: a sleeve down from the ceiling, brass rings, spokes, and the diffuser disc (lit eight to eight)
-  const Yc = TOP - 0.1, Yb = Math.max(crown + 1.2, TOP - 1.4), Yd = Yb + 0.16;
-  g.mat('paint', LC.ivory); g.lathe(CX, CZ, [[RD + 0.14, Yb + 0.1], [RD + 0.14, Yc]], { segs: 48, capTop: false, capBottom: false });
-  g.mat('paint', LC.lamp, { emissive: 0.8, lamp: true }); g.lathe(CX, CZ, [[RD, Yc], [RD, Yd]], { segs: 48, capTop: false, capBottom: false });
+  const Yc = TOP - 0.1, Yb = Math.max(crown + 1.4, TOP - 2.6), Yd = Yb + 0.16;
+  g.mat('paint', gilt ? LC.ink : dims ? LC.umber : LC.green); g.lathe(CX, CZ, [[RD + 0.14, Yb + 0.1], [RD + 0.14, Yc]], { segs: 48, capTop: false, capBottom: false });
+  g.mat('paint', LC.lamp, { emissive: 1.6, lamp: true }); g.lathe(CX, CZ, [[RD, Yc], [RD, Yd]], { segs: 48, capTop: false, capBottom: false });
   g.mat('cast', brass, { rough: -0.3 });
-  g.lathe(CX, CZ, [[RD - 0.04, Yb], [RD + 0.22, Yb], [RD + 0.22, Yb + 0.18], [RD + 0.14, Yb + 0.2]], { segs: 48 });
-  g.lathe(CX, CZ, [[RD + 0.18, Yb + 0.62], [RD + 0.18, Yb + 0.72]], { segs: 48 });
+  g.lathe(CX, CZ, [[RD - 0.04, Yb], [RD + 0.22, Yb], [RD + 0.22, Yb + 0.18], [RD + 0.14, Yb + 0.2]], { segs: 48, capTop: false, capBottom: false });
+  for (const yb of [Yb + 0.9, Yc - 0.5]) g.lathe(CX, CZ, [[RD + 0.18, yb], [RD + 0.18, yb + 0.12]], { segs: 48, capTop: false, capBottom: false });
   for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4, sx = Math.sin(a) * RD, sz = Math.cos(a) * RD; g.tube([[CX - sx, Yd - 0.035, CZ - sz], [CX + sx, Yd - 0.035, CZ + sz]], 0.028, { segs: 5 }); }
-  g.lathe(CX, CZ, [[RD * 0.5 + 0.03, Yd - 0.012], [RD * 0.5 - 0.03, Yd - 0.012]], { segs: 32 });
+  ring(g, CX, CZ, RD * 0.5, 0.06, Yd - 0.012);
   s.flush({ tier: 's', level: LVt });
-  const discOn = piece(s, CX, Yd, CZ, (G) => { G.mat('diffuser', LC.lamp, { emissive: 6, lamp: true }); G.lathe(0, 0, [[0, 0], [RD, 0]], { segs: 48 }); }, { radius: RD + 0.5, level: LVt });
+  const discOn = piece(s, CX, Yd, CZ, (G) => { G.mat('diffuser', LC.lamp, { emissive: 9, lamp: true }); G.lathe(0, 0, [[0, 0], [RD, 0]], { segs: 48 }); }, { radius: RD + 0.5, level: LVt });
   const discOff = piece(s, CX, Yd, CZ, (G) => { G.mat('diffuser', '#d8d2c2'); G.lathe(0, 0, [[0, 0], [RD, 0]], { segs: 48 }); }, { radius: RD + 0.5, level: LVt, hidden: true });
   const h = Yb, deg = (v) => v * 180 / Math.PI;
-  const spot = s.light({ at: [CX, Yb - 0.05, CZ], type: 'spot', dir: [0, -1, 0], cone: [deg(Math.atan((RD + 0.35) / h)), deg(Math.atan((RD - 0.5) / h))], color: LC.lamp, power: Math.min(900, 1.5 * h * h + 25), range: h + 4, shadow: true, radius: 0.8, clip: CLIP, lamp: true });
+  const spot = s.light({ at: [CX, Yb - 0.05, CZ], type: 'spot', dir: [0, -1, 0], cone: [deg(Math.atan((RD + 0.35) / h)), deg(Math.atan((RD - 0.5) / h))], color: LC.lamp, power: Math.min(2400, 5 * h * h + 60), range: h * 2, shadow: false, radius: 0.8, clip: CLIP, lamp: true });
   let wasLit = null;
   s.every((dt, gm) => {
     const hr = hourOf(gm), lit = hr >= 8 && hr < 20;
@@ -199,7 +216,7 @@ registerMiddle('tubtree', async (s, c) => {
   if (gilt) { g.mat('cast', LC.gilt, { rough: -0.4 }); g.box(CX - 0.54, sy1 + 0.06, sz - 0.02, CX + 0.54, sy1 + 0.1, sz + 0.04); }
   s.flush({ tier: 'd', cast: true });
   s.post(CX, sz + 0.1, 0.4, 0, sy1);
-  sign(s, { kind: 'chalk', title: top, lines: [week + ', deck ' + wdeck, 'Next: ' + names.slice(1).join(', '), pickOf(SLATE_FOOT, seed, 5)] }, CX, (sy0 + sy1) / 2, sz + 0.034, { face: 'Z', w: 0.96, h: 1.08 });
+  sign(s, { kind: 'chalk', title: top, lines: [week + ', deck ' + wdeck, 'Next: ' + names[1] + ', ' + names[2] + ',', names[3], pickOf(SLATE_FOOT, seed, 5)] }, CX, (sy0 + sy1) / 2, sz + 0.034, { face: 'Z', w: 0.96, h: 1.08 });
   prop(s, 'lovage.mid-chalkbox', CX - 0.28, sy0 - 0.05, sz + 0.07, 0, {}, { noCollide: true });
   const tag = piece(s, CX + 0.5, sy1 - 0.1, sz + 0.06, (G) => {
     G.mat('weave', '#d8cdb8'); G.tube([[0, 0.1, 0], [0.03, 0, 0.01], [0.04, -0.08, 0.012]], 0.003, { segs: 3 });
@@ -232,6 +249,7 @@ registerMiddle('tubtree', async (s, c) => {
   s.spot('stand', CX + 0.55, 0, sz + 1.0, Math.PI + 0.3, { tags: ['read', 'board', 'court'] });
   for (let k = 0; k < 3; k++) { const t = k / 3 * Math.PI * 2, px = CX + 4.35 + Math.cos(t) * 0.55, pz2 = CZ + 0.2 + Math.sin(t) * 0.55; s.spot('chat', px, 0, pz2, Math.atan2(CX + 4.35 - px, CZ + 0.2 - pz2), { tags: ['court', 'tree'] }); }
   for (let k = 0; k < 3; k++) { const t = k / 3 * Math.PI * 2 + 0.4, px = CX - 4.3 + Math.cos(t) * 0.6, pz2 = CZ - 0.3 + Math.sin(t) * 0.6; s.spot('play', px, 0, pz2, Math.atan2(CX - 4.3 - px, CZ - 0.3 - pz2), { tags: ['kids', 'court'] }); }
+  done();
   await tick();
 });
 
@@ -241,12 +259,14 @@ registerMiddle('tubtree', async (s, c) => {
 // The design asks for 15 m; between the walkways of the inner ring there is about 10.5 m along the axis, so the lane
 // is 9.9 m and the lob from its circle 9 m. A lobbed boule drifts spinward by (4/3) x 0.0572 x v_up^3 / g^2.
 registerMiddle('boules', async (s, c) => {
+  const done = midLog(s, 'boules', c.info);
   const { g, info, tick, CX, CZ, CLIP, R2, say, plan } = c;
   const reg = regionOf(info), seed = info.seed >>> 0, R = new Rng(seed ^ 0x2b0c1e5), dims = reg !== 'middling';
   const ZA = R2[1] + 0.95, ZB = R2[3] - 0.95, LW = 1.25, X0 = CX - LW, X1 = CX + LW;
   const zS = ZA + 0.32, Lt = Math.min(9, ZB - 0.3 - zS), zJ = zS + Lt;
   // the sum, for this deck
   const gm = 9.81 * info.g, v0 = Math.sqrt(Lt * gm), vup = v0 / Math.SQRT2, TF = 2 * vup / gm, drift = (4 / 3) * 0.0572 * vup * vup * vup / (gm * gm), cm = Math.round(drift * 100), deck = info.d0;
+  courtRound(s, CX, CZ, dims ? LC.umber : LC.celadon, dims ? '#d8ccb4' : '#e6dfcf', dims ? '#a8894c' : LC.brass);
   // ---- the lane: gravel, rake lines, kerbs, the string line, the circle
   g.mat('gravel', dims ? '#d8cbb0' : '#e6dcc4'); g.box(X0, 0, ZA, X1, 0.045, ZB, { faces: 'Y' }); s.flush({ tier: 's' });
   g.mat('gravel', dims ? '#b8a888' : '#c8bca0');
@@ -284,7 +304,7 @@ registerMiddle('boules', async (s, c) => {
   const nb = (k) => (plan && plan.exits && plan.exits[k] && plan.exits[k].name) || null;
   const teamA = dims ? (info.street || info.name) : info.name, teamB = nb('spin') || nb('anti') || (R.pick(FAMILY) + '’s lot');
   const ta = 3 + (seed >>> 3) % 9, tb = 3 + (seed >>> 7) % 9, la = 1 + (seed >>> 11) % 6, lb = 1 + (seed >>> 13) % 6;
-  const short = (t) => (t.length > 16 ? t.split(' ').slice(-1)[0] : t);
+  const short = (t) => (t.length > 14 ? t.split(' ').sort((x, y) => y.length - x.length)[0].slice(0, 14) : t);
   g.mat('wood', dims ? '#5a4632' : '#3a4a3a');
   for (const dz of [-sw - 0.05, sw + 0.05]) g.box(sx - 0.05, 0, zSl + dz - 0.05, sx + 0.05, 2.45, zSl + dz + 0.05, { bevel: 0.01 });
   g.box(sx - 0.03, 1.0, zSl - sw - 0.02, sx + 0.02, 2.32, zSl + sw + 0.02);
@@ -293,7 +313,7 @@ registerMiddle('boules', async (s, c) => {
   g.box(sx + 0.035, 1.02, zSl - sw, sx + 0.12, 1.05, zSl + sw);
   s.flush({ tier: 's', cast: true });
   s.solid(sx - 0.06, 0, zSl - sw - 0.1, sx + 0.06, 2.4, zSl + sw + 0.1);
-  sign(s, { kind: 'chalk', title: 'This week', lines: [short(teamA) + ' ' + ta + ' · ' + short(teamB) + ' ' + tb, 'Last week ' + la + ' · ' + lb, 'Deck ' + deck + ': ' + cm + ' cm'] }, sx + 0.04, 1.5, zSl, { face: 'X', w: sw * 2 - 0.1, h: 0.85 });
+  sign(s, { kind: 'chalk', title: 'This week', lines: [short(teamA) + ' ' + ta, short(teamB) + ' ' + tb, 'Last week ' + la + ' · ' + lb, 'Deck ' + deck + ': ' + cm + ' cm'] }, sx + 0.04, 1.5, zSl, { face: 'X', w: sw * 2 - 0.1, h: 0.85 });
   // a sign facing +x reads from +z to -z: "SPIN" is the -z end of the label, struck through, "THE FLOOR" beside it
   sign(s, { kind: 'label', text: 'ENDS LOST TO  SPIN', ink: LC.chalk }, sx + 0.04, 2.13, zSl + 0.18, { face: 'X', w: 0.95, h: 0.13 });
   sign(s, { kind: 'label', text: 'THE FLOOR', ink: '#f2d23c' }, sx + 0.04, 1.99, zSl - 0.4, { face: 'X', w: 0.48, h: 0.12 });
@@ -347,7 +367,7 @@ registerMiddle('boules', async (s, c) => {
     }
   });
   s.interact({ x: X1 + 0.45, y: 0.8, z: zJ, radius: 1.1, prompt: 'Look along the string', onUse: (gm) => toast(gm, 'The string runs true from the circle to the jack. The boules lie spinward of it, all but one, about a hand’s width. On deck ' + deck + ' the floor takes ' + cm + ' cm of every end.') });
-  void CZ;
+  done();
   await tick();
 });
 export const place = { id: 'lovage-middles', name: 'Lovage: court middles', order: 3, always: true, build() {} };

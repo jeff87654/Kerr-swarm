@@ -3,17 +3,17 @@
 // meter slate; standing shelves along the front; stools; bays of small tables of four. The Kitchens keep it open 09:00 to
 // 21:00 and bright; the Shifts keep it on night hours, 21:00 to 09:00, slate and plum with a pink sign at night, and shut
 // by day with the stools up. The fryers start from the 65 degree loop, so it fries in batches at ten past and twenty to.
-import { registerLot } from '../../city/lots.js';
+import { registerLot, say, note } from '../../city/lots.js';
 import { warm } from '../../world/kit.js';
 import { shadeHex } from '../../core/util.js';
-import { RUE, T, centre, shell, zone, tubeLights, walkways, mover, scatter, timer, say, note, within, found, custom, bump, tally, hhmm } from './lots_centre_kit.js';
+import { RUE, T, centre, shell, zone, tubeLights, walkways, mover, scatter, timer, within, found, custom, bump, tally, hhmm } from './lots_centre_kit.js';
 import { COOK_MENU_DAY, COOK_MENU_NIGHT, COOK_LINES, COOK_FRY, COOK_SHUT, COOK_TABLE } from './lots_centre_words.js';
 
 const GLAZE = ['#e9e2d0', '#cfc8b6', '#a9b8a8', '#dcd5c4', '#b8b0a0'];
 const LIDS = [RUE.cream, RUE.leaf, RUE.white, RUE.flower, RUE.deep, '#c9c2b0'];
 
 registerLot('centre.cookhouse', async (s, lot, plan, game, tick0) => {
-  const TM = timer(tick0), tick = TM.tick;
+  const TM = timer(tick0, s), tick = TM.tick;
   const C = centre(s, lot, plan, game), { g, W, D, info } = C, h = C.hr;
   const night = C.rid === 'shifts', rid = night ? 'shifts' : 'kitchens';
   const open = night ? within(h, 21, 9) : within(h, 9, 21);

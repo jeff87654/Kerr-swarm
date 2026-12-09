@@ -3,7 +3,7 @@
 // across the Hollow is what you find when you walk there. Every drum has this place; what is on its floor, how its
 // sunline burns and what its air is like come from PROFILE.hollow (src/drums/README.md, "The Hollow").
 import * as THREE from 'three';
-import { LAND, BIOME, GROUND, HOLLOW, LIGHT, LEGACY, SPECIES, landAt, heightAt, surfAt, wrapX, treeInCell, tintOf, texOf, meanTintOf, waterNear, edgeMargin, TREE_CELL, bakeLandMap } from '../world/land.js';
+import { LAND, BIOME, GROUND, HOLLOW, LIGHT, LEGACY, SPECIES, landAt, heightAt, surfAt, wrapX, treeInCell, tintOf, texOf, meanTintOf, waterNear, edgeMargin, shapeEdge, TREE_CELL, bakeLandMap } from '../world/land.js';
 import { createShell, GLSL_SHELL } from '../render/shell.js';
 import { makeWorldMaterial, worldUniforms } from '../render/worldmat.js';
 import { GLSL_COMMON, GLSL_BEND, VERT_FULLSCREEN } from '../render/glsl.js';
@@ -73,6 +73,39 @@ function makeRing(game, f, cfg, level, mat, overlay, hardMat) {
     if (cx === cur.cx && cz === cur.cz) { if (!ring.job && inner && ring.inner && (inner.dx !== ring.inner.dx || inner.dz !== ring.inner.dz)) ring.job = { cx, cz, inner, row: m }; return; }
     ring.job = { cx, cz, inner, row: 0 };
   };
+  // Ground laid at some hours (hollow_timed.js): a third layer over the ring that shares its vertices and is coloured only
+  // by the shapes whose hours hold, so it follows the ground exactly, keeps a straight edge over whatever lies beneath, and
+  // costs nothing (not even memory) until a span first holds. Colouring it is a distance per vertex: no land is sampled.
+  let tm = null; ring.tl = null;
+  const paintTimed = () => {
+    const list = ring.tl;
+    if (!list || !list.length || !hard) { if (tm) tm.mesh.userData.hidden = true; return; }
+    if (!tm) {
+      const tg = new THREE.BufferGeometry(), tc = new Uint8Array(nv * 4), tmt = new Uint8Array(nv * 4), tuv = new Float32Array(nv * 2);
+      tg.setAttribute('position', hard.g.attributes.position); tg.setAttribute('normal', g.attributes.normal); tg.setIndex(g.index);
+      tg.setAttribute('uv', new THREE.BufferAttribute(tuv, 2)); tg.setAttribute('aColor', new THREE.BufferAttribute(tc, 4, true)); tg.setAttribute('aMat', new THREE.BufferAttribute(tmt, 4, false));
+      const tmat = makeWorldMaterial({ VERT_ALPHA: 1 }, {}); if (level === 2) tmat.uniforms.uFade.value.set(1380, 1590);
+      tmat.polygonOffset = true; tmat.polygonOffsetFactor = -2; tmat.polygonOffsetUnits = -4;
+      const tmesh = new THREE.Mesh(tg, tmat);
+      game.world.addRenderable(tmesh, { frame: f, origin: [0, 0, 0], center: [0, 0, 0], radius: cfg.half * 1.6, far: 1e5, caster: false, always: true });
+      tm = { mesh: tmesh, g: tg, col: tc, mt: tmt, uv: tuv };
+    }
+    const cx = ring.cx, cz = ring.cz, c = cfg.cell, h0 = cfg.half, ka = hard.k, tc = tm.col, tmt = tm.mt, tuv = tm.uv;
+    const looks = list.map((t) => { const tx = texOf(t.k.id, 0); return { tn: tintOf(t.k.id, 0), layer: L[tx] !== undefined ? L[tx] : matLayer(tx), tile: T[tx] !== undefined ? T[tx] : matTile(tx) }; });
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+      const v = j * (n + 1) + i, lx = -h0 + i * c, lz = -h0 + j * c, x = wrapX(cx + lx), z = cz + lz;
+      let best = -1e9, bi = 0;
+      for (let q = 0; q < list.length; q++) { const s = shapeEdge(list[q], x, z); if (s > best) { best = s; bi = q; } }
+      const lk = looks[bi];
+      tc[v * 4] = lk.tn[0]; tc[v * 4 + 1] = lk.tn[1]; tc[v * 4 + 2] = lk.tn[2]; tc[v * 4 + 3] = clamp(128 + best * ka, 0, 255);
+      tmt[v * 4] = lk.layer; tmt[v * 4 + 1] = 0; tmt[v * 4 + 2] = 0; tmt[v * 4 + 3] = 128;
+      tuv[v * 2] = (lx + (cx % (lk.tile * 64))) / lk.tile; tuv[v * 2 + 1] = (lz + (cz % (lk.tile * 64))) / lk.tile;
+    }
+    for (let q = sk; q < nv; q++) tc[q * 4 + 3] = 0;           // the skirts
+    for (const a of ['uv', 'aColor', 'aMat']) tm.g.attributes[a].needsUpdate = true;
+    const o = tm.mesh.userData.origin; o[0] = cx; o[1] = 0; o[2] = cz; tm.mesh.userData.hidden = false;
+  };
+  ring.paintTimed = (list) => { ring.tl = list; if (ring.cx < 1e8) paintTimed(); };
   // returns true when the ring is up to date
   ring.work = (ms) => {
     const job = ring.job; if (!job) return true;
@@ -129,6 +162,7 @@ function makeRing(game, f, cfg, level, mat, overlay, hardMat) {
     const o = mesh.userData.origin; o[0] = cx; o[1] = 0; o[2] = cz;
     if (hard) { for (const a of ['position', 'aColor', 'aMat']) hard.g.attributes[a].needsUpdate = true; const ho = hard.mesh.userData.origin; ho[0] = cx; ho[1] = 0; ho[2] = cz; }
     ring.cx = cx; ring.cz = cz; ring.inner = inner; ring.job = null;
+    if (ring.tl && ring.tl.length) paintTimed();
     return true;
   };
   return ring;

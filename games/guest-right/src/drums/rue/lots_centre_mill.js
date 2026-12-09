@@ -5,11 +5,11 @@
 // Four forms: the Fallows half-empty (far bays with their benches up, the cots stored in the last bay, the draw on the
 // board), the Middlings plain and full (the choir corner and the Middle League), Stillwater hushed (felt, reading tables
 // at the far end, tea at 0.02), the Handsels' tea hall (settles, armchairs by the urn, a cake under a cover).
-import { registerLot } from '../../city/lots.js';
+import { registerLot, say, note } from '../../city/lots.js';
 import { warm } from '../../world/kit.js';
 import { shadeHex, Rng } from '../../core/util.js';
 import { WORDS } from '../../core/content.js';
-import { RUE, T, centre, shell, hallKitchen, zone, tubeLights, walkways, mover, blockBoard, boardOf, parGuesses, scatter, timer, say, note, within, custom, bump, tally, cap } from './lots_centre_kit.js';
+import { RUE, T, centre, shell, hallKitchen, zone, tubeLights, walkways, mover, blockBoard, boardOf, parGuesses, scatter, timer, within, custom, bump, tally, cap } from './lots_centre_kit.js';
 import { MILL_KEEPER, MILL_FIRST, MILL_AGAIN, MILL_LID, MILL_URN, MILL_PAR, MILL_DRAW, MILL_SHUT, FALLOWS_COTS, MIDDLE_LEAGUE, MIDDLINGS_CHOIR, STILL_READING, HANDSEL_CAKE, MILL_TABLE } from './lots_centre_words.js';
 
 // what differs by form: materials (tints come from the region's look), how much of the hall is in use, how full it is
@@ -23,7 +23,7 @@ const LIDS = [RUE.cream, RUE.leaf, RUE.white, RUE.flower, RUE.deep, '#c9c2b0'];
 const GLAZE = ['#e9e2d0', '#cfc8b6', '#a9b8a8', '#dcd5c4', '#b8b0a0'];
 
 registerLot('centre.millhall', async (s, lot, plan, game, tick0) => {
-  const TM = timer(tick0), tick = TM.tick;
+  const TM = timer(tick0, s), tick = TM.tick;
   const C = centre(s, lot, plan, game), { g, W, D, info } = C;
   const rid = FORMS[C.rid] ? C.rid : 'middlings', F = FORMS[rid], h = C.hr;
   const drawNight = C.dayName === 'Wednesday' && h >= 17.5;
@@ -264,7 +264,7 @@ async function cotBay(C, b0, far, tick) {
   }
   s.flush({ tier: 'd', cast: true });
   for (let i = 0; i < 4; i++) C.prop('lots-school.pram', b0 + 2.4 + i * 2.4, 0, 6.7, Math.PI / 2, { c: [RUE.leaf, RUE.deep, RUE.cream, RUE.fallow][i], hood: RUE.cream, lining: RUE.flower });
-  C.sign({ kind: 'notice', title: 'TO LEND', lines: ['cots · prams · a high chair', 'all mended · free with a licence', 'ask at flat 4-112'] }, b0 + 6, 1.7, D - T - 0.02, [0, -1], { w: 1.1, h: 0.8 });
+  C.sign({ kind: 'notice', title: 'TO LEND', lines: ['cots · prams · a high chair', 'all mended · free with a licence', 'ask at flat 4-112'] }, b0 + 6, 1.7, D - T - 0.02, [0, -1], { w: 0.8, h: 0.56 });
   C.interact({ u: b0 + 1.0, q: 6.7, y: 1.0, radius: 2.2, prompt: 'Read the labels on the cots', onUse: (gm) => say(gm, 'The cots', C.pick(41, FALLOWS_COTS)) });
   far.push({ type: 'work', u: b0 + 4.8, y: 0, q: 6.0, a: Math.PI / 2, tags: ['hall', 'mend'] });
   if (tick) await tick();
@@ -276,7 +276,7 @@ function choirBay(C, b0, far, open) {
   for (let i = 0; i < 3; i++) C.prop('hollow.musicstand', cu - 0.9 + i * 0.9, 0, cq + 1.4, Math.PI, { col: '#2a2826' });
   const R = new Rng((info.seed ^ 0x1ea9) >>> 0), teams = MIDDLE_LEAGUE.slice().sort(() => R.next() - 0.5).slice(0, 5), pts = teams.map(() => R.i(3, 16)).sort((a, b) => b - a);
   const rows = teams.map((t, i) => t + '|' + (t === 'Tidemark' ? '3 (rebuilding)' : pts[i]));
-  C.sign({ kind: 'board', title: 'MIDDLE LEAGUE', lines: rows, palette: [RUE.board, RUE.chalk, RUE.flower] }, cu + 3.4, 1.6, D - T - 0.02, [0, -1], { w: 1.2, h: 0.95 });
+  C.sign({ kind: 'board', title: 'MIDDLE LEAGUE', lines: rows, palette: [RUE.board, RUE.chalk, RUE.flower] }, cu + 3.4, 1.6, D - T - 0.02, [0, -1], { w: 1.0, h: 0.78 });
   C.interact({ u: cu + 3.4, q: D - 1.1, y: 1.5, radius: 1.5, prompt: 'Read the league table', onUse: (gm) => say(gm, 'The Middle League', [rows.map((x) => x.replace('|', ' ')).join(' · ') + '.', teams.indexOf('Tidemark') >= 0 ? 'Tidemark\'s rebuilding.' : 'Under it, in chalk: "Tidemark lost again." In another hand: "Tidemark\'s rebuilding."']) });
   C.interact({ u: cu, q: cq, y: 1.0, radius: 2.0, prompt: 'Look at the choir corner', onUse: (gm) => say(gm, 'The choir corner', C.pick(43, MIDDLINGS_CHOIR)) });
   if (thu) C.loop('choir', cu, 1.4, cq, { vol: 0.5, radius: 22 });
@@ -290,7 +290,7 @@ function readingBay(C, b0, far, open) {
     for (const sd of [-1, 1]) for (const du of [-0.6, 0.6]) { C.prop('lots-halls.chair', u + du, 0, 6.7 + sd * 0.8, sd < 0 ? 0 : Math.PI, { wood: '#5f5868', seat: RUE.lilac }, { noSpots: true }); if (open && (i + (du > 0 ? 1 : 0)) % 2 === 0) far.push({ type: 'sit', u: u + du, y: 0.45, q: 6.7 + sd * 0.8, a: sd < 0 ? 0 : Math.PI, tags: ['read', 'quiet'] }); }
     for (const du of [-0.6, 0.6]) C.prop('lots-halls.tablelamp', u + du, 0.74, 6.7, 0, { shade: '#e8e0f0' }, { noCollide: true });
   }
-  C.sign({ kind: 'notice', title: 'READING TABLES', lines: ['no talk · no Count · no par book', 'tea at the door · 0.02 a pot'] }, b0 + 6, 1.7, D - T - 0.02, [0, -1], { w: 1.2, h: 0.7 });
+  C.sign({ kind: 'notice', title: 'READING TABLES', lines: ['no talk · no Count · no par book', 'tea at the door · 0.02 a pot'] }, b0 + 6, 1.7, D - T - 0.02, [0, -1], { w: 0.85, h: 0.5 });
   C.light({ at: [b0 + 1.5, 2.6, 6.7], to: [b0 + 10.5, 2.6, 6.7], type: 'tube', color: '#ffe6c4', power: open ? 1.2 : 0.4, range: 4, radius: 0.5, lamp: true, clip: C.clip });
   C.interact({ u: b0 + 1.0, q: 6.7, y: 1.0, radius: 2.0, prompt: 'Look at the reading tables', onUse: (gm) => say(gm, 'The reading tables', C.pick(45, STILL_READING)) });
 }

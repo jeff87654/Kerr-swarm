@@ -4,7 +4,7 @@
 // Everything in the lot's (p, q) through the quiet kit's `local`, or at a prop's origin (front toward +z).
 import { defineProp } from '../../world/props.js';
 import { Rng, shadeHex, mixHex, hashStr } from '../../core/util.js';
-import { CR } from './lots_special_kit.js';
+import { CR, mover } from './lots_special_kit.js';
 
 // The desk: 1.2 wide, 0.72 deep, its slope hinged at the front edge (y 0.74) and rising 12.6 degrees to the back.
 // The sheet lies on the slope: SW across, SH down, its top edge SZ along the slope from the hinge, SX off centre.
@@ -53,25 +53,27 @@ export function scoreMarks(g, o) {
   // the notes: two bars a stave, a barline after each bar
   let mel = o.melody;
   if (!mel) { mel = []; let pos = r.i(2, 6); for (let b = 0; b < 32;) { const d = b % 4 === 3 ? 1 : r.pick([1, 1, 1, 2]); const dd = Math.min(d, 4 - (b % 4)); mel.push([null, dd, pos]); pos = Math.max(-1, Math.min(9, pos + r.pick([-2, -1, -1, 0, 1, 1, 2]))); b += dd; } }
-  let beat = 0; const heads = [];
+  let beat = 0; const heads = [], staves = []; stages.staves = staves;
   for (const nt of mel) {
     const k = Math.floor(beat / 8), bi = beat % 8; if (k > 3) break;
     const pos = nt[2] !== undefined ? nt[2] : staffPos(nt[0]) + (o.bass ? -1 : 0);
     const x = X0 + bi * BW + BW * 0.45, z = bot(k) - pos * sp / 2;
     mk(x - 0.0042, z + 0.0016, x + 0.0042, z - 0.0016, 0.0062, ink);
+    if (o.lite) { heads.push([x, k]); beat += nt[1]; if (beat % 8 === 0) staves.push(marks.length); continue; }
     if (nt[1] >= 2) mk(x - 0.0024, z + 0.0008, x + 0.0024, z - 0.0008, 0.0022, '#efe8d6');           // hollow
     if (nt[1] < 4) { const up = pos < 4; mk(x + (up ? 0.0038 : -0.0038), z, x + (up ? 0.0038 : -0.0038), z + (up ? -0.023 : 0.023), 0.0012, ink); }
     if (pos < -1 || pos > 9) mk(x - 0.007, z, x + 0.007, z, 0.0014, ink);                          // a ledger line
     heads.push([x, k]);
     beat += nt[1];
+    if (beat % 8 === 0) staves.push(marks.length);
     if (beat % 4 === 0) { const kk = Math.floor((beat - 1) / 8), bx = X0 + ((beat - 1) % 8 + 1) * BW - 0.002; mk(bx, top(kk), bx, bot(kk), 0.0014, ink); }
   }
   stages.notes = marks.length;
   // the words under each stave, one dash a note
-  for (const h of heads) mk(h[0] - 0.006, bot(h[1]) + 0.01, h[0] + 0.006, bot(h[1]) + 0.01, 0.0026, o.faint ? '#9a948a' : '#5a5060');
+  if (!o.lite) for (const h of heads) mk(h[0] - 0.006, bot(h[1]) + 0.01, h[0] + 0.006, bot(h[1]) + 0.01, 0.0026, o.faint ? '#9a948a' : '#5a5060');
   stages.words = marks.length;
   // breath ticks in pencil over the stave (Hollis: a flat hand down the chest, marked as a tick)
-  for (const bt of (o.breaths || [8, 16, 24])) {
+  for (const bt of (o.lite ? [] : o.breaths || [8, 16, 24])) {
     const k = Math.floor((bt - 0.01) / 8), bx = X0 + ((bt - 0.01) % 8) * BW + BW * 0.7, bz = top(k) - 0.007;
     mk(bx - 0.003, bz - 0.001, bx - 0.0005, bz + 0.003, 0.0018, o.tick || pen); mk(bx - 0.0005, bz + 0.003, bx + 0.005, bz - 0.005, 0.0018, o.tick || pen);
   }
@@ -79,6 +81,32 @@ export function scoreMarks(g, o) {
   if (o.sign !== false) { const sx = SW - 0.05, sz = DK.SH - 0.02; mk(sx, sz, sx + 0.012, sz - 0.004, 0.0018, ink); mk(sx + 0.012, sz - 0.004, sx + 0.026, sz + 0.001, 0.0018, ink); mk(sx + 0.026, sz + 0.001, sx + 0.036, sz - 0.003, 0.0018, ink); }
   stages.sign = marks.length;
   return { marks, stages };
+}
+
+// Where a point of a desk's sheet is in the frame: sheet coordinates (x from its left edge, z down from its top), lift
+// off the paper. d: { p, q, yaw }.
+export function sheetPoint(L, d, sx, sz, lift) {
+  const X = DK.SX - DK.SW / 2 + sx, Z = DK.SZ + sz, Y = lift || 0, a = DK.SL;
+  const px = X, py = DK.Y0 + Y * Math.cos(a) - Z * Math.sin(a), pz = DK.HD + Y * Math.sin(a) + Z * Math.cos(a);
+  const c = L.P(d.p, d.q), cs = Math.cos(d.yaw), sn = Math.sin(d.yaw);
+  return [c[0] + cs * px + sn * pz, py, c[1] - sn * px + cs * pz];
+}
+// A sheet of marks as a mover on a desk (its first k marks shown at a time), and the pen that follows the last.
+export function sheetMover(L, d, o) {
+  let res = null;
+  const m = mover(L, [d.p, 0, d.q], (H) => { H.G.push(); const a = H.at(d.p, 0, d.q); H.G.move(a[0], a[1], a[2]); H.G.rotY(d.yaw); sheetFrame(H.G); if (o.paper) { H.G.mat('paper', '#efe8d6'); H.G.box(0, 0.0016, 0, DK.SW, 0.0019, DK.SH, { faces: 'Y' }); } res = scoreMarks(H.G, Object.assign({ y: 0.0024 }, o)); H.G.pop(); }, { radius: 0.6, far: 30 });
+  if (!m) return null;
+  const geo = m.mesh.geometry, per = 6, base = o.paper ? 1 : 0;
+  const out = { m, marks: res.marks, stages: res.stages, n: res.marks.length, shown: 0 };
+  out.show = (k) => { out.shown = Math.max(0, Math.min(res.marks.length, Math.round(k))); geo.setDrawRange(0, (base + out.shown) * per); };
+  return out;
+}
+export function penMover(L, d) {
+  const m = mover(L, [d.p, 0, d.q], (H) => {
+    H.mat('wood', '#2a2420', { rough: -0.2 }); H.G.tube([[0, 0.006, 0], [0.035, 0.07, 0.03], [0.07, 0.15, 0.06]], [0.0035, 0.005, 0.005], { segs: 5 });
+    H.mat('cast', CR.bronze, { rough: -0.3 }); H.G.tube([[0, 0.0, 0], [0.008, 0.012, 0.007]], 0.0025, { segs: 4 });
+  }, { radius: 0.3, far: 25 });
+  return m;
 }
 
 // The round, as Carillon's music has it (sound.js): four lines of eight beats; breaths after each line.
@@ -111,7 +139,7 @@ defineProp('carillon.copydesk', (g, p) => {
     // the master, propped at the left and a little askew, copied from
     g.push(); g.move(-0.53, 0, -0.66); g.rotY(0.05);
     g.mat('paper', '#e2d6b8'); g.box(0, 0, 0, DK.SW, 0.0012, DK.SH, { faces: 'Y' });
-    scoreMarks(g, { r, y: 0.0016, faint: true, sign: false, bass: p.bass }); g.pop();
+    scoreMarks(g, { r, y: 0.0016, faint: true, sign: false, bass: p.bass, lite: true }); g.pop();
     if (v >= 1 && v <= 3) {
       // a full part copied, or (v 1) the staves ruled and half the notes in: drawn whole, then the paper's lower half laid over clean
       g.push(); g.move(DK.SX - DK.SW / 2, 0, DK.SZ); scoreMarks(g, { r, y: 0.0018, bass: p.bass, sign: v >= 2 });
@@ -128,7 +156,7 @@ defineProp('carillon.copydesk', (g, p) => {
   g.mat('wood', shadeHex(wood, 1.08)); g.box(-HW, BY - 0.03, BZ - 0.13, HW, BY, BZ + 0.01, { bevel: 0.005 });
   g.mat('glaze', '#1d1a24', { rough: -0.3 }); g.cyl(0.32, BY, BZ - 0.06, 0.024, 0.045, { segs: 8 });
   g.mat('glaze', '#8a7a68'); g.cyl(0.42, BY, BZ - 0.07, 0.03, 0.09, { segs: 8 });
-  g.mat('wood', '#3a2e26'); for (let k = 0; k < 3; k++) g.tube([[0.42 + (k - 1) * 0.012, BY + 0.05, BZ - 0.07], [0.42 + (k - 1) * 0.02, BY + 0.17, BZ - 0.07 + (k - 1) * 0.01]], 0.004, { segs: 4 });
+  g.mat('wood', '#3a2e26'); for (let k = 0; k < 2; k++) g.tube([[0.42 + (k - 1) * 0.012, BY + 0.05, BZ - 0.07], [0.42 + (k - 1) * 0.02, BY + 0.17, BZ - 0.07 + (k - 1) * 0.01]], 0.004, { segs: 4 });
   if (v === 3) { g.mat('paper', '#ece4cf'); for (let k = 0; k < 4; k++) g.box(0.0 + r.f(-0.01, 0.01), BY + k * 0.004, BZ - 0.12, 0.22 + r.f(-0.01, 0.01), BY + k * 0.004 + 0.003, BZ - 0.005, { faces: 'yYxXzZ' }); }
   // the lamp: a post at the back corner, an arm, a pewter shade over the sheet, the bulb lit or not
   const L0 = [-0.5, BY, BZ - 0.07], H = LAMP_AT;
@@ -137,7 +165,7 @@ defineProp('carillon.copydesk', (g, p) => {
   g.mat('brushed', p.shade || CR.pewter, { rough: -0.05 }); g.lathe(H[0], H[2], [[0.022, H[1] + 0.07], [0.03, H[1] + 0.055], [0.06, H[1] + 0.02], [0.088, H[1] - 0.045], [0.09, H[1] - 0.05]], { segs: 12, capTop: true, capBottom: false });
   if (p.lit) g.mat('diffuser', p.lampHex || '#ffe2b0', { emissive: 4.5, lamp: true }); else g.mat('brushed', '#5c5a56');
   g.cyl(H[0], H[1] - 0.045, H[2], 0.082, 0.008, { segs: 12 });
-  g.ball(H[0], H[1] - 0.025, H[2], 0.03, 0.03, 0.03, { segs: 8, rings: 5 });
+  g.ball(H[0], H[1] - 0.025, H[2], 0.03, 0.03, 0.03, { segs: 6, rings: 4 });
   return { tier: 's', cast: true, solid: [[-HW, 0, BZ - 0.13, HW, BY, HD]] };
 });
 void mixHex;
@@ -154,7 +182,7 @@ export function faceBox(L, o, a0, y0, d0, a1, y1, d1, faces) {
 }
 export function frontFaces(o, extra) { return (o.along === 'p' ? (o.dir > 0 ? 'Q' : 'q') : (o.dir > 0 ? 'P' : 'p')) + (extra || ''); }
 export function drawerFace(L, o) {
-  const g = L.g, s = L.s, F = frontFaces(o), FY = frontFaces(o, 'Y');
+  const g = L.g, s = L.s, F = frontFaces(o);
   const len = o.a1 - o.a0, nc = Math.max(1, Math.round(len / (o.colW || 0.6))), cw = len / nc;
   const nr = Math.max(4, Math.round((o.y1 - o.y0) / (o.rowH || 0.09))), rh = (o.y1 - o.y0) / nr, per = o.per || 4;
   const cards = o.cards || [CR.cream, CR.primrose, '#cfd6dc', '#e2c4bc'], wood = o.wood || '#6a4a32', dk = shadeHex(wood, 0.55);
@@ -169,7 +197,7 @@ export function drawerFace(L, o) {
     g.mat('paper', cards[v]);
     for (let j = 0; j < nc; j++) { const a = o.a0 + (j + 0.5) * cw; faceBox(L, o, a - Math.min(0.07, cw * 0.18), yb + rh * 0.55, 0.003, a + Math.min(0.07, cw * 0.18), yb + rh * 0.85, 0.005, F); }
     g.mat('cast', CR.bronze, { rough: -0.2 });
-    for (let j = 0; j < nc; j++) { const a = o.a0 + (j + 0.5) * cw; faceBox(L, o, a - 0.03, yb + rh * 0.24, 0.003, a + 0.03, yb + rh * 0.42, 0.016, FY); }
+    for (let j = 0; j < nc; j++) { const a = o.a0 + (j + 0.5) * cw; faceBox(L, o, a - 0.03, yb + rh * 0.24, 0.003, a + 0.03, yb + rh * 0.42, 0.016, F); }
     if (i % 6 === 5) s.flush({ tier: 'd', cast: false });
   }
   s.flush({ tier: 'd', cast: false });

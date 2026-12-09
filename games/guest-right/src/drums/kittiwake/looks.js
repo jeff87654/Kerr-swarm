@@ -29,7 +29,7 @@ export const COMMON = {
   cloth: ['#eef0ee', '#e8e2d0', '#1d6fa5', '#e3b52e', '#c65a32', '#b9c2cc'],
   flags: ['#e3b52e', '#1d6fa5', '#fbfdff', '#c65a32'],
   street: { beam: '#1e2328', rivet: '#2b3138', ceiling: '#e4e9ef', stringer: '#b9c2cc', border: '#5e6b78', brass: '#9aa6b2', cord: '#e8e2d0', shade: '#5e6b78',
-    K: 3200, power: 13.5, glowSky: '#eef2f8', glowGround: '#aab2bc', bunting: false, cloth: true, lanterns: false, festive: false },
+    K: 3200, power: 13.5, glowSky: '#eef2f8', glowGround: '#aab2bc', bunting: false, cloth: true, lanterns: false },
   lamp: { K: 300, power: 1.0 },
 };
 
@@ -57,7 +57,7 @@ export const SHED = {
   cloth: ['#1d6fa5', '#e3b52e', '#c65a32', '#6f8f3a', '#3f6fc0', '#b9c2cc'],
   flags: ['#c65a32', '#e8e2d0', '#5e6b78'],
   street: { floor: 'deckplate', runnerMat: 'stripe', courtFloor: 'concrete', surf: 'metal', beam: '#2b3138', rivet: '#1e2328', ceiling: '#aeb5bd', stringer: '#5e6b78', border: '#2b3138', brass: '#7f8a94', cord: '#e8e2d0', shade: '#c65a32',
-    K: 3000, power: 11, glowSky: '#d8dee6', glowGround: '#8a8f94', bunting: false, cloth: true, lanterns: true, festive: false },
+    K: 3000, power: 11, glowSky: '#d8dee6', glowGround: '#8a8f94', bunting: false, cloth: true, lanterns: true },
   lamp: { K: 100, power: 0.85 },
 };
 
@@ -84,7 +84,7 @@ export const LEAGUE = {
   cloth: ['#6f8f3a', '#e3b52e', '#c65a32', '#1d6fa5', '#5e6b78', '#3f6fc0', '#e8563a', '#fbfdff'],
   flags: ['#6f8f3a', '#e3b52e', '#c65a32', '#1d6fa5', '#5e6b78', '#3f6fc0', '#fbfdff'],
   street: { beam: '#1e2328', rivet: '#2b3138', ceiling: '#eef0ea', stringer: '#b9c2cc', border: '#6f8f3a', brass: '#b8a050', cord: '#e8e2d0', shade: '#6f8f3a',
-    K: 3500, power: 16.5, glowSky: '#f4f8ec', glowGround: '#a8b098', bunting: true, cloth: true, lanterns: false, festive: false },
+    K: 3500, power: 16.5, glowSky: '#f4f8ec', glowGround: '#a8b098', bunting: true, cloth: true, lanterns: false },
   lamp: { K: 500, power: 1.1 },
 };
 
@@ -112,7 +112,7 @@ export const LOFT = {
   cloth: ['#1d6fa5', '#e3b52e', '#c65a32', '#3f6fc0', '#6f8f3a', '#c47a8a'],
   flags: ['#1d6fa5', '#fbfdff', '#e8563a'],
   street: { runnerMat: 'weave', beam: '#1e2328', rivet: '#1e2328', ceiling: '#f2f5f8', stringer: '#d6dde6', border: '#1d6fa5', brass: '#c0c8d0', cord: '#e8e2d0', shade: '#1d6fa5',
-    K: 3800, power: 18, glowSky: '#f0f6ff', glowGround: '#b0bccc', bunting: false, cloth: true, lanterns: false, festive: false },
+    K: 3800, power: 18, glowSky: '#f0f6ff', glowGround: '#b0bccc', bunting: false, cloth: true, lanterns: false },
   lamp: { K: 800, power: 1.15 },
 };
 
@@ -139,7 +139,7 @@ export const NIGHT = {
   cloth: ['#c47a8a', '#e8e2d0', '#2b3138'],
   flags: ['#c47a8a', '#2b3138'],
   street: { floor: 'slate', runnerMat: 'felt', surf: 'felt', beam: '#1e2328', rivet: '#14181c', ceiling: '#4a525c', stringer: '#2b3138', border: '#1e2328', brass: '#7a6a70', cord: '#c47a8a', shade: '#2b3138',
-    K: 2700, power: 9.5, range: 7, glowSky: '#8a8090', glowGround: '#4a4048', glow: 0.08, bunting: false, cloth: false, lanterns: true, festive: false },
+    K: 2700, power: 9.5, range: 7, glowSky: '#8a8090', glowGround: '#4a4048', glow: 0.08, bunting: false, cloth: false, lanterns: true },
   lamp: { K: -300, power: 0.75 },
 };
 
@@ -166,7 +166,7 @@ export const TERRACE = {
   cloth: ['#b49283', '#3f6fc0', '#e8e2d0', '#6f8f3a'],
   flags: ['#b49283', '#fbfdff', '#3f6fc0'],
   street: { floor: 'rush', runnerMat: 'felt', courtFloor: 'terrazzo', surf: 'felt', beam: '#5e4a40', rivet: '#3a2e28', ceiling: '#f2efe8', stringer: '#c9b896', border: '#b49283', brass: '#b8a070', cord: '#e8e2d0', shade: '#b49283',
-    K: 2900, power: 10.5, glowSky: '#fff0dc', glowGround: '#b8a890', bunting: false, cloth: false, lanterns: false, festive: false },
+    K: 2900, power: 10.5, glowSky: '#fff0dc', glowGround: '#b8a890', bunting: false, cloth: false, lanterns: false },
   lamp: { K: -200, power: 0.85 },
 };
 

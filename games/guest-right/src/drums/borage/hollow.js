@@ -27,7 +27,7 @@ const greens = [], pools = [], reserve = [];
 CANALS.forEach((x, c) => {
   SQUARE_Z.forEach((z, j) => {
     const k = squareKind(c, j);
-    const named = c === 0;                                     // canal A's squares are zones of their own; the rest are paving (an area below)
+    const named = true;                                        // every square is a zone of its own (the land's spatial index makes sixty cheap)
     if (k === 'great') {
       greens.push({ x, z, rx: 210, rz: 190, shape: 'rect', kind: 'square', flatten: 2.5, margin: 0, name: 'the Great Fountain', place: 'borage-fountains-great' });
       pools.push({ kind: 'pool', name: 'the Great Fountain', disc: [x, z, 125], edge: 'stone' });
@@ -72,7 +72,9 @@ export const HOLLOW = {
     meadow: { tex: 'grass', tints: [[206, 220, 168], [140, 156, 214], [196, 214, 160]], texs: ['grass', 'grass', 'grass'], strips: { patch: 26 }, tree: 0.006, trees: [['blossom', 1]] },
     midwalk: { tex: 'gravel', tint: [220, 218, 210], tree: 0, surf: 'gravel' },
     // the fountain squares: mist paving
-    square: { like: 'paved', tex: 'terrazzo', tint: [222, 224, 234], tree: 0, surf: 'stone', noPath: true, glow: 70 },
+    square: { like: 'paved', tex: 'terrazzo', tint: [222, 224, 234], tree: 0, surf: 'stone', noPath: true, glow: 40 },
+    // the same paving under the show's lights, rose in Received light, only on the festival night
+    showlit: { like: 'paved', tex: 'terrazzo', tint: [246, 214, 232], tree: 0, surf: 'stone', noPath: true, glow: 160 },
     // the front: the Lamp Grove, close-planted, where the light falls toward the wall's foot
     lampgrove: { tex: 'bark', tint: [170, 164, 150], tree: [0.7, 0.25], trees: [['park', 0.75], ['birch', 0.25]], canopy: [0.03, 0.06, 0.035], glow: 40 },
     // the back: the Apron, lawn terraces stepping up toward the back wall
@@ -91,11 +93,11 @@ export const HOLLOW = {
     ...band('avrow', 22, 28), ...band('avrow', 46, 52),
     ...band('avwalk', 28, 46),
     ...band('quay', 11, 19),
-    // every square's paving, one shape repeated round the floor and along it (cheaper than sixty greens); canal A's named
-    // greens lie over theirs. The repeat runs on into the ends, so the ends are laid again after it.
-    { kind: 'square', x: [CANALS[0] - 100, CANALS[0] + 100], z: [SQUARE_Z[0] - 94, SQUARE_Z[0] + 94], every: [GAP, 320], flatten: 2 },
-    { kind: 'lampgrove', z: [0, Z0] },
-    { kind: 'apron', z: [Z1, 3750] },
+    // the show (section 7, sunline): on Sundays, the festival night, the jets' lights come up in Received light at the blue
+    // hour and the squares stay lit till 01:00; other nights a square is dark but for its lit basin. Laid on day 3 only,
+    // on all sixty squares (timed ground costs nothing to build).
+    { kind: 'showlit', x: [CANALS[0] - 100, CANALS[0] + 100], z: [SQUARE_Z[0] - 90, SQUARE_Z[0] + 90], every: [GAP, 320],
+      z0: SQUARE_Z[0] - 1, z1: SQUARE_Z[9] + 1, at: { from: 19.33, to: 1, days: [3] } },
   ],
   water: [
     ...CANALS.map((x, c) => ({ kind: 'canal', name: 'canal ' + 'ABCDEF'[c], x, width: 22, z0: Z0, z1: Z1, edge: 'stone' })),
@@ -114,6 +116,18 @@ export const HOLLOW = {
   },
   zone: { name: 'The Hollow', sub: 'Borage · six canals · a fountain every 320 metres', place: 'hollow' },
   reserve,
+  // The end walls (sections 6.6, 7): the front over the Lamp Grove, pale limewash and planted; the back in mist render
+  // with the Seat Stair cut into it at the Third (about 500 m up), twelve raked rows of ink seats with a rose guest rail,
+  // facing down the Hollow above canal A.
+  walls: {
+    front: { material: 'limewash', tint: '#dcdfe8', green: 1.2, windows: 0.9 },
+    back: { material: 'render', color: '#dcdfe8', green: 0.6, windows: 0.8,
+      bands: [
+        { from: 470, to: 530, color: '#1d2233', x: [CANALS[0] - 320, CANALS[0] + 320] },
+        { from: 530, to: 542, color: '#e9a6c2', x: [CANALS[0] - 320, CANALS[0] + 320] },
+        { from: 458, to: 470, color: '#4a63b5', x: [CANALS[0] - 320, CANALS[0] + 320] },
+      ] },
+  },
   pavilion: { tints: ['#4a63b5', '#1d2233', '#e9a6c2', '#4f5f99'], stone: '#dcdfe8', roof: '#1d2233' },
   // round the Great Fountain: benches and lamps on its paving
   features: [

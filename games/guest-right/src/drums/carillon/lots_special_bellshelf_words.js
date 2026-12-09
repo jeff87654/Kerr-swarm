@@ -181,6 +181,22 @@ export const NO_CARD = [
   'Somebody left this bell without a card. The block will wait. It is good at waiting.',
 ];
 
+// the glass case beside the table
+export const CASE = {
+  peal: [
+    'Under glass: five bells from this month’s namings, still with their ribbons, waiting for their cubbies to be dusted.',
+    'The case holds the bells of children who have just come of age and not yet decided: take it home, or leave it here for life.',
+    'Five old bells, very dark, lent back from families for the block’s anniversary. Each card has a third name added in pencil.',
+    'The case: bells being re-handled. The new felt grips are pinned beside them, plum and cream.',
+  ],
+  lending: [
+    'Under glass: bells waiting for namings this month. The cards are written already. The bells are polished and patient.',
+    'The case holds the bells the shelf has been given for children not yet born. The families are early. The keeper does not mind.',
+    'Five new bells, bright as spoons, each with a primrose ribbon and a card in a grandparent’s hand.',
+    'Bells brought back from a naming in another block, waiting for a cubby here. A note: "Moved in on Tuesday. So did the bell."',
+  ],
+};
+
 // the board by the door: how many, by region
 export function boardLines(region, n, waiting, pride, yrs) {
   const a = region === 'lending'

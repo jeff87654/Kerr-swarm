@@ -17,8 +17,8 @@ export const LANTERN_Q = {
   quarters: ['Lanternfold', 'Spangle Ring', 'Hoopla Green', 'Bunting End', 'Whirlmount', 'Tinselport', 'Swingcombe', 'Baubleholt', 'Pennant Crest', 'Booth Haven', 'Streamer Pool',
     'Garland Arch', 'Token Round', 'Ticket Wold', 'Sequin Tor', 'Shy Ness', 'Glimhurst', 'Halo Spire', 'Tilting Ring', 'Eleven Seconds', 'Second Turn', 'Blue Hour', 'Last Ride'],
   tags: ['fairfolk', 'lanterns'],
-  // fair nights run to 01:00: the Lantern quarters keep their lamps up two hours past the drum's
-  lamps: [{ from: 23, to: 1, level: 1 }],
+  // fair nights (Friday and Saturday, section 3) run to 01:00: the Lantern quarters keep their lamps up two hours longer
+  lamps: [{ from: 23, to: 1, level: 1, days: [1, 2] }],
   look: LANTERN, people: PEOPLE_BY_REGION.lantern, sound: REGION_SOUND.lantern,
   names: { NOTICES: REGION_NOTICES.lantern, centreNames: ['The {block} Tasting Hall', "{first}'s Rounds", 'The {avenue} Tasting Hall', 'Rounds by the Gate, {block}'] },
   mix: {
@@ -101,7 +101,7 @@ export const WEEKDAY_Q = {
   mix: {
     rooms: [CLINIC, ['nursery', 'NURSERY', 'coat pegs for everyone, at last'], LAUNDRY, ['choir', 'CHOIR ROOM', 'Tuesday 19:30 · not very good'], OFFICE, RETURN],
     xl: [['school', 4], ['baths', 2.5], ['playhall', 2.5], ['fairhall', 0.8], ['culturehouse', 0.4]],
-    l: [['keptroom', 4], ['naming', 1.5], ['cradle', 1.5], ['lanternroom', 0.3]],
+    l: [['keptroom', 4], ['naming', 1.5], ['cradle', 1.5], ['lanternroom', 0.3], ['recipedesk', 0.8]],     // the recipe desk in about one block in ten (special.recipedesk)
     trades: ['baker', 'greens', 'larder', 'noodles', 'tea', 'mender', 'tailor', 'toys', 'second', 'laundry', 'lightstall', 'phials'],
     court: [['fountain', 3], ['garden', 3], ['games', 3], ['tables', 3], ['leanjets', 2]],
     centre: 'tasting', xlChance: 0.55,

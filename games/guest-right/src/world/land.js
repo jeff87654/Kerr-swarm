@@ -411,7 +411,7 @@ export const HOLLOW = {
   pavilion: Object.assign({ tints: ['#2f6f73', '#8a2f3c', '#33407a', '#6b7a3a', '#5b3a6e', '#a8412b'], stone: '#c9bda6', roof: '#efe5d1', columns: '#2f3a36', lantern: '#ffe9c0' }, P0.pavilion || {}),
   features: P0.features || [],
   // straight-edged shapes (and the shores of water, which are crisp too): the ground rings draw them as overlays
-  hardEdges: !LEGACY && (AREAS.some((a) => a.hard) || GREENS.some((g) => g.hard) || WATERS.length > 0),
+  hardEdges: !LEGACY && (AREAS.some((a) => a.hard) || GREENS.some((g) => g.hard) || WATERS.length > 0 || TIMED.length > 0),
   timed: TIMED,                                       // areas and greens laid only at some hours: [{ ...shape, k: kind, at: { from, to, days } }]
   walls: wallsOf(P0.walls),                             // the end walls' paint: { front, back } (src/places/hollow_walls.js), or null
   waterLook: Object.assign({ body: [0.012, 0.045, 0.05], shallow: [0.1, 0.26, 0.27], deep: [0.012, 0.06, 0.12], bedShallow: [210, 205, 180], bedDeep: [70, 110, 110] }, P0.waterLook || {}),

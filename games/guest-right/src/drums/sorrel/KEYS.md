@@ -96,10 +96,11 @@ Also in `PLACES`: `sorrel-robehouse` (the Hollow, x 3691, z 1232), `sorrel-chalk
 `sorrel-tablesinn` (the home block's inn), `sorrel-tidesteps-hall` (the home Mill hall), and at the station
 `station`, `sorrel-turnsboard`, `sorrel-counter`, `sorrel-inndesk`; `hollow`.
 
-In the Hollow, Bench Island stands: a round stone plinth 60 m across at `ISLAND` (`TH(176)` = x 3430, z 1720), 0.8 m
-above the water, laid as a causeway of no length on the lake (a `pool`, the design's rounded rectangle; a lake's
-islands would need an elliptical lake with a beach, and the design's pavilion stands up through the lake bed). The
-jetty is a 4 m causeway from it to `JETTY` (x 3482, z 1623), 80 m past the plinth toward the Robe House. Nine benches
+In the Hollow, Bench Island stands: a round stone island 60 m across at `ISLAND` (`TH(176)` = x 3430, z 1720), 0.8 m
+above the water with a crisp edge and no beach, one of the lake's `islands` (`shore: 'stone'`; the lake is a `pool`,
+the design's rounded rectangle, and the design's pavilion stands up through the lake bed). The jetty is a 6 m
+causeway from it to `JETTY` (x 3482, z 1623), 80 m past the island toward the Robe House (6 m so it reaches its
+full 0.6 m; a narrower one is a low ridge). Nine benches
 of the Elders' Bench stand along its back-wall side and five lamps down the jetty. `reserve` still keeps the grid's
 pavilions off the island (r 70) and the Robe House (`TH(186)`, z 1232, r 90): the round pavilion, the Last Stair, the
 dive stand at the jetty's end and the Robe House are the `sorrel-lake` landmark's to build. The pavilions' grid is the
@@ -161,16 +162,20 @@ rule, Knotnight. `PROFILE.customs` is `['lids']` only.
   doorsteps in Fox 6 to 12 (all doorsteps 92 to 112), hazels in Heron 12 to 15 and Badger 10 to 13, benches in Moth
   16 to 17; x1.3 is within the noise (bonedecks in Hare 10 to 13, Lark 15 to 13).
 - **Each Hour's colour** (`hourLook` in `looks.js`, `PROFILE.blockLook`): the first colour of the Hour's pair on the
-  court rail (and so the notice pillars, which take the rail's tint) and on the mosaic bands across the street floor
-  at every bay. That is all: the design says "rails, bands, banners and cloth only", and doors, runners, fronts and
-  shops stay the region's. The Crew Rows keep Wolf's crimson rails, as their streets are drawn, and take their Hour
-  on the bands. Banners belong to the clubroom (not built yet: its two banners, the Hour's and the overhead Hour's
+  mosaic bands across the street floor at every bay. That is all: the design says "rails, bands, banners and cloth
+  only", and doors, runners, fronts and shops stay the region's. Not the court rail: the court palettes are among the
+  paint's dyes, so an Hour colour there spreads over the shared lots' frames and awnings. The stair rails are drawn
+  by shared code with no look key. Known leak (engine): every hex in a block's look also joins the paint's "keep"
+  list, so a Chervil colour within 15 degrees of the Hour's hue is left undyed in that block (in Otter a shared
+  shop front stays Chervil teal: `out/p-sorrel/hour-arcades-otter-street.png` against `hour-none-otter-street.png`).
+  The fix belongs in `paintFor` (src/world/look.js): take `keep` and `hues` from the quarter's look, not the
+  block look's additions. Banners belong to the clubroom (not built yet: its two banners, the Hour's and the overhead Hour's
   upside down, want `info.hour` and `HOUR_PAIRS`); cloth is people's (the Hour accents in `setting.js` PEOPLE).
-  One object per region and Hour (84 at most), cached, as the engine wants.
+  Twelve objects, one per Hour, made once, as the engine wants.
 - **Region notices**: each region's `names.NOTICES` is its own list in `content_notices.js`, the design's eight for
   that kind of quarter made short, then five the whole drum shares (lids, guests, things lent, a lid on the step,
   Knotnight). `STAIR_LINES` and `FAMILY` stay drum-wide: the design gives no region its own.
-- **Islands in the Hollow's lakes**: done (see Landmarks: Bench Island is a plinth in the pool).
+- **Islands in the Hollow's lakes**: done (see Landmarks: Bench Island is one of the pool's `islands`).
 
 Not used: a weighted `centre` list (every region's centre is `lidhall`; its six forms are by region), lamp spans with
 `days` (the Moth Organ's Thursday lamps-down belongs to its landmark, Knotnight to a later builder), and

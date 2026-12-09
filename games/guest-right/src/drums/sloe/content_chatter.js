@@ -252,8 +252,8 @@ export const CHATTER = [
   ] },
   { tags: ['sloe-horns'], lines: [
     'Shut the doors behind you. All three.',
-    'Lining out! You came for the right street.',
-    'Tubas nine! Nine! My gran is out of her mind.',
+    'LINING OUT. You came for the right street.',
+    'Tubas nine. NINE. My gran is out of her mind.',
     'Earlies? So are we. Come down.',
     'Gin by the jug. Never by the glass.',
   ] },

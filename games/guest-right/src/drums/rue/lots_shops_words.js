@@ -182,4 +182,4 @@ export const SKATE_REGION = {
 };
 export const SKATE_SHUT = ['Shut. The press is wrapped in a cloth. A slate on the door: back at {open}.', 'The wheels are in their trays and the stool is on the bench. Open at {open}.', 'Dark. One boot on the counter with a ticket in it, waiting for somebody.', 'A card in the glass: "Out at the rink. Back at {open}. Leave wheels in the box."'];
 // The falls board of the block's rink, in the window (by seed)
-export const FALLS = ['Falls this week, the block rink · heavy side {h} · light side {l} · nobody hurt', 'Block rink, this week · falls {f} · on the heavy side {h} · wheels pressed here {w}'];
+export const FALLS = ['Falls this week, the block rink · heavy side {h} · light side {l} · nobody hurt', 'Block rink, this week · falls {f}, of them on the light side {l}, where the jumps are · wheels pressed here {w}'];

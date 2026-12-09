@@ -26,7 +26,7 @@ export const CHATTER = [
   // ---- the Hollow
   { tags: ['hollow', 'midday', 'kids'], lines: [
     ['Which anti do I roll?', 'The anti.'],
-    'You land, then you roll anti. Anti! The other anti.',
+    'You land, then you roll anti. Anti. The other anti.',
   ] },
   { tags: ['hollow', 'midday'], lines: [
     'Don\'t walk on the cloth. It\'s thirty metres round. Walk round it.',

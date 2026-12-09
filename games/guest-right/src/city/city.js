@@ -46,11 +46,16 @@ export function cellInfo(L, i, j) {
   const step = (n) => { let k = i * 7 + j * 13 + L * 11; for (const d of [6, 7, 13, 20]) if (d % n === 0) k = i * 3 + j * 5 + L * 11; return ((k % n) + n) % n; };
   const whole = r.chance(0.3), last = pick(BL);
   let gen = whole ? BW[step(BW.length)] : BF[step(BF.length)] + last;
-  // a join the drum forbids is made again with another last half (or another whole name), from a draw of its own
+  // a join the drum forbids is made again from a draw of its own: another last half (or whole name) first, then
+  // another first half too (giving up, for that block, the rule that no neighbour shares its first half)
   const avoid = RN.avoid ? avoider(RN.avoid) : AVOID0;
   if (avoid && !nm.name && avoid(gen, whole ? gen : BF[step(BF.length)], whole ? '' : last)) {
     const r2 = new Rng(seed ^ 0x6a09e667);
-    for (let k = 0; k < 24; k++) { const w2 = whole ? BW[r2.i(0, BW.length - 1)] : null, l2 = whole ? '' : BL[r2.i(0, BL.length - 1)], g2 = whole ? w2 : BF[step(BF.length)] + l2; if (!avoid(g2, whole ? g2 : BF[step(BF.length)], l2)) { gen = g2; break; } }
+    for (let k = 0; k < 48; k++) {
+      const f2 = whole ? '' : k < 16 ? BF[step(BF.length)] : BF[r2.i(0, BF.length - 1)], l2 = whole ? '' : BL[r2.i(0, BL.length - 1)];
+      const g2 = whole ? BW[r2.i(0, BW.length - 1)] : f2 + l2;
+      if (!avoid(g2, whole ? g2 : f2, l2)) { gen = g2; break; }
+    }
   }
   const av = pick(SF) + ' ' + pick(AL), stn = pick(SF) + ' ' + pick(SL);
   const cook = pick(GI) + ' ' + pick(FA), dish = pick(HD), pride = pick(BP), cpat = CNM[seed % CNM.length];

@@ -38,6 +38,7 @@ export const profile = {
   look: { ... },                            // the drum's base colours: src/world/look.js
   regions: [ ... ], pinned: [ ... ],        // below
   quarterLooks: { 'Rosemarch': { ... } },   // a look (and lamps) for one quarter, over its region's: below
+  specialNames: { market: { name, sign, sub, words, as } },   // a shared special by the drum's own name: below
   blockLook: (info) => look | null,         // a look for one block, over its quarter's: below
   hours: { count: 12, startDeg: 0, names: [...] },   // the drum's Hours round the circumference: below
   named: [{ at: [0, 0, 3], name: 'Hammerfold', avenue: 'Anvil Row', street: 'Quench Street', hall: '...', cook: '...', dish: ['...', '...'] }],
@@ -68,7 +69,7 @@ regions: [{
   tags: ['loud', 'works'],                         // chatter entries whose `tags` name the region's id or one of these are heard here
   look: { ... },                                   // laid over the drum's look
   names: { BLOCK_FIRST, BLOCK_LAST, BLOCK_WHOLE, AVENUE_LAST, STREET_LAST, STREET_FIRST, FAMILY, GIVEN, HALL_DISHES, BLOCK_PRIDE, centreNames,
-           NOTICES, STAIR_LINES },        // any of them
+           NOTICES, STAIR_LINES, avoid },  // any of them (avoid: joins its block names may not make, below)
   mix: {
     rooms: [['clinic', 'CLINIC', 'walk in'], ...],            // rooms a block keeps: [use, sign, sub]; built by 'room.<use>'
     xl: [['foundry', 3], ['baths', 1]],                       // the big lot a block may have: [kind, weight]; 'special.<kind>'
@@ -77,6 +78,9 @@ regions: [{
     court: [['anvil', 3], ['fountain', 1]],                   // what stands in the court: a registered middle or one of
                                                               // fountain, bandstand, garden, market, games, tables
     centre: 'guildhall',                                      // what stands at the court's front: 'centre.guildhall', else the hall
+    hall: [['felts', 3], ['refectory', 1]],                   // the shared hall's kind where there is no centre: refectory,
+                                                              // whitewash, felts, elders (default: by band, style and seed)
+    sometimes: [{ chance: 0.1, room: ['wheelroom', 'WHEEL ROOM', 'the drill board'] }],   // "one block in ten": below
     xlChance: 0.55,
   },
   plan: { courtHalf: [20, 24, 28], courtBack: [14, 20], decks: [2, 6] },      // the court: half-width, depth behind, decks open
@@ -86,7 +90,38 @@ regions: [{
 pinned: [{ at: [0, 0, 3], region: 'forge', name: 'Hammerfold Quarter' }],      // a quarter that must be a given region
 ```
 
-Any of `rooms`, `xl`, `l`, `court` may be given by band instead: `{ low: [...], middle: [...], high: [...] }`.
+Any of `rooms`, `xl`, `l`, `trades`, `court`, `centre`, `hall` may be given by band instead: `{ low: [...], middle:
+[...], high: [...] }`. `court`, `centre` and `hall` may each be one name, a list of names (each as likely) or a weighted
+list; so may a `named` block's `middle`. In `court`, the name `'default'` is the engine's own choice for that block:
+`court: [['default', 9], ['modelhollow', 1]]` keeps nine courts in ten exactly as they were and gives the tenth a model
+Hollow.
+
+**What the planner does with the numbers** (`src/city/plan.js`), so a rarity can be said honestly:
+
+- `xl`: every block has one big special on the back side of its avenue, drawn from the weighted list; with chance
+  `xlChance` it has a second at the far end of the front side, drawn again (it may be the same kind). A kind of weight
+  w in a list totalling T is in a block with chance 1 - (1 - w/T)(1 - xlChance w/T): weight 1 in 10 with xlChance 0.55
+  is in about 15 blocks in a hundred.
+- `l`: every block has exactly one, drawn from the weighted list: weight w of T is in w/T of blocks.
+- `rooms`: the list is shuffled and a block keeps the first three or four (one on the court, two or three on the
+  avenue). Each of n rooms listed once is in about 3.5/n of blocks; a room listed twice may appear twice.
+- `trades`: the list is shuffled and the block's ten to fourteen shops take it in turn, starting over when it runs
+  out. With ten trades or fewer every trade is in every block; a trade listed k times in a list of n fills about
+  12k/n shops. A list cannot make a shop rare.
+- `court`, `centre`, `hall`: one per block, weight w of T in w/T of blocks.
+- **`sometimes`** is for "one block in ten": `[{ chance, room | trade | xl | l | middle | centre }]`. Each entry is
+  drawn for each block on its own (by the block's seed, apart from everything else): with that `chance` the block has
+  exactly one of it (`room: [use, SIGN, sub]` turns one of its rooms into it; `trade: 'id'` one of its shops; `xl:` /
+  `l: 'kind'` its big or middling special; `middle:` its court middle; `centre:` its centre). Otherwise the block has
+  none unless the ordinary lists also give it, so leave a rare kind out of them. `chance` may be by band. Measured:
+  `chance: 0.1` gave a wheel room to 12 of 153 blocks.
+
+**Courts.** `plan.courtHalf` is half the court's width round the drum, `courtBack` its depth behind the avenue; the
+depth in front is always 14 m, so a court is 2 x courtHalf by 14 + courtBack. A block holds courtHalf 12 to 40 and
+courtBack 6 to 44 (asking outside is clamped to these): 24 by 20 m at the narrowest and shallowest, 80 by 58 m at
+the widest. Beyond courtHalf 17 the two back-side shops stop at the court's edge; beyond 30 the big special on the
+back of the avenue (and beyond 34 the middling one) moves out past the court, and with three wide rooms on the front side the
+second big special may not fit (the block then has none there). `decks: [lo, hi]` is how many decks the court opens.
 `cellInfo(L, i, j)` (`src/city/city.js`) carries `quarter`, `region`, `regionId`, `look`, `hour` and `hourName` for every block.
 While a block is being built, the look is its region's: `LOOK.region` (`src/world/look.js`) is the region itself, for
 a lot that wants to know where it stands.
@@ -104,7 +139,8 @@ Look at a street and a court after choosing: a material that is good in a room c
 
 A region may keep lamp hours of its own: `lamps: [{ from: 8, to: 16, level: 0.3 }, { from: 16, to: 8, level: 1 }]`
 (hours on the drum's clock; a span may run past midnight; level 1 is lamps fully up, 0.22 is the drum's night level).
-A span may carry `days: [3]` (days of the drum's calendar, 1 for the first) to hold only on those days.
+A span may carry `days: [3]` (days of the drum's calendar, 1 for the first) to hold only on those days; a span that
+runs past midnight belongs to the day it began on, so Saturday's late lamps last into Sunday's small hours.
 Outside the spans the drum's own lamp hours hold. The level eases in as the player walks into the region. It dims
 everything the lamps light, so day-sleepers' streets can be dark at noon and lit at 03:00.
 
@@ -140,8 +176,9 @@ quarter's look for that block, the same way: it is `info.look`, the look the blo
 built in. Return null for the blocks it leaves alone. Return the same object for the same look (make the twelve
 Hours' looks once, not one per call): blocks given the same object share one merged look and its caches. Sorrel puts
 each Hour's colour on its doors and runners: `blockLook: (info) => HOUR_LOOKS[info.hour - 1]`, each
-`{ fin: [...], street: { runner: [...] } }`. Its colours also count as the look's own for the paint (below), so in the
-shared lots Chervil's colours may be dyed toward them.
+`{ fin: [...], street: { runner: [...] } }`. It lies over the tables only: the paint (below) keeps and dyes toward the
+quarter's look under it, never the block look's colours, so an Hour's colour is an accent on what the block look
+names and the region still reads as itself.
 
 A region's `names` may also carry `NOTICES` (the notice pillars in its streets and courts) and `STAIR_LINES` (what is
 pinned to its residents' stair doors), in the shapes of `content`'s; `FAMILY` names its doors as well as its people.
@@ -219,6 +256,37 @@ to be true in any drum, so the ids the generated city and the shared lots use al
 `Lids`, `The waste-heat loop`; the things `tomato`, `lidded-cup`, `host-sprig`. Give the same id or term to say it your
 own way.
 
+**Joins to avoid.** A block's name is a first half and a last half (`BLOCK_FIRST` + `BLOCK_LAST`), or now and then a
+whole name. `avoid: [...]` in a region's `names`, or in the drum's `content`, lists what a name may not be: a RegExp
+tested on the whole name (`/(.)\1\1/` for three letters alike), a string it may not contain in any case (`'Oregano'`),
+or a pair `[first, last]` that may not be joined. A name that falls foul is made again from a draw of its own: other
+last halves first, then other first halves. Named blocks are never changed.
+
+**Chatter for a group.** A `CHATTER` line may be a string (one voice), a pair `[a, b]` (two people answering), or three
+or four lines `[a, b, c, d]`, spoken in turn round whoever sits or stands together near the player (at a table, in a
+ring of a crowd), one person a line. `group: 3` on the entry keeps it to three voices, taking the lines round again.
+With fewer people there the ones there share the lines, down to a pair; nobody alone says a group's lines.
+
+### Specials by another name
+
+A shared special may go by the drum's own name without a new builder: `specialNames` at the top of the profile.
+
+```js
+specialNames: {
+  market: { name: 'The stalls', sign: 'THE STALLS', sub: 'every stall a cousin' },     // the shared market, renamed
+  stalls: { as: 'market', name: 'The stalls', sign: 'THE STALLS' },                   // a kind of the drum's own, built
+                                                                                        // by the shared market
+  baths: { words: { 'BATHS': 'STEAM ROOMS', 'The pool hall': 'The plunge' } },          // any words in its signs and rooms
+},
+```
+
+While the lot is built its signs and its rooms' names say them: `sign` replaces the kind's default sign text where a
+sign says exactly that (`SECOND MARKET`, `BATHS` ...: `SPECIAL_LABELS` in `src/city/plan.js`), `name` the same in
+room names, `sub` its line, and `words` any text wherever it appears in a sign, a sub or a room name. `as` builds a
+kind of your own (listed in a mix's `xl`, `l` or `sometimes`) with a shared builder. The lot also carries `name`,
+`sign` and `sub` for a builder that reads them. Shared builders word their signs in different ways: look at the lot
+once and add to `words` what still says the old name.
+
 ### Words and customs
 
 `words: { ... }` (src/core/content.js `WORDS`) are the small words the engine's own sentences use. What a drum leaves
@@ -234,6 +302,7 @@ out is worked out from the profile, never Chervil's:
     anotherBlock, leaveNote, somewhere, daySpeedHint   'Another block of X', 'X will keep turning without you.' ...
     friend, playerFrom                who the card home goes to ('Pell, at Spelt'), where the player is from
     inn           the name of one shared inn in twelve (Chervil's 'THREE NIGHTS'), shown in capitals
+    hallTable     what the shared hall's room says it is, under its name ('the long table'; Borage: 'tables of ten')
 
 **`customs: [...]`** says which of an open drum's customs this drum keeps, so that the shared lots' lines that lean on
 them are heard here. Chervil keeps all five; a drum that gives no `customs` keeps none, and hears plain lines instead.
@@ -299,7 +368,11 @@ people: {
   shift: 0, shiftShare: 1,              // a region's people may live by other hours: `shift` is added to the clock for what
                                         // they want (12: asleep by day, about at night; 3: up and to bed three hours early;
                                         // -2: two hours late),
-                                        // for `shiftShare` of them (0.6: six in ten keep the region's hours, the rest the drum's)
+                                        // for `shiftShare` of them (0.6: six in ten keep the region's hours, the rest the drum's).
+                                        // They keep it in everything: what they want, the pose a seat gives
+                                        // (meals at their own mealtimes), how long they stay, when they come back
+                                        // from bed. The rest eat at the drum's hours: with shiftShare 0.75 a hall
+                                        // still fills at 13:00 with the other quarter; raise shiftShare to empty it.
   // what is worn over the trousers, and how hair is worn: relative weights
   garment: { short: 0.34, long: 0.24, skirt: 0.22, none: 0.2 },
   hairStyles: { short: 0.24, tied: 0.15, long: 0.14, bun: 0.1, cropped: 0.15, bald: 0.06, cap: 0.06, scarf: 0.1 },   // bald only over forty
@@ -889,11 +962,19 @@ and their kerbs (`paths.edge`) are drawn with straight edges too. Two limits:
 
 ### Ground at some hours
 
-An area or a green with `at: { from, to, days }` is laid only from hour `from` to hour `to` on the drum's clock (it may
-run past midnight: `{ from: 20, to: 2 }`), and only on the listed day numbers if `days` is given. It is drawn as a thin
-layer over the ground (out to 1.6 km), with a straight edge, so it costs nothing at the bake: the far bank, the trees
-and the walks do not change with the hour, and the ground under it stays what it was (choose a spot without trees). It
-shows and hides within half a second of the hour, and at once when the clock is set. A repeat lays at most 240 copies.
+An area or a green with `at: { from, to, days }` is laid only from hour `from` to hour `to` on the drum's clock, and only
+on the listed day numbers if `days` is given. A span may run past midnight, and then it belongs to the day it began on:
+`{ from: 19.33, to: 1, days: [3] }` holds from 19:20 on day 3 until 01:00 on day 4, and not in the small hours of day 3
+(region lamp spans work the same way). It is drawn as a thin layer over the ground (out to 1.6 km), with a straight
+edge: the far bank, the trees and the walks do not change with the hour, and the ground under it stays what it was
+(choose a spot without trees). It shows and hides within half a second of the hour.
+
+What it costs: nothing to build, and nothing while no span holds, however many copies `every` makes. The ground rings
+draw timed ground as a layer of their own that shares their vertices (so it follows the ground exactly), coloured only
+by the shapes that hold: when a span begins or ends, and whenever a ring is rebuilt as you walk, that is one distance
+to the edge per vertex of the rings, about 15 ms in all for Borage's sixty show squares, and no land is sampled. The
+layer's memory is taken the first time a span holds. Like the rings, it reaches 1.6 km; beyond, the far bank shows the
+ground without it. Where two timed shapes overlap, the one you are deeper inside is drawn.
 Kittiwake's cloth: `greens: [{ x, z, rx: 60, rz: 30, shape: 'rect', kind: 'cloth', at: { from: 9, to: 15 } }]`.
 
 ### One full example

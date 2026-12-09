@@ -395,7 +395,7 @@ async function buildHall(s, lot, plan, game, tick) {
     const night = hr >= 23 || hr < 6.5;
     if (h && h.set) h.set({ vol: night ? 0.12 : meal ? 0.5 : 0.26, param: night ? 0.12 : meal ? 0.85 : 0.3 });
   });
-  s.zoneBox({ id: lot.id, place: 'city-hall', box: [lot.x0, -0.5, lot.z0, lot.x1, FH, lot.z1], name: info.hall, sub: 'the long table · ' + info.name, ambience: 'hall', reverb: kind === 'felts' || kind === 'elders' ? 'felt' : 'hall', cell: info.key,
+  s.zoneBox({ id: lot.id, place: 'city-hall', box: [lot.x0, -0.5, lot.z0, lot.x1, FH, lot.z1], name: info.hall, sub: (WORDS.hallTable || 'the long table') + ' · ' + info.name, ambience: 'hall', reverb: kind === 'felts' || kind === 'elders' ? 'felt' : 'hall', cell: info.key,
     env: { exposure: 1.0, autoKey: kind === 'whitewash' ? 0.17 : 0.15, warmth: kind === 'whitewash' ? 0.2 : 0.38, bloom: 0.07 } });
   void kitchenSpots;
   busyMs += performance.now() - mark;

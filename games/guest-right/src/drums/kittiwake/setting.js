@@ -52,58 +52,7 @@ export const STATION = {
   stop: { sub: 'the glide platform · the Ledger · the Turn Board' },
 };
 
-// ---- The Hollow (section 7). x is metres spinward from the station meridian (the design's s, wrapped at about 4712);
-// z from the front wall. Falling lawns, training lawns, nine yards in clumps of wood, thirty greens in three rings, the
-// Long Lake on the axis, the Long Lawn with its pitches, a Dim End at each wall.
-const W = (s) => (s > 4712 ? s - 9425 : s);
-const yards = [], greens = [], pitches = [];
-for (let k = 0; k < 9; k++) {
-  const x = W(524 + 1047 * k);
-  yards.push({ kind: 'wood', disc: [x, 1325, 100], wobble: 22, tree: 0.55 });
-  yards.push({ kind: 'paved', x: [x - 30, x + 30], z: [1305, 1345], flatten: 1.5, tree: 0 });
-}
-[1520, 1875, 2230].forEach((z, ring) => {
-  for (let k = 0; k < 10; k++) greens.push({ x: W(471 + 942 * k), z, rx: 100, rz: 55, shape: 'rect', kind: 'cloth', flatten: 1.2, margin: 0, name: 'Green ' + (ring * 10 + k + 1) });
-});
-for (let k = 0; k < 8; k++) pitches.push({ kind: 'pitch', x: [W(1180 + 1180 * k) - 20, W(1180 + 1180 * k) + 20], z: [2665, 2735], flatten: 1.5, tree: 0 });
-
-export const HOLLOW = {
-  seed: 27, relief: 0.8, base: 'lawn',
-  kinds: {
-    lawn: { tint: [236, 250, 214], tree: 0.008, clump: [0.78, 0.18], trees: [['rowan', 0.5], ['birch', 0.5]] },
-    meadow: { tint: [246, 244, 196], tree: 0.01, trees: [['rowan', 1]] },
-    wood: { tree: [0.5, 0.3], trees: [['birch', 0.6], ['rowan', 0.4]], canopy: [0.03, 0.08, 0.03] },
-    // falling lawns: chalked squares on a 40 m grid, white on mown green
-    falling: { like: 'lawn', tex: 'grass', tints: [[255, 255, 250]], texs: ['sand'], strips: { w: 40, along: 'x', len: 28.8, gap: 28, gapTint: [228, 250, 206] }, tree: 0 },
-    // training lawns: rows every 30 m, each with a white throwing mark
-    training: { like: 'lawn', tex: 'grass', tints: [[224, 246, 200], [236, 252, 214]], strips: { w: 30, along: 'x', len: 400, gap: 1.2, gapTint: [255, 255, 250] }, tree: 0 },
-    // the drying greens: strips of dyed cloth thirty metres long, in the Pattern Book's colours
-    cloth: { like: 'green', tex: 'grass', tints: [[29, 111, 165], [227, 181, 46], [198, 90, 50], [63, 111, 192], [111, 143, 58], [196, 122, 138], [214, 221, 230], [94, 107, 120]],
-      texs: ['weave', 'weave', 'weave', 'weave', 'weave', 'weave', 'weave', 'weave'], strips: { w: 4, along: 'x', len: 32, gap: 1.6, gapTint: [226, 248, 206] }, tree: 0, noPath: true },
-    pitch: { like: 'green', tex: 'grass', tints: [[214, 244, 190], [230, 252, 206]], strips: { w: 6, along: 'z', len: 80, gap: 0 }, tree: 0, noPath: true },
-  },
-  trees: { rowan: { like: 'park', crown: '#5f8a44', leaf: '#6f9a4c', fruit: '#c8402a', h: 0.8, w: 0.75 } },
-  ends: [{ kind: 'wood', depth: 650, wobble: 70 }],
-  patchwork: null,
-  areas: [
-    { kind: 'meadow', z: [1250, 2350] },
-    { kind: 'training', z: [650, 1250] },
-    { kind: 'falling', x: [600, 4700], z: [650, 1250] },
-    ...yards,
-    ...pitches,
-  ],
-  greens: [{ x: 0, z: 62, rx: 300, rz: 58, shape: 'rect', kind: 'lawn', flatten: 1.5, margin: 0, name: 'the Waiting Lawn' }, ...greens],
-  wall: { kind: 'plaza', depth: 18 },
-  water: [{ kind: 'lake', name: 'the Long Lake', x: 0, z: 1875, rx: 150, rz: 600, wobble: 0.12, fine: 0.05, edge: 'beach' }],
-  paths: { step: [785, 600], x0: 393, z0: 650, wander: 0, skip: 0.08, width: 4, tex: 'gravel', tint: [232, 226, 210], lamps: 0.5 },
-  light: { kNoon: 5800, kLow: 2700, env: { saturation: 1.02 } },
-  zone: { name: 'The Hollow', sub: 'Kittiwake · half a g', place: 'hollow' },
-  pavilion: { tints: ['#1e2328', '#1d6fa5', '#c65a32', '#5e6b78'], stone: '#d6dde6', roof: '#fbfdff' },
-  features: [
-    { kind: 'benches', along: [[-240, 96], [240, 96]], n: 10 },
-    { kind: 'lamps', along: [[-280, 112], [280, 112]], n: 10, K: 2700 },
-  ],
-};
+// ---- The Hollow: in hollow.js (section 7); profile.js imports it from there.
 
 // ---- People (section 2, Dress): coats grey outside and lined in one or two bird colours, cuffs turned back to show it.
 export const PEOPLE = {

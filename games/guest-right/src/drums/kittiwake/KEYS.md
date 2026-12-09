@@ -2,7 +2,8 @@
 
 Every id a later builder of Kittiwake needs, with the design section it comes from (`content/drums/kittiwake.md`).
 The profile is `profile.js`; regions and their mixes are in `regions.js`, looks in `looks.js`, the station, Hollow,
-people and sound in `setting.js`, word lists in `content_city.js`, places, discoveries, customs, items and tips in
+people and sound in `setting.js`, the Hollow in `hollow.js`, word lists in `content_city.js` (regions' own notices and
+stair cards in `content_regions.js`), places, discoveries, customs, items and tips in
 `content_world.js`, overheard lines in `content_chatter.js`.
 
 ## Regions (section 3)
@@ -79,7 +80,7 @@ Built-in middles used too: garden, market, games, tables, bandstand.
 | `kittiwake-league` | the League Hall | decks 58 to 60, Ring Six, in Heavyside (league) | 6, The League Hall |
 | `kittiwake-fin-yard` | Fin Yard | decks 300 to 306, Ring Four (loft) | 6, Fin Yard |
 | `kittiwake-crosswise` | the front flying hall | the Spindle's front end, gate on the front wall's top terrace | 6, The front flying hall |
-| `kittiwake-lawns` | the falling lawns | the Hollow floor, Ring Three (the training band, z 650 to 1250, is laid in `setting.js`) | 6, The falling lawns |
+| `kittiwake-lawns` | the falling lawns | the Hollow floor, Ring Three (the training band, z 650 to 1250, is laid in `hollow.js`) | 6, The falling lawns |
 
 ## Cast (section 9, The people)
 

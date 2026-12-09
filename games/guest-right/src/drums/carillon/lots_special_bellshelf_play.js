@@ -7,7 +7,7 @@ import { pealRows } from '../../audio/bells.js';
 import { CR, firstOf, found, custom, tally, bump, tell, choose, mover, owned, strike } from './lots_special_kit.js';
 import { CUB, drawHandBell, drawLadder, wallPt } from './lots_special_bellshelf_parts.js';
 import { KEEPER, SHUT, THURSDAY, REG_TITLE, REG_ASK, REG_OPEN, REG_FOUND, REG_SELF, CARD_MORE, OLD_CARD, OLD_MORE, RULE, ruleSum, SWING_ASK, SWING_ALONG, SWING_ACROSS,
-  ROUNDS, ROUND_IN, ROUND_DONE, ROUND_KEEPER, BUSY, SATURDAY, BENCH, CHILD, TABLE_TAG, DRAWINGS, NO_CARD, boardLines } from './lots_special_bellshelf_words.js';
+  ROUNDS, ROUND_IN, ROUND_DONE, ROUND_KEEPER, BUSY, SATURDAY, BENCH, CHILD, TABLE_TAG, DRAWINGS, NO_CARD, CASE, boardLines } from './lots_special_bellshelf_words.js';
 
 // twenty hand bells in F, treble D7 down to the tenor F4 (the drum's music is in F)
 export const NOTES = [98, 96, 94, 93, 91, 89, 88, 86, 84, 82, 81, 79, 77, 76, 74, 72, 70, 69, 67, 65];
@@ -174,7 +174,9 @@ async function addActs(c, x) {
   const bl = boardLines(region, c.count.toLocaleString('en-GB'), c.empty.toLocaleString('en-GB'), info.pride && /bell/i.test(info.pride) ? info.pride : null, 40 + (seed % 60));
   const bdP = c.doorP + (c.doorP < pc ? 1.45 : -1.45);
   noticeBoard(L, Math.max(0.9, Math.min(W - 0.9, bdP)), 1.55, 0.34, 0, 1, seed ^ 0xb0a7d);
+  await T();
   L.sign({ kind: 'plate', text: REG_ASK, lines: [] }, c.regP, 1.32, c.regQ - 0.31, [0, -1], { w: 0.5, h: 0.12 });
+  await T();
   L.sign({ kind: 'plate', text: RULE, lines: [] }, pc, ht - 0.12, tq0 - 0.012, [0, -1], { w: 0.7, h: 0.11 });
   await T();
   L.act(Math.max(0.9, Math.min(W - 0.9, bdP)), 1.5, 0.9, 1.3, 'Read the board by the door', (gm) => tell(gm, c.nm, bl));
@@ -270,6 +272,8 @@ async function addActs(c, x) {
     if (k > 2) break;
     L.act(b.p, 0.8, b.q + b.dq * 0.3, 1.1, 'Sit on the bench', (gm) => sitAWhile(L, gm, b.p, b.q, b.dp, b.dq, 0, BENCH[x.busy() ? 'ringing' : 'quiet'][(n4(14) + k) % 4], b.low ? 0.32 : 0.46));
   }
+  // the glass cases
+  c.cases.forEach((cs, k) => L.act(cs[0] + cs[2] * 0.7, 1.0, cs[1], 1.2, 'Look in the glass case', (gm) => tell(gm, 'The glass case', [CASE[region][(n4(17) + k) % 4]])));
   // lending: the naming table and the drawings
   if (c.lent) L.act(c.lent[0], 0.9, c.lent[1] - 0.5, 1.2, 'Read the tag on the naming table', (gm) => { custom(gm, 'Lent things come back'); return tell(gm, 'A tag', [TABLE_TAG[n4(15)]]); });
   if (region === 'lending') { const dP = c.doorP < W / 2 ? c.doorP + 3.5 : c.doorP - 3.5; L.act(Math.max(1.2, Math.min(W - 1.2, dP)), 1.8, 0.9, 1.6, 'Look at the drawings', (gm) => tell(gm, 'Drawings', [DRAWINGS[n4(16)]])); }

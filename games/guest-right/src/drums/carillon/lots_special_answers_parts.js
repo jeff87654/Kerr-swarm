@@ -50,6 +50,7 @@ export function frameAC(L, lay) {
 // Felt lining in panels on a wall along a at c, facing dc (+1 or -1).
 export function feltA(M, c, a0, a1, y0, y1, dc, tint, step) {
   const g = M.L.g, n = Math.max(1, Math.round((a1 - a0) / (step || 1.2)));
+  g.mat('felt', shadeHex(tint, 0.6)); M.box(a0, y0 - 0.03, c, a1, y1 + 0.03, c + dc * 0.02);
   for (let i = 0; i < n; i++) {
     const u0 = a0 + (a1 - a0) * i / n + 0.025, u1 = a0 + (a1 - a0) * (i + 1) / n - 0.025;
     g.mat('felt', i % 2 ? tint : shadeHex(tint, 0.9)); M.box(u0, y0, c, u1, y1, c + dc * 0.06, { bevel: 0.02 });
@@ -59,6 +60,7 @@ export function feltA(M, c, a0, a1, y0, y1, dc, tint, step) {
 // and on a wall along c at a, facing da
 export function feltC(M, a, c0, c1, y0, y1, da, tint, step) {
   const g = M.L.g, n = Math.max(1, Math.round((c1 - c0) / (step || 1.2)));
+  g.mat('felt', shadeHex(tint, 0.6)); M.box(a, y0 - 0.03, c0, a + da * 0.02, y1 + 0.03, c1);
   for (let i = 0; i < n; i++) {
     const u0 = c0 + (c1 - c0) * i / n + 0.025, u1 = c0 + (c1 - c0) * (i + 1) / n - 0.025;
     g.mat('felt', i % 2 ? tint : shadeHex(tint, 0.9)); M.box(a, y0, u0, a + da * 0.06, y1, u1, { bevel: 0.02 });
@@ -159,7 +161,7 @@ export function drawWall(M, c0, o) {
   // the picture lamps: a bronze arm and a tube over every panel, glowing softly while the room is open
   for (const [am, aw] of panels) {
     g.mat('cast', CR.bronze, { rough: -0.2 }); M.tube([[am, o.y1 + 0.04, c0 + 0.03], [am, o.y1 + 0.14, c0 + 0.14]], 0.008, { segs: 4 });
-    if (o.lit) g.mat('diffuser', '#f6e6c4', { emissive: o.big ? 1.6 : 1.0, lamp: false }); else g.mat('glaze', '#8a8070', { rough: -0.2 });
+    if (o.lit) g.mat('diffuser', '#f6e6c4', { emissive: o.big ? 1.2 : 0.65, lamp: false }); else g.mat('glaze', '#8a8070', { rough: -0.2 });
     M.box(am - aw * 0.38, o.y1 + 0.12, c0 + 0.12, am + aw * 0.38, o.y1 + 0.16, c0 + 0.17, { bevel: 0.01 });
   }
   s.flush({ tier: 'd', cast: false });
@@ -211,7 +213,7 @@ export function drawTable(M, a0, a1, c, o) {
   s.detail(() => {
     for (let a = a0 + 0.3; a < a1 - 0.3; a += r.f(0.35, 0.8)) {
       const cc = c + r.f(-0.25, 0.25), bw = r.f(0.18, 0.26), bd = bw * 1.35;
-      if (r.chance(0.3)) { g.mat('paper', '#efe8d6'); M.box(a - bw, 0.74, cc - bd / 2, a + bw, 0.755, cc + bd / 2, { faces: 'Y' }); }
+      if (r.chance(0.12)) { g.mat('paper', '#e8e0cc', { rough: 0.3 }); M.box(a - bw, 0.74, cc - bd / 2, a + bw, 0.755, cc + bd / 2, { faces: 'Y' }); }
       else { g.mat('weave', [CR.plum, CR.indigo, CR.umber, CR.slate][r.i(0, 3)]); M.box(a - bw / 2, 0.74, cc - bd / 2, a + bw / 2, 0.74 + r.f(0.03, 0.07), cc + bd / 2, { bevel: 0.006 }); }
     }
   });

@@ -146,7 +146,7 @@ export const WEEKDAY = {
   cloth: ['#8e9b8a', '#dcdfe8', '#4f5f99'],
   flags: ['#8e9b8a', '#dcdfe8', '#4a63b5'],
   street: { floor: 'terrazzo', runnerMat: 'stripe', courtFloor: 'block', surf: 'stone', beam: '#1d2233', rivet: '#4f5f99', ceiling: '#e6e6ea', stringer: '#b8b6b0', border: '#8e9b8a', brass: '#b0aca0', cord: '#dcdfe8', shade: '#4f5f99', K: 3200, power: 15, glowSky: '#f2eee8', glowGround: '#a0a09c', glow: 0.17,
-    field: ['#8a8c94', '#82848c'], runner: ['#8e9b8a', '#4f5f99'], band: '#1d2233', baffles: true, bunting: false, cloth: true, festive: null, lanterns: false },
+    field: ['#8a8c94', '#82848c'], runner: ['#8e9b8a', '#4f5f99'], band: '#1d2233', baffles: true, bunting: false, cloth: true, festive: null, lanterns: null },
   lamp: { K: 0, power: 1.0 },
 };
 
@@ -200,7 +200,7 @@ export const LEASE = {
   cloth: ['#b9708f', '#e9a6c2', '#fff4fb'],
   flags: ['#b9708f', '#fff4fb', '#e9a6c2'],
   street: { floor: 'stone', runnerMat: 'carpet', courtFloor: 'terrazzo', surf: 'carpet', beam: '#1d2233', rivet: '#7e4a62', ceiling: '#f6eef2', stringer: '#d0c8cc', border: '#b9708f', brass: '#c8a888', cord: '#fff4fb', shade: '#b9708f', K: 2900, power: 12, glowSky: '#ffe8ee', glowGround: '#b89aa8', glow: 0.19,
-    field: ['#b9708f', '#a8667f'], runner: ['#e9a6c2', '#fff4fb'], band: '#1d2233', baffles: true, bunting: false, cloth: true, festive: false, lanterns: false },
+    field: ['#b9708f', '#a8667f'], runner: ['#e9a6c2', '#fff4fb'], band: '#1d2233', baffles: true, bunting: false, cloth: true, festive: false, lanterns: null },
   lamp: { K: -200, power: 0.9 },
 };
 

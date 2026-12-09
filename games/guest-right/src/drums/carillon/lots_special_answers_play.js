@@ -68,7 +68,7 @@ export async function addAnswers(c) {
   // ---------------- light ----------------
   const pw = night ? 0.12 : lampNight ? 0.75 : 1, clipAll = L.clip(0, 0.3, W, D, -0.2, H + 0.1, 0.05);
   const wallMid = (wa0 + wa1) / 2;
-  for (const [x0, x1] of [[wa0 + 0.2, wallMid - 0.1], [wallMid + 0.1, wa1 - 0.2]]) M.lamp('strip', x0, wy1 + 0.5, C0 + 0.4, { toAC: [x1, wy1 + 0.5, C0 + 0.4], K: R === 'hands' ? 4000 : K, power: (R === 'hands' ? 1.5 : 0.8) * pw, clip: clipAll, range: R === 'hands' ? 5 : 3.6 });
+  for (const [x0, x1] of [[wa0 + 0.2, wallMid - 0.1], [wallMid + 0.1, wa1 - 0.2]]) M.lamp('strip', x0, wy1 + 0.5, C0 + 0.4, { toAC: [x1, wy1 + 0.5, C0 + 0.4], K: R === 'hands' ? 4000 : K, power: (R === 'hands' ? 1.3 : 0.55) * pw, clip: clipAll, range: R === 'hands' ? 5 : 3.6 });
   M.lamp('strip', edges[0] + 0.2, 2.95, C1 - BD - 0.45, { toAC: [edges[8] - 0.2, 2.95, C1 - BD - 0.45], K, power: 0.45 * pw, clip: clipAll, range: 3.4 });
   for (const [u, v] of lampAt) RM.lamp('globe', u, H, v, { drop: 0.85, K: K - 200, power: (R === 'hands' ? 1.3 : 0.95) * pw, clip: clipAll, range: 6 });
   M.lamp('globe', A1 - 3.1, H, cm, { drop: 0.7, K: K - 300, power: 1, clip: clipAll, range: 7 });
@@ -252,7 +252,7 @@ async function addActs(c) {
   // ---------------- the zone, the room's sound ----------------
   const zsub = info.name + ' · ' + (!open ? 'shut till ' + (R === 'listening' ? 'ten' : 'nine') : shift ? 'the lamp-night shift' : noon ? 'the Long Answer, again' : R === 'ringside' ? (lampNight ? 'open all night' : 'open all hours') : R === 'hands' ? 'the written wall' : R === 'listening' ? 'turned up' : busy ? 'Saturday morning' : 'played on request');
   L.zone({ place: 'carillon-answers', name: 'The answer room', sub: zsub, ambience: 'quiet', reverb: 'felt', cell: info.key, env: { warmth: R === 'hands' ? 0.05 : 0.25, bloom: 0.06, vignette: 0.25 },
-    answers: { play: (id, where) => playAnswer(game, id === 'week' ? parts.THIS_WEEK : ANSWERS.find((a) => a.id === id) || ANSWERS[1], where || 'booth'), booth: M.P(BB.mids[playK], C1 - BD - 1.2), wall: M.P(p1[0], C0 + 2.2), group: M.P(A1 - 5.5, GG.cm), desk: L.P(deskP, deskQ + 1.6), lay: c.lay, region: R } });
+    answers: { play: (id, where) => playAnswer(game, id === 'week' ? parts.THIS_WEEK : ANSWERS.find((a) => a.id === id) || ANSWERS[1], where || 'booth'), booth: M.P(BB.mids[playK], C1 - BD - 1.2), boothIn: M.P(BB.mids[playK], C1 - 0.3), wallAt: M.P(p1[0], C0), wall: M.P(p1[0], C0 + 2.2), group: M.P(A1 - 5.5, GG.cm), desk: L.P(deskP, deskQ + 1.6), lay: c.lay, region: R } });
   const mid = M.P((c.mA0 + c.mA1) / 2, (C0 + C1) / 2);
   s.loop('air', mid[0], 2, mid[1], { vol: 0.04, radius: 18 });
   if (busy) s.loop('murmur', mid[0], 1.2, mid[1], { vol: 0.05, radius: 14, param: 0.12 });

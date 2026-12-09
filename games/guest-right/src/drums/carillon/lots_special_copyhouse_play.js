@@ -4,7 +4,7 @@
 import { Rng, shadeHex } from '../../core/util.js';
 import { pick } from '../../places/lots_quiet_kit.js';
 import { CR, mover, tally } from './lots_special_kit.js';
-import { DK, LAMP_AT, sheetFrame, scoreMarks, roundMelody, frameAt, counter, boardStand, pulpCrate, bindingBench, draftEasel, homework, pegRail, drawerFace } from './lots_special_copyhouse_parts.js';
+import { DK, LAMP_AT, sheetMover, penMover, roundMelody, frameAt, counter, boardStand, pulpCrate, bindingBench, draftEasel, homework, pegRail, drawerFace } from './lots_special_copyhouse_parts.js';
 import { boardLines, doorNotice, PIECES, VOICES } from './lots_special_copyhouse_words.js';
 import { SOUND } from './sound.js';
 import { addUses } from './lots_special_copyhouse_uses.js';
@@ -13,38 +13,15 @@ const PITCH = DK.PITCH, GAP = 2.0;
 const SASHES = [[CR.plum, CR.gold], [CR.plum, CR.cream], [CR.indigo, CR.primrose], [CR.plum, CR.violet], ['#7a2a30', CR.cream], [CR.slate, CR.cream]];
 const COATS = [CR.primrose, CR.primrose, '#d9a441', CR.slate, '#8a4a3a', CR.cream];
 
-// Where a point of a desk's sheet is in the frame: sheet coordinates (x from its left edge, z down from its top), lift
-// off the paper. d: { p, q, yaw }.
-export function sheetPoint(L, d, sx, sz, lift) {
-  const X = DK.SX - DK.SW / 2 + sx, Z = DK.SZ + sz, Y = lift || 0, a = DK.SL;
-  const px = X, py = DK.Y0 + Y * Math.cos(a) - Z * Math.sin(a), pz = DK.HD + Y * Math.sin(a) + Z * Math.cos(a);
-  const c = L.P(d.p, d.q), cs = Math.cos(d.yaw), sn = Math.sin(d.yaw);
-  return [c[0] + cs * px + sn * pz, py, c[1] - sn * px + cs * pz];
-}
-// A sheet of marks as a mover on a desk (its first k marks shown at a time), and the pen that follows the last.
-export function sheetMover(L, d, o) {
-  let res = null;
-  const m = mover(L, [d.p, 0, d.q], (H) => { H.G.push(); const a = H.at(d.p, 0, d.q); H.G.move(a[0], a[1], a[2]); H.G.rotY(d.yaw); sheetFrame(H.G); res = scoreMarks(H.G, Object.assign({ y: 0.0022 }, o)); H.G.pop(); }, { radius: 0.6, far: 30 });
-  if (!m) return null;
-  const geo = m.mesh.geometry, per = 6;
-  const show = (k) => { geo.setDrawRange(0, Math.max(0, Math.min(res.marks.length, Math.round(k))) * per); };
-  return { m, marks: res.marks, stages: res.stages, show, n: res.marks.length };
-}
-export function penMover(L, d) {
-  const m = mover(L, [d.p, 0, d.q], (H) => {
-    H.mat('wood', '#2a2420', { rough: -0.2 }); H.G.tube([[0, 0.006, 0], [0.035, 0.07, 0.03], [0.07, 0.15, 0.06]], [0.0035, 0.005, 0.005], { segs: 5 });
-    H.mat('cast', CR.bronze, { rough: -0.3 }); H.G.tube([[0, 0.0, 0], [0.008, 0.012, 0.007]], 0.0025, { segs: 4 });
-  }, { radius: 0.3, far: 25 });
-  return m;
-}
-
 export async function addCopying(c) {
   const { s, L, g, W, D, R, r, seed, game, H, Hd, uLo, uEnd, T } = c;
   c.movers = [];
   const shadeT = CR.pewter, lampHex = R === 'peal' ? '#ffd9a6' : '#ffe6bd';
   // ---------------- the double row: two rows of up to twenty, back to back, lamps down the spine ----------------
   const len = uEnd - 0.6 - uLo, n = Math.max(4, Math.min(20, Math.floor((len - GAP) / PITCH))), n1 = Math.ceil(n / 2);
-  const u0 = uLo + (len - (n * PITCH + GAP)) / 2 + PITCH / 2;
+  // a long hall keeps its row up against the end desks; the floor left at the head holds the checking tables
+  const spare = len - (n * PITCH + GAP), u0 = uLo + (spare > 5 ? spare - 0.4 : spare / 2) + PITCH / 2;
+  c.checks = spare > 5 ? await checkingTables(c, uLo + 0.9, uLo + spare - 2.2) : [];
   const us = []; for (let i = 0; i < n; i++) us.push(u0 + i * PITCH + (i >= n1 ? GAP : 0));
   c.rowU = [us[0] - 0.7, us[n - 1] + 0.7]; c.gapU = (us[n1 - 1] + us[n1]) / 2;
   const desks = [];
@@ -60,6 +37,7 @@ export async function addCopying(c) {
     const isW = d === watch;
     d.lit = c.open ? (isW || r.next() > 0.12) : c.late ? isW : false;
     d.v = c.shut ? 4 : isW ? 0 : c.late ? 4 : 1 + (r.next() < 0.5 ? 1 : r.next() < 0.5 ? 0 : 2);
+    d.vk = (d.v + seed) % 3;            // one look per state of the sheet: few prop variants to build
     L.prop('carillon.copydesk', d.p, 0, d.q, d.yaw, { wood: c.wood, shade: shadeT, lit: d.lit, lampHex, v: d.v, seed: d.vk, bass: d.vk === 2 }, {});
     L.prop('chair', d.chair.p, 0, d.chair.q, d.chair.yaw + (c.shut ? 0 : r.f(-0.15, 0.15)), { back: 'slat', wood: shadeHex(c.wood, 1.1), seat: R === 'peal' ? '#8a6a8a' : '#d9c08a' }, { noSpots: true });
     if (d.i % 4 === 3 && d.s > 0) await T();
@@ -109,6 +87,27 @@ export async function addCopying(c) {
   await lendingRoom(c);
   await sideRoom(c);
   await addUses(c);
+}
+
+// The checking tables: long tables across the hall's head where returns are checked sheet by sheet before they go home.
+async function checkingTables(c, a, b) {
+  const { L, g, s, H, Hd, seed } = c, out = [], k = Math.floor((b - a) / 3.4);
+  if (k < 1) return out;
+  const along = Hd(1, 0), yawT = L.yaw(along[0], along[1]), step = (b - a) / k;
+  for (let i = 0; i < k; i++) for (const v of [-1.15, 1.15]) {
+    const u = a + step * (i + 0.5), t = H(u, v);
+    L.prop('table', t[0], 0, t[1], yawT, { w: 2.4, d: 0.9, h: 0.75, wood: c.wood });
+    for (const du of [-0.7, 0.7]) for (const sv of [-1, 1]) {
+      const ch = H(u + du, v + sv * 0.78), cd = Hd(0, -sv), yaw = L.yaw(cd[0], cd[1]);
+      L.prop('chair', ch[0], 0, ch[1], yaw, { back: 'slat', wood: shadeHex(c.wood, 1.1) }, { noSpots: true });
+      out.push({ p: ch[0], q: ch[1], yaw });
+      const pp = H(u + du, v + sv * 0.2); g.mat('paper', (i + du + sv + seed) % 3 ? '#efe8d6' : '#e8dcc0');
+      L.box(pp[0] - 0.14, 0.75, pp[1] - 0.14, pp[0] + 0.14, 0.752 + 0.01 * ((seed + i) % 4), pp[1] + 0.14);
+    }
+  }
+  s.flush({ tier: 'd', cast: false });
+  await c.T();
+  return out;
 }
 
 // ---------------- the lending room inside the door: the counter and basket, the board, the crate, the notice ----------------

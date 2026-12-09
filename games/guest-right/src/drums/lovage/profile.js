@@ -56,14 +56,3 @@ export const profile = {
     CAST, PLACES, CHATTER, DISCOVERIES, CUSTOMS, ITEMS, TIPS,
   },
 };
-// SCRATCH (eng-paint test; to be removed)
-{
-  const D = profile.regions.find((r) => r.id === 'dims'), G = profile.regions.find((r) => r.id === 'gilt');
-  D.plan = Object.assign({}, D.plan, { courtHalf: [13], courtBack: [42] });
-  D.mix = Object.assign({}, D.mix, { hall: 'elders', court: 'tables', trades: { low: ['baker', 'tea'], middle: ['flutes'], high: ['flutes'] },
-    sometimes: [{ chance: 0.1, room: ['wheelroom', 'WHEEL ROOM', 'the drill board'] }, { chance: 1, xl: 'stalls' }] });
-  D.names = Object.assign({}, D.names, { avoid: ['Oregano'] });
-  G.plan = Object.assign({}, G.plan, { courtHalf: [40], courtBack: [6] });
-  profile.specialNames = { stalls: { as: 'market', name: 'The stalls', sign: 'THE STALLS', sub: 'every stall a cousin' } };
-  profile.content.CHATTER.unshift({ tags: ['any'], group: 4, lines: [['One, said the first.', 'Two, said the second.', 'Three, said the third.', 'Four, said the fourth.']] });
-}

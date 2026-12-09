@@ -39,7 +39,7 @@ async function buildDay(s, lot, plan, game, tick) {
   if (!openNow) L.furniture(() => { for (let k = 0; k < nMats - 2; k++) { g.mat('felt', felt[k % 4]); L.box(mp0 + 1.9, k * 0.045, mq - 0.65, mp0 + 2.55, k * 0.045 + 0.04, mq + 0.65, { bevel: 0.01 }); } });
   if (openNow) { const sp = mp0 + 0.41 + 0.82 * (lot.seed % nMats);
     L.furniture(() => { g.mat('knit', C.oat); L.box(sp - 0.2, 0.04, mq - 0.3, sp + 0.2, 0.17, mq + 0.45, { bevel: 0.06 }); g.mat('plain', ['#e0b898', '#a0704a', '#5a3a28', '#c89070'][lot.seed % 4]); g.push(); L.at(sp, 0.12, mq - 0.42, 0); g.ball(0, 0, 0, 0.08, 0.075, 0.09, { segs: 10, rings: 6 }); g.pop();
-      g.mat('knit', ['#3a2a20', '#1a1410', '#8a5a30', '#d8c088'][(lot.seed >> 2) % 4]); g.push(); L.at(sp, 0.15, mq - 0.45, 0); g.ball(0, 0, 0, 0.085, 0.05, 0.08, { segs: 10, rings: 5, bottom: 0 }); g.pop();
+      g.mat('knit', ['#3a2a20', '#1a1410', '#8a5a30', '#d8c088'][(lot.seed >>> 2) % 4]); g.push(); L.at(sp, 0.15, mq - 0.45, 0); g.ball(0, 0, 0, 0.085, 0.05, 0.08, { segs: 10, rings: 5, bottom: 0 }); g.pop();
       g.mat('felt', C.yew); L.box(sp + 0.12, 0.17, mq - 0.2, sp + 0.2, 0.2, mq - 0.12); });
     L.spot('bed', sp, 0.06, mq, Math.PI, { tags: ['room', 'dayroom', 'child', 'asleep'] }); }
   await T();

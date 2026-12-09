@@ -102,7 +102,7 @@ export function blockLookOf(info, qlook) {
   let bl = null; try { bl = PROFILE.blockLook(info); } catch (e) { console.error('[regions] blockLook: ' + (e && e.message)); }
   if (!bl || typeof bl !== 'object') return qlook;
   const base = qlook || NO_LOOK; let m = blooks.get(base); if (!m) { m = new WeakMap(); blooks.set(base, m); }
-  let o = m.get(bl); if (!o) { o = mergeLook(qlook, bl); m.set(bl, o); }
+  let o = m.get(bl); if (!o) { o = Object.assign({}, mergeLook(qlook, bl)); Object.defineProperty(o, 'under', { value: qlook, enumerable: false }); m.set(bl, o); }
   return o;
 }
 // A block of each kind of region, for the cab's list: the nearest quarter of that kind to a cell, and the block at its middle.

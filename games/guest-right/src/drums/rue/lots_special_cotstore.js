@@ -88,7 +88,7 @@ async function build(s, lot, plan, game, T) {
   s.furniture(() => {
     for (const sl of filled) {
       const pc = sl.side === 0 ? 0.54 : W - 0.54, green = sl.lv === 0 && sl.k === 2 && sl.side === 0;
-      L.at(pc, LEVELS[sl.lv], sl.q, 0, (gg) => cot(gg, green ? RUE.leaf : (handsels && sl.k % 3 === 0 ? shadeHex(wood, 1.15) : wood), { blanket: (sl.k + sl.lv * 3 + seed) % 4 === 0 ? blankets[(sl.k + sl.side) % blankets.length] : null }));
+      L.at(pc, LEVELS[sl.lv], sl.q, 0, (gg) => cot(gg, green ? RUE.leaf : (handsels && sl.k % 3 === 0 ? shadeHex(wood, 1.15) : wood), { blanket: (sl.k + sl.lv * 3 + seed) % 4 !== 0 ? blankets[(sl.k * 3 + sl.lv + sl.side) % blankets.length] : null }));
     }
   });
   await T();
@@ -164,6 +164,13 @@ async function build(s, lot, plan, game, T) {
     g.mat('paper', '#efe6cc'); L.box(deskP - 0.32, 0.76, deskQ - 0.2, deskP + 0.32, 0.8, deskQ + 0.2); g.mat('panel', RUE.deep); L.box(deskP - 0.33, 0.755, deskQ - 0.21, deskP - 0.3, 0.802, deskQ + 0.21);
     g.mat('glaze', RUE.leaf); L.cyl(deskP + 0.5, 0.76, deskQ, 0.045, 0.1);
   });
+  // slings and small clothes on pegs along the back wall; with the desk by the door, the green cot made up on the floor
+  s.detail(() => {
+    const a = Math.min(P(9.4), P(W - 5.0)), b = Math.max(P(9.4), P(W - 5.0));
+    g.mat('wood', shadeHex(wood, 0.9)); L.box(a, 1.78, D - 0.24, b, 1.84, D - 0.16);
+    for (let p = a + 0.25, k = 0; p < b - 0.2; p += 0.42, k++) { if (layout !== 2 && Math.abs(p - deskP) < 1.2) continue; g.mat('cast', '#7e7a72'); L.box(p - 0.01, 1.7, D - 0.3, p + 0.01, 1.74, D - 0.16); g.mat('weave', blankets[(k * 3 + seed) % blankets.length]); L.box(p - 0.14, 1.05 + (k % 3) * 0.1, D - 0.26, p + 0.14, 1.72, D - 0.2, { bevel: 0.02 }); }
+  });
+  if (layout === 2) { const gp = P(W - 7.4); s.furniture(() => { L.at(gp, 0, D - 1.6, Math.PI / 2, (gg) => cot(gg, RUE.leaf, { blanket: RUE.cream })); L.prop('chair', gp + (flip ? 1.1 : -1.1), 0, D - 1.6, flip ? -Math.PI / 2 : Math.PI / 2, { wood: RUE.fallow, back: 'slat' }); }); L.solid(gp - 0.7, 0, D - 2.0, gp + 0.7, 0.85, D - 1.2); }
   // the stencils on the crates, as geometry: CHERVIL and SORREL, front faces at q = D - 0.7 looking -q
   s.deco(() => {
     const s0 = Math.min(shelf[0], shelf[1]), s1 = Math.max(shelf[0], shelf[1]), S = onSurface('p', D - 0.7, -1, 0.004), dir = readDir(L, 'p', -1);
@@ -175,14 +182,14 @@ async function build(s, lot, plan, game, T) {
   T.lap('back');
 
   // ---------------- the slate of trued wheels, and the wheel on the stand ----------------
-  const slP = P(8.4), S = onSurface('p', D - 0.1, -1, 0.004), sdir = readDir(L, 'p', -1);
-  s.structure(() => { g.mat('slate', RUE.board); L.box(slP - 0.55, 1.2, D - 0.1, slP + 0.55, 1.9, D - 0.08); g.mat('wood', wood); L.box(slP - 0.58, 1.17, D - 0.14, slP + 0.58, 1.2, D - 0.05); });
+  const slP = P(8.4), S = onSurface('p', D - 0.19, -1, 0.004), sdir = readDir(L, 'p', -1);
+  s.structure(() => { g.mat('slate', RUE.board); L.box(slP - 0.55, 1.2, D - 0.19, slP + 0.55, 1.9, D - 0.16); g.mat('wood', wood); L.box(slP - 0.58, 1.17, D - 0.24, slP + 0.58, 1.2, D - 0.16); });
   const base = 6 + (seed % 11), u0 = slP - sdir * 0.45;
   const strokeAt = (k) => { const grp = Math.floor(k / 5), i = k % 5, row = Math.floor(grp / 6), gc = grp % 6, hh = 0.13, st = hh * 0.17, ub = u0 + sdir * gc * (st * 4 + hh * 0.9), vb = 1.7 - row * 0.2; return i < 4 ? [S(ub + sdir * i * st, vb), S(ub + sdir * (i * st + 0.01), vb + hh)] : [S(ub - sdir * st * 0.4, vb + hh * 0.15), S(ub + sdir * st * 3.4, vb + hh * 0.8)]; };
   s.deco(() => { g.mat('plain', RUE.chalk, { rough: 0.4 }); for (let k = 0; k < base; k++) L.tube(strokeAt(k), 0.006, { segs: 3 }); });
   const trueKey = 'rue.cot.trued.' + info.key;
   const extra = [];
-  for (let k = 0; k < 6; k++) { const m = mover(L, [slP, 1.5, D - 0.09], (H) => { H.mat('plain', RUE.chalk, { rough: 0.4 }); H.tube(strokeAt(base + k), 0.006, { segs: 3 }); }, { radius: 1 }); if (m) { m.hide(k >= tally(game, trueKey)); extra.push(m); } }
+  for (let k = 0; k < 6; k++) { const m = mover(L, [slP, 1.5, D - 0.18], (H) => { H.mat('plain', RUE.chalk, { rough: 0.4 }); H.tube(strokeAt(base + k), 0.006, { segs: 3 }); }, { radius: 1 }); if (m) { m.hide(k >= tally(game, trueKey)); extra.push(m); } }
   const wheelR = 0.26, wheelY = 0.62;
   const wheel = mover(L, [stand, wheelY, bq], (H) => {
     H.mat('cast', '#3a3a3a', { rough: -0.2 }); const ring = []; for (let k = 0; k <= 16; k++) { const a = k / 16 * Math.PI * 2; ring.push([stand, wheelY + Math.sin(a) * wheelR, bq + Math.cos(a) * wheelR]); } H.tube(ring, 0.022, { segs: 5 });
@@ -205,7 +212,7 @@ async function build(s, lot, plan, game, T) {
 
   // ---------------- signs: the wall card by the door; the ledger desk's plate ----------------
   L.sign({ kind: 'notice', title: 'A cot is 12 kg', lines: ['300 kays new.', 'This room holds 59.', 'That is 17,700 kays of cot,', 'and every one has been slept in.'] }, dp0 + dw + 0.75, 1.55, 0.36, [0, 1], { w: 0.62, h: 0.62 });
-  L.sign({ kind: 'plate', text: 'LENDING', sub: 'free with a licence · bring it back' }, deskP, 1.6, layout === 2 ? 0.36 : D - 0.1, [0, layout === 2 ? 1 : -1], { w: 0.7, h: 0.22 });
+  L.sign({ kind: 'plate', text: 'LENDING', sub: 'free with a licence · bring it back' }, deskP, 1.6, layout === 2 ? 0.36 : D - 0.18, [0, layout === 2 ? 1 : -1], { w: 0.7, h: 0.22 });
   T.lap('signs');
 
   // ---------------- light ----------------
@@ -264,7 +271,7 @@ async function build(s, lot, plan, game, T) {
     if (sp.t > 5.2) {
       spinning = null; ping = 0; wheel.home();
       const n = bump(game, trueKey); if (extra[n - 1]) extra[n - 1].hide(false);
-      L.sfx(game, 'chalk', slP, 1.5, D - 0.12, { vol: 0.5 });
+      L.sfx(game, 'chalk', slP, 1.5, D - 0.2, { vol: 0.5 });
       toast(game, pick(seed + n, 12, TRUE_DONE) + (n > 1 ? ' That is ' + n + ' from you.' : ''), 'gain');
     }
   });

@@ -311,6 +311,14 @@ s.glowCard(x, y, z, { face, color, size, strength })             // a soft addit
 
 Name your own props with a prefix (`bakery.loaf`). A prop is drawn once and cached per distinct `params`, so pass colours as params and use `tint` for cheap per-copy variation. Text for signs comes from `src/content/signs.js` (look it up by id; if an id you need is missing, write the spec inline and say so in your report).
 
+**What a sign costs** (`src/world/signs.js`, `src/render/atlas.js`). A sign is painted on a 2D canvas when its place or block is built, at once, and only its own rectangle is sent to the graphics card. A fresh sign now costs about 1 to 3 ms (a plate or a label about 1, a fascia about 2, a chalkboard about 3 the first time its title is seen), where it used to cost 2 to 8 ms warm and 20 to 150 ms when its font sizes were new. Signs are not deferred, so a test or a screenshot has nothing to wait for. Use them freely; what a builder should know:
+
+- *Chrome makes a new font for every pixel size a canvas asks for*, at about 5 ms a size, and rasterises its glyphs afresh at every size they are drawn at. The painters therefore set each face once at 100 px and draw under a scale (`fit`, `setFace`, `fill`, `measure` in `signs.js`): a width is measured once per face and text and kept (widths are exactly proportional to the size), and glyphs are drawn at a size rounded to the pixel, so later signs reuse them. A `draw(ctx, w, h)` of your own given to `atlas.add` should not step `ctx.font` through sizes to fit a line (a loop of thirty sizes was 150 ms): measure once at one size and scale, or keep to a few whole-pixel sizes.
+- *Each filled shape costs the canvas microseconds*: about 3 per small rectangle, 80 per rotated ellipse. Grain is blended straight into the pixels (`grain`), and a chalkboard's haze is drawn once per title and size and kept (`haze`). Hundreds of tiny `fillRect`s or dozens of ellipses in a draw of your own are milliseconds.
+- *A sign with a key is painted once while it is loaded anywhere.* A block asking for a spec finds it among its own signs, then among the permanent ones, then among the signs of any other block or region still loaded, and shares that slot (it is given back when the last of them unloads). The same notice in every block is nearly free; two specs that differ by one character are two paintings. A board you change with `atlas.redraw` is taken out of the sharing.
+- *Mipmaps* are one pass over every page of the atlas (a few milliseconds of the graphics card), so while signs keep coming they are rebuilt at most once in 8 frames, and again in the first frame with nothing new. A block is hidden while it builds, so its signs are never seen with stale mipmaps.
+- `?signlog` prints a `[signs]` line for every sign painted (its slot size, the milliseconds drawing, of which rasterising, and uploading, and its key) or shared; `game.atlas.stats` counts signs painted, shared and found, and the milliseconds spent.
+
 ### People, use and sound
 
 ```js
@@ -432,7 +440,7 @@ Hand-built and generated blocks meet at arches: Candlewick's stand at x = -105 a
 
 ### Landmarks (`src/game/regions.js`)
 
-A place module with `region: '<id>'` is not built at start-up. All the places of a region are built together when a cab is called to one of its `stops`, or (with `near`) when the player walks close, and disposed when the player has gone on. What a region made is found by comparing the world before and after: its scopes (made managed, so the people are told of each without anybody else being disturbed), frames, spawns, the listeners it added and the loops it started. Its signs come out of the atlas's pool (`atlas.begin(id)` ... `end()`, `release(id)`): the lent pages are shared by every region and block that is loaded, a freed slot going to the next sign of the same size.
+A place module with `region: '<id>'` is not built at start-up. All the places of a region are built together when a cab is called to one of its `stops`, or (with `near`) when the player walks close, and disposed when the player has gone on. What a region made is found by comparing the world before and after: its scopes (made managed, so the people are told of each without anybody else being disturbed), frames, spawns, the listeners it added and the loops it started. Its signs come out of the atlas's pool (`atlas.begin(id)` ... `end()`, `release(id)`): the lent pages are shared by every region and block that is loaded, a freed slot going to the next sign of the same size, and a sign another loaded group has already painted being shared rather than painted again (see "What a sign costs").
 
 Three rules follow from signs being lent, and the engine keeps them so that place modules need not think about it:
 

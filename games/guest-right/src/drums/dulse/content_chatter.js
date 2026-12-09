@@ -270,7 +270,7 @@ export const CHATTER = [
     ['Second sitting?', 'Third. The cook sits with you.'],
   ] },
   { tags: ['city', 'kids'], lines: [
-    'I pulled three metres at the pullroom. Three! Then it broke.',
+    'I pulled three metres at the pullroom. Three. Then it broke.',
     'Could you see a noodle from the Hollow? I can.',
   ] },
   { tags: ['city', 'elders'], lines: [

@@ -7,7 +7,6 @@ import * as THREE from 'three';
 import { Geo, MeshBuf } from '../../world/meshbuilder.js';
 import { local } from '../../places/lots_halls_kit.js';
 import { kitchen } from '../../places/lots_halls_kitchen.js';
-import { say, note } from '../../city/lots.js';
 import { Rng, shadeHex, mixHex } from '../../core/util.js';
 import { deckRadius } from '../../core/drum.js';
 
@@ -19,7 +18,6 @@ export const RUE = {
 };
 export const T = 0.2, FH = 3.4;
 export const REGION_IDS = ['fallows', 'lodgings', 'kitchens', 'shifts', 'middlings', 'stillwater', 'handsels'];
-export { say, note };
 
 // ---------------------------------------------------------------------------------------------------------------
 // small things
@@ -275,7 +273,7 @@ export function blockBoard(C, o) {
   g.mat('diffuser', '#fff4dc', { emissive: 4, lamp: true }); C.box(Math.min(du(0.2), du(0.36)), y1 + 0.075, qc - 1.75, Math.max(du(0.2), du(0.36)), y1 + 0.08, qc + 1.75, { faces: 'y' });
   s.flush({ tier: 's' });
   const lines = o.lines || ['People|' + n0(fig.people), 'Places|' + n0(fig.places), 'Licences drawn this year|' + fig.lic, 'Born|' + fig.born, 'Due|' + fig.due, 'Died|' + fig.died];
-  C.sign({ kind: 'board', title: o.title || (C.info.name.toUpperCase() + ' · BLOCK BOARD'), lines, palette: [RUE.black, RUE.cream, RUE.flower] }, du(0.065), y0 + 1.45, qc, o.face, { w: 2.5, h: 1.32, glow: 1.6 });
+  C.sign({ kind: 'board', title: o.title || (C.info.name.toUpperCase() + ' · BLOCK BOARD'), lines, palette: [RUE.black, RUE.cream, RUE.flower] }, du(0.065), y0 + 1.45, qc, o.face, { w: 2.3, h: 1.2, glow: 1.6 });
   // tiles: licences, births, deaths
   const tile = (k, row, n, col, emis) => { const qq = qc - 1.85 + k * 0.155, yy = y0 + 0.62 - row * 0.17; g.mat('tile', col, emis ? { emissive: emis, lamp: true } : undefined); C.box(Math.min(du(0.06), du(0.085)), yy, qq, Math.max(du(0.06), du(0.085)), yy + 0.13, qq + 0.13, { bevel: 0.006 }); void n; };
   const shown = fig.posted ? fig.lic - fig.week : fig.lic;
@@ -305,14 +303,16 @@ export function scatter(C, o) {
     C.sfx(gm, o.names[Math.floor(Math.random() * o.names.length)], p[0], p[1], p[2], { vol: o.vol || 0.3 });
   });
 }
-// Work time (not counting the frames a tick waits), for the test tools: window.__rueCentres = [{ kind, ms, wall, ... }]
-export function timer(tick) {
-  const t0 = performance.now(); let work = 0, last = t0;
+// Work time (not counting the frames a tick waits), triangles and lights added, for the test tools:
+// window.__rueCentres = [{ kind, ms, wall, tris, lights, ... }]
+function trisOf(s) { let n = 0; if (s && s.chunks) for (const ch of s.chunks.values()) if (ch.bufs) for (const k in ch.bufs) n += ch.bufs[k].ni; return n / 3; }
+export function timer(tick, s) {
+  const t0 = performance.now(), n0 = trisOf(s), l0 = s && s.lights ? s.lights.length : 0; let work = 0, last = t0;
   return {
     tick: async () => { work += performance.now() - last; if (tick) await tick(); last = performance.now(); },
     log(kind, extra) {
       work += performance.now() - last; last = performance.now();
-      try { const w = typeof window !== 'undefined' ? window : null; if (w) (w.__rueCentres = w.__rueCentres || []).push(Object.assign({ kind, ms: Math.round(work), wall: Math.round(performance.now() - t0) }, extra || {})); } catch (e) { void e; }
+      try { const w = typeof window !== 'undefined' ? window : null; if (w) (w.__rueCentres = w.__rueCentres || []).push(Object.assign({ kind, ms: Math.round(work), wall: Math.round(performance.now() - t0), tris: Math.round(trisOf(s) - n0), lights: (s && s.lights ? s.lights.length : 0) - l0 }, extra || {})); } catch (e) { void e; }
     },
   };
 }

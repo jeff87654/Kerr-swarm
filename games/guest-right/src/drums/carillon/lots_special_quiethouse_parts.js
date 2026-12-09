@@ -192,7 +192,7 @@ export function roomSlot(c, o) {
   }, { radius: 0.4 });
   if (out.shoes) out.shoes.hide(!o.mine);
   if (o.mine && out.lit) out.lit.hide(true);
-  if (o.mine && out.light) out.light.scale = 0.1;
+  if (o.mine && out.light) out.light.scale = 0.22;
   // the door: open, into the room (shut on the player's own room once slept in)
   out.door = ldoor(L, { along: 'q', hp: pi, hq: o.lo ? dq0 : dq1, ldir: o.lo ? 1 : -1, open: [sd, 0], w: 0.9, tint: o.leaf || '#4a3a30', isOpen: !o.mine, label: 'room ' + o.num });
   return out;

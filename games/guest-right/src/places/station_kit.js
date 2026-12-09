@@ -191,7 +191,7 @@ function arrivalBerth(s, game, K, b, dest) {
     'The window is a block of clear water deeper than your arm is long. The platform on the other side looks blue and far away, and it wobbles when someone walks past.',
     'Every window on a glide car faces aft, the way the cars are thinnest.']) });
 }
-// a berth's portal: two posts, a lintel, beacons, the platform's number and where it goes
+// a berth's portal: two posts, a lintel, lamps, the platform's number and where it goes
 function portal(s, K, cx, n, dest, lit) {
   const g = s.g, P = K.bpal;
   s.structure(() => {

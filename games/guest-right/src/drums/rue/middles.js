@@ -26,7 +26,7 @@ const say2 = (c, who, lines) => c.say(who, lines);
 // Double-sided, 6 m long and 2 m tall on a fallow frame, under its own lamp, benches round it. The front (-z) carries the
 // block's own draw news and the par guesses; the back the petitions with both counts, the rota and the birthdays.
 registerMiddle('slateboard', async (s, c) => {
-  const TM = timer(c.tick), { g, info, game, CX, CZ, CLIP, R2 } = c, rid = regionId(info);
+  const TM = timer(c.tick, s), { g, info, game, CX, CZ, CLIP, R2 } = c, rid = regionId(info);
   const LW = Math.min(6, R2[2] - R2[0] - 2.4), H = 2.0, y0 = 0.4, T = 0.14, x0 = CX - LW / 2, x1 = CX + LW / 2;
   // a paved pad, then the frame: two posts, a top rail with the lamp hood, the slate both sides, a chalk ledge both sides
   g.mat('stone', '#cfc8b8'); g.box(x0 - 1.0, 0, CZ - 3.6, x1 + 1.0, 0.02, CZ + 3.6, { faces: 'Y' });
@@ -46,12 +46,24 @@ registerMiddle('slateboard', async (s, c) => {
   // the front: the draw news and the par guesses, chalked; the back: petitions, rota, birthdays
   const fig = boardOf(info, game), PG = parGuesses(info), half = LW / 2 - 0.2;
   const news = ['People ' + fig.people.toLocaleString('en-GB') + ' · places ' + fig.places.toLocaleString('en-GB'), 'Licences this year ' + fig.lic + ' · born ' + fig.born + ' · due ' + fig.due, fig.posted ? 'DRAWN THIS WEEK: one licence to the block' : fig.week && fig.drawDay ? 'Draw today at 11:00 · names by noon' : 'Next draw Wednesday 11:00', 'Died this year ' + fig.died + ' · the urn stays on'];
-  sign(s, { kind: 'chalk', title: info.name.toUpperCase() + ' · THE DRAW', lines: news }, CX + LW / 4, y0 + H / 2 + 0.05, CZ - T / 2 - 0.01, { face: 'z', w: half, h: 1.6 }); // the draw on the left as you face it
-  sign(s, { kind: 'chalk', title: 'PAR GUESSES', lines: ['the block: year ' + PG[0].year + ', day ' + PG[0].day].concat(PG.slice(1).map((x) => x.who + ' year ' + x.year + ', day ' + x.day + ' · ' + x.stake)) }, CX - LW / 4, y0 + H / 2 + 0.05, CZ - T / 2 - 0.01, { face: 'z', w: half, h: 1.6 });
+  sign(s, { kind: 'chalk', title: info.name.toUpperCase() + ' · THE DRAW', lines: news }, CX + LW / 4, y0 + H / 2 + 0.05, CZ - T / 2 - 0.01, { face: 'z', w: Math.min(2.3, half), h: 1.15 }); // the draw on the left as you face it
+  sign(s, { kind: 'chalk', title: 'PAR GUESSES', lines: ['the block: year ' + PG[0].year + ', day ' + PG[0].day].concat(PG.slice(1).map((x) => x.who + ' year ' + x.year + ', day ' + x.day + ' · ' + x.stake)) }, CX - LW / 4, y0 + H / 2 + 0.05, CZ - T / 2 - 0.01, { face: 'z', w: Math.min(2.3, half), h: 1.15 });
   const pets = (PETITIONS[rid] || []).concat(PETITIONS.any), k0 = (info.seed >>> 3) % pets.length, mine = [pets[k0], pets[(k0 + 1 + (info.seed >>> 9) % (pets.length - 1)) % pets.length]];
   const counts = mine.map((p, i) => [12 + ((info.seed >>> (4 + i * 5)) % 60), 9 + ((info.seed >>> (7 + i * 5)) % 60)]);
   const rota = ROTAS[(info.seed >>> 11) % ROTAS.length], bday = BIRTHDAYS[(info.seed >>> 13) % BIRTHDAYS.length];
-  sign(s, { kind: 'chalk', title: 'PETITIONS · ROTA · BIRTHDAYS', lines: mine.map((p, i) => p[0] + ': ' + p[1] + ' ' + counts[i][0] + ' · ' + p[2] + ' ' + counts[i][1]).concat([rota, bday]) }, CX, y0 + H / 2 + 0.05, CZ + T / 2 + 0.01, { face: 'Z', w: LW - 0.4, h: 1.6 });
+  sign(s, { kind: 'chalk', title: 'PETITIONS · ROTA · BIRTHDAYS', lines: mine.map((p, i) => p[0] + ': ' + p[1] + ' ' + counts[i][0] + ' · ' + p[2] + ' ' + counts[i][1]).concat([rota, bday]) }, CX, y0 + H / 2 + 0.05, CZ + T / 2 + 0.01, { face: 'Z', w: Math.min(3.8, LW - 0.4), h: 1.15 });
+  // older writing round the signs: rows of chalk above and below, tally gates in the back margins
+  {
+    let rs = (info.seed >>> 2) | 1; const rnd = () => { rs = (Math.imul(rs, 1103515245) + 12345) >>> 0; return rs / 4294967296; };
+    g.mat('paint', RUE.chalk, { emissive: 0.06 });
+    for (const sg of [-1, 1]) {
+      const z = CZ + sg * (T / 2 + 0.006);
+      for (const y of [y0 + 0.14, y0 + 0.27, y0 + 1.72, y0 + 1.86]) for (let x = x0 + 0.15; x < x1 - 0.2;) { const w = 0.08 + rnd() * 0.42; if (rnd() < 0.8) g.box(x, y, z - 0.002, Math.min(x + w, x1 - 0.15), y + 0.016, z + 0.002); x += w + 0.06 + rnd() * 0.12; }
+    }
+    const zb = CZ + T / 2 + 0.006, mw = (LW - Math.min(3.8, LW - 0.4)) / 2;
+    if (mw > 0.4) for (const xm of [x0 + mw / 2, x1 - mw / 2]) for (let r = 0; r < 4; r++) { const yy = y0 + 0.62 + r * 0.24, n = 1 + Math.floor(rnd() * 5); for (let k = 0; k < Math.min(4, n); k++) g.box(xm - 0.12 + k * 0.06, yy, zb - 0.002, xm - 0.108 + k * 0.06, yy + 0.16, zb + 0.002); if (n >= 5) g.box(xm - 0.15, yy + 0.07, zb - 0.002, xm + 0.1, yy + 0.085, zb + 0.002); }
+    s.flush({ tier: 'd' });
+  }
   // the player's tally strokes, one per petition side, shown once added
   const key = 'rue-petition:' + info.key, had = (game.flags && game.flags[key]) || {};
   const strokes = [0, 1].map((i) => [0, 1].map((side) => { const x = CX - LW / 2 + 0.6 + i * 1.2 + side * 0.5, y = y0 + 0.3; return mover(s, x, y, CZ + T / 2 + 0.012, (H2) => { H2.G.mat('paint', RUE.flower, { emissive: 0.4 }); H2.box(x - 0.008, y, CZ + T / 2 + 0.008, x + 0.008, y + 0.16, CZ + T / 2 + 0.014); }, { hidden: !had[i + ':' + side], radius: 0.5 }); }));
@@ -83,7 +95,7 @@ registerMiddle('slateboard', async (s, c) => {
 // A reflecting pool, stone-kerbed, 0.3 m deep, benches along it, the court's lamps doubled in it. The design's 18 to 30
 // m does not fit inside the inner ring: the pool takes the ring's length less a metre at each end.
 registerMiddle('stillpool', async (s, c) => {
-  const TM = timer(c.tick), { g, info, CX, CZ, CLIP, R2 } = c, rid = regionId(info);
+  const TM = timer(c.tick, s), { g, info, CX, CZ, CLIP, R2 } = c, rid = regionId(info);
   const L = Math.max(6, R2[2] - R2[0] - 2.0), Wd = Math.max(3.2, Math.min(6.5, R2[3] - R2[1] - 5.2)), x0 = CX - L / 2, x1 = CX + L / 2, z0 = CZ - Wd / 2, z1 = CZ + Wd / 2, K = 0.35;
   g.mat('slate', '#262b33'); g.box(x0, 0.02, z0, x1, 0.04, z1, { faces: 'Y' });
   g.mat('stone', rid === 'handsels' ? '#c9b8a8' : '#b9b4c0');
@@ -92,11 +104,15 @@ registerMiddle('stillpool', async (s, c) => {
   s.flush({ tier: 's', cast: true });
   for (const b of [[x0 - K, z0 - K, x1 + K, z0], [x0 - K, z1, x1 + K, z1 + K], [x0 - K, z0, x0, z1], [x1, z0, x1 + K, z1]]) s.solid(b[0], 0, b[1], b[2], 0.36, b[3], { surf: 'stone' });
   s.solid(x0, 0, z0, x1, 0.36, z1, { surf: 'water' });
-  s.glass(x0, 0.3, z0, x1, 0.3, z1, { tint: rid === 'handsels' ? '#6a6470' : '#4c5466', opacity: 0.3, rough: 0.0 });
+  // the water: dark and glassy, with a paved surround laid over the court's bed
+  g.mat('glaze', rid === 'handsels' ? '#3a3640' : '#2a3140', { rough: -0.45 }); g.box(x0, 0.28, z0, x1, 0.3, z1, { faces: 'Y' });
+  g.mat('stone', rid === 'handsels' ? '#d8cabc' : '#cfcbd4'); g.box(x0 - K - 1.6, 0, z0 - K - 1.8, x1 + K + 1.6, 0.015, z1 + K + 1.8, { faces: 'Y' });
   // four low lamps at the corners, their globes doubled in the water
   for (const [x, z] of [[x0 - 0.2, z0 - 0.2], [x1 + 0.2, z0 - 0.2], [x0 - 0.2, z1 + 0.2], [x1 + 0.2, z1 + 0.2]]) {
     g.mat('cast', RUE.black); g.cyl(x, 0.36, z, 0.035, 0.75, { segs: 8 });
     g.mat('glaze', '#fff2dc', { emissive: 2.6, lamp: true }); g.ball(x, 1.2, z, 0.12, 0.12, 0.12, { segs: 10, rings: 6 });
+    const rx = x + (x < CX ? 0.75 : -0.75), rz = z + (z < CZ ? 0.85 : -0.85);
+    g.mat('glaze', '#e8dcc0', { emissive: 0.7, lamp: true }); g.box(rx - 0.07, 0.301, rz - 0.2, rx + 0.07, 0.303, rz + 0.2, { faces: 'Y' });
   }
   s.flush({ tier: 'd', cast: false });
   s.light({ at: [CX, 1.4, CZ], to: [CX + 0.01, 1.4, CZ], type: 'tube', color: '#ffe8cc', power: 1.4, range: Math.max(L, Wd) / 2 + 1, radius: L / 2, clip: CLIP, lamp: true });
@@ -124,7 +140,7 @@ const STROKE = {
 };
 function paintWord(g, word, x, z, dir, size) {
   // dir +1: read from the +z side (letters run toward -x, up is -z); -1: from the -z side
-  const w = size * 0.62, step = size * 0.85, n = word.length, sx = -dir, sz = -dir;
+  const w = size * 0.62, step = size * 0.85, n = word.length, sx = dir, sz = -dir;
   for (let i = 0; i < n; i++) {
     const segs = STROKE[word[i]] || [], ox = x + sx * (i - (n - 1) / 2) * step;
     for (const sgm of segs) {
@@ -134,7 +150,7 @@ function paintWord(g, word, x, z, dir, size) {
   }
 }
 registerMiddle('skateoval', async (s, c) => {
-  const TM = timer(c.tick), { g, info, CX, CZ, R1, R2 } = c, rid = regionId(info);
+  const TM = timer(c.tick, s), { g, info, CX, CZ, R1, R2 } = c, rid = regionId(info);
   // the lane's centre line: an ellipse between the two walkway rings where there is room, else just inside the inner one
   const ax = Math.max(3.8, Math.min(9.5, ((R1[2] - CX) + (R2[2] - CX)) / 2 - 0.2)), az = Math.max(3.2, Math.min(7.5, ((R1[3] - CZ) + (R2[3] - CZ)) / 2 - 0.2)), LW = 2.5;
   const ell = (a, off) => [CX + Math.sin(a) * (ax + off), CZ + Math.cos(a) * (az + off)];
@@ -142,6 +158,7 @@ registerMiddle('skateoval', async (s, c) => {
     g.mat(mat, tint);
     for (let i = 0; i < N; i++) { const a0 = i / N * Math.PI * 2, a1 = (i + 1) / N * Math.PI * 2, p = ell(a0, off0), q = ell(a1, off0), r = ell(a1, off1), t = ell(a0, off1); g.quad([p[0], 0.004, p[1]], [t[0], 0.004, t[1]], [r[0], 0.004, r[1]], [q[0], 0.004, q[1]]); }
   };
+  g.mat('stone', rid === 'shifts' ? '#8b8f96' : '#c9c4b8'); g.lathe(CX, CZ, [[Math.min(ax, az) - LW / 2 - 0.15, 0.012], [0, 0.012]], { segs: 40 });
   band(-LW / 2, LW / 2, 'paint', rid === 'shifts' ? '#4a4f58' : '#7c988e');
   band(-LW / 2 - 0.08, -LW / 2, 'paint', RUE.white); band(LW / 2, LW / 2 + 0.08, 'paint', RUE.white);
   g.mat('paint', rid === 'shifts' ? RUE.pink : RUE.flower);
@@ -162,7 +179,7 @@ registerMiddle('skateoval', async (s, c) => {
   s.interact({ x: CX, y: 0.8, z: CZ - 1.0, radius: 1.6, prompt: 'Watch the skaters', onUse: say2(c, 'The skate oval', [pick(info.seed, 39, SKATE_LOOK), pick(info.seed, 41, SKATE_LOOK)]) });
   // spots on the lane: adults stand there between rounds, children play; in the evening they go round
   const mine = new Set();
-  for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + 0.3, p = ell(a, (i % 3 - 1) * 0.6); mine.add(s.spot(i < 5 ? 'stand' : 'play', p[0], 0, p[1], a + Math.PI / 2, { tags: ['court', 'rink', 'skate'] })); }
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.3, p = ell(a, (i % 3 - 1) * 0.6); mine.add(s.spot(i < 8 ? 'chat' : 'play', p[0], 0, p[1], a + Math.PI / 2, { tags: i < 8 ? ['court', 'rink', 'skate'] : ['court', 'rink', 'skate', 'run'] })); }
   const evening = (hh) => (rid === 'shifts' ? (hh >= 1 && hh < 7) || hh >= 20 : hh >= 16.5 && hh < 23.5);
   s.every((dt, gm) => {
     const ppl = gm && gm.people && gm.people.all; if (!ppl) return;
@@ -170,7 +187,7 @@ registerMiddle('skateoval', async (s, c) => {
     for (const p of ppl) {
       if (!p.spot || !mine.has(p.spot) || p.state !== 'spot') continue;
       if (!go) { if (p.circle && p.circle.rue) { p.circle = null; p.override = null; } continue; }
-      if (!p.circle || !p.circle.rue) { const off = (p.id % 3 - 1) * 0.55, a = Math.atan2((p.x - CX) / ax, (p.z - CZ) / az); p.circle = { cx: CX, cz: CZ, r: ax, a, w: (2.6 + (p.id % 5) * 0.25) / ((ax + az) / 2 + off), rue: true, off }; }
+      if (!p.circle || !p.circle.rue) { const hid = String(p.id).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7), off = (hid % 3 - 1) * 0.55, a = Math.atan2((p.x - CX) / ax, (p.z - CZ) / az); p.circle = { cx: CX, cz: CZ, r: ax, a, w: (2.6 + (hid % 5) * 0.25) / ((ax + az) / 2 + off), rue: true, off }; }
       const ci = p.circle, ra = ax + ci.off, rb = az + ci.off; ci.r = (ra * rb) / Math.hypot(rb * Math.sin(ci.a), ra * Math.cos(ci.a));
       p.override = 'walk';
     }

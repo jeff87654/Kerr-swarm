@@ -46,7 +46,7 @@ export class Clock {
   // span may run past midnight). The level is eased in over a second or two as the player walks into the region.
   easeLamps(dt) {
     const rl = this.regionLamps; let tgt = null;
-    if (rl) { const h = this.hours; for (const e of rl) { if (e.days && e.days.indexOf(this.day) < 0) continue; const a = e.from, b = e.to; if (a <= b ? (h >= a && h < b) : (h >= a || h < b)) { tgt = e.level; break; } } }
+    if (rl) { const h = this.hours; for (const e of rl) { const a = e.from, b = e.to; if (!(a <= b ? (h >= a && h < b) : (h >= a || h < b))) continue; if (e.days && e.days.indexOf((a > b && h < b) ? this.day - 1 : this.day) < 0) continue; tgt = e.level; break; } }
     const k = Math.min(1, dt * 1.2);
     if (tgt !== null) { this._lv = this._lw > 0.001 ? this._lv + (tgt - this._lv) * k : tgt; this._lw = Math.min(1, this._lw + dt / 1.5); }
     else if (this._lw > 0) this._lw = Math.max(0, this._lw - dt / 1.5);
