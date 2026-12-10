@@ -74,11 +74,12 @@ async function build(K) {
   L.floor(dw[0] - 0.3, 0.27, dw[0] + dw[1] + 0.3, 1.8, 0.004, 'felt', shadeHex(form.felt, 0.8), { noCollide: true });
   const wo = { tint: form.wall, mat: 'plaster', dado: { h: 1.0, mat: 'paint', tint: form.dado }, skirt: TS.fern };
   L.wallQ(0.08, 0.3, D, 0, RH, wo); L.wallQ(W - 0.08, 0.3, D, 0, RH, wo); L.wallP(D - 0.08, 0, W, 0, RH, wo);
-  L.ceiling(0.1, 0.3, W - 0.1, D - 0.1, RH, 'plaster', shadeHex(form.wall, 1.02));
+  L.ceiling(0.1, 0.3, W - 0.1, D - 0.1, RH, 'paint', mixHex(form.wall, '#f6f1e6', 0.6), { matOpts: { rough: -0.2, emissive: hh.shut ? 0.02 : 0.1 } });
   s.structure(() => { g.mat('wood', '#4a3a2e'); L.box(0.1, RH - 0.14, 0.4, W - 0.1, RH - 0.1, 0.45); L.box(0.1, RH - 0.14, D - 0.15, W - 0.1, RH - 0.1, D - 0.1); });
   await T();
   await tables(K);
   await walls(K);
+  dress(K);
   await petition(K);
   await lights(K);
   life(K);
@@ -175,6 +176,49 @@ async function walls(K) {
   await T();
 }
 
+// The room dressed as its region keeps it: a picture rail round three walls; under it the club by the year in frames
+// (the Stayers, with petition ribbons along the rail), children's drawings pinned up (the Holdings) or framed index
+// cards (the Stacks). Kept clear of the trades frame, the sideboard, the notice by the door and the window wall.
+function dress(K) {
+  const { s, g, L, W, D, rid, ds } = K, r = new Rng((K.seed ^ 0xd2e55) >>> 0), RY = 2.32;
+  const fp = K.frame.p, sb = K.side.at, np = ds === 'lo' ? 0.1 : W - 0.1;
+  const spots = [];
+  for (let q = 4.4; q < D - 1.2; q += 2.1) for (const side of [0, 1]) { const p = side ? W - 0.14 : 0.14; if (Math.abs(p - np) < 0.5 && q < 4.2) continue; if (Math.abs(p - sb[0]) < 0.6 && Math.abs(q - sb[1]) < 1.8) continue; spots.push({ p, q, dp: side ? -1 : 1, dq: 0 }); }
+  for (let p = 1.6; p < W - 1.6; p += 2.1) { if (Math.abs(p - fp) < 1.4) continue; if (Math.abs(sb[1] - D) < 1 && Math.abs(p - sb[0]) < 2.0) continue; spots.push({ p, q: D - 0.14, dp: 0, dq: -1 }); }
+  // a flat box on a wall: a along the wall from (p, q), z out from it
+  const wb = (b, a0, y0, a1, y1, z) => { const P0 = b.dq ? [b.p + a0, b.q] : [b.p, b.q + a0], P1 = b.dq ? [b.p + a1, b.q + b.dq * z] : [b.p + b.dp * z, b.q + a1]; L.box(Math.min(P0[0], P1[0]), y0, Math.min(P0[1], P1[1]), Math.max(P0[0], P1[0]), y1, Math.max(P0[1], P1[1])); };
+  const skin = ['#e8c4a0', '#c89870', '#a87850', '#7a5038', '#f0d4b8'];
+  s.deco(() => {
+    // the picture rail, round three walls
+    g.mat('wood', '#4a3a2a');
+    L.box(0.08, RY, 0.4, 0.17, RY + 0.05, D - 0.1); L.box(W - 0.17, RY, 0.4, W - 0.08, RY + 0.05, D - 0.1); L.box(0.1, RY, D - 0.17, W - 0.1, RY + 0.05, D - 0.08);
+    for (const b of spots) {
+      const tilt = r.f(-0.02, 0.02);
+      if (rid === 'holdings') {
+        // two drawings pinned under the rail, crayon colours on cream
+        for (const o of [-0.3, 0.3]) { g.mat('paper', TS.cream); wb(b, o - 0.22, 1.55 + tilt, o + 0.22, 1.9 + tilt, 0.006); g.mat('paint', [TS.pink, TS.calyx, TS.gold, TS.copy, TS.red][r.i(0, 4)]); wb(b, o - 0.15, 1.6, o + 0.05, 1.72, 0.009); g.mat('paint', [TS.calyx, TS.copy, '#6a8a5a'][r.i(0, 2)]); wb(b, o - 0.18, 1.58, o + 0.18, 1.61, 0.009); }
+        continue;
+      }
+      // a frame on two cords from the rail
+      const w = rid === 'stacks' ? 0.5 : r.f(0.55, 0.75), h = rid === 'stacks' ? 0.62 : w * 0.72, y0 = 1.95 - h + tilt;
+      g.mat('cast', '#7a6a50'); wb(b, -w / 2 + 0.05, y0 + h, -w / 2 + 0.06, RY, 0.004); wb(b, w / 2 - 0.06, y0 + h, w / 2 - 0.05, RY, 0.004);
+      g.mat('wood', rid === 'stacks' ? '#2a2420' : '#5a3a26'); wb(b, -w / 2, y0, w / 2, y0 + h, 0.025);
+      g.mat('paper', rid === 'stacks' ? TS.vellum : '#e6dcc4'); wb(b, -w / 2 + 0.05, y0 + 0.05, w / 2 - 0.05, y0 + h - 0.05, 0.03);
+      if (rid === 'stacks') { g.mat('paper', TS.cream); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) wb(b, -0.18 + j * 0.2, y0 + 0.1 + i * 0.16, -0.02 + j * 0.2, y0 + 0.22 + i * 0.16, 0.034); continue; }
+      // the club by the year: two rows of small heads and shoulders, a caption strip under them
+      const n = Math.floor((w - 0.14) / 0.075);
+      for (let row = 0; row < 2; row++) for (let i = 0; i < n; i++) {
+        const a = -w / 2 + 0.08 + i * 0.075 + (row ? 0.035 : 0), y = y0 + 0.12 + row * 0.13;
+        g.mat('paint', ['#3a3a40', '#5a4a3e', TS.copy, '#6a5a4a', TS.cream][(i + row * 3) % 5]); wb(b, a, y, a + 0.05, y + 0.06, 0.034);
+        g.mat('paint', skin[(i * 7 + row) % 5]); wb(b, a + 0.012, y + 0.06, a + 0.038, y + 0.09, 0.034);
+      }
+      g.mat('paint', '#8a7a60'); wb(b, -w / 2 + 0.1, y0 + 0.07, w / 2 - 0.1, y0 + 0.09, 0.034);
+    }
+    // the Stayers' petition ribbons along the rail, gold, a hand apart
+    if (rid === 'stayers') { g.mat('weave', TS.gold); for (const b of spots) for (let a = -0.9; a <= 0.9; a += 0.3) wb(b, a - 0.02, RY - 0.22, a + 0.02, RY, 0.012); }
+  });
+}
+
 // The petition table by the door, seen through the front's glass: the ledgers in two copies, the gold ribbons, the
 // pen on its string, a lamp, the keeper's chair; the slate with the drum's count on a stand beside it.
 async function petition(K) {
@@ -267,7 +311,7 @@ function life(K) {
   const tg = (t) => ['dryhands', 'tansy-dryhands'].concat(t);
   if (hh.open) L.spot('sit', K.pet.p - 0.1, 0.46, K.pet.q + 1.5, Math.PI, { tags: tg(['petition', 'elders']) });
   if (hh.club) {
-    for (const t of K.tables) t.chairs.forEach((c, k) => { if (t === four && c === free) return; if ((t.n * 3 + k + K.seed) % 7 === 0) return; L.spot('sit', c[0], 0.46, c[1], c[2], { tags: tg(['elders', 'cards']) }); });
+    for (const t of K.tables) t.chairs.forEach((c, k) => { if (t === four && c === free) return; if (t !== four && (t.n * 3 + k + K.seed) % 7 === 0) return; L.spot('sit', c[0], 0.46, c[1], c[2], { tags: tg(t === four ? ['elders', 'cards', 'tablefour'] : ['elders', 'cards']), priority: t === four ? 2 : undefined }); });
     L.spot('work', sd.p, 0, sd.q, sd.a + Math.PI, { tags: tg(['serve']) });
     L.spot('sit', K.home.p - 0.3, 0.42, K.home.q - 0.35, Math.PI, { tags: tg(['children', 'homework']) });
   }
@@ -285,8 +329,10 @@ function life(K) {
   walkways(L, hh.shut ? lines.slice(0, 2) : lines, 1.0);
 
   // ---- the zone and the sound: cards, cups, chalk, very little talk
-  K.zone(0, 0, W, D, { place: 'tansy-dryhands', name: 'The Dry Hands', sub: info.name + ' · ' + SUBS[hh.part], ambience: hh.shut ? 'quiet' : 'shop', reverb: 'room', top: RH,
+  const zone = K.zone(0, 0, W, D, { place: 'tansy-dryhands', name: 'The Dry Hands', sub: info.name + ' · ' + SUBS[hh.part], ambience: hh.shut ? 'quiet' : 'shop', reverb: 'room', top: RH,
     env: { exposure: 1.0, autoKey: 0.13, warmth: rid === 'stacks' ? 0.2 : 0.4, bloom: 0.05 } });
+  // the club's afternoon: table four always has its three, and the other tables fill
+  if (s.event && zone) { s.event({ zone, hours: [14, 17.5], days: ['Tuesday', 'Thursday'], tags: ['tablefour'], want: 3, k: 4, crowd: false }); s.event({ zone, hours: [14, 17.5], days: ['Tuesday', 'Thursday'], tags: ['cards'], want: 18, k: 2, crowd: false }); }
   if (!hh.shut) {
     let wait = 2;
     s.every((dt, gm) => {

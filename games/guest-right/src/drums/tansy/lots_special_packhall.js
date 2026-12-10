@@ -131,7 +131,7 @@ async function shell(K) {
   K.op = op; K.wins = wins;
   await T();
   // the lobby's ceiling at 3.4; the hall's ceiling at seven with steel trusses across it and a painted band
-  L.ceiling(0.1, 0.27, W - 0.1, QF, 3.4, 'plaster', '#eef0ee');
+  L.ceiling(0.1, 0.27, W - 0.1, QF, 3.4, 'paint', '#eef0ee');
   L.ceiling(0.1, QF, W - 0.1, D - 0.1, H, 'panel', rid === 'lines' ? '#b8bec0' : '#d9d2c4');
   s.structure(() => {
     g.mat('cast', '#5b6266', { rough: 0.05 });

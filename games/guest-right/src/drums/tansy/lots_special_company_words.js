@@ -106,6 +106,12 @@ export const FLY_SAY = [
   'The stage hand: "On the rim you\'d hang it further. Up the decks, less. Here, that."',
   'The stage hand: "Two marks on the boards. White is where it stands. Red is where we hang it. Don\'t move either."',
 ];
+export const FLY_DOWN = [
+  'You take the line with the stage hand. The other cloth rolls up onto the bar and the street comes down, swinging a hand\'s width anti, and settles on its mark.',
+  'You haul. The cloth goes up in a long roll and the street comes down its whole height. The stage hand ties off and writes it in the fly book, twice.',
+  'Hand over hand. The other goes up; the street comes down and swings, and stops where the red mark said it would.',
+  'You pull, the stage hand pulls. One cloth up, the street down. "Now it\'s in the fly book. Somebody will ask who did that."',
+];
 export const FLY_DO = [
   'You take the line with the stage hand. The street rolls up onto the bar and the other cloth comes down, swinging a hand\'s width anti, and settles on its mark.',
   'You haul. The cloth goes up in a long roll and the second one comes down its whole height. The stage hand ties off and writes it in the fly book, twice.',

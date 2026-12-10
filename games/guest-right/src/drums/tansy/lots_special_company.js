@@ -13,7 +13,7 @@ import { Rng, shadeHex, mixHex } from '../../core/util.js';
 import { special, front, pair, nightLamp, within, someone, firstOf } from './lots_special_kit.js';
 import { TS } from './lots_centre_props.js';
 import { guestOf } from './lots_centre_kit.js';
-import { PLAYS, WEATHER, VAT_PLAYS, CLOTH_OF, CLOTH_WORDS, DIRECTOR, IDLE, SHUT, SCENES, NOTES, AGAIN, HATCH, HATCH_DO, FLY_SAY, FLY_DO, FLY_AGAIN,
+import { PLAYS, WEATHER, VAT_PLAYS, CLOTH_OF, CLOTH_WORDS, DIRECTOR, IDLE, SHUT, SCENES, NOTES, AGAIN, HATCH, HATCH_DO, FLY_SAY, FLY_DO, FLY_DOWN, FLY_AGAIN,
   VOTE_SAY, VOTE_DO, REGION_NOTE, HALL_LINE, SUBS, STAGE_LOOK } from './lots_special_company_words.js';
 import { COMPANY_PROPS, hallFrame, clothPiece } from './lots_special_company_parts.js';
 
@@ -117,8 +117,141 @@ async function build(K) {
   await seats(K);
   await wings(K);
   await foyer(K);
+  await floorwork(K);
   await lights(K);
   life(K);
+}
+
+// The hall's floor either side of the seats is where a company works: a read-through table on one side, the props table
+// and the set being built on the other; behind the cross walk, a cloth being painted on the floor and flats in a rack.
+// Every piece is checked to stand inside the hall, clear of the foyer and of the walk round the seats.
+async function floorwork(K) {
+  const { s, g, L, HF, form, hh, CO, ws, uHalf, wSeat, rid } = K, T = K.T;
+  T.lap('floor');
+  const wb = K.lastRow + 1.1, uMax = uHalf - 2.1, uMin = 7.6;
+  if (uMax - uMin < 2.4) return;
+  const ok = (u0, w0, u1, w1) => [[u0, w0], [u1, w0], [u0, w1], [u1, w1]].every(([u, w]) => { const m = HF.M(u, w); return m[0] > K.hp0 + 0.6 && m[0] < K.hp1 - 0.6 && m[1] > FQ + 1.2 && m[1] < K.D - 0.6; });
+  const uc = (uMin + uMax) / 2;
+  // ---- one side: the read-through table, scripts in pairs at every place, cups, the call on a slate
+  {
+    const sg = -ws, u = sg * uc, w0 = SD + 3.2, w1 = Math.min(wb - 1.0, w0 + 5.6);
+    if (w1 - w0 > 3 && ok(u - 1.6, w0 - 0.8, u + 1.6, w1 + 0.8)) {
+      HF.prop('table', u, 0, (w0 + w1) / 2, Math.PI / 2, { w: w1 - w0, d: 0.9, h: 0.74, wood: '#6b4a32', top: '#8a6a46' });
+      HF.solid(u - 0.45, 0.3, w0, u + 0.45, 0.74, w1);
+      const n = Math.floor((w1 - w0) / 0.65);
+      s.detail(() => {
+        for (let i = 0; i < n; i++) for (const e of [-1, 1]) {
+          const w = w0 + 0.35 + i * 0.65;
+          g.mat('paper', TS.cream); HF.box(u + e * 0.3 - 0.1, 0.74, w - 0.14, u + e * 0.3 + 0.1, 0.76, w + 0.14);
+          g.mat('paper', TS.copy); HF.box(u + e * 0.3 - 0.1, 0.76, w - 0.13, u + e * 0.3 + 0.1, 0.775, w + 0.13);
+        }
+      });
+      for (let i = 0; i < n; i++) for (const e of [-1, 1]) { const w = w0 + 0.35 + i * 0.65; HF.prop('tansy.chair', u + e * 0.8, 0, w, e < 0 ? Math.PI / 2 : -Math.PI / 2, { k: (i * 2 + (e > 0 ? 1 : 0)) % 5, wood: '#5a4030' }); if ((i + e) % 3 === 0) HF.prop('cup', u + e * 0.18, 0.74, w + 0.2, 0, {}, { noCollide: true }); }
+      HF.sign({ kind: 'chalk', title: 'READ-THROUGH', lines: [CO.play, 'act two from the top', hh.reh ? 'now, quietly' : 'after the shift', 'one copy each, one for the book'] }, u, 1.25, w1 + 0.75, [0, -1], { w: 0.9, h: 0.7 });
+      s.furniture(() => { g.mat('wood', '#4a3a2e'); HF.box(u - 0.5, 0, w1 + 0.78, u - 0.46, 1.6, w1 + 0.82); HF.box(u + 0.46, 0, w1 + 0.78, u + 0.5, 1.6, w1 + 0.82); });
+      K.readTable = { u, w0, w1, n };
+    }
+  }
+  await T();
+  // ---- the other side: the props table (two of everything, as the wardrobe has) and a set piece being built
+  {
+    const sg = ws, u = sg * uc, w0 = SD + 3.2, w1 = Math.min(wb - 1.0, w0 + 4.0);
+    if (w1 - w0 > 2.5 && ok(u - 1.2, w0 - 0.6, u + 1.2, w1 + 0.6)) {
+      HF.prop('table', u, 0, (w0 + w1) / 2, Math.PI / 2, { w: w1 - w0, d: 1.0, h: 0.8, wood: '#5a4636', top: '#3a3a3a' });
+      HF.solid(u - 0.5, 0.3, w0, u + 0.5, 0.8, w1);
+      s.detail(() => {
+        // the props in pairs on a taped plan, each pair the same: lids, a ledger, a lamp, a crate, two cups
+        g.mat('plain', '#f4efe2'); for (let w = w0 + 0.5; w < w1 - 0.3; w += 0.7) HF.box(u - 0.48, 0.801, w - 0.005, u + 0.48, 0.804, w + 0.005, { faces: 'Y' });
+        const kinds = [[TS.copy, 0.05, 0.16], [TS.cream, 0.04, 0.2], ['#3a2e26', 0.18, 0.12], [TS.gold, 0.12, 0.08], [TS.red, 0.06, 0.14]];
+        let k = 0; for (let w = w0 + 0.15; w < w1 - 0.5; w += 0.7, k++) { const kd = kinds[(k + K.seed) % kinds.length]; g.mat('paint', kd[0]); for (const e of [-0.2, 0.2]) HF.box(u + e - kd[2] / 2, 0.8, w + 0.2 - kd[2] / 2, u + e + kd[2] / 2, 0.8 + kd[1], w + 0.2 + kd[2] / 2, { bevel: 0.01 }); }
+      });
+      HF.sign({ kind: 'label', text: 'PROPS · TWO OF EVERYTHING · PUT IT BACK ON ITS TAPE', palette: [TS.cream, TS.carbon] }, u + sg * 0.51, 0.7, (w0 + w1) / 2, [sg, 0], { w: 1.8, h: 0.1 });
+      // a stair unit and a door flat for the set, half built, with two trestles and a saw
+      const su = u, sw = w1 + 1.6;
+      if (sw + 2.2 < wb - 0.8 && ok(su - 1.4, sw - 0.6, su + 1.4, sw + 2.0)) {
+        s.furniture(() => {
+          g.mat('wood', '#c9a882'); for (let i = 0; i < 4; i++) HF.box(su - 0.9, 0, sw + i * 0.35, su + 0.9, 0.22 * (4 - i), sw + (i + 1) * 0.35);
+          g.mat('wood', '#b89470'); HF.box(su - 1.3, 0, sw + 1.6, su - 1.22, 2.2, sw + 1.66); HF.box(su + 1.22, 0, sw + 1.6, su + 1.3, 2.2, sw + 1.66); HF.box(su - 1.3, 2.12, sw + 1.6, su + 1.3, 2.2, sw + 1.66);
+          g.mat('paint', rid === 'lines' ? TS.carbon : TS.calyx); HF.box(su - 1.22, 0, sw + 1.62, su - 0.5, 2.12, sw + 1.65);
+        });
+        HF.solid(su - 0.9, 0, sw, su + 0.9, 0.88, sw + 1.4);
+        HF.solid(su - 1.3, 0, sw + 1.58, su + 1.3, 2.2, sw + 1.68);
+      }
+      K.props = { u, w: (w0 + w1) / 2 };
+    }
+  }
+  await T();
+  // ---- behind the cross walk: a cloth painted on the floor (pots, long brushes, the squared drawing) and a flat rack
+  const bw0 = wb + 1.0, bw1 = Math.min(wSeat - 0.6, bw0 + 6.5);
+  if (bw1 - bw0 > 3.5) {
+    const sg = -ws, u = sg * uc;
+    if (ok(u - 2.0, bw0, u + 2.0, bw1)) {
+      const cw0 = bw0 + 0.4, cw1 = Math.min(bw1 - 0.4, cw0 + 4.8);
+      s.deco(() => {
+        g.mat('weave', '#efe6d2'); HF.box(u - 1.8, 0.002, cw0, u + 1.8, 0.008, cw1, { faces: 'Y' });
+        // the squared drawing and the first colour laid in: a street, as one cloth always is
+        g.mat('plain', '#8a8478'); for (let a = u - 1.8; a <= u + 1.81; a += 0.6) HF.box(a - 0.004, 0.008, cw0, a + 0.004, 0.009, cw1, { faces: 'Y' }); for (let b = cw0; b <= cw1 + 0.01; b += 0.6) HF.box(u - 1.8, 0.008, b - 0.004, u + 1.8, 0.009, b + 0.004, { faces: 'Y' });
+        g.mat('paint', form.P.walls[0]); HF.box(u - 1.7, 0.009, cw0 + 0.1, u - 0.3, 0.011, cw0 + 2.4, { faces: 'Y' });
+        g.mat('paint', form.P.door); HF.box(u - 1.2, 0.011, cw0 + 0.6, u - 0.8, 0.013, cw0 + 1.5, { faces: 'Y' });
+        g.mat('paint', form.P.awn); HF.box(u - 0.2, 0.009, cw0 + 0.1, u + 1.6, 0.011, cw0 + 0.7, { faces: 'Y' });
+      });
+      s.detail(() => {
+        const pots = [form.P.walls[0], form.P.door, form.P.awn, form.P.ink, TS.cream];
+        for (let i = 0; i < pots.length; i++) { const pu = u + sg * 2.25, pw = cw0 + 0.4 + i * 0.5; g.mat('brushed', '#9ba4a8'); HF.box(pu - 0.11, 0, pw - 0.11, pu + 0.11, 0.24, pw + 0.11); g.mat('paint', pots[i]); HF.box(pu - 0.1, 0.24, pw - 0.1, pu + 0.1, 0.245, pw + 0.1, { faces: 'Y' }); }
+        g.mat('wood', '#a8865e'); for (let i = 0; i < 3; i++) HF.box(u + sg * 2.0 - 0.02, 0.02, cw0 + 3.2 + i * 0.3, u + sg * 2.0 + 0.02, 0.05, cw0 + 4.6 + i * 0.3);
+      });
+      HF.sign({ kind: 'notice', title: 'CLOTH ' + (2 + (K.seed % 4)), lines: ['a street, for ' + CO.play, 'still wet: walk round', 'second coat Thursday'] }, u, 0.9, cw1 + 0.3, [0, -1], { w: 0.5, h: 0.4 });
+      s.furniture(() => { g.mat('wood', '#4a3a2e'); HF.box(u - 0.28, 0, cw1 + 0.3, u - 0.25, 0.9, cw1 + 0.33); HF.box(u + 0.25, 0, cw1 + 0.3, u + 0.28, 0.9, cw1 + 0.33); });
+      K.paintCloth = { u, w: (cw0 + cw1) / 2 };
+    }
+    const su = ws * uc;
+    if (ok(su - 1.6, bw0, su + 1.6, bw0 + 3.6)) {
+      // the flat rack: painted flats on edge between posts, their backs stencilled with the play they were made for
+      const fl = [form.P.walls[1], form.P.walls[2], TS.copy, form.P.walls[3], TS.cream, form.P.green];
+      s.furniture(() => {
+        g.mat('brushed', form.frame); for (const e of [-1.5, 0, 1.5]) for (const w of [bw0, bw0 + 3.4]) HF.box(su + e - 0.04, 0, w - 0.04, su + e + 0.04, 3.2, w + 0.04);
+        g.mat('brushed', form.frame); for (const w of [bw0, bw0 + 3.4]) HF.box(su - 1.5, 3.1, w - 0.03, su + 1.5, 3.16, w + 0.03);
+        for (let i = 0; i < 6; i++) { const e = -1.3 + i * 0.52; g.mat('paint', fl[(i + K.seed) % fl.length]); HF.box(su + e - 0.02, 0.05, bw0 + 0.1, su + e + 0.02, 2.9 - (i % 3) * 0.25, bw0 + 3.3); }
+      });
+      HF.solid(su - 1.55, 0, bw0 - 0.05, su + 1.55, 3.2, bw0 + 3.45);
+      HF.sign({ kind: 'label', text: 'FLATS · ' + CO.play.toUpperCase() + ' AND THE ONE BEFORE', palette: [TS.cream, TS.carbon] }, su, 2.0, bw0 - 0.06, [0, -1], { w: 1.8, h: 0.12 });
+    }
+  }
+  await T();
+  playbills(K);
+}
+
+// Past seasons' playbills along the hall's walls, two of each (the company's copy and the line's), drawn in paint and
+// paper so the block's sign atlas is spared: kept clear of the stage, the foyer and the annex's doorways.
+function playbills(K) {
+  const { s, g, L, HF, form, D } = K, r = new Rng((K.seed ^ 0xb111) >>> 0);
+  const st = HF.Bx(-SW / 2 - 7.5, -0.5, SW / 2 + 7.5, SD + 1.5);
+  const clear = (p, q) => !(p > st[0] && p < st[2] && q > st[1] && q < st[3]) && q > FQ + 1.6 && q < D - 0.8;
+  const doorQ = K.hasAnnex ? [5.2, D - 8.0] : [];
+  const walls = [];
+  // the back wall, then the two side walls of the hall
+  for (let p = K.hp0 + 1.6; p < K.hp1 - 1.6; p += 2.6) walls.push({ p, q: D - 0.09, dp: 0, dq: -1 });
+  for (const side of [0, 1]) {
+    const p = side ? K.hp1 - 0.09 : K.hp0 + 0.09, annexWall = K.hasAnnex && ((side === 0 && K.annexLo) || (side === 1 && !K.annexLo));
+    for (let q = FQ + 2.2; q < D - 1.2; q += 2.6) { if (annexWall && doorQ.some((d) => Math.abs(d - q) < 1.5)) continue; walls.push({ p, q, dp: side ? -1 : 1, dq: 0 }); }
+  }
+  const inks = [TS.red, TS.copy, form.P.ink, TS.calyx, TS.gold, TS.carbon];
+  s.detail(() => {
+    for (const b of walls) {
+      const bp = b.p + b.dp * 0.012, bq = b.q + b.dq * 0.012; if (!clear(b.p + b.dp * 0.6, b.q + b.dq * 0.6)) continue;
+      const ink = inks[r.i(0, inks.length - 1)], y0 = 1.45 + r.f(-0.05, 0.08);
+      for (const k of [-1, 1]) {
+        // a bill 0.5 by 0.7: paper, a title band, two lines of type in blocks, the second copy pinned beside the first
+        const o = k * 0.3, tan = b.dq ? [o, 0] : [0, o], P0 = [bp + tan[0], bq + tan[1]];
+        const box = (a0, y1, a1, y2, dz, mat, tint) => { g.mat(mat, tint); const u0 = b.dq ? P0[0] + a0 : P0[0], u1 = b.dq ? P0[0] + a1 : P0[0] + b.dp * dz, v0 = b.dq ? P0[1] : P0[1] + a0, v1 = b.dq ? P0[1] + b.dq * dz : P0[1] + a1; L.box(Math.min(u0, u1), y1, Math.min(v0, v1), Math.max(u0, u1), y2, Math.max(v0, v1)); };
+        box(-0.25, y0, 0.25, y0 + 0.7, 0.006, 'paper', k < 0 ? TS.cream : TS.copy);
+        box(-0.21, y0 + 0.48, 0.21, y0 + 0.62, 0.009, 'paint', ink);
+        box(-0.18, y0 + 0.3, 0.12, y0 + 0.34, 0.009, 'paint', '#4a4440');
+        box(-0.18, y0 + 0.22, 0.05, y0 + 0.25, 0.009, 'paint', '#4a4440');
+        box(-0.18, y0 + 0.06, 0.18, y0 + 0.14, 0.009, 'paint', shadeHex(ink, 0.8));
+      }
+    }
+  });
 }
 
 // The lot's spinward direction in the hall's (u, w): a flown piece is hung that way of its mark.
@@ -408,7 +541,7 @@ function life(K) {
     if (anim) return;
     anim = { t: 0, up: K.cloth.k > 0.5 ? K.cloth.street : K.cloth.other, down: K.cloth.k > 0.5 ? K.cloth.other : K.cloth.street };
     K.sfx(gm, 'whoosh', pinAt[0], BAR, pinAt[1], { vol: 0.25 });
-    await K.say(gm, firstOf(CO.hand) + ', on the fly line', [K.pick(65, FLY_DO)]);
+    await K.say(gm, firstOf(CO.hand) + ', on the fly line', [K.pick(65, K.cloth.k > 0.5 ? FLY_DO : FLY_DOWN)]);
     K.keep(gm, 'fly', 'a line in the fly book of ' + CO.name + ': the cloth changed by a guest');
   });
   s.every((dt, gm) => {

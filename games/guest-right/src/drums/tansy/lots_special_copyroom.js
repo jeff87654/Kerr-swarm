@@ -73,7 +73,7 @@ async function build(K) {
   L.floor(0, 0.27, W, D, 0, form.floor[0], form.floor[1]);
   const wo = { tint: form.wall, mat: form.mat, dado: { h: 1.0, mat: 'paint', tint: form.dado }, skirt: shadeHex(form.dado, 0.8) };
   L.wallQ(0.08, 0.3, D, 0, RH, wo); L.wallQ(W - 0.08, 0.3, D, 0, RH, wo); L.wallP(D - 0.08, 0, W, 0, RH, wo);
-  L.ceiling(0.1, 0.3, W - 0.1, D - 0.1, RH, 'plaster', shadeHex(form.wall, 1.03));
+  L.ceiling(0.1, 0.3, W - 0.1, D - 0.1, RH, 'paint', mixHex(form.wall, '#f6f1e6', 0.6), { matOpts: { rough: -0.2, emissive: hh.shut ? 0.02 : 0.1 } });
   s.structure(() => { g.mat('paint', shadeHex(form.wall, 0.9)); for (const q of [QC + 0.33, D * 0.7]) L.box(0.1, RH - 0.3, q - 0.12, W - 0.1, RH, q + 0.12, { faces: 'yzZ' }); });
   await T();
   await counter(K);

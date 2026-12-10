@@ -62,7 +62,10 @@ try {
     }
   } else { code = 1; try { await page.screenshot({ path: 'out/failed.png' }); } catch (e) { /* ignore */ } }
   const uniq = [...new Set(errors)];
-  if (uniq.length) console.log(uniq.slice(0, 60).join('\n'));
+  // the first 60 lines by default; --lines N for more; --grep TEXT prints every line holding TEXT whatever the cap
+  const cap = parseInt(get('--lines', '60'), 10) || 60, want = get('--grep', '');
+  if (uniq.length) console.log(uniq.slice(0, cap).join('\n'));
+  if (want) { const more = uniq.slice(cap).filter((l) => l.includes(want)); if (more.length) console.log(more.join('\n')); }
   const keep = parseFloat(get('--keep', '0')); if (keep) await new Promise((r) => setTimeout(r, keep * 1000));
 } finally { await browser.close(); }
 process.exit(code);
