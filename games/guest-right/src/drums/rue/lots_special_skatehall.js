@@ -7,7 +7,8 @@ import { registerLot } from '../../city/lots.js';
 import { local, meter, bigFront, windowsIn, walkways, tell, toast, choose } from '../../places/lots_market_kit.js';
 import { Rng, shadeHex, mixHex, clamp } from '../../core/util.js';
 import { RUE, regionOf, pick, someone, firstOf, within, hourOf, custom, bump, tally, lookNow, mover, onSurface, word, wordW, readDir, deckOf, heavyLight, f2 } from './lots_special_kit.js';
-import { stadium, perimeter, senseOf, spinwardAt, skaterDriver, lapRide } from './lots_special_skatehall_ride.js';
+import { stadium, perimeter, senseOf, spinwardAt, lapRide } from './lots_special_skatehall_ride.js';
+import { waltz } from './lots_special_skatehall_waltz.js';
 import { SH_NAMES, SH_SUBS, RULES, RULES_MORE, HIRE, HIRE_BY, HIRE_SHUT, BROTH, BROTH_LINES, LAP_HEAVY, LAP_LIGHT, JUMP_LIGHT, FALL_HEAVY, FALLS_SAY, SLEEPER, WATCH } from './lots_special_skatehall_words.js';
 
 const H1 = 3.2, HH = 7.0, FB = 4.6, GAL = 4.0;
@@ -149,7 +150,7 @@ async function build(s, lot, plan, game, T) {
   });
   L.solid(hireP - 1.65, 0, cq0 - 0.35, hireP + 1.65, 1.05, cq0 + 0.35); L.solid(brothP - 1.35, 0, cq0 - 0.35, brothP + 1.35, 1.04, cq0 + 0.35);
   if (open) { L.spot('counter', hireP, 0, cq0 + 0.75, Math.PI, { tags: ['rue-skatehall'] }); L.spot('counter', brothP + 0.3, 0, cq0 + 0.75, Math.PI, { tags: ['rue-skatehall', 'cook'] }); }
-  if (open) { L.spot('queue', brothP, 0, cq0 - 0.9, 0, { tags: ['rue-skatehall'] }); L.spot('stand', hireP + 0.4, 0, cq0 - 0.9, 0, { tags: ['rue-skatehall'] }); }
+  L.spot('queue', brothP, 0, cq0 - 0.9, 0, { tags: ['rue-skatehall'] }); L.spot('stand', hireP + 0.4, 0, cq0 - 0.9, 0, { tags: ['rue-skatehall'] });
   await T();
   T.lap('front');
 
@@ -187,35 +188,48 @@ async function build(s, lot, plan, game, T) {
   if (rid === 'shifts' && open && !within(h, 7, 15)) { for (const pw of [0.25, W - 0.25]) L.lamp('strip', pw, H1 + 0.5, FB + 1.5, { to: [pw, H1 + 0.5, FB + 7.5], K: 2600, power: 0.3, glow: 1.2, color: RUE.pink, clip: hallClip }); }
   T.lap('light');
 
-  // ---------------- skaters (the people system's walkers, carried round the track) ----------------
-  const skaters = [];
-  if (open) {
-    const nSk = Math.round(6 + busy * 12);
-    for (let k = 0; k < nSk; k++) {
-      const lane = 0.8 + r.f(0, 2.2), s0 = per * k / nSk + r.f(0, 1.5), pq = stadium(cp, cq, A - B, B - lane, s0);
-      const slow = k % 7 === 3, sp = L.spot(kidsHour && k < 5 ? 'play' : 'stand', pq[0], 0, pq[1], 0, { tags: ['skate', 'rue-skatehall'] });
-      if (sp) skaters.push({ spot: sp, lane: slow ? 3.0 : lane, u: slow ? 1.4 : 2.6 + r.f(0, 2.6), s0, pose: k % 3 === 0 ? 'spin' : 'walk' });
-    }
-    s.every(skaterDriver(L, track, skaters, sense));
-    // a crowd magnet while the hall is open, so the floor fills (the people system's own way of drawing a crowd)
-    const M = game.people && game.people.magnets;
-    if (M) { const mg = { day: 0, from: 0, to: 24, place: 'rue-skatehall', k: 0.12 + busy * 0.18 }; M.push(mg); s.onDispose(() => { const i = M.indexOf(mg); if (i >= 0) M.splice(i, 1); }); }
+  // ---------------- skaters: orbit spots, so whoever takes one goes round the oval only in the hall's hours ----------------
+  // every spot is made at every build; the hours live on the orbit and on the events below, never on the build's hour
+  const nSk = 18, laneR = B - 2.0, trackPath = [];
+  for (let k = 0; k < 48; k++) { const pq = stadium(cp, cq, A - B, laneR, perimeter(A - B, laneR) * k / 48), xz = L.pt(pq[0], 0, pq[1]); trackPath.push([xz[0], xz[2]]); }
+  const orbit = { path: trackPath, speed: 3.4, dir: sense, lane: 1.1, pose: 'glide', hours: [hrs], stay: 40 };
+  for (let k = 0; k < nSk; k++) {
+    const pq = stadium(cp, cq, A - B, laneR + r.f(-0.8, 0.8), per * k / nSk);
+    L.spot(rid === 'middlings' && k < 5 ? 'play' : 'stand', pq[0], 0, pq[1], 0, { tags: ['skate', 'rue-skatehall'], orbit });
   }
-  // benches: watchers; the band; the bench sleeper in the Shifts by day
-  if (open) for (const b of benchSits) if (r.chance(0.4 + busy * 0.3)) L.spot('sit', b[0], 0.45, b[1], b[2], { tags: ['rue-skatehall'] });
-  if (bandOn) for (let k = 0; k < 2; k++) L.spot('perform', bandP + (k ? 1 : -1) * (flip ? -2.6 : 2.6) * 0.6, GAL, D - 1.4, Math.PI, { tags: ['rue-skatehall'] });
+  // benches: watchers; the band; a bench sleeper
   const sleeper = rid === 'shifts' && !open;
-  if (sleeper || (open && r.chance(0.3))) L.spot('bed', benchSits[1][0], 0.46, benchSits[1][1], benchSits[1][2], { tags: ['rue-skatehall', 'nap'] });
+  for (const b of benchSits) L.spot('sit', b[0], 0.45, b[1], b[2], { tags: ['rue-skatehall', 'watch'] });
+  for (let k = 0; k < 2; k++) L.spot('perform', bandP + (k ? 1 : -1) * (flip ? -2.6 : 2.6) * 0.6, GAL, D - 1.4, Math.PI, { tags: ['rue-skatehall'] });
+  L.spot('bed', benchSits[1][0], 0.46, benchSits[1][1], benchSits[1][2], { tags: ['rue-skatehall', 'nap'] });
   await T();
 
   // ---------------- walkways, sound, zone ----------------
   const gp = stadium(cp, cq, A - B, B, gapS + gapW / 2), dm = dp0 + dw / 2;
   walkways(L, [[[dm, -0.7], [dm, 1.2], [dm, FB - 0.6]], [[0.9, FB - 0.6], [W - 0.9, FB - 0.6]], [[gp[0], FB - 0.6], [gp[0], gp[1] + 1.2]], [[1.6, FB - 0.6], [1.6, D - 2.0], [W - 1.6, D - 2.0], [W - 1.6, FB - 0.6]], [[gp[0], gp[1] + 1.2], [cp, cq]]], 1.2);
-  if (open) { L.loop('murmur', cp, 1.4, cq, { vol: 0.25 + busy * 0.25, radius: 30, param: busy }); L.loop('tide', cp, 0.3, cq, { vol: 0.12 + busy * 0.12, radius: 26, param: 0.2 }); }
+  if (open) { L.loop('murmur', cp, 1.4, cq, { vol: 0.25 + busy * 0.25, radius: 30, param: busy }); L.loop('tide', cp, 0.3, cq, { vol: 0.12 + busy * 0.12, radius: 26, param: 0.2 }); for (const sd of [-1, 1]) L.loop('skates', cp + sd * (A - B), 0.2, cq, { vol: 0.5, radius: 8, param: busy }); }
   if (kidsHour) L.loop('kids', cp, 1.2, cq, { vol: 0.3, radius: 24 });
   const sub = info.name + ' · ' + (open ? (kidsHour ? 'the children\'s hour' : 'skates 0.40 the night') : 'shut till ' + String(hrs[0]).padStart(2, '0') + ':00');
   s.zoneBox({ id: lot.id, place: 'rue-skatehall', box: [lot.x0, -0.5, lot.z0, lot.x1, H1, lot.z1], name, sub, ambience: 'arcade', reverb: 'hall', cell: info.key });
   { const b = L.clip(0.1, 0, FB, W - 0.1, HH, D - 0.1, 0); s.zoneBox({ id: lot.id + '/floor', place: 'rue-skatehall', box: [b[0], -0.5, b[2], b[3], HH, b[5]], name, sub, ambience: 'arcade', reverb: 'hall', headroom: HH - 0.4, cell: info.key }); }
+  // the oval itself, a zone of its own so that its hours can be kept: a crowd while open, busiest late; nobody on it shut
+  { const b = L.clip(cp - A, 0, cq - B, cp + A, HH, cq + B, 0); s.zoneBox({ id: lot.id + '/rink', place: 'rue-skatehall', box: [b[0], -0.5, b[2], b[3], HH, b[5]], name, sub, ambience: 'arcade', reverb: 'hall', headroom: HH - 0.4, cell: info.key }); }
+  const late = rid === 'shifts' ? [22, 7] : [19, hrs[1]];
+  s.event({ zone: lot.id + '/rink', hours: hrs, want: 9, k: 2, tags: ['skate'], crowd: false });
+  s.event({ zone: lot.id + '/rink', hours: late, want: 16, k: 3, tags: ['skate'], crowd: false });
+  s.event({ zone: lot.id + '/rink', hours: [hrs[1], hrs[0]], empty: true });
+  if (rid === 'middlings') s.event({ zone: lot.id + '/rink', hours: [16, 17], want: 8, k: 3, tags: ['skate'], crowd: false });
+  // the waltzes after four: the band organ plays the hall's own waltz while the hall is open after 16:00 and you are near
+  let band = null, wAcc = 0; const bp = L.pt(bandP, GAL + 1.2, D - 1.2), wv = [0, 0, 0];
+  const waltzHours = rid === 'shifts' ? [16, 7] : [16, hrs[1]];
+  s.every((dt, gm0) => {
+    wAcc += dt; if (wAcc < 1) return; wAcc = 0;
+    const gm = gm0 || game; if (!gm.audio || !gm.audio.tune || !gm.toListener) return;
+    const v = gm.toListener(s.frame, bp[0], bp[1], bp[2], wv), near = Math.hypot(v[0], v[1], v[2]) < 45, on = near && within(hourOf(gm), waltzHours[0], waltzHours[1]);
+    if (on && !band) { try { band = gm.audio.tune(waltz(() => gm.toListener(s.frame, bp[0], bp[1], bp[2]))); } catch (e) { band = null; } }
+    else if (!on && band) { try { band.stop(1.5); } catch (e) { /* gone */ } band = null; }
+  });
+  s.onDispose(() => { try { if (band) band.stop(0.5); } catch (e) { /* gone */ } band = null; });
   await T();
 
   // ---------------- things to do ----------------

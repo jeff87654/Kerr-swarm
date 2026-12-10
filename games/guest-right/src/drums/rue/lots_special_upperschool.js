@@ -166,16 +166,17 @@ async function build(s, lot, plan, game, T) {
   L.lamp('globe', kP, H1, kQ, { drop: 0.5, K: 3000, power: open ? 0.9 : 0.4, range: 5, clip: L.clip(0.1, 0, 0.27, W - 0.1, H1, FB) });
   T.lap('light');
 
-  // ---------------- people ----------------
-  if (open) {
-    for (const rm of rooms) { for (const st of rm.sits.slice(0, crush ? 2 : 6)) L.spot('sit', st[0], 0.42, st[1], 0, { tags: ['school', 'kids', 'rue-upperschool'] }); L.spot('work', rm.Pp(rm.Wd * 0.5), 0, rm.q1 - 0.8, Math.PI, { tags: ['school', 'write', 'teach'] }); }
-    const nC = crush ? 14 : 4;
-    for (let k = 0; k < nC; k++) L.spot(k % 3 ? 'stand' : 'chat', (cp0 + cp1) / 2 + r.f(-0.7, 0.7), 0, FB + 1 + r.f(0, D - FB - 2), r.f(0, 6.28), { tags: ['kids', 'rue-upperschool', 'midday'] });
-    L.spot('counter', kP, 0, kQ + 0.6, Math.PI, { tags: ['rue-upperschool', 'write'] });
-    if (within(h, 12, 14)) for (let k = 0; k < 8; k++) L.spot('sit', hm - 1.2 - 2 + (k % 4) * 1.2, 0.45, FB + 1.6 + (k < 4 ? -0.75 : 0.75), k < 4 ? 0 : Math.PI, { tags: ['eat', 'kids', 'rue-upperschool'] });
-    for (let k = 0; k < 4; k++) L.spot('play', hp0 + 3 + r.f(0, hw - 6), 0, cq1 + 2 + r.f(0, D - cq1 - 4), 0, { tags: ['run', 'kids', 'rue-upperschool'] });
-  }
-  if (evening) for (const st of rooms[0].sits.slice(0, 4)) L.spot('sit', st[0], 0.42, st[1], 0, { tags: ['read', 'rue-upperschool'] });
+  // ---------------- people: every spot at every build; the sittings, the changeover and the hall's hour are events ----------------
+  let nClass = 0;
+  for (const rm of rooms) { for (const st of rm.sits) { L.spot('sit', st[0], 0.42, st[1], 0, { tags: ['school', 'kids', 'rue-upperschool', 'class'] }); nClass++; } L.spot('work', rm.Pp(rm.Wd * 0.5), 0, rm.q1 - 0.8, Math.PI, { tags: ['school', 'write', 'teach'] }); }
+  for (let k = 0; k < 14; k++) L.spot(k % 3 ? 'stand' : 'chat', (cp0 + cp1) / 2 + r.f(-0.7, 0.7), 0, FB + 1 + r.f(0, D - FB - 2), r.f(0, 6.28), { tags: ['kids', 'rue-upperschool', 'midday'] });
+  L.spot('counter', kP, 0, kQ + 0.6, Math.PI, { tags: ['rue-upperschool', 'write'] });
+  for (let k = 0; k < 8; k++) L.spot('sit', hm - 1.2 - 2 + (k % 4) * 1.2, 0.45, FB + 1.6 + (k < 4 ? -0.75 : 0.75), k < 4 ? 0 : Math.PI, { tags: ['eat', 'kids', 'rue-upperschool', 'dinner'] });
+  for (let k = 0; k < 10; k++) L.spot(k % 4 ? 'play' : 'chat', hp0 + 3 + r.f(0, hw - 6), 0, cq1 + 2 + r.f(0, D - cq1 - 4), r.f(0, 6.28), { tags: ['run', 'kids', 'rue-upperschool', 'hallplay'] });
+  const evSits = rid === 'lodgings' ? rooms[0].sits.slice(0, 5) : [];
+  for (const st of evSits) L.spot('sit', st[0] + 0.3, 0.42, st[1], 0, { tags: ['read', 'rue-upperschool', 'evening'] });
+  const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], zHall = lot.id + '/hall';
+
 
   // ---------------- walkways, sound, zones ----------------
   const cm = (cp0 + cp1) / 2;
@@ -187,6 +188,18 @@ async function build(s, lot, plan, game, T) {
   const sub = info.name + ' · ' + (open ? (morning ? 'the morning sitting' : 'the afternoon sitting') : evening ? 'evening class' : 'both sittings home');
   s.zoneBox({ id: lot.id, place: 'rue-upperschool', box: [lot.x0, -0.5, lot.z0, lot.x1, H1, lot.z1], name, sub, ambience: 'school', reverb: 'hall', cell: info.key });
   { const b = L.clip(hp0, 0, FB, W - 0.08, HH, D - 0.08, 0); s.zoneBox({ id: lot.id + '/hall', place: 'rue-upperschool', box: [b[0], -0.5, b[2], b[3], HH, b[5]], name: 'The hall', sub: name + ' · spinball and dinners', ambience: 'school', reverb: 'hall', headroom: HH - 0.4, cell: info.key }); }
+  // the sittings fill the classrooms; at 12:45 the corridor is two schools passing; dinners and the hall after the bell
+  const nSit = Math.min(nClass, 34);
+  s.event({ zone: lot.id, hours: [7.5, 12.5], days: WEEK, want: nSit, k: 3, tags: ['class'], crowd: false });
+  s.event({ zone: lot.id, hours: [13, 18], days: WEEK, want: nSit, k: 3, tags: ['class'], crowd: false });
+  s.event({ zone: lot.id, hours: [12.6, 13.1], days: WEEK, want: 14, k: 6, tags: ['midday'], crowd: true });
+  s.event({ zone: zHall, hours: [12.25, 13.75], days: WEEK, want: 8, k: 4, tags: ['dinner'], crowd: false });
+  s.event({ zone: zHall, hours: [12.75, 14.25], days: WEEK, want: 12, k: 4, tags: ['hallplay'], crowd: true });
+  s.event({ zone: zHall, hours: [17.75, 18.5], days: WEEK, want: 8, k: 3, tags: ['hallplay'], crowd: true });
+  if (evSits.length) s.event({ zone: lot.id, hours: [18.5, 21.5], days: WEEK, want: evSits.length, k: 3, tags: ['evening'], crowd: false });
+  s.event({ zone: zHall, hours: [18.5, 7.5], empty: true });
+  s.event({ zone: lot.id, hours: [rid === 'lodgings' ? 21.5 : 18.5, 7.5], empty: true });
+  s.event({ zone: lot.id, hours: [0, 24], days: ['Saturday', 'Sunday'], empty: true }); s.event({ zone: zHall, hours: [0, 24], days: ['Saturday', 'Sunday'], empty: true });
   await T();
 
   // ---------------- things to do ----------------
@@ -208,6 +221,7 @@ async function build(s, lot, plan, game, T) {
     const hh = hourOf(gm); if (!(schoolDay && within(hh, 7.5, 18))) { toast(gm, pick(seed, 5, RING_EARLY)); return; }
     const n = bump(gm, rungKey), am = morning !== (n % 2 === 1);
     ring = { t: 0, am, done: new Set() };
+    if (n <= 6) s.event({ zone: lot.id, hours: [hh, Math.min(23.99, hh + 0.3)], want: 14, k: 6, tags: ['midday'], crowd: true });
     L.sfx(gm, 'hand-bell', kP + 0.45, 1.0, kQ, { vol: 0.9 }); L.sfx(gm, 'bell', cm, 2.6, FB + 2, { vol: 0.5 });
     toast(gm, pick(seed + n, 6, RING_DONE), 'gain');
   });
