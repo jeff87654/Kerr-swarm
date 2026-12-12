@@ -4,17 +4,21 @@ import { h, btn, clear, isKey, focusEl, hourLabel } from './dom.js';
 import { icon, iconEl } from './icons.js';
 import { openScreen } from './stack.js';
 import { summary, landmarks, parseCell, infoOf, ateAt, cap, BAND_WORDS } from './chervil.js';
+import { WORDS, IN_CHERVIL, pickLine } from '../core/content.js';
+import { CALENDAR } from '../core/state.js';
 
+// The last tab is the drum's own ('chervil' is its id in Chervil's saves and keys; its label is the drum's name).
 const TABS = [
   { id: 'threads', label: 'Threads' },
   { id: 'found', label: 'Found' },
   { id: 'people', label: 'People' },
   { id: 'customs', label: 'Customs' },
   { id: 'cards', label: 'Cards' },
-  { id: 'chervil', label: 'Chervil' },
+  { id: 'chervil', label: WORDS.drum },
 ];
 const LATEST = 50;
-const DAY_WORDS = ['Thursday', 'the Quiet', 'Booking Day'];
+const DAY_WORDS = CALENDAR.days.slice(0, IN_CHERVIL ? 3 : CALENDAR.days.length);
+const CENTRE = cap(WORDS.centre), CENTRES = cap(WORDS.centres);
 const numGB = (n) => Number(n || 0).toLocaleString('en-GB');
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
@@ -86,7 +90,7 @@ export function createJournal(ctx) {
     x.innerHTML = icon('close');
     x.addEventListener('click', () => close());
     const head = h('div', 'gr-book-head', [
-      h('div', 'gr-book-ht', [h('div', 'gr-kicker', 'Your journal'), h('div', 'gr-sheet-title', 'Three nights in Chervil')]),
+      h('div', 'gr-book-ht', [h('div', 'gr-kicker', 'Your journal'), h('div', 'gr-sheet-title', WORDS.title)]),
       tabs,
       h('div', 'gr-sheet-hx', [h('span', 'gr-key is-small gr-esc', 'Esc'), x]),
     ]);
@@ -117,7 +121,7 @@ export function createJournal(ctx) {
       if (id === 'chervil') {
         if (it.type === 'sum') {
           const n = it.sum.keys.length;
-          return { cls: 'is-sum', ico: 'map', t: 'Where you have been', s: [plural(n, 'block', 'blocks'), plural(it.sum.halls, 'hall', 'halls'), plural(it.lms.length, 'landmark', 'landmarks')].join(' · ') };
+          return { cls: 'is-sum', ico: 'map', t: 'Where you have been', s: [plural(n, 'block', 'blocks'), plural(it.sum.halls, WORDS.centre, WORDS.centres), plural(it.lms.length, 'landmark', 'landmarks')].join(' · ') };
         }
         if (it.type === 'block') return { cls: it.ate ? 'is-found' : '', ico: it.ate ? 'bowl' : 'place', t: it.q.name || '', s: cap(it.q.address || '') };
         if (it.type === 'more') return { cls: 'is-unfound', ico: 'ring', t: 'And ' + plural(it.n, 'block', 'blocks') + ' before those', s: 'The map shows every one' };
@@ -181,7 +185,7 @@ export function createJournal(ctx) {
         page.appendChild(h('div', 'gr-jp-x is-drop', it.text || ''));
       } else {
         page.appendChild(h('div', 'gr-kicker', 'Not yet found'));
-        page.appendChild(h('div', 'gr-jp-t is-dim', 'Somewhere in Chervil'));
+        page.appendChild(h('div', 'gr-jp-t is-dim', WORDS.somewhere));
         if (it.hint) page.appendChild(h('div', 'gr-jp-hint', it.hint));
       }
     } else if (tab === 'people') {
@@ -193,12 +197,12 @@ export function createJournal(ctx) {
       else if (!it.met) page.appendChild(h('div', 'gr-jp-hint', 'You will know them when you meet them.'));
     } else if (tab === 'customs') {
       if (it.seen) {
-        page.appendChild(h('div', 'gr-kicker is-lamp', 'A custom of Chervil'));
+        page.appendChild(h('div', 'gr-kicker is-lamp', 'A custom of ' + WORDS.drum));
         page.appendChild(h('div', 'gr-jp-t', it.term || ''));
         page.appendChild(h('div', 'gr-jp-x is-drop', it.text || ''));
       } else {
         page.appendChild(h('div', 'gr-kicker', 'Not yet heard'));
-        page.appendChild(h('div', 'gr-jp-hint', 'Listen in the halls.'));
+        page.appendChild(h('div', 'gr-jp-hint', pickLine('Listen in the halls.', 'Listen where people talk.')));
       }
     } else if (tab === 'chervil') {
       renderChervil(page, it);
@@ -209,7 +213,7 @@ export function createJournal(ctx) {
     if (it.type === 'sum') {
       const s = it.sum;
       const n = s.keys.length;
-      page.appendChild(h('div', 'gr-kicker is-lamp', 'Chervil'));
+      page.appendChild(h('div', 'gr-kicker is-lamp', WORDS.drum));
       page.appendChild(h('div', 'gr-jp-t', 'Where you have been'));
       const stat = (big, of, label) => h('div', 'gr-jstat', [h('div', 'gr-jstat-n', [h('span', '', big), of ? h('span', 'gr-jstat-of', of) : null]), h('div', 'gr-jstat-l', label)]);
       const bands = ['low', 'middle', 'high'].filter((b) => s.bands.has(b)).map((b) => BAND_WORDS[b].replace('the ', ''));
@@ -218,7 +222,7 @@ export function createJournal(ctx) {
         stat(String(s.layers.size), s.nLayers ? 'of ' + s.nLayers : '', 'Layers of decks'),
         stat(String(s.bands.size), 'of 3', bands.length ? bands.join(', ') : 'Bands'),
         stat(String(s.rings.size), 'of 9', 'Rings'),
-        stat(String(s.halls), '', s.halls === 1 ? 'Hall eaten at' : 'Halls eaten at'),
+        stat(String(s.halls), '', (s.halls === 1 ? CENTRE : CENTRES) + ' eaten at'),
         stat(String(it.lms.length), it.nLandmarks ? 'of ' + it.nLandmarks : '', 'Landmarks reached'),
       ]));
       if (s.count) {
@@ -241,7 +245,7 @@ export function createJournal(ctx) {
       const row = (label, val, line) => h('div', 'gr-jrowx', [h('div', 'gr-jrowx-l', label), h('div', 'gr-jrowx-v', [val, line ? h('div', 'gr-jrowx-s', line) : null])]);
       page.appendChild(h('div', 'gr-jrows', [
         row('Streets', (q.avenue || '') + (q.street ? ' and ' + q.street : '')),
-        row('Hall', q.hall || '', q.cook && String(q.hall || '').indexOf(q.cook) < 0 ? 'Cooked by ' + q.cook : ''),
+        row(CENTRE, q.hall || '', q.cook && String(q.hall || '').indexOf(q.cook) < 0 ? 'Cooked by ' + q.cook : ''),
         row(it.ate ? 'You ate' : 'Today', cap(dish[0]), dish[1]),
       ]));
       if (q.pride) page.appendChild(h('div', 'gr-jp-hint is-pride', q.pride));

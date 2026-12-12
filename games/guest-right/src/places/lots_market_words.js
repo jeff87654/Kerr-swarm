@@ -2,6 +2,7 @@
 // boards say. Varied by the lot's seed (pickBy) and by band, so two blocks do not say the same thing.
 import { Rng } from '../core/util.js';
 import { someone, kays } from './lots_market_kit.js';
+import { WORDS, lines } from '../core/content.js';
 
 export const marketWords = true;
 
@@ -24,17 +25,17 @@ export const KINDS = {
   cloth: { label: 'cloth and coats', things: [['A coat with a red lining', 1.1, 1.6, 30, 140], ['A tablecloth for a long table, four metres', 1.0, 1.4, 50, 220], ['A naming shawl', 0.3, 0.5, 40, 200], ['A bolt end of hall-blue cloth', 0.6, 1.0, 1, 20], ['Trousers with a hand\'s width in every seam', 0.6, 0.8, 10, 60]],
     notes: ['Read the seams. A coat tells you who had it by its mends.', 'Colour weighs nothing. A coat you do not like is a tenth of a kay from one you do, at the dyer\'s.', 'Children\'s things have a hand\'s width folded into every seam. Let it out and they wear it another year.', 'The linings are where the fashion is. The outsides are mostly grey.'] },
   lamps: { label: 'lamps', things: [['A hand lamp, recharged', 0.4, 0.6, 30, 180], ['A lamp head without its arm', 0.8, 1.2, 40, 200], ['A reading lamp with a green shade', 1.2, 1.6, 50, 160], ['A string of lantern shades', 0.2, 0.4, 5, 60]],
-    notes: ['Every hand lamp here has been on the Long Flight. Most of them several times.', 'The lamp is cheap. The light is what costs you, and I do not sell that.', 'I test them all on the wall at the back. A week each, the same as the lampwrights.', 'Old lamp heads go to the light studios. The painters like a reflector that has been dented in the right place.'] },
+    notes: lines([{ keeps: 'longFlight', line: 'Every hand lamp here has been on the Long Flight. Most of them several times.' }, 'The lamp is cheap. The light is what costs you, and I do not sell that.', 'I test them all on the wall at the back. A week each, the same as the lampwrights.', 'Old lamp heads go to the light studios. The painters like a reflector that has been dented in the right place.']) },
   books: { label: 'books and papers', things: [['A book of hall recipes, written in', 0.4, 0.7, 60, 300], ['A long letter, bound, read once', 0.1, 0.2, 30, 120], ['A spinball rule book for children', 0.2, 0.3, 20, 90], ['A deck chart of the Low decks', 0.1, 0.2, 40, 150]],
     notes: ['Paper is light. These are cheap until you read who has had them.', 'The margins are the point. Four hundred years of pencil in some of them.', 'Long letters come here when the people they were written to have gone. They are meant to be read once more, by somebody.', 'The recipe books are written in by every cook who had one. Nobody agrees about the salt.'] },
   toys: { label: 'toys', things: [['A spinball, much repaired', 0.3, 0.4, 20, 140], ['A kite, patched twice', 0.2, 0.3, 10, 80], ['A box of wooden blocks', 1.0, 1.5, 60, 250], ['A doll with a mended face', 0.3, 0.5, 40, 200]],
     notes: ['The toy library has first pick. I get what it has two of.', 'A spinball thrown spinward sinks, thrown anti it floats. The children here can tell you which this one does best.', 'The blocks are older than the block. Nobody can say which deck they were cut on.', 'Children bring toys back here when they have grown, and choose who has them next.'] },
   tools: { label: 'tools', things: [['A tenon saw, sharpened', 0.5, 0.7, 60, 240], ['A mallet', 0.6, 0.9, 30, 200], ['A set of chisels, one short', 0.8, 1.1, 50, 260], ['A darning mushroom', 0.1, 0.15, 30, 160]],
-    notes: ['The workshops lend tools for nothing. These are for people who want one at home.', 'Every handle has been replaced at least once. The steel is older than the drum\'s Count.', 'A chisel set is never whole. The card says which one went where.', 'Heavy tools are cheap by weight. You are paying for the years.'] },
+    notes: lines(['The workshops lend tools for nothing. These are for people who want one at home.', { keeps: 'ledger', line: 'Every handle has been replaced at least once. The steel is older than the drum\'s Count.' }, 'A chisel set is never whole. The card says which one went where.', 'Heavy tools are cheap by weight. You are paying for the years.']) },
   shoes: { label: 'shoes', things: [["Children's shoes, resoled", 0.4, 0.6, 5, 40], ['Dancing shoes for half a g', 0.5, 0.7, 20, 90], ['Boots for the line decks', 1.4, 1.8, 30, 70], ['Slippers from the baths', 0.3, 0.4, 5, 30]],
     notes: ['Feet grow faster than shoes wear out. That is the whole of my trade.', 'The dancing shoes are weighted for the High decks. Down here they feel like boots.', 'Bring the old pair and take a pair one size up. The card goes with them.', 'Resoled is resoled. The uppers are older than you, and better.'] },
   jars: { label: 'jars from the block\'s kitchens', made: true, things: [['A jar of radish pickle', 0.5, 0.7, 0.3, 0.6], ['Herb salt in a twist of paper', 0.05, 0.1, 0.2, 0.3], ['A crock of fermented greens', 0.9, 1.2, 0.4, 0.8], ['Lemon peel in syrup', 0.4, 0.5, 0.5, 0.9]],
-    notes: ['Made upstairs in the hall kitchen on the loop, out of what the Garden sent down too ugly to sell.', 'The jar goes back when it is empty. That is most of the price.', 'Everything here was made within the block, and the card says by whom.', 'Under a lid, all of it. The lids are older than the recipes.'] },
+    notes: lines([{ keeps: 'halls', line: 'Made upstairs in the hall kitchen on the loop, out of what the Garden sent down too ugly to sell.' }, 'The jar goes back when it is empty. That is most of the price.', 'Everything here was made within the block, and the card says by whom.', 'Under a lid, all of it. The lids are older than the recipes.']) },
   plants: { label: 'cuttings and plants', made: true, things: [['A cutting of mint in a pot', 0.4, 0.6, 0.2, 0.4], ['A pot of chives', 0.4, 0.6, 0.2, 0.4], ['A fern, divided from the court\'s', 0.8, 1.2, 0.3, 0.6], ['A tomato seedling, no promises', 0.3, 0.5, 0.4, 0.7]],
     notes: ['Every one of these grew under somebody\'s herb lamp in this block.', 'A plant is only as good as its lamp. I will tell you how many hours each one wants.', 'Bring herbs, not gin. Half of these will go as host gifts before tonight.', 'The tomato seedlings are a kindness. Very few of them become tomatoes.'] },
 };
@@ -45,11 +46,11 @@ export const KIND_WEIGHTS = {
 };
 export const STALL_COLS = [['#8a2f3c', '#f1e2c2'], ['#2f6f73', '#e9dcc0'], ['#33407a', '#e8c26a'], ['#6b7a3a', '#f3e6c8'], ['#a8412b', '#f1e2c2'], ['#5b3a6e', '#e8c26a'], ['#c9962e', '#3a2a20'], ['#1d4a3a', '#e9c46a']];
 
-const FIRST = ['made on this deck before the Count', 'made in the Keel workshops', 'made for a naming', 'brought from Sorrel by a guest who stayed', 'made for a hall that sat four hundred', 'made by a wanderer in Spelt and carried home', 'made in a Margin flat by a family who came here as refuge', 'made on a bench in the workshops round the corner'];
-const THEN = ['then given at a wedding', 'then lent round three families on one stair', 'then carried on eleven Long Flights', 'then a year in lost property', 'then taken apart and remade by newly-weds', 'then forty years on a high shelf', 'then out every Knotnight since', 'then left to the block with a list of who should have it next'];
+const FIRST = lines([{ keeps: 'ledger', line: 'made on this deck before the Count' }, 'made in the Keel workshops', 'made for a naming', 'brought from Sorrel by a guest who stayed', 'made for a hall that sat four hundred', 'made by a wanderer in Spelt and carried home', { keeps: 'ledger', line: 'made in a Margin flat by a family who came here as refuge' }, 'made on a bench in the workshops round the corner']);
+const THEN = lines(['then given at a wedding', 'then lent round three families on one stair', { keeps: 'longFlight', line: 'then carried on eleven Long Flights' }, 'then a year in lost property', 'then taken apart and remade by newly-weds', 'then forty years on a high shelf', 'then out every Knotnight since', 'then left to the block with a list of who should have it next']);
 const MEND = ['mended twice, and the mends shown', 'with one new part, turned from an offcut', 'repainted once, not quite the same colour', 'never mended, which the card calls a wonder', 'taken apart and put back by somebody careful', 'mended in the year of the refuge, by a child, badly, and kept that way'];
 const LAST = ['Take care of it.', 'It was my aunt\'s. It is yours now.', 'Too good to sit on a shelf.', 'We have two now. Somebody have this one.', 'Moved up to the High decks. Everything is lighter there except this.', 'A wedding present. We were given four.', 'Grew out of it.', 'Mended it myself. You can tell.'];
-const HOW = ['in the hall kitchen, on the loop', 'under a herb lamp on the stair', 'in a flat on the terraces', 'in the workshops, after hours', 'by the hall\'s volunteers, nine of them over seventy', 'at the long table on a slow afternoon'];
+const HOW = lines([{ keeps: 'halls', line: 'in the hall kitchen, on the loop' }, 'under a herb lamp on the stair', 'in a flat on the terraces', 'in the workshops, after hours', { keeps: 'halls', line: 'by the hall\'s volunteers, nine of them over seventy' }, { keeps: 'halls', line: 'at the long table on a slow afternoon' }]);
 
 // The things on one stall: three of its kind, each with a weight, an age or a maker, a price and a card.
 export function stallThings(kind, seed, info) {
@@ -69,12 +70,12 @@ export function stallThings(kind, seed, info) {
 export const AFTER_BUY = ['The keeper writes your name on the blank line, and "a guest, from Spelt" after it.', 'The keeper reads the card aloud to you once, then hands it over with the thing, tied on with a thread.', 'Your name goes on the last line. The keeper adds the date and the deck, and draws a new blank line under it.', 'The card is tied on with a bit of red thread. "Whoever has it next will want to know," the keeper says.'];
 
 export const WEIGHER = ['Ilse', 'Bartholomew', 'Nkiru', 'Joaquim', 'Sunniva', 'Ade', 'Marguerite', 'Kenji'];
-export const WEIGH_LINES = [
+export const WEIGH_LINES = lines([
   ['A balance, not a spring. A spring reads your weight, and your weight changes with the deck. A balance reads mass, and mass is what is dear.', 'New mass is twenty-five kays a kilogram. Second-hand goes at two and a half, and a kay for every forty years on the card.'],
   ['Everything that comes in is weighed and carded before it goes on a stall. Weight first, then who had it.', 'People argue about the age. Nobody argues with the brass.'],
-  ['The weights were cast in the Keel before the Count. They have been checked against the Ledger hall\'s every Booking Day since.', 'They have never been out by more than a grain.'],
+  { keeps: 'ledger', line: ['The weights were cast in the Keel before the Count. They have been checked against the Ledger hall\'s every Booking Day since.', 'They have never been out by more than a grain.'] },
   ['If you are bringing something in, it goes on the left pan. If you are taking something out, it goes on the left pan. The right pan is the drum\'s.', 'I write the weight on the card in red. The rest is in whatever the last owner had to hand.'],
-];
+]);
 export function weighBand(info) {
   const pc = Math.round((1 - info.g) * 100);
   return info.band === 'low' ? 'Down here at ' + info.g.toFixed(2) + ' of a g a spring would read ' + pc + ' parts in a hundred light. The brass reads the same here as at the rim.'
@@ -91,12 +92,12 @@ export const TEA = [
 ];
 export const TEA_MENU = [{ id: 'tea', name: 'Long-pour tea', desc: 'Poured from a height, so it is cool enough to drink. Under a lid.', price: 0.15 }, { id: 'coffee', name: 'Coffee', desc: 'Cell-culture coffee, boiled to order. Under a lid.', price: 0.15 }, { id: 'bun', name: 'A steamed bun', desc: 'Sweet, from the Mill\'s flour, under a cloth.', price: 0.3 }];
 export const MENDER = ['Odile', 'Rasmus', 'Pemba', 'Yolanda', 'Tobiah', 'Chiara'];
-export const MEND_LINES = [
+export const MEND_LINES = lines([
   ['Anything bought here can come back to this table. The mend is free the first time, and it shows.', 'We do not hide a mend. You should be able to see where a thing has been looked after.'],
-  ['Thread in the colour of the owner\'s hall, if they ask. Gold if they do not.', 'That coat has had nine owners and every one of them is in the seams.'],
-  ['A mend is an hour, and an hour is six kays in Chervil. The market pays for the first one. After that it is you or a bowl of something.'],
+  { keeps: 'halls', line: ['Thread in the colour of the owner\'s hall, if they ask. Gold if they do not.', 'That coat has had nine owners and every one of them is in the seams.'] },
+  ['A mend is an hour, and an hour is six kays in ' + WORDS.drum + '. The market pays for the first one. After that it is you or a bowl of something.'],
   ['People bring the card back with the coat, so I can add the mend to it. "Mended at the market, left cuff." It makes the card longer, and the coat dearer.'],
-];
+]);
 export const RULES = { title: 'The market', lines: ['every thing has a card|read it', 'second-hand|2.50 a kg', 'and for every forty years|1.00', 'made in the block|weight and a share', 'mends shown|first mend free', 'bring the jar back|and the lid'] };
 export const RULES_LINES = [
   ['Every thing on every stall has a card: what it weighs, how old it is, who had it and what they said. Your name goes on the last line.', 'Second-hand goes by weight at two and a half kays a kilogram, and a kay for every forty years. Things made in the block go by weight and a share of the hour it took.'],

@@ -7,6 +7,7 @@ import { say, note } from '../city/lots.js';
 import { column, railing } from '../world/kit2.js';
 import { Rng, mixHex, shadeHex } from '../core/util.js';
 import { local, pick, sitAWhile, brightFront, wallRailQ, noticeBoard } from './lots_quiet_kit.js';
+import { ifKeeps } from '../core/content.js';
 
 const NAMES = ['THE LAMP GARDEN', 'SLOW GARDEN', 'THE OLD GARDEN', 'POOL GARDEN', 'THE WAIST BEDS', 'APPLE WIRES'];
 const BEDS = ['salad', 'herbs', 'flowers', 'tomato', 'strawberry', 'climbers', 'greens', 'flowers'];
@@ -243,7 +244,7 @@ export async function buildGarden(s, lot, plan, game, tick) {
     'The basin is worn smooth on one side, where a century of hands has leaned on it to drink.',
   ])); }, 700); });
   L.act(e0 + (e1 - e0) * 0.5 - 1.6, 1.4, eq - 0.9, 1.6, 'Count the fruit on the wires', (gm) => say(gm, 'The wires', [pick(seed, 52, [
-    apples + (apples === 1 ? ' apple' : ' apples') + (pears ? ' and ' + pears + (pears === 1 ? ' pear' : ' pears') : '') + ' on the wires. A card: the first goes to the oldest in the block, the second to the newest baby, and the rest are cut crosswise at the hall so everyone sees the star.',
+    apples + (apples === 1 ? ' apple' : ' apples') + (pears ? ' and ' + pears + (pears === 1 ? ' pear' : ' pears') : '') + ' on the wires. A card: the first goes to the oldest in the block, the second to the newest baby, and the rest are cut crosswise ' + ifKeeps('halls', 'at the hall', 'on the bench by the basin') + ' so everyone sees the star.',
     'You count ' + apples + (apples === 1 ? ' apple' : ' apples') + '. An apple is four kays and change, and these are not for sale. Someone has tied a ribbon round the stalk of the biggest.',
     'Trained flat on wires, under their own lamps, every arm level. ' + apples + (apples === 1 ? ' apple this year' : ' apples this year') + '. Somebody counts them every morning and writes it on the slate.',
     'The trees are older than most of the gardeners. ' + apples + (apples === 1 ? ' apple' : ' apples') + (pears ? ', ' + pears + (pears === 1 ? ' pear' : ' pears') : '') + '. An apple is never for one: the card says so.',

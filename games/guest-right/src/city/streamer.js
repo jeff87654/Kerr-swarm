@@ -7,8 +7,10 @@
 import { planCell, LOT_H } from './plan.js';
 import { buildStreets } from './streets.js';
 import { buildCourt } from './court.js';
-import { lotBuilder, orient } from './lots.js';
+import { lotBuilder, lotPainted, orient } from './lots.js';
 import { LAYERS, BLOCK_Z, cellKey, cellAt, wrapI, signedI, J_MIN, J_MAX } from '../core/layout.js';
+import { setLook, setPaintLot, setWordSwap } from '../world/look.js';
+import { specialSwap } from './plan.js';
 
 const LOAD_D = 150, DROP_D = 235;          // a neighbour is wanted when its border is nearer than LOAD_D, and let go beyond DROP_D
 const SLICE = 5, SLICE_FAST = 26;          // milliseconds of building per frame: while walking, while riding a cab
@@ -35,11 +37,12 @@ export function createStreamer(game, city) {
     // A slice is a few milliseconds of a frame: fewer when the frames are already long. A step that ran over is paid
     // back by sitting out the next frames, so the average stays at the budget.
     const budget = () => (c.fast ? SLICE_FAST : game.dtReal > 0.021 ? 2.5 : game.dtReal > 0.0135 ? 4 : SLICE);
-    let debt = 0, prevGroup = null;
+    let debt = 0, prevGroup = null, swap = null;
     // this block's signs go to its own group; a slice puts back whatever group was being drawn before it (a landmark may
     // be building in the same frames)
-    const enter = () => { if (atlas) { prevGroup = atlas.group === gid ? null : atlas.group; atlas.begin(gid); } };
-    const leave = () => { if (atlas) atlas.group = prevGroup; };
+    // ... and it is drawn in its region's colours (src/world/look.js), which are put away again between slices
+    const enter = () => { if (atlas) { prevGroup = atlas.group === gid ? null : atlas.group; atlas.begin(gid); } setLook(info.look, info.region); setWordSwap(swap); };
+    const leave = () => { if (atlas) atlas.group = prevGroup; setLook(null); setWordSwap(null); };
     const tick = async () => {
       const el = performance.now() - t0, bud = budget();
       if (el < bud) return;
@@ -61,8 +64,11 @@ export function createStreamer(game, city) {
       for (const lot of plan.lots) {
         const fn = lotBuilder(lot); mark(lot.kind);
         const px0 = prof && atlas ? ((atlas.groups.get(gid) || {}).px || 0) : 0, lt0 = prof ? performance.now() : 0, lk = lot.kind === 'special' ? 'special.' + lot.special : lot.kind === 'shop' ? 'shop.' + lot.trade : lot.kind === 'room' ? 'room.' + lot.use : lot.kind;
+        setPaintLot(lotPainted(fn));               // a drum's own lot keeps its own colours; a shared one takes the region's paint
+        swap = lot.kind === 'special' ? specialSwap(lot.special) : null; setWordSwap(swap);      // and the drum's name for it
         try { if (!fn) throw new Error('no builder for a ' + lot.kind); await fn(s, lot, plan, game, tick); }
         catch (e) { if (e instanceof Cancelled) throw e; console.error('[city] lot ' + lot.id + ' (' + lot.kind + (lot.special ? '.' + lot.special : lot.trade ? '.' + lot.trade : '') + ') failed: ' + (e && e.stack ? e.stack : e)); blankFront(s, lot); }
+        setPaintLot(true); swap = null; setWordSwap(null);
         // the lot's walkways: whatever ends outside its footprint is a door, and joins the nearest street or court walkway
         const fresh = []; for (const n of nav.nodes) if (n.owner === s && n._tag === undefined) { n._tag = lot.id; fresh.push(n); }
         for (const n of fresh) {
@@ -78,7 +84,7 @@ export function createStreamer(game, city) {
       mark('finish');
       while (s.finish(c.fast ? 60 : 14)) await tick();
     } catch (e) {
-      leave();
+      setPaintLot(true); swap = null; leave();
       resetGeo(s);
       if (!(e instanceof Cancelled)) console.error('[city] block ' + c.key + ' failed to build: ' + (e && e.stack ? e.stack : e));
       s.dispose(); if (atlas) atlas.release(gid);

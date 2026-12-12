@@ -7,7 +7,7 @@
 //
 // For each stop it prints: how long the region took to build, where you stand and at what weight, the zone's name,
 // people, triangles, lights, frames a second, how full the sign atlas is, how many things there are to use, whether a
-// cab can be called to leave, and any place ids its zones use that src/content/places.js has no record of.
+// cab can be called to leave, and any place ids its zones use that the drum's PLACES (src/core/content.js) has no record of.
 // A picture of each arrival lands in out/tour/<stop>.png. Console errors are printed per stop and make the exit code 1.
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
@@ -48,7 +48,7 @@ try {
   if (!ok) { console.log('GAME DID NOT START'); console.log(errors.join('\n')); process.exit(1); }
   await sleep(settle);
   if (errors.length) { console.log('at the start:\n  ' + [...new Set(errors)].slice(0, 20).join('\n  ')); code = 1; }
-  await page.evaluate(async () => { const m = await import('/src/content/places.js'); window.__PLACES = m.PLACES; });
+  await page.evaluate(async () => { const m = await import('/src/core/content.js'); window.__PLACES = m.PLACES; });
   const stops = await page.evaluate(() => window.game.cab.stops.filter((s) => s.region).map((s) => ({ id: s.id, name: s.name, group: s.group || '', region: s.region })));
   const list = only.length ? stops.filter((s) => only.includes(s.id) || only.includes(s.region)) : stops;
   console.log(`${stops.length} landmark stops in ${new Set(stops.map((s) => s.region)).size} regions; visiting ${list.length}`);

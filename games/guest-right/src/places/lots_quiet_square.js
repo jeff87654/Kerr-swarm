@@ -5,6 +5,7 @@ import { say, note } from '../city/lots.js';
 import { room, railing } from '../world/kit2.js';
 import { Rng, mixHex, shadeHex } from '../core/util.js';
 import { local, pick, sitAWhile, passTime, brightFront, wallRail, wallRailQ, noticeBoard } from './lots_quiet_kit.js';
+import { ifKeeps } from '../core/content.js';
 
 const SPECIES = [
   { name: 'lemon', kind: 'fruit', fruit: '#e8c53a', sq: 'ZEST SQUARE', leaf: '#ffffff' },
@@ -198,8 +199,8 @@ export async function buildSquare(s, lot, plan, game, tick) {
     'A while on the bench. A child walks the length of the square with a full bowl in both hands, very slowly, and makes it.',
   ])));
   { const t = tubs[0]; const n = 6 + (seed % 9); L.act(t[0], 1.2, t[1], 2.0, 'Look at the ' + sp.name + ' tree', (gm) => say(gm, 'The ' + sp.name + ' tree', [pick(seed, 13, [
-    'A ' + sp.name + ' in a tub, under more light than most homes get. ' + (sp.fruit ? n + ' fruit this year. The block court decides who has them, and minutes it.' : 'The hall cooks take a leaf at a time and sign the book on the tub.'),
-    'A brass plate on the tub: given by the hall when the old tree died. The old tree is part of the hall\'s table now.',
+    'A ' + sp.name + ' in a tub, under more light than most homes get. ' + (sp.fruit ? n + ' fruit this year. The block court decides who has them, and minutes it.' : ifKeeps('halls', 'The hall cooks take a leaf at a time and sign the book on the tub.', 'The block\'s cooks take a leaf at a time and sign the book on the tub.')),
+    ifKeeps('halls', 'A brass plate on the tub: given by the hall when the old tree died. The old tree is part of the hall\'s table now.', 'A brass plate on the tub: given by the block court when the old tree died. The old tree is a table on the third deck now.'),
     'Under this much light a ' + sp.name + ' grows as if it means it. Under a home lamp it sulks.',
     'A paper tag on the lowest branch: "Counted. Please do not count again."',
   ])])); }

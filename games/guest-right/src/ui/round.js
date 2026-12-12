@@ -9,6 +9,8 @@
 import { h, btn, clear, clamp, isKey, focusEl } from './dom.js';
 import { iconEl } from './icons.js';
 import { BAND_WORDS, ringWord, ringOfJ, parseCell, cellKeyOf, cap, signedOf, ateAt, infoOf, youCell, relWords } from './chervil.js';
+import { WORDS, pickLine } from '../core/content.js';
+import { REGIONS, quarterOf } from '../city/regions.js';
 
 const J0 = 1, J1 = 17, ROWS = 17;
 const C = {
@@ -16,6 +18,12 @@ const C = {
 };
 
 // a steady 0..1 per block, so the unvisited city has a texture and the same block always looks the same
+// A drum with regions tints its blocks by region (a region's `map: '#hex'`, else one of these, in the profile's order).
+const REGION_HUES = ['#7fb3d5', '#e59866', '#82c99a', '#c39bd3', '#e8cf6a', '#ef8f86', '#6fcfbf', '#b8a07a'];
+function regionHex(r) { return r && r.index >= 0 ? r.map || REGION_HUES[r.index % REGION_HUES.length] : null; }
+function hexRgb(hx) { const n = parseInt(String(hx).replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+const REGION_RGB = REGIONS.map((r) => hexRgb(regionHex(r)));
+
 function grain(L, i, j) {
   let x = (L * 73856093) ^ (i * 19349663) ^ (j * 83492791);
   x = Math.imul(x ^ (x >>> 13), 0x5bd1e995);
@@ -76,7 +84,7 @@ export function createRound(ctx, opts) {
   const card = h('div', 'gr-rcard');
   const legend = h('div', 'gr-rlegend', [
     h('span', 'gr-rlg is-you', [h('i', ''), 'You']),
-    h('span', 'gr-rlg is-home', [h('i', ''), 'Candlewick']),
+    h('span', 'gr-rlg is-home', [h('i', ''), WORDS.homeBlock]),
     h('span', 'gr-rlg is-been', [h('i', ''), 'Been']),
     h('span', 'gr-rlg is-ate', [h('i', ''), 'Ate there']),
     h('span', 'gr-rlg is-not', [h('i', ''), 'Not yet']),
@@ -87,7 +95,13 @@ export function createRound(ctx, opts) {
   goB.addEventListener('click', () => go());
   backB.addEventListener('click', () => { if (o.onBack) o.onBack(); });
   const foot = chooser ? h('div', 'gr-rfoot', [backB, goB]) : h('div', 'gr-rfoot', legend);
-  const info = h('div', 'gr-rinfo', [card, foot]);
+  // the drum's regions, one swatch each, when it has them
+  const regLegend = REGIONS.length ? h('div', 'gr-rlegend gr-rregions', REGIONS.map((r) => {
+    const sw = h('i', ''); sw.style.background = regionHex(r); sw.style.borderColor = regionHex(r);
+    const s = h('span', 'gr-rlg', [sw, cap(r.name || r.id)]); if (r.blurb) s.title = r.blurb; return s;
+  })) : null;
+  if (regLegend) { regLegend.style.flexWrap = 'wrap'; regLegend.style.marginTop = '6px'; }
+  const info = h('div', 'gr-rinfo', [card, foot, regLegend]);
   const el = h('div', 'gr-round' + (chooser ? ' is-chooser' : ''), [head, gridHost, gauge, info]);
 
   // ---------- helpers ----------
@@ -206,7 +220,8 @@ export function createRound(ctx, opts) {
         const k = L + ':' + i + ':' + j;
         const been = visited(k);
         if (been) { lit.push([x, y, grain(L, i, j)]); if (ateAt(flags, k)) ateDots.push([x + cw / 2, y + ch / 2]); continue; }
-        g.fillStyle = 'rgba(243,237,226,' + (0.045 + grain(L, i, j) * 0.06).toFixed(3) + ')';
+        const rg = REGIONS.length ? REGION_RGB[quarterOf(L, i, j).region.index] : null;
+        g.fillStyle = rg ? 'rgba(' + rg[0] + ',' + rg[1] + ',' + rg[2] + ',' + (0.2 + grain(L, i, j) * 0.1).toFixed(3) + ')' : 'rgba(243,237,226,' + (0.045 + grain(L, i, j) * 0.06).toFixed(3) + ')';
         g.beginPath();
         if (round) g.roundRect(x + gap, y + gap, cw - 2 * gap, ch - 2 * gap, r0); else g.rect(x + gap, y + gap, cw - 2 * gap, ch - 2 * gap);
         g.fill();
@@ -242,8 +257,8 @@ export function createRound(ctx, opts) {
         g.strokeStyle = C.gold; g.lineWidth = 1.5;
         g.strokeRect(hx - 1.5, hy - 1.5, cw + 3, ch + 3);
         const youRight = you && you.L === L && you.j === HOME.j && signedOf(N, you.i) > signedOf(N, HOME.i);
-        if (youRight) label(g, 'Candlewick', hx - 7, hy + ch / 2, 'right');
-        else label(g, 'Candlewick', hx + cw + 7, hy + ch / 2, 'left');
+        if (youRight) label(g, WORDS.homeBlock, hx - 7, hy + ch / 2, 'right');
+        else label(g, WORDS.homeBlock, hx + cw + 7, hy + ch / 2, 'left');
       }
     }
     // degrees round, under the strip
@@ -354,17 +369,18 @@ export function createRound(ctx, opts) {
     if (!q) { card.appendChild(h('div', 'gr-empty', 'Nobody has written this block down.')); return; }
     const isYou = you && keyOf(you.L, you.i, you.j) === k;
     const been = visited(k), ate = ateAt(flags, k);
-    const status = isYou ? ['You are here', 'is-lamp'] : ate ? ['You ate here', 'is-leaf'] : been ? ['You have been here', 'is-lamp'] : q.key === keyOf(HOME.L, HOME.i, HOME.j) ? ['Your Margin flat is here', 'is-lamp'] : ['Not yet been', ''];
+    const status = isYou ? ['You are here', 'is-lamp'] : ate ? ['You ate here', 'is-leaf'] : been ? ['You have been here', 'is-lamp'] : q.key === keyOf(HOME.L, HOME.i, HOME.j) ? [pickLine('Your Margin flat is here', 'Your bed is here'), 'is-lamp'] : ['Not yet been', ''];
     const dish = Array.isArray(q.dish) ? q.dish : [String(q.dish || ''), ''];
     const rel = you ? relWords(city, you, cell) : '';
     const a = h('div', 'gr-rcard-a', [
       h('div', 'gr-kicker ' + status[1], status[0]),
       h('div', 'gr-rcard-t', q.name || ''),
+      q.quarter ? h('div', 'gr-rcard-ad', q.quarter + (q.region && q.region.name ? ', ' + q.region.name : '')) : null,
       h('div', 'gr-rcard-ad', cap(q.address || '') + ' · ' + (Number(q.g) || 0).toFixed(2) + ' g'),
       h('div', 'gr-rcard-st', (q.avenue || '') + (q.street ? ' and ' + q.street : '')),
     ]);
     const b = h('div', 'gr-rcard-b', [
-      h('div', 'gr-rcard-r', [h('span', 'gr-rcard-l', 'Hall'), h('span', 'gr-rcard-v', [q.hall || '', q.cook && String(q.hall || '').indexOf(q.cook) < 0 ? h('span', 'gr-rcard-c', ', cooked by ' + q.cook) : null])]),
+      h('div', 'gr-rcard-r', [h('span', 'gr-rcard-l', cap(WORDS.centre)), h('span', 'gr-rcard-v', [q.hall || '', q.cook && String(q.hall || '').indexOf(q.cook) < 0 ? h('span', 'gr-rcard-c', ', cooked by ' + q.cook) : null])]),
       h('div', 'gr-rcard-r', [h('span', 'gr-rcard-l', 'Today'), h('span', 'gr-rcard-v', [cap(dish[0]), dish[1] ? h('span', 'gr-rcard-dl', dish[1]) : null])]),
     ]);
     const c = h('div', 'gr-rcard-c3', [

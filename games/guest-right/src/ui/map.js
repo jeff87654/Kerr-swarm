@@ -9,6 +9,7 @@ import { openScreen } from './stack.js';
 import { segmented } from './settings.js';
 import { createRound } from './round.js';
 import { summary, landmarks, parseCell, ringWord, cap, youCell, infoOf } from './chervil.js';
+import { WORDS } from '../core/content.js';
 
 const R = 3000;        // rim radius, m
 const LEN = 3750;      // drum length, m
@@ -220,12 +221,13 @@ function factsFor(you, block, sum) {
   const box = h('div', 'gr-mfacts');
   box.appendChild(h('div', 'gr-kicker', 'Where you are'));
   const r = youR(you);
-  if (r == null) { box.appendChild(h('div', 'gr-mfacts-t', 'Somewhere in Chervil')); return box; }
+  if (r == null) { box.appendChild(h('div', 'gr-mfacts-t', WORDS.somewhere)); return box; }
   const inHollow = !isFinite(you.deck) && r <= HOLLOW + 20;
   const title = block ? block.name : inHollow || (isFinite(you.deck) && you.deck > 375) ? 'The Hollow' : isFinite(you.deck) ? 'Deck ' + Math.round(you.deck) : 'In the drum';
   box.appendChild(h('div', 'gr-mfacts-t', title));
   const g = r / R;
   const lines = [];
+  if (block && block.quarter) lines.push(block.quarter + (block.region && block.region.name ? ', ' + block.region.name : ''));
   if (block) lines.push(cap(block.address) + ' · ' + g.toFixed(2) + ' g');
   else lines.push([ringName(you.ring), g.toFixed(2) + ' g'].filter(Boolean).join(' · '));
   lines.push(num(r) + ' m out from the axis');
@@ -426,7 +428,7 @@ export function createMap(ctx) {
   function renderRound() {
     if (!round) {
       const city = G.city();
-      if (!city) { clear(els.roundHost); els.roundHost.appendChild(h('div', 'gr-empty is-page', 'The blocks of Chervil are not on this map yet.')); return; }
+      if (!city) { clear(els.roundHost); els.roundHost.appendChild(h('div', 'gr-empty is-page', 'The blocks of ' + WORDS.drum + ' are not on this map yet.')); return; }
       round = createRound(ctx, chooser
         ? { chooser: true, from: chooser.from, cell: chooser.from, onGo: (c) => { if (handle) handle.close(c); }, onBack: () => close() }
         : { cell: want });
@@ -444,7 +446,7 @@ export function createMap(ctx) {
     els.body.classList.toggle('is-drum', view === 'drum');
     els.body.classList.toggle('is-round', view === 'round');
     els.body.classList.toggle('is-local', view === 'local');
-    if (!chooser) els.title.textContent = view === 'drum' ? 'Chervil, in section' : view === 'round' ? 'Round the drum' : (data && data.local && data.local.title) || 'Here';
+    if (!chooser) els.title.textContent = view === 'drum' ? WORDS.drum + ', in section' : view === 'round' ? 'Round the drum' : (data && data.local && data.local.title) || 'Here';
     if (view === 'drum') renderDrum();
     else if (view === 'round') renderRound();
     else renderPlan();

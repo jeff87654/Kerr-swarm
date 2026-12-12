@@ -8,12 +8,17 @@ import { Rng } from '../core/util.js';
 import { mixHex } from '../core/util.js';
 import {
   street, side, shell, streetGlow, unit, pilaster, pier, thresholdArch, bench, drinkingTap, noticePillar, publicClock, chalk,
-  sweeperNiche, streetPlanter, rowPath, stations, signBoard, letterFlaps, FIN, read,
+  sweeperNiche, streetPlanter, rowPath, stations, signBoard, letterFlaps, FIN, CLOTH, read,
 } from '../places/street_parts.js';
-import { FAMILY, NOTICES, STAIR_LINES as STAIR_NOTES } from '../content/city.js';
+import { LOOK } from '../world/look.js';
+import { PROFILE } from '../core/profile.js';
+import { regionList } from './regions.js';
+import { FAMILY, NOTICES, STAIR_LINES as STAIR_NOTES, WORDS, pickLine, keeps } from '../core/content.js';
 import { LOT_H } from './plan.js';
 
 const P = (text, sub) => ({ kind: 'street', text, sub });
+// Chervil's printed cloths on the long side walls (a drum with a look of its own hangs its look's `cloth` instead)
+const WALL_CLOTH = ['#c9552e', '#2f6f73', '#d6a640', '#33407a', '#8a2f3c', '#6b7a3a', '#5b3a6e'];
 const STAIR_LINES = [
   "The residents' stair, locked from this side. The court stair is quicker, and it has the view.",
   'Locked. Through the glass, a stair with a runner worn to the weave in the middle of every tread.',
@@ -24,8 +29,9 @@ const STAIR_LINES = [
 export async function buildStreets(s, plan, game, tick) {
   const info = plan.info, H = plan.H, court = plan.court, r = new Rng(info.seed ^ 0x51ed270b);
   const stA = street('x', plan.avenue.hw, H, plan.avenue.z), stS = street('z', plan.street.hw, H, plan.street.x);
-  const festive = game.clock ? game.clock.day <= 3 : true;
-  const fam = () => FAMILY[r.i(0, FAMILY.length - 1)];
+  const festive = game.clock ? game.clock.festive : true;
+  const FA = regionList(info.region, 'FAMILY', FAMILY), NOTES = regionList(info.region, 'NOTICES', NOTICES), STAIRS = regionList(info.region, 'STAIR_LINES', STAIR_NOTES);
+  const fam = () => FA[r.i(0, FA.length - 1)];
   const g = s.g, blankFin = FIN[(info.style * 2 + 1) % FIN.length], bandTint = mixHex(blankFin.tint, blankFin.trim, 0.35);
   let flaps = 0;
   const doorsBy = new Map();                 // arm key -> { lo: [...], hi: [...] } door positions along the street
@@ -75,9 +81,10 @@ export async function buildStreets(s, plan, game, tick) {
           const mid = (it.a0 + it.a1) / 2, len = it.a1 - it.a0;
           if (len > 4 && flaps++ === 0) letterFlaps(s, sd, mid - 1.2, mid + 1.2, { plate: { kind: 'plate', text: info.name.toUpperCase(), lines: ['one flap to a household'] }, who: info.name + '’s letter flaps', lines: ['Names on brass, one to a flap, and a slot under each for what comes by hand.', 'Three of the flaps are polished brighter than the rest. Somebody is waiting on something.'] });
           else if (len > 3) { const q = sd.xz(mid, -0.45); bench(s, q[0], q[1], sd.yaw, { tags: ['street'], w: Math.min(1.8, len - 1) }); }
-          // printed cloths hung along the wall from a rail: this is the loud drum
-          if (len > 5) {
-            const nh = Math.floor(len / 3.4), cols = ['#c9552e', '#2f6f73', '#d6a640', '#33407a', '#8a2f3c', '#6b7a3a', '#5b3a6e'];
+          // printed cloths hung along the wall from a rail: this is the loud drum (a look's `street.cloth: false` hangs none,
+          // and a drum's own look hangs its own `cloth` colours)
+          if (len > 5 && LOOK.street.cloth !== false) {
+            const nh = Math.floor(len / 3.4), cols = PROFILE.handBuilt ? WALL_CLOTH : CLOTH;
             g.mat('cast', '#b08a45'); sd.box(g, it.a0 + 0.5, it.a1 - 0.5, -0.06, -0.03, 2.52, 2.55); s.flush({ tier: 's' });
             for (let h = 0; h < nh; h++) {
               const a = it.a0 + len * (h + 0.5) / nh, w = r.f(1.3, 1.9), drop = r.f(1.3, 1.75); if (Math.abs(a - mid) < 2.2) continue;
@@ -98,7 +105,7 @@ export async function buildStreets(s, plan, game, tick) {
           const num = info.d0 + ' · ' + Math.abs(Math.round(a - (axisX ? info.x : info.z)));
           if (niche && w > 3 && w < 4.4) { sweeperNiche(s, sd, a, a + w, FIN[k % FIN.length], { deck: info.d0 }); niche = false; }
           else if (k % 7 === 3 && w < 4.3) {
-            const out = unit(s, sd, a, a + w, { kind: 'stair', fin: 4, name: 'STAIR', num: 'decks ' + (info.d0 + 1) + ' to ' + info.d1, clip, prompt: 'Try the stair door', knock: (k % 2 ? STAIR_LINES[k % STAIR_LINES.length] : "The residents' stair, locked from this side. Pinned to it: " + STAIR_NOTES[(k + info.seed) % STAIR_NOTES.length]) });
+            const out = unit(s, sd, a, a + w, { kind: 'stair', fin: 4, name: 'STAIR', num: 'decks ' + (info.d0 + 1) + ' to ' + info.d1, clip, prompt: 'Try the stair door', knock: (k % 2 ? STAIR_LINES[k % STAIR_LINES.length] : "The residents' stair, locked from this side. Pinned to it: " + STAIRS[(k + info.seed) % STAIRS.length]) });
             for (const d of out.doors) keep.push(d);
           } else {
             const name = fam();
@@ -133,7 +140,7 @@ export async function buildStreets(s, plan, game, tick) {
     if (len > 50) {
       const a = along(0.5), q = st.xz(a, r.chance(0.5) ? 1.3 : -1.3);
       const tint = ['#2f4f43', '#6e2f2a', '#33407a', '#5a3a26'][info.style % 4];
-      const notes = [NOTICES[r.i(0, NOTICES.length - 1)], NOTICES[r.i(0, NOTICES.length - 1)]];
+      const notes = [NOTES[r.i(0, NOTES.length - 1)], NOTES[r.i(0, NOTES.length - 1)]];
       const fill = (t) => t.replace('{block}', plan.exits.spin.name || 'the next block').replace('{avenue}', info.avenue);
       noticePillar(s, q[0], q[1], notes.map((nn) => ({ kind: 'notice', title: nn[0], lines: nn.slice(1).map(fill) })), { tint });
       s.interact({ x: q[0], y: 1.4, z: q[1] + (axisX ? -0.5 : 0), radius: 1.6, prompt: 'Read the notice pillar', onUse(g2) { read(g2, 'The notice pillar', notes.map((nn) => nn[0] + ': ' + nn.slice(1).map(fill).join(' '))); } });
@@ -150,12 +157,12 @@ export async function buildStreets(s, plan, game, tick) {
     // a board of pointers a bay in from the court
     {
       const a = arm.dir > 0 ? lines[Math.min(1, lines.length - 1)] : lines[Math.max(0, lines.length - 2)];
-      const toCourt = [P(info.name.toUpperCase() + ' COURT', 'the block court'), P('THE LONG TABLE', info.cook.split(' ')[0] + '’s hall · ' + info.dish[0]), P('CABS', 'the lift core · stairs')];
+      const toCourt = [P(info.name.toUpperCase() + ' COURT', 'the block court'), keeps('halls') ? P((info.region && info.region.names && info.region.names.centreSign) || WORDS.centreSign || 'THE LONG TABLE', info.cook.split(' ')[0] + '’s ' + ((info.region && info.region.names && info.region.names.centre) || WORDS.centre || 'hall') + ' · ' + info.dish[0]) : P(WORDS.theCentre.toUpperCase(), info.dish[0]), P('CABS', 'the lift core · stairs')];
       const away = ex.open ? [P(ex.name.toUpperCase(), axisX ? (arm.dir > 0 ? 'spinward' : 'anti') : (arm.dir > 0 ? 'toward the back' : 'toward the front'))] : [P(ex.cap === 'front' ? 'THE FRONT CAP' : ex.cap === 'back' ? 'THE BACK CAP' : 'NO WAY THROUGH', 'the street ends')];
       signBoard(s, st, a, arm.dir > 0 ? -1.6 : 1.6, arm.dir > 0 ? toCourt : away, arm.dir > 0 ? away : toCourt);
     }
     // a clock on the avenue's spinward arm and a tap by the court on the anti arm
-    if (arm.key === 'spin') publicClock(s, st, a0 + len / n * 0.5, 0, 2.62, { r: 0.3, label: { kind: 'plate', text: info.avenue.toUpperCase(), lines: ['wound on the Quiet'] } });
+    if (arm.key === 'spin') publicClock(s, st, a0 + len / n * 0.5, 0, 2.62, { r: 0.3, label: { kind: 'plate', text: info.avenue.toUpperCase(), lines: [pickLine('wound on the Quiet', 'wound by hand')] } });
     if (arm.key === 'anti') { const sp = stripsOf(arm).find((q) => q.items.some((it) => it.kind === 'pier' && it.a1 >= a1 - 0.1)); if (sp) drinkingTap(s, side(st, sp.side < 0 ? -hw : hw, sp.side < 0 ? 1 : -1), a1 - 1.0); }
 
     // ---- walkways and places to stand
@@ -190,7 +197,7 @@ function endWall(s, st, a, dir, ex, info, clip) {
   g.mat('cast', '#b08a45'); st.box(g, dir > 0 ? A0 - 0.03 : A1, -hw, dir > 0 ? A0 : A1 + 0.03, hw, 1.1, 1.16, { faces: (dir > 0 ? 'a' : 'A') + 'yY' });
   s.flush({ tier: 's' });
   st.solid(s, A0, -hw, A1, hw, 0, H);
-  const cap = ex.cap === 'front' ? 'THE FRONT CAP' : ex.cap === 'back' ? 'THE BACK CAP' : (ex.name || 'CANDLEWICK').toUpperCase();
+  const cap = ex.cap === 'front' ? 'THE FRONT CAP' : ex.cap === 'back' ? 'THE BACK CAP' : (ex.name || WORDS.homeBlock).toUpperCase();
   const sub = ex.cap ? (ex.cap === 'front' ? 'the power end · the street stops here' : 'the heat end · the street stops here') : 'no way through · go round by its avenue';
   const face = st.faceA(-dir), at = dir > 0 ? A0 - 0.035 : A1 + 0.035;
   sign(s, { kind: 'letters', text: cap, font: 'caps', palette: ['#ffe3a8'] }, ...st.pt(at, 2.25, 0), { face, w: Math.min(3.6, 2 * hw - 1.2), h: 0.36, glow: 2.2 });
@@ -198,7 +205,7 @@ function endWall(s, st, a, dir, ex, info, clip) {
   for (const sg of [-1, 1]) lamp(s, 'sconce', ...st.pt(at, 2.3, sg * (hw - 1.0)), { face, power: 1.0, K: 2600, clip, range: 4.5 });
   const ip = st.pt(dir > 0 ? A0 - 0.6 : A1 + 0.6, 1.4, 0);
   const lines = ex.cap ? ['Behind this wall the decks stop. Past it are the cap, the jacket and the cold.', ex.cap === 'front' ? 'This is the power end: a hundred and sixty gigawatts come in through the front axle, and you would never know it by ear.' : 'This is the heat end: the same hundred and sixty gigawatts go out through the back axle as a river of ammonia.']
-    : ['The street stops at the back of ' + (ex.name || 'the next block') + "'s hall. The way in is round by its avenue."];
+    : ['The street stops at the back of ' + (ex.name || 'the next block') + "'s " + WORDS.centre + '. The way in is round by its avenue.'];
   s.interact({ x: ip[0], y: ip[1], z: ip[2], radius: 1.7, prompt: 'Read the plate', onUse(game) { read(game, cap, lines); } });
   void info;
 }

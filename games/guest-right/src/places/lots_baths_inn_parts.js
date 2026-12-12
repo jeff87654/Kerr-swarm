@@ -1,6 +1,8 @@
 // Props and words for the inn of guest-right beds (lots_baths_inn.js).
 import { defineProp } from '../world/props.js';
 import { shadeHex, mixHex, Rng, hashStr } from '../core/util.js';
+import { WORDS, keeps, ifKeeps, lines, IN_CHERVIL } from '../core/content.js';
+import { lookTable } from '../world/look.js';
 
 export const innParts = true;
 
@@ -102,27 +104,39 @@ defineProp('lots-baths.inn-sofa', (g, p) => {
 // ---------------------------------------------------------------------------------------------------------------
 // palettes and names
 // ---------------------------------------------------------------------------------------------------------------
-export const INN_PAL = [
+export const INN_PAL = lookTable('inn', [
   { wall: '#ead9bd', dado: '#8a2f3c', trim: '#3a2a20', accent: '#d6a640', floor: '#a8794f', felt: ['#8a2f3c', '#d6a640', '#2f6f73', '#33407a'], sign: ['#3a2a20', '#f3e6c8', '#d6a640'] },
   { wall: '#e7dcc4', dado: '#2f6f73', trim: '#1d3b38', accent: '#c9552e', floor: '#9a6a42', felt: ['#2f6f73', '#c9552e', '#e0b04a', '#5b3a6e'], sign: ['#1d3b38', '#f1ead6', '#e8a24a'] },
   { wall: '#f0e0c8', dado: '#5b3a6e', trim: '#2e2238', accent: '#e8c26a', floor: '#b98a5a', felt: ['#5b3a6e', '#e8c26a', '#a8412b', '#2f6f73'], sign: ['#2e2238', '#f2e3cf', '#e8c26a'] },
   { wall: '#e9dcc0', dado: '#6b7a3a', trim: '#33401f', accent: '#c9552e', floor: '#a8794f', felt: ['#6b7a3a', '#c9552e', '#d6a640', '#33407a'], sign: ['#33401f', '#f3e9cf', '#d6a640'] },
   { wall: '#efdcc6', dado: '#33407a', trim: '#1f2648', accent: '#d4553a', floor: '#9a6a42', felt: ['#33407a', '#d4553a', '#d9a441', '#6fa898'], sign: ['#1f2648', '#f1ead6', '#e0b04a'] },
-];
-export const INN_NAMES = ['THE OPEN LID', 'THE LONG SPOON', 'THE WARM SHELF', 'THE SECOND POT', 'THE KETTLE', 'THREE NIGHTS', 'THE LADLE REST', 'THE BREAD BOARD', 'THE SPARE BOWL', 'THE TEA TOWEL', 'THE STOCKPOT', 'PEG AND PILLOW'];
+]);
+// one of the inns in every twelve is named for the drum's own words (WORDS.inn; Chervil's guest-right gives THREE NIGHTS)
+export const INN_NAMES = ['THE OPEN LID', 'THE LONG SPOON', 'THE WARM SHELF', 'THE SECOND POT', 'THE KETTLE', (WORDS.inn || 'THREE NIGHTS').toUpperCase(), 'THE LADLE REST', 'THE BREAD BOARD', 'THE SPARE BOWL', 'THE TEA TOWEL', 'THE STOCKPOT', 'PEG AND PILLOW'];
 export const KEEPERS = ['Ilse', 'Tomasz', 'Amara', 'Kofi', 'Wen', 'Ruth', 'Bashir', 'Noor', 'Teodor', 'Yusra', 'Hamid', 'Lise', 'Odile', 'Sami'];
 
 // ---------------------------------------------------------------------------------------------------------------
 // what people say and what the cards read (four or more of each, chosen by the lot's seed)
 // ---------------------------------------------------------------------------------------------------------------
-export const GREET = [
+export const GREET = lines([
   ['Where have you slept, and have you eaten. In that order. Then the book.'],
   ['A guest. Good. Sign the book, take a key off the board, and the long table is yours whenever you want it.'],
-  ['Three nights on guest-right, and nobody here will ask you for a kay. Sit down before you sign anything.'],
+  { keeps: 'guestRight', line: ['Three nights on guest-right, and nobody here will ask you for a kay. Sit down before you sign anything.'] },
   ['You have the look of somebody eleven legs into a wander year. The kettle is on the loop. Sign when you are warm.'],
   ['Come in. Shoes by the bench if they are wet from the baths, keys on the board, names in the book.'],
+]);
+// What the keeper says of the beds: Chervil's own, else guest-right as any drum that keeps it has it, else plain beds.
+const GUEST_RIGHT_OPEN = [
+  ['Any traveller from a drum that grants the same gets three nights here.', 'The fourth night you stay as long as you cook. Most guests find they like cooking.'],
+  ['Three nights, a bed, a hook and a lamp, and nobody will look at your wallet.', 'Guest-right goes both ways. When you are home, somebody from here will sleep in your drum\'s spare bed.'],
+  ['The rule is short. Three nights, and you leave the bed as you found it.', 'The children will ask which drum you are from. Tell them the row as well. They keep a board.'],
 ];
-export const GUEST_RIGHT = [
+const BEDS = [
+  ['A bed, a hook and a lamp. The rooms are small and the walls are felt, so you will sleep.', 'Tell me when you go, so I can air the room.'],
+  ['Travellers come through all year. Some stay a night, some stay a season.', 'The children will ask which drum you are from. Tell them the row as well. They keep a board.'],
+  ['The rule is short. Sign the book, and leave the bed as you found it.', 'Breakfast is whatever is on the hot shelf. Nobody minds a guest taking two.'],
+];
+export const GUEST_RIGHT = !IN_CHERVIL ? (keeps('guestRight') ? GUEST_RIGHT_OPEN : BEDS) : [
   ['Any traveller from a drum that grants the same gets three nights in a Margin bed and a seat at any hall.', 'The beds are the drum\'s. Chervil runs three per cent under par on purpose and keeps rooms empty for people like you.'],
   ['Three nights, a bed, a hook and a lamp. Eat at any hall in Chervil and nobody will look at your wallet.', 'The fourth night you stay as long as you cook. Most guests find they like cooking.'],
   ['About four hundred thousand guests in the drum on a Booking Day. Some years eleven of them sleep here.', 'Guest-right goes both ways. When you are home, somebody from here will sleep in your drum\'s spare bed.'],
@@ -135,44 +149,45 @@ export const KEY_LINES = [
   ['The keys are older than me. The tabs get repainted every Knotnight, whichever colour is left over.'],
   ['Take any free key. If you lose it, the menders will make another and charge you a story.'],
 ];
+const GR = keeps('guestRight');
 export const RULES = [
-  ['Three nights on guest-right', 'Sign the book, take a key', 'Lids on at the long table', 'Quiet on the gallery after eleven', 'The fourth night, you cook'],
-  ['Guests from any drum that grants the same', 'Beds aired at ten', 'Showers on the loop: be quick', 'Leave something on the shelf if you like', 'Take nothing but a cup'],
-  ['Three nights, no kays', 'Children may ask where you are from', 'Keys back on the board', 'Lamps fade at eleven', 'Eat at any hall: they know'],
-  ['Sign in. Nobody signs out', 'Hooks are for coats, the shelf is for gifts', 'Cups back to the hot shelf', 'Mend what you tear', 'Stay longer and you cook'],
+  [GR ? 'Three nights on guest-right' : 'Travellers welcome', 'Sign the book, take a key', 'Lids on at the long table', 'Quiet on the gallery after eleven', GR ? 'The fourth night, you cook' : 'Leave the room as you found it'],
+  [GR ? 'Guests from any drum that grants the same' : 'Guests from any drum', 'Beds aired at ten', 'Showers on the loop: be quick', 'Leave something on the shelf if you like', 'Take nothing but a cup'],
+  [GR ? 'Three nights, no kays' : 'Sign the book first', 'Children may ask where you are from', 'Keys back on the board', 'Lamps fade at eleven', GR && keeps('halls') ? 'Eat at any hall: they know' : 'Ask us where to eat'],
+  ['Sign in. Nobody signs out', 'Hooks are for coats, the shelf is for gifts', 'Cups back to the hot shelf', 'Mend what you tear', GR ? 'Stay longer and you cook' : 'Tea on the loop, help yourself'],
 ];
-export const SHELF = [
+export const SHELF = lines([
   'A spoon of starter in a stoppered jar, with a card: "From Spelt. Feed it on Thursdays and it will outlive you."',
   'A glove with its thumb remade in orange thread: "Found the other one in Rue. Keep this until I come back for it."',
   'A card home, written and never sent: "Postmark it with the delay, whoever finds it. I lost my nerve at the quay."',
   'A wooden spinball worn smooth: "For any child here who throws anti."',
   'A twist of dried herbs: "Bring herbs, not gin. I brought both. The gin did not last."',
   'Half a tin of Tansy tea: "Strong. Use half as much as you think."',
-  'Two hand lamps, the switches mended with wire: "For the Long Flight. Bring them back after, or do not."',
-  'A pencil map of Herb Row with every drum ticked but one: "Next year."',
+  { keeps: 'longFlight', line: 'Two hand lamps, the switches mended with wire: "For the Long Flight. Bring them back after, or do not."' },
+  'A pencil map of ' + WORDS.row + ' with every drum ticked but one: "Next year."',
   'A cup cosy knitted in four colours: "Lids are for the food. This is for your hands."',
   'A ribbon off a naming gift: "My niece in Lovage has my great-aunt\'s share now. I am the aunt who sleeps in inns."',
-];
-export const SIGNINGS = [
+]);
+export const SIGNINGS = lines([
   'Ottar, Tansy. Brought eggs. They lasted a morning.',
-  'Two from Rue, here for the Ledger. Took notes on the Margin.',
+  { keeps: 'ledger', line: 'Two from Rue, here for the Ledger. Took notes on the Margin.' },
   'Mira, Lovage. You all pretend our bread is yours. It is fine.',
   'A family of five from Sorrel. The children chalked the stair at home and wanted to here.',
   'Ines, Kittiwake. Taught the children crosswise turns in the corridor.',
-  'Sef, Spelt, wander year. Cooked the fourth night. Burnt the rice.',
-];
+  { keeps: 'guestRight', line: 'Sef, Spelt, wander year. Cooked the fourth night. Burnt the rice.' },
+]);
 export const CUPS = [
   'A lidded cup of tea from the urn. The water came up the loop at sixty-five and has been waiting for somebody.',
   'Mill broth in a lidded cup, free. A child hands you a spoon without being asked.',
-  'Mint from the herb shop, steeped in loop water. Free, like the bed.',
+  ifKeeps('guestRight', 'Mint from the herb shop, steeped in loop water. Free, like the bed.', 'Mint from the herb shop, steeped in loop water. Free, like the broth.'),
   'Tea from the urn, in a cup with a gold mend along its rim. The lid does not quite match.',
 ];
-export const TABLE = [
+export const TABLE = lines([
   ['Somebody slides a lidded bowl along to you.', '"Guest. Eat. You can say thank you after."'],
   ['A man from Sorrel opposite is explaining spinball to two children who already know it.', 'They let him finish.'],
-  ['Four people at the end are arguing about the Margin, cheerfully, as they did last year.', 'Someone passes you the salt before you ask.'],
+  { keeps: 'ledger', line: ['Four people at the end are arguing about the Margin, cheerfully, as they did last year.', 'Someone passes you the salt before you ask.'] },
   ['A woman lifts her lid, sees it is the Nine, and puts it back.', '"Have some Nine," says her neighbour, and she does.'],
-];
+]);
 export const WAKE = [
   'You wake to the shower running down the corridor and a child asking the keeper where Spelt is.',
   'The lamp was on its slow setting. You slept in a room that has held a thousand guests and remembers none of them.',
@@ -180,8 +195,8 @@ export const WAKE = [
   'The felt on the walls drinks every sound. You wake with the print of the quilt\'s mends on one arm.',
 ];
 export const BOARD = [
-  ['A painted board of the rows, a brass pin in every drum a guest has slept here from.', 'Herb Row is thick with pins. Grain Row has three, and one of them is Spelt.'],
-  ['The rows of the swarm, painted dark, the drums in gold. Threads run from the pins to Chervil in the middle.', 'Somebody has pinned a drum on a row nobody here has heard of, and written a question mark beside it.'],
+  ['A painted board of the rows, a brass pin in every drum a guest has slept here from.', WORDS.row !== 'Grain Row' ? WORDS.row.charAt(0).toUpperCase() + WORDS.row.slice(1) + ' is thick with pins. Grain Row has three, and one of them is Spelt.' : 'Grain Row is thick with pins. The far rows have two or three each.'],
+  ['The rows of the swarm, painted dark, the drums in gold. Threads run from the pins to ' + WORDS.drum + ' in the middle.', 'Somebody has pinned a drum on a row nobody here has heard of, and written a question mark beside it.'],
   ['A board of drums and rows, with pins. The children keep it. Guests are asked to put their own pin in.', 'Spelt already has a pin. It is bent, as if pushed in by a small and certain thumb.'],
   ['Every drum on the board has a name chalked under it in a child\'s hand.', 'The spelling varies. Spelt is spelt correctly, which seems like luck.'],
 ];

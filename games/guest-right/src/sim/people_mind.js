@@ -2,12 +2,13 @@
 // this turns them into a population per frame with believable days: meals fill the hall, mornings the shops,
 // evenings the court, the small hours empty the streets. People walk the paths to the spots they choose (keeping to
 // the right, giving way to each other and to the player), stay a while, and move on. Named people keep their posts.
-import { CAST } from '../content/cast.js';
-import { PLACES } from '../content/places.js';
+import { CAST, PLACES } from '../core/content.js';
+import { PROFILE } from '../core/profile.js';
 import { Rng, clamp, lerp, wrapPi, damp, hashStr } from '../core/util.js';
 
 // Crowd magnets: at these times a share of everyone who can reach the place goes there. Extend freely.
-export const MAGNETS = [
+// (These are Chervil's three days. Another drum's profile gives its own: `magnets`, and `castDays` for its named people.)
+const CHERVIL_MAGNETS = [
   { day: 1, from: 12.6, to: 14.4, place: 'hall', k: 0.45 },
   { day: 2, from: 18.8, to: 21.2, place: 'court', k: 0.45 },
   { day: 3, from: 5.4, to: 7.7, place: 'dawn-terrace', k: 0.7 },
@@ -17,8 +18,9 @@ export const MAGNETS = [
   { day: 3, from: 16.6, to: 17.7, place: 'court', k: 0.5 },
   { day: 3, from: 21.6, to: 24.0, place: 'spindle', k: 0.7 },
 ];
+export const MAGNETS = PROFILE.handBuilt ? CHERVIL_MAGNETS : (PROFILE.magnets || []);
 // Where named people are on particular days (on top of their work and home). from/to in hours.
-export const CAST_DAYS = {
+const CHERVIL_CAST_DAYS = {
   // the Thursday: ramen at Marit's table at one, the letter at eight. The Quiet: the feast's making ready, the model dawn,
   // the Quiet reading, the block court at seven. Booking Day: the dawn, the Ledger, the question, the feast, the vote, the flight.
   marit: [
@@ -130,7 +132,7 @@ export function indexScope(game, frames, scope) {
   if (!fi) { fi = newFrameInfo(f); frames.set(f.id, fi); }
   // a region that was taken down and built again has a new frame under the old name
   if (fi.frame !== f) { fi.frame = f; for (const p of fi.people) p.frame = f; fi.spots = []; fi.byCat = {}; fi.places = new Map(); fi.crowd = new Map(); fi.managed = 0; }
-  fi.managed++;
+  fi.managed++; fi.stamp = (fi.stamp || 0) + 1;
   for (const zn of W.zones) if (zn.scope === scope) for (const key of [zn.place, zn.id]) { if (!key) continue; let a = fi.places.get(key); if (!a) fi.places.set(key, a = []); if (a.indexOf(zn) < 0) a.push(zn); fi.crowd.delete(key); }
   navInfo(game, fi, true);
   const added = [];
@@ -145,13 +147,13 @@ export function indexSpots(game, job, n) {
   spotInfo(game, fi, part, job.nodes);
   for (const s of part) job.spots.push(s);
   if (job.todo.length) return false;
-  spotNeighbours(job.spots);
+  spotNeighbours(job.spots); fi.stamp = (fi.stamp || 0) + 1;
   return true;
 }
 // unindexScope: forget a scope's spots and zones (call before the scope is disposed, then refreshFrame once it has gone).
 export function unindexScope(game, frames, scope) {
   const fi = frames.get(scope.frame.id); if (!fi) return null;
-  fi.managed = Math.max(0, fi.managed - 1);
+  fi.managed = Math.max(0, fi.managed - 1); fi.stamp = (fi.stamp || 0) + 1;
   fi.spots = fi.spots.filter((s) => s.scope !== scope);
   for (const k in fi.byCat) fi.byCat[k] = fi.byCat[k].filter((s) => s.scope !== scope);
   for (const [key, a] of [...fi.places]) { const b = a.filter((zn) => zn.scope !== scope); if (b.length !== a.length) { fi.crowd.delete(key); if (b.length) fi.places.set(key, b); else fi.places.delete(key); } }
@@ -254,10 +256,10 @@ export function route(fi, a, b) {
 export function nowMin(game) { return (game.clock.day - 1) * 1440 + game.clock.minutes; }
 
 // Weights for what an anonymous person wants to do now.
-export function wantsFor(p, hour, day, fi, magnet) {
+export function wantsFor(p, hour, day, fi, magnet, event) {
   const L = p.body.L, child = L.child, elder = L.elder, W = WANT;
   const night = hour >= 23.2 || hour < 6.4, late = hour >= 22 && !night, early = hour >= 6.4 && hour < 7.2;
-  const q = day === 2;
+  const q = day === QUIET_DAY;
   W.meal = (hour >= 7 && hour < 8.7) ? 1.0 : (hour >= 12.4 && hour < 14.1) ? 3.2 : (hour >= 18.4 && hour < 20.6) ? 2.8 : 0.03;
   if (q && W.meal > 0.5) W.meal *= 1.3;
   W.shop = night ? 0 : hour >= 8 && hour < 19.5 ? (hour < 12.4 ? 1.6 : 0.9) : 0.08;
@@ -276,8 +278,10 @@ export function wantsFor(p, hour, day, fi, magnet) {
   W.away = night ? 7 + (late ? 0 : 3) : late ? 1.8 : early ? 0.35 : 0.22;
   if (L.age < 6 && (hour >= 20 || hour < 7.5)) W.away += 6;
   W.magnet = magnet ? magnet.k * 14 : 0;
+  // a lot's event (Scope.event): as strong as lunch in the hall at k = 1 with nobody there yet, less as it fills
+  if (event) W.event = event._w * 3.2; else if (W.event !== undefined) delete W.event;
   // only what exists here (and has room) counts
-  for (const k in W) if (k !== 'wander' && k !== 'away' && k !== 'magnet' && k !== 'sweep') { const a = fi.byCat[k]; if (!a || !a.length || (fi.free && fi.free[k] === 0)) W[k] = 0; }
+  for (const k in W) if (k !== 'wander' && k !== 'away' && k !== 'magnet' && k !== 'sweep' && k !== 'event') { const a = fi.byCat[k]; if (!a || !a.length || (fi.free && fi.free[k] === 0)) W[k] = 0; }
   return W;
 }
 const WANT = {};
@@ -303,7 +307,7 @@ export function findSpot(M, p, cat, place) {
   const fi = p.fi; let list;
   if (place) {
     list = [];
-    for (const s of fi.spots) if (s.pp.place === place && s.pp.cat !== 'bed' && s.pp.cat !== 'work' && s.pp.cat !== 'perform' && spotFree(s, p)) list.push(s);
+    for (const s of fi.spots) if (s.pp.place === place && s.pp.cat !== 'bed' && s.pp.cat !== 'work' && s.pp.cat !== 'perform' && spotFree(s, p) && !emptied(fi, s)) list.push(s);
     const crowd = crowdPoints(M, fi, place); for (const s of crowd) if (!s.taken) list.push(s);
   } else list = fi.byCat[cat];
   if (!list || !list.length) return null;
@@ -313,7 +317,7 @@ export function findSpot(M, p, cat, place) {
     const s = list[(Math.random() * list.length) | 0];
     if (!spotFree(s, p)) continue;
     if (cat === 'play' && !p.body.L.child) continue;
-    if (s.pp.blocked) continue;
+    if (s.pp.blocked || emptied(fi, s)) continue;
     const d = Math.hypot(s.x - p.x, s.z - p.z) + Math.abs(s.pp.floor - p.y) * 3;
     let sc = scoreSpot(p, s, d);
     if (cat === 'meal' && !s.pp.tableH) sc *= 0.3;
@@ -370,7 +374,7 @@ export function poseForSpot(p, s, hour, day) {
       if (has(s, 'read') || pp.place === 'books') return 'read';
       if (L.child && pp.seatH < 0.05) return 'sitfloor';
       const u = Math.random();
-      if (day !== 2 && !L.elder && u < 0.08) return 'device';
+      if (day !== QUIET_DAY && !L.elder && u < 0.08) return 'device';
       if (pp.tableH && u < 0.35) return 'drink';
       if (u < 0.45 && !L.child) return 'read';
       return 'sittalk';
@@ -380,7 +384,7 @@ export function poseForSpot(p, s, hour, day) {
       if (has(s, 'board') || has(s, 'read')) return 'readboard';
       if (pp.tag === 'rail' || has(s, 'rail') || has(s, 'lean')) return 'lean';
       if (pp.tag && WORK_TAGS.indexOf(pp.tag) >= 0) return 'work';
-      if (day !== 2 && !L.elder && Math.random() < 0.06) return 'device';
+      if (day !== QUIET_DAY && !L.elder && Math.random() < 0.06) return 'device';
       return pp.nbr.length ? 'talk' : 'stand';
     }
     case 'customer': return 'customer';
@@ -420,6 +424,8 @@ export function stayFor(p, s, cat, hour) {
 // Named people: where they should be now
 // ---------------------------------------------------------------------------------------------------------------
 const COOKS = { hall: 1, kitchen: 1 };
+export const CAST_DAYS = PROFILE.handBuilt ? CHERVIL_CAST_DAYS : (PROFILE.castDays || {});
+const QUIET_DAY = PROFILE.clock && PROFILE.clock.quiet !== undefined ? PROFILE.clock.quiet : 2;
 export function castPlan(id, day, hour) {
   const c = CAST[id]; if (!c || c.offstage) return null;
   const extra = CAST_DAYS[id];
@@ -427,7 +433,7 @@ export function castPlan(id, day, hour) {
   const L = c.look || {}, child = c.age < 15, elder = c.age >= 85;
   if (hour >= 23.2 || hour < 6.5) return c.home ? { place: c.home, kind: 'night' } : null;
   if (child) {
-    if (c.work && hour >= 8.5 && hour < 15 && day !== 2) return { place: c.work, kind: 'work' };
+    if (c.work && hour >= 8.5 && hour < 15 && day !== QUIET_DAY) return { place: c.work, kind: 'work' };
     if (hour < 20) return { place: 'court', kind: 'play', alt: c.home };
     return c.home ? { place: c.home, kind: 'home' } : null;
   }
@@ -504,3 +510,64 @@ export function planRoute(fi, p, tx, ty, tz, tl) {
   return pts;
 }
 function linkWidth(a, b) { for (const l of a.links) if (l.to === b) return l.width || 1.6; return 1.6; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// A lot's events (Scope.event in src/world/world.js): hours when people want to be in a zone, or when it stands empty
+// ---------------------------------------------------------------------------------------------------------------
+const inSpan = (h, r) => !r ? true : r[0] <= r[1] ? h >= r[0] && h < r[1] : h >= r[0] || h < r[1];
+export function eventNow(e, hour, day, dayName) { return inSpan(hour, e.hours) && (!e.days || e.days.some((d) => d === day || d === dayName)); }
+const zoneIdOf = (s) => s.pp.zoneId || (s.pp.zone && s.pp.zone.id) || null;
+// a spot in a zone that an event empties now (fi.empty is set by the people before they choose)
+export function emptied(fi, s) { return !!fi.empty && fi.empty.size > 0 && !!s.pp && fi.empty.has(zoneIdOf(s)); }
+// the zone ids that stand empty now in a frame, or null
+export function emptyNow(world, fi, hour, day, dayName) {
+  let out = null;
+  for (const e of world.crowdEvents) if (e.empty && e.frame.id === fi.id && e.scope.active !== false && eventNow(e, hour, day, dayName)) (out || (out = new Set())).add(e.zone);
+  return out;
+}
+// the spots an event fills (cached until the frame's index changes), and where it is
+export function eventSpots(M, fi, e) {
+  if (e._fi === fi && e._stamp === fi.stamp) return e._spots;
+  const key = e.zone || e.place, list = [];
+  for (const s of fi.spots) {
+    if (e.zone ? s.pp.zoneId !== e.zone : s.pp.place !== e.place) continue;
+    const c = s.pp.cat; if (c === 'bed' || c === 'work' || c === 'perform') continue;
+    if (e.tags && !(s.tags && e.tags.some((t) => s.tags.indexOf(t) >= 0))) continue;
+    list.push(s);
+  }
+  if (e.crowd !== false && !e.tags && key) for (const s of crowdPoints(M, fi, key)) list.push(s);
+  const zs = key && fi.places.get(key);
+  e._at = zs && zs.length ? [(zs[0].x0 + zs[0].x1) / 2, (zs[0].z0 + zs[0].z1) / 2] : list.length ? [list[0].x, list[0].z] : null;
+  e._fi = fi; e._stamp = fi.stamp; e._spots = list;
+  return list;
+}
+// the event person p is most wanted at now (its _w: k times the share still to come), or null. hour is the drum's;
+// someone whose own clock says it is night stays away.
+export function activeEvent(M, fi, p, hour, day, dayName) {
+  const ev = M.game.world.crowdEvents; if (!ev || !ev.length) return null;
+  const own = p.shift ? (hour + p.shift + 48) % 24 : hour;
+  if (own >= 23.2 || own < 6.4) return null;
+  let best = null, bw = 0;
+  for (const e of ev) {
+    if (e.empty || e.frame.id !== fi.id || e.scope.active === false || !eventNow(e, hour, day, dayName)) continue;
+    const list = eventSpots(M, fi, e); if (!list.length || !e._at) continue;
+    if (Math.hypot(p.x - e._at[0], p.z - e._at[1]) > e.radius) continue;
+    let have = 0; for (const s of list) if (s.taken && s.taken !== p) have++;
+    const w = e.k * Math.max(0, 1 - have / Math.max(1, e.want));
+    if (w > bw) { bw = w; best = e; }
+  }
+  if (best) best._w = bw;
+  return best;
+}
+// a free spot at an event, near p
+export function findEventSpot(M, p, e) {
+  const fi = p.fi, list = eventSpots(M, fi, e); if (!list.length) return null;
+  let best = null, bs = -1;
+  for (let i = 0, n = Math.min(list.length, 14); i < n; i++) {
+    const s = list[(Math.random() * list.length) | 0];
+    if (!spotFree(s, p) || s.pp.blocked || (s.pp.cat === 'play' && !p.body.L.child)) continue;
+    const d = Math.hypot(s.x - p.x, s.z - p.z) + Math.abs(s.pp.floor - p.y) * 3, sc = scoreSpot(p, s, d);
+    if (sc > bs) { bs = sc; best = s; }
+  }
+  return best;
+}

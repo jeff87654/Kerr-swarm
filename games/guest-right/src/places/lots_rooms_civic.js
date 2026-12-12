@@ -3,6 +3,7 @@ import { Rng, shadeHex } from '../core/util.js';
 import { say, note } from '../city/lots.js';
 import { local, shell, ceilingWorks, trims, pickBy, fill, sayPick, hourOf, nameBy, NAMES, KIT_T } from './lots_rooms_kit.js';
 import { jar, wallClock } from './civic_parts.js';
+import { WORDS, pickLine, keeps, ifKeeps, lines } from '../core/content.js';
 
 // ---------------------------------------------------------------------------------------------------------------
 // The block office
@@ -12,17 +13,22 @@ const OFFICE_PAL = [
   { green: '#26306b', green2: '#33407a', ox: '#a8412b', saff: '#e8c26a', plaster: '#e9e2d0', walnut: '#4a3324', floor: '#9a6a3a', board: ['#1d2550', '#f1ead6', '#e8c26a'] },
   { green: '#5a2e22', green2: '#6e3a2a', ox: '#2f6f73', saff: '#d6a640', plaster: '#efe2c6', walnut: '#3a2a20', floor: '#a8794f', board: ['#3a2018', '#f6e7c4', '#d6a640'] },
 ];
-const CLERK_LINES = [
+const CLERK_LINES = lines([
   ['Where did you sleep last night, and have you eaten? Good. I keep the block court\'s list, its minutes and its time, in that order.', 'About three thousand of us meet once a week in the court. Noise, heat, rooms, Hollow swaps. Out loud, in minutes, and then we go and eat.'],
-  ['The flats on the board are the drum\'s, not ours. Chervil keeps nearly three million places back: guest flats like yours, first homes for young couples, refuge for people from dark drums.', 'The block only says who gets which. The terraces and the Hollow\'s edge go by draw. The dim decks go to whoever is left, and they make them lovely anyway.'],
-  ['Nobody is fined here. When a block says yes to more thirds than it has room for, ten years running, the drum answers with small things it already holds.', 'Our weight in the Hollow draw. Our couples\' turn in the flat lottery. Our place on the Long Flight. Nobody wants to fly at half past two.'],
-  ['Two children by right; a third by the block\'s leave, asked for out loud in the court. About one a year, for a block this size, and the whole court knows the family by the end of the evening.', 'Nobody posts a price for a child here. That is the thing Rue\'s councillors write down every Booking Day.'],
-  ['A first home is lent for five years, or until one of the couple inherits a place. Most marry at about twenty-five and borrow one.', 'A place passes whole, to one heir, usually a great-grandchild. It cannot be sold. It can be let, a room at a time, and half of {name} is somebody\'s spare room.'],
-];
+  { keeps: 'ledger', line: [pickLine('The flats on the board are the drum\'s, not ours. Chervil keeps nearly three million places back: guest flats like yours, first homes for young couples, refuge for people from dark drums.', 'The flats on the board are the drum\'s, not ours. ' + WORDS.drum + ' keeps places back: guest flats like yours, first homes for young couples, refuge for people from dark drums.'), 'The block only says who gets which. The terraces and the Hollow\'s edge go by draw. The dim decks go to whoever is left, and they make them lovely anyway.'] },
+  { keeps: 'ledger', line: ['Nobody is fined here. When a block says yes to more thirds than it has room for, ten years running, the drum answers with small things it already holds.', ifKeeps('longFlight', 'Our weight in the Hollow draw. Our couples\' turn in the flat lottery. Our place on the Long Flight. Nobody wants to fly at half past two.', 'Our weight in the Hollow draw. Our couples\' turn in the flat lottery. Nobody wants to be drawn last.')] },
+  { keeps: 'ledger', line: ['Two children by right; a third by the block\'s leave, asked for out loud in the court. About one a year, for a block this size, and the whole court knows the family by the end of the evening.', pickLine('Nobody posts a price for a child here. That is the thing Rue\'s councillors write down every Booking Day.', 'The yes goes in the minutes in my best hand. Then the whole court comes to the naming.')] },
+  { keeps: 'ledger', line: ['A first home is lent for five years, or until one of the couple inherits a place. Most marry at about twenty-five and borrow one.', 'A place passes whole, to one heir, usually a great-grandchild. It cannot be sold. It can be let, a room at a time, and half of {name} is somebody\'s spare room.'] },
+  // where the drum keeps no Ledger, the clerk talks about what every block court keeps
+  ...(keeps('ledger') ? [] : [
+    ['Rooms are the court\'s business: who has one too big, who has one too small, and who will swap. I write it down and the court argues about it.', 'Nobody leaves a sitting with a room they did not agree to. Some leave with one they did not expect.'],
+    ['The ledgers are the block\'s memory: births, deaths, rooms, repairs, and who owes whom an hour. Anyone may read them. Hardly anyone does, until there is a quarrel.', 'Then everyone does, and I make the tea.'],
+  ]),
+]);
 const HOUR_LINES = [
   ['The hour desk: elders sign their spare Hollow hours over here, to grandchildren, neighbours, anyone who stayed late for them.', 'An hour in the Hollow is the classic gift. You cannot buy one. You can only be given it.'],
   ['The ledger is in a dozen hands, most of them shaky. "Two hours to my neighbour\'s girl, who carried my shopping up the stairs for a year and never once said so."', 'At the bottom of today\'s page, firmly: "To whoever sat with me at the clinic on Tuesday. I did not get your name."'],
-  ['The clerk turns the book round so you can read it. "Three hours to the hall cook, for the soup when I was ill." "One hour to the boy on 31 who mends lamps."', '"They come up on the Hollow draw under the new names," she says. "The old ones like to see who goes."'],
+  [ifKeeps('halls', 'The clerk turns the book round so you can read it. "Three hours to the hall cook, for the soup when I was ill."', 'The clerk turns the book round so you can read it. "Three hours to the cook on the corner, for the soup when I was ill."') + ' "One hour to the boy on 31 who mends lamps."', '"They come up on the Hollow draw under the new names," she says. "The old ones like to see who goes."'],
   ['A box of signing cards and a pencil on a string. On the wall, the month\'s hours given: more than any month on the Low decks, because up here people have more of them than they can walk.', 'Most of the elders sign theirs over to someone young. A few sign them to each other.'],
 ];
 const TEA_NOTE = [
@@ -100,14 +106,17 @@ export async function buildOffice(s, lot, plan, game, tick) {
   const pick2 = (k) => { const a = nameBy(lot.seed, 'cpl' + k), b = pickBy(lot.seed, 'cpm' + k, NAMES.filter((n) => n !== a)); return a + ' and ' + b; };
   const d0 = info.d0, cpl = [pick2(1), pick2(2), pick2(3), pick2(4)];
   const tr1 = d0 + 1 + (lot.seed % 3), tr2 = d0 + 2 + (lot.seed % 2);
-  const LOT = { kind: 'board', title: 'The flat lottery', lines: ['Terrace ' + tr1 + ' · ' + (4 + lot.seed % 19) + '|' + cpl[0], 'Terrace ' + tr2 + ' · ' + (2 + lot.seed % 23) + '|' + cpl[1], "Hollow's edge " + (1 + lot.seed % 9) + '|' + cpl[2], 'Deck ' + d0 + ' · ' + (10 + lot.seed % 40) + '|' + cpl[3], 'Lent five years|or till a place', 'Next draw|after Booking Day'], palette: pal.board };
+  // (a drum that keeps no Ledger has no flat lottery: the same wall says which rooms the court has seen change hands)
+  const LEDGER = keeps('ledger');
+  const LOT = LEDGER ? { kind: 'board', title: 'The flat lottery', lines: ['Terrace ' + tr1 + ' · ' + (4 + lot.seed % 19) + '|' + cpl[0], 'Terrace ' + tr2 + ' · ' + (2 + lot.seed % 23) + '|' + cpl[1], "Hollow's edge " + (1 + lot.seed % 9) + '|' + cpl[2], 'Deck ' + d0 + ' · ' + (10 + lot.seed % 40) + '|' + cpl[3], 'Lent five years|or till a place', 'Next draw|after Booking Day'], palette: pal.board }
+    : { kind: 'board', title: 'Rooms changing hands', lines: ['Terrace ' + tr1 + ' · ' + (4 + lot.seed % 19) + '|' + cpl[0], 'Terrace ' + tr2 + ' · ' + (2 + lot.seed % 23) + '|' + cpl[1], "Hollow's edge " + (1 + lot.seed % 9) + '|' + cpl[2], 'Deck ' + d0 + ' · ' + (10 + lot.seed % 40) + '|' + cpl[3], 'Agreed|in the court', 'Moving day|the first of the month'], palette: pal.board };
   L.sign(LOT, 0.17, 1.75, big ? 4.2 : 3.2, [1, 0], { w: 0.8, h: 0.58, back: pal.walnut });
   L.lamp('strip', 0.42, 2.6, (big ? 4.2 : 3.2) - 0.7, { to: [0.42, 2.6, (big ? 4.2 : 3.2) + 0.7], K: 2900, power: 0.45, clip, range: 3 });
-  L.interact({ p: 1.0, q: big ? 4.2 : 3.2, y: 1.5, radius: 1.3, prompt: 'Read the flat lottery', onUse: (gm) => {
-    if (gm.journal && gm.journal.find) gm.journal.find('flat-draw');
-    return say(gm, 'The flat lottery', ["The drum's lent flats in " + info.name + ', drawn this month. The terraces and the Hollow\'s edge go by draw; the dim decks go to whoever is left.', LOT.lines.slice(0, 4).map((l) => l.replace('|', ': ')).join('. ') + '.', 'Each is lent for five years, or until one of the couple inherits a place. ' + pickBy(lot.seed, 'lotx', ['Someone has drawn a small window next to the terrace names, and a lamp turned low next to the deck one.', 'Pencilled under the last name: "We will paint it yellow. You will see."', 'Somebody has pinned a ribbon beside the Hollow\'s edge. It is that kind of flat.', 'Two of the names have been written in by a different hand, the way names are when a swap was agreed in the court.'])]);
+  L.interact({ p: 1.0, q: big ? 4.2 : 3.2, y: 1.5, radius: 1.3, prompt: LEDGER ? 'Read the flat lottery' : 'Read the rooms board', onUse: (gm) => {
+    if (LEDGER && gm.journal && gm.journal.find) gm.journal.find('flat-draw');
+    return say(gm, LOT.title, [LEDGER ? "The drum's lent flats in " + info.name + ', drawn this month. The terraces and the Hollow\'s edge go by draw; the dim decks go to whoever is left.' : 'Rooms in ' + info.name + ' changing hands this month, each one agreed out loud in the court.', LOT.lines.slice(0, 4).map((l) => l.replace('|', ': ')).join('. ') + '.', (LEDGER ? 'Each is lent for five years, or until one of the couple inherits a place. ' : 'Moving day is the first of the month, and the stairs are busy. ') + pickBy(lot.seed, 'lotx', ['Someone has drawn a small window next to the terrace names, and a lamp turned low next to the deck one.', 'Pencilled under the last name: "We will paint it yellow. You will see."', 'Somebody has pinned a ribbon beside the Hollow\'s edge. It is that kind of flat.', 'Two of the names have been written in by a different hand, the way names are when a swap was agreed in the court.'])]);
   } });
-  const MATTERS = [['Noise', 'flute practice after ten'], ['Heat', 'deck ' + (d0 + 3) + ', spinward end, runs warm'], ['Rooms', (d0 + 1) + ' · 3 and ' + (d0 + 4) + ' · 6 wish to swap'], ['Hollow', 'a turn swap with the next block'], ['Leave', 'a family asks for a third'], ['Light', 'the court ceiling, a colour too pink'], ['Noise', 'the laundry at one in the morning'], ['Rooms', 'a spare room let for hours, not kays']];
+  const MATTERS = [['Noise', 'flute practice after ten'], ['Heat', 'deck ' + (d0 + 3) + ', spinward end, runs warm'], ['Rooms', (d0 + 1) + ' · 3 and ' + (d0 + 4) + ' · 6 wish to swap'], ['Hollow', 'a turn swap with the next block'], LEDGER ? ['Leave', 'a family asks for a third'] : ['Repairs', 'the court\'s third lift, again'], ['Light', 'the court ceiling, a colour too pink'], ['Noise', 'the laundry at one in the morning'], ['Rooms', 'a spare room let for hours, not kays']];
   const mm = []; for (let k = 0; k < 4; k++) mm.push(MATTERS[(lot.seed + k * 3) % MATTERS.length]);
   const COURT = { kind: 'board', title: 'Block court this week', lines: mm.map((m) => m[0] + '|' + m[1]).concat(['Sitting|the court, 19:00']), palette: pal.board };
   L.sign(COURT, W - 0.17, 1.75, big ? 4.2 : 3.0, [-1, 0], { w: 0.8, h: 0.58, back: pal.walnut });
@@ -124,9 +133,9 @@ export async function buildOffice(s, lot, plan, game, tick) {
     L.interact({ p: hp, q: hq + 0.9, y: 1.0, radius: 1.1, prompt: 'Read the hour desk\'s book', onUse: (gm) => sayPick(gm, 'The hour desk', lot.seed, 'hours', HOUR_LINES, info) });
   } else {
     const born = 20 + (lot.seed % 14), died = born - 2 + (lot.seed % 5);
-    const BL = { kind: 'board', title: info.name + ' this year', lines: ['Born|' + born, 'Died|' + died, 'Thirds by leave|' + ['none yet', 'one', 'one, asked twice'][lot.seed % 3], 'Room for a third|about one a year'], palette: ['#3a1e24', '#f3e6c8', '#e0a040'] };
+    const BL = { kind: 'board', title: info.name + ' this year', lines: LEDGER ? ['Born|' + born, 'Died|' + died, 'Thirds by leave|' + ['none yet', 'one', 'one, asked twice'][lot.seed % 3], 'Room for a third|about one a year'] : ['Born|' + born, 'Died|' + died, 'Married|' + (6 + lot.seed % 9), 'Rooms swapped|' + (10 + lot.seed % 17)], palette: ['#3a1e24', '#f3e6c8', '#e0a040'] };
     L.deco(() => { g.mat('cast', '#c8a45a'); L.box(W / 2 - 2.1, 1.55, D - 0.2, W / 2 - 1.1, 2.35, D - 0.165); g.mat('paper', '#f3ead6'); L.box(W / 2 - 2.04, 1.61, D - 0.21, W / 2 - 1.16, 2.29, D - 0.2); g.mat('plain', '#3a2c20'); for (let i = 0; i < 6; i++) L.box(W / 2 - 1.98, 2.18 - i * 0.1, D - 0.212, W / 2 - 1.3 - (i % 3) * 0.08, 2.19 - i * 0.1, D - 0.21); });
-    L.interact({ p: W / 2 - 1.6, q: CQ + 0.6, y: 1.5, radius: 1.1, prompt: 'Read the block\'s own ledger', onUse: (gm) => say(gm, BL.title, ['Born, ' + born + '. Died, ' + died + '. ' + BL.lines[2].replace('|', ': ') + '. Room for a third: about one a year.', 'The same lines stand on the Ledger at every station ring for every block in Chervil, births against deaths against room, where anyone can read them.']) });
+    L.interact({ p: W / 2 - 1.6, q: CQ + 0.6, y: 1.5, radius: 1.1, prompt: 'Read the block\'s own ledger', onUse: (gm) => say(gm, BL.title, LEDGER ? ['Born, ' + born + '. Died, ' + died + '. ' + BL.lines[2].replace('|', ': ') + '. Room for a third: about one a year.', 'The same lines stand on the Ledger at every station ring for every block in ' + WORDS.drum + ', births against deaths against room, where anyone can read them.'] : ['Born, ' + born + '. Died, ' + died + '. ' + BL.lines[2].replace('|', ': ') + '. ' + BL.lines[3].replace('|', ': ') + '.', 'Written up at the end of every month in the clerk\'s best hand, where anyone can read it.']) });
   }
   await tick();
 

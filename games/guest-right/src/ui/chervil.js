@@ -1,4 +1,4 @@
-// Chervil as a whole, as the UI sees it: the blocks the player has walked into (game.city.visited), the halls they have
+// The drum being visited as a whole, as the UI sees it (the file keeps the name of the drum it was first written for): the blocks the player has walked into (game.city.visited), the halls they have
 // eaten at (game.flags['hall:<key>']), the landmarks a cab can reach (game.cab.stops) and the ones they have reached.
 // Everything here works when game.city is absent (?nocity, older saves): the blocks are then simply empty.
 
@@ -14,10 +14,10 @@ export function parseCell(key) { const p = String(key).split(':').map(Number); r
 export function cellKeyOf(c) { return c.L + ':' + c.i + ':' + c.j; }
 export function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
 
-// the signed index round the drum (0 at Candlewick's meridian), as layout.js counts it
+// the signed index round the drum (0 at the home block's meridian), as layout.js counts it
 export function signedOf(N, i) { const k = ((i % N) + N) % N; return k > N / 2 ? k - N : k; }
 
-// a frame of the city's own (Candlewick's or a layer's): its berths are blocks, not landmarks
+// a frame of the city's own (layer 0's, whose id is 'candlewick' in every drum, or another layer's): its berths are blocks, not landmarks
 export function cityFrame(f) { return !!(f && (f.city || f.id === 'candlewick' || /^layer\d+$/.test(String(f.id || '')))); }
 
 export function ateAt(flags, key) { return !!(flags && flags['hall:' + key]); }
@@ -76,7 +76,7 @@ export function landmarks(G) {
   return Array.from(out.values());
 }
 
-// Remembers the landmarks the player has reached (by cab or on foot), newest last, in game.save.
+// Remembers the landmarks the player has reached (by cab or on foot), newest last, in game.save (this drum's own).
 export function createReached(ctx) {
   const { G } = ctx;
   let list = [];

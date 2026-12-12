@@ -11,8 +11,12 @@ import { warm } from '../world/kit.js';
 import { local, pickBy, fill } from './lots_halls_kit.js';
 import { pickKind, lookOf, archesFor, archFill, tableRun, ovalTable, dress, farEnd, COATS, GLAZES } from './lots_halls_rooms.js';
 import { kitchen } from './lots_halls_kitchen.js';
+import { WORDS, IN_CHERVIL, ifKeeps } from '../core/content.js';
 import { ASK, DISH, DISH_MORE, DISH_KEYED, DISH_MORE_ANY, RULE, SEAT, AGAIN, NEIGHBOURS, NEIGHBOUR, LID_TOAST, CHALK_MORE, GUESTS, DRUMS, CORNER, BEAM, SLIDE, FELT, HEAVY, HUNDRED, KIDS, GIN } from './lots_halls_lines.js';
 
+// the drums a cook's wander-year card can come from: never Spelt (the player's own), never this drum, and Chervil
+// among them when the hall is elsewhere
+const CARD_DRUMS = IN_CHERVIL ? DRUMS.filter((d) => d !== 'Spelt') : ['Chervil'].concat(DRUMS).filter((d) => d !== 'Spelt' && d !== WORDS.drum);
 const T = 0.2, FH = 3.4;          // wall thickness; walls rise to the street's band whatever the ceiling inside
 
 function trisOf(s) { let n = 0; for (const ch of s.chunks.values()) if (ch.bufs) for (const k in ch.bufs) n += ch.bufs[k].ni; return n / 3; }
@@ -93,7 +97,7 @@ async function buildHall(s, lot, plan, game, tick) {
   }
   await tk();
   // the hall's name over the middle opening, on the court side
-  { const pm = midsA[Math.floor(midsA.length / 2)]; L.sign({ kind: 'fascia', text: info.hall.toUpperCase(), sub: 'one long table', palette: ['#2e2a24', '#f0e2c0', '#d1952c'] }, pm, (colonnade ? 2.85 : arches[0].h) + 0.19, -0.01, [0, -1], { w: Math.min(1.9, arches[0].w), h: 0.26 }); }
+  { const pm = midsA[Math.floor(midsA.length / 2)]; L.sign({ kind: 'fascia', text: info.hall.toUpperCase(), sub: WORDS.centreBoast, palette: ['#2e2a24', '#f0e2c0', '#d1952c'] }, pm, (colonnade ? 2.85 : arches[0].h) + 0.19, -0.01, [0, -1], { w: Math.min(1.9, arches[0].w), h: 0.26 }); }
   ph('shell'); await dress(C, tk); ph('dress');
 
   // =============================================================== the tables
@@ -200,7 +204,7 @@ async function buildHall(s, lot, plan, game, tick) {
   L.spot('browse', shelfP, 0, backQ - 1.0, 0, { tags: ['hall', 'guests'] });
   await tk();
   // the day's dish chalked up, with a light over it
-  L.sign({ kind: 'chalk', title: 'Today', lines: [info.dish[0], 'guests: a seat is yours', 'gin after six'] }, chalkP, 1.6, backQ - 0.02, [0, -1], { w: 0.62, h: 0.85 });
+  L.sign({ kind: 'chalk', title: 'Today', lines: [info.dish[0], 'guests: a seat is yours', ifKeeps('halls', 'gin after six', 'lids on')] }, chalkP, 1.6, backQ - 0.02, [0, -1], { w: 0.62, h: 0.85 });
   L.lamp('sconce', chalkP, 2.5, backQ - 0.02, { face: [0, -1], K: 2700, power: 1.0, clip: C.clip });
   // the cook's own corner: a high stool, a little shelf with a lidded cup, an apron on a peg, a card pinned up
   L.prop('stool', cornerP, 0, backQ - 0.45, 0, { h: 0.68, wood: shadeHex(K.dado || '#5a3a26', 1.2) }, { noSpots: true });
@@ -303,7 +307,7 @@ async function buildHall(s, lot, plan, game, tick) {
   // =============================================================== things to do
   const key = 'hall:' + info.key, first = info.cook.split(' ')[0], neighbour = pickBy(lot.seed, 21, NEIGHBOURS);
   const Dish = info.dish[0].charAt(0).toUpperCase() + info.dish[0].slice(1);
-  const V = { dish: info.dish[0], Dish, line: info.dish[1], cook: info.cook, first, hall: info.hall, block: info.name, name: neighbour, g: info.g.toFixed(2), drum: pickBy(lot.seed, 23, DRUMS.filter((d) => d !== 'Spelt')) };
+  const V = { dish: info.dish[0], Dish, line: info.dish[1], cook: info.cook, first, hall: info.hall, block: info.name, name: neighbour, g: info.g.toFixed(2), drum: pickBy(lot.seed, 23, CARD_DRUMS) };
   const F = (line) => fill(line, V);
   const keyed = DISH_KEYED.find((e) => e[0].test(info.dish[0]));
   const more = pickBy(lot.seed, 31, DISH_MORE[info.dish[0]] || (keyed ? keyed[1] : DISH_MORE_ANY));
@@ -391,7 +395,7 @@ async function buildHall(s, lot, plan, game, tick) {
     const night = hr >= 23 || hr < 6.5;
     if (h && h.set) h.set({ vol: night ? 0.12 : meal ? 0.5 : 0.26, param: night ? 0.12 : meal ? 0.85 : 0.3 });
   });
-  s.zoneBox({ id: lot.id, place: 'city-hall', box: [lot.x0, -0.5, lot.z0, lot.x1, FH, lot.z1], name: info.hall, sub: 'the long table · ' + info.name, ambience: 'hall', reverb: kind === 'felts' || kind === 'elders' ? 'felt' : 'hall', cell: info.key,
+  s.zoneBox({ id: lot.id, place: 'city-hall', box: [lot.x0, -0.5, lot.z0, lot.x1, FH, lot.z1], name: info.hall, sub: (WORDS.hallTable || 'the long table') + ' · ' + info.name, ambience: 'hall', reverb: kind === 'felts' || kind === 'elders' ? 'felt' : 'hall', cell: info.key,
     env: { exposure: 1.0, autoKey: kind === 'whitewash' ? 0.17 : 0.15, warmth: kind === 'whitewash' ? 0.2 : 0.38, bloom: 0.07 } });
   void kitchenSpots;
   busyMs += performance.now() - mark;

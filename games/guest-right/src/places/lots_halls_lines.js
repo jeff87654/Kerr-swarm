@@ -1,15 +1,17 @@
 // The words of a block's hall: the cook at the pass, the neighbour at the table, and what there is to read.
 // Every set has four or more versions, picked by the lot's seed, so two blocks' cooks never say the same thing.
 // {dish} {line} {cook} {hall} {block} {name} {g} {drum} fill in from the block.
+// Lines that lean on Chervil's customs (src/core/content.js keeps) drop out in a drum that does not keep them.
+import { lines } from '../core/content.js';
 
 // The question every Chervil cook asks first, in that order.
-export const ASK = [
+export const ASK = lines([
   'Where have you slept? And have you eaten?',
   'Where did you sleep last night? Have you eaten today?',
   'Sleep first: where was it? Then food: have you had any?',
-  'Which flat did the draw give you? And when did you last eat?',
+  { keeps: 'guestRight', line: 'Which flat did the draw give you? And when did you last eat?' },
   'Where are you sleeping, and how long since you ate?',
-];
+]);
 // The dish, said at the pass.
 export const DISH = [
   'Then sit. Today it is {dish}. {line}',
@@ -47,13 +49,13 @@ export const DISH_KEYED = [
 ];
 export const DISH_MORE_ANY = ['It has been on since six. Lift the lid when it reaches you.', 'Held on the loop all morning, so it has cost the block nothing but time.', 'Lids on until it reaches you. That is the only rule I keep.', 'If it is not hot, tell me, and I will tell the loop.'];
 // The rule, plainly.
-export const RULE = [
-  'A guest has a seat at any hall. That is the whole of the rule.',
-  'Guest-right: three nights in a Margin flat and a seat at any table. You owe me nothing.',
-  'Nobody pays for a guest. The block counts you in with the lids.',
+export const RULE = lines([
+  { keeps: 'halls', line: 'A guest has a seat at any hall. That is the whole of the rule.' },
+  { keeps: 'guestRight', line: 'Guest-right: three nights in a Margin flat and a seat at any table. You owe me nothing.' },
+  { keeps: 'halls', line: 'Nobody pays for a guest. The block counts you in with the lids.' },
   'Eat. If you want to give something back, carry the lids in after.',
-  'The Margin feeds you, which means all of us do, a little. Nobody minds.',
-];
+  { keeps: 'ledger', line: 'The Margin feeds you, which means all of us do, a little. Nobody minds.' },
+]);
 // Where the cook puts you.
 export const SEAT = [
   'Sit there, by {name}. {name} keeps the end nearest the pass and will tell you what you are eating.',
@@ -97,7 +99,7 @@ export const NEIGHBOUR = {
 export const LID_TOAST = ['The lid comes up. Steam, then the smell, then the cold air at it straight away.', 'You lift the lid. The steam goes straight up and thins out, the way it does in this air.', 'Lid up. {Dish}, and the heat coming off it in a hurry.', 'You lift the lid and somebody along the table nods, as if you have passed something.'];
 
 // Something to read at the chalkboard (the board itself says less).
-export const CHALK_MORE = ['Under it, smaller: guests eat free, and lids come back to the pass.', 'Under it, in a different chalk: the Nine is on the table, help yourself.', 'Underneath somebody has drawn a lid with steam coming off it, and a child has added a face.', 'At the bottom: gin after six, in the halls only, and only with something under a lid.'];
+export const CHALK_MORE = lines([{ keeps: 'halls', line: 'Under it, smaller: guests eat free, and lids come back to the pass.' }, 'Under it, in a different chalk: the Nine is on the table, help yourself.', 'Underneath somebody has drawn a lid with steam coming off it, and a child has added a face.', { keeps: 'halls', line: 'At the bottom: gin after six, in the halls only, and only with something under a lid.' }]);
 
 // The guests' shelf: what travellers bring a host.
 export const GUESTS = [
@@ -127,18 +129,18 @@ export const SLIDE = {
   middle: [['You push the jug spinward along the oval. It slows and settles early, heavier than it looked.', 'Somebody opposite sends it back anti and it runs on a hand’s width further than they meant. They have stopped apologising for it.'], ['A jug slid along the long side of the oval never ends up where it was aimed. Spinward it sinks, anti it floats.', 'Round the ends nobody slides anything. The aunts say the curve is for passing, not throwing.']],
   high: [['You slide the jug spinward. Up here it weighs so little that it hardly slows at all, and it stops only where the oval bends.', 'An elder catches it with two fingers. Anti, at this weight, it would have gone off the end.'], ['At this weight a pushed jug keeps going. The table has a lip at both ends for that reason, worn smooth by forty years of catches.', 'Spinward it sinks, anti it floats, and up here it mostly floats.']],
 };
-export const FELT = [
+export const FELT = lines([
   ['A cloth tag at the corner of the felt: the household that pressed it, the year, and when it last came down for washing. This one says: the Odegaard table, two layers, washed before last Booking Day.', 'Without the felts, someone explains, a hall this size rings like a bell in heliox. You would hear every spoon from the far end.'],
   ['The tag says which table made the felt and what colour it was dyed the first time. This one has been dyed three times. The tag has been sewn on four.', 'Colour weighs nothing, so the felts get dyed for every festival. The red is for Booking Day.'],
   ['Each felt is signed in thread. The block hangs a new one when a child is named, and the table that stood at the naming makes it.', 'This one is a naming felt, and the child it was hung for is helping with the lids today.'],
-  ['The tag is written in a careful hand: pressed felt, washed at the Quiet, rehung the day after, do not touch with gin hands.', 'Bare, a room of this size would ring for two seconds after every laugh. Hung, it is merely loud.'],
-];
-export const HEAVY = [
+  { chervil: true, line: ['The tag is written in a careful hand: pressed felt, washed at the Quiet, rehung the day after, do not touch with gin hands.', 'Bare, a room of this size would ring for two seconds after every laugh. Hung, it is merely loud.'] },
+]);
+export const HEAVY = lines([
   ['Cast, and heavier than the bowl under it. At {g} of a g a stoneware lid rides up when someone laughs, so the High halls cast theirs.', 'Under it, {dish}, still steaming. You put the lid back with both hands, the way the elders do.'],
   ['The lid is cast metal and weighs more than the bowl and the soup together. Here that is about what a light lid weighs on the Low decks.', 'It is numbered on the inside. Somebody has scratched a small star beside the number.'],
-  ['Heavy, and warm from the steam. Up here, somebody tells you, the lids were the first thing the block remade when the Count came off.', 'You set it down. It does not rock. That is the point of it.'],
+  { chervil: true, line: ['Heavy, and warm from the steam. Up here, somebody tells you, the lids were the first thing the block remade when the Count came off.', 'You set it down. It does not rock. That is the point of it.'] },
   ['The lid rings faintly when it touches the rim, a low note for such a small thing. Every lid in the hall rings a little differently.', 'The cook knows whose bowl is whose by the note. Nobody believes this until they hear it done.'],
-];
+]);
 export const HUNDRED = [
   ['The hundred board: the names of the block’s people who turned a hundred this year, each with the day and one word they chose.', 'The words this year: bread, again, Hollow, slowly, yes. The last line is blank, for whoever is next.'],
   ['A board of names and dates: everyone in the block who reached a hundred, going back further than the hall.', 'The newest has a sprig tucked into the frame beside it, still green.'],
@@ -151,4 +153,4 @@ export const KIDS = [
   ['Chalk under the children’s table: SPIN SINKS ANTI FLOATS, a lot of lids, and a long table with everybody at it, each with a face.', 'One of the faces has been rubbed out and drawn again, smiling this time.'],
   ['The children keep a tally under their table of how many guests each week. This week is a good week.', 'Beside it, in a grown-up hand: ask them where they slept first.'],
 ];
-export const GIN = ['Gin after six, in the halls only, and only with something under a lid. It is after six.', 'It is past six. Somebody is setting out lidded glasses at the end of the pass.'];
+export const GIN = lines([{ keeps: 'halls', line: 'Gin after six, in the halls only, and only with something under a lid. It is after six.' }, 'It is past six. Somebody is setting out lidded glasses at the end of the pass.']);

@@ -7,6 +7,8 @@ import { sign, signRect } from '../world/signs.js';
 import { deckOf, deckRadius, gAt, DRUM } from '../core/drum.js';
 import { lerp, smoother, clamp } from '../core/util.js';
 import { parseKey } from '../core/layout.js';
+import { WORDS } from '../core/content.js';
+import { REGIONS, nearestOfRegion } from '../city/regions.js';
 
 export function createCab(game) {
   const stops = [];
@@ -78,22 +80,31 @@ export function createCab(game) {
     },
   };
   // the stops built with the first game have no group of their own
-  const GROUP_OF = { 'lobby-a': 'Candlewick', 'lobby-b': 'Candlewick', station: 'The stations', 'lake-pavilion': 'The Hollow', 'dawn-terrace': 'The end walls', 'third-terrace': 'The end walls', 'flying-hall': 'The axles' };
-  const GROUP_ORDER = ['Candlewick', 'The stations', 'The Keel', 'The line decks', 'The Low decks', 'The Middle decks', 'The High decks', 'The Hollow', 'The end walls', 'The axles'];
+  // (the home block's group carries its name: Candlewick's two lobbies in Chervil, the generated home block's stop elsewhere)
+  const HOME_GROUP = WORDS.homeBlock;
+  const GROUP_OF = { 'lobby-a': HOME_GROUP, 'lobby-b': HOME_GROUP, station: 'The stations', 'lake-pavilion': 'The Hollow', 'dawn-terrace': 'The end walls', 'third-terrace': 'The end walls', 'flying-hall': 'The axles' };
+  const GROUP_ORDER = [HOME_GROUP, 'The stations', 'The Keel', 'The line decks', 'The Low decks', 'The Middle decks', 'The High decks', 'The Hollow', 'The end walls', 'The axles'];
   // The list at a berth: single stops, groups of stops (a quarter with several berths: stops that carry `group`), and any
   // block of the city by address.
   async function chooseStop(list, city, fromId) {
     const ui = game.ui, who = { name: 'Cab', colour: '#3fe0d0' };
     for (;;) {
       const groups = new Map(), top = [];
-      for (const s of list) { const gr = s.group || GROUP_OF[s.id]; if (gr) { let g = groups.get(gr); if (!g) { groups.set(gr, g = []); top.push({ group: gr, items: g }); } g.push(s); } else top.push({ stop: s }); }
-      // nearest things first: Candlewick, then down the drum from the rim to the axis
+      for (const s of list) { const gr = s.group || GROUP_OF[s.id] || (s.home ? HOME_GROUP : null); if (gr) { let g = groups.get(gr); if (!g) { groups.set(gr, g = []); top.push({ group: gr, items: g }); } g.push(s); } else top.push({ stop: s }); }
+      // nearest things first: the home block, then down the drum from the rim to the axis
       const rank = (t) => { const k = GROUP_ORDER.indexOf(t.group || ''); return k < 0 ? GROUP_ORDER.length : k; };
       top.sort((a, b) => rank(a) - rank(b));
       const opts = top.map((t) => (t.stop ? { label: t.stop.name, sub: t.stop.sub, value: t.stop.id } : t.items.length === 1 ? { label: t.items[0].name, sub: t.items[0].sub, value: t.items[0].id } : { label: t.group, sub: t.items.length + ' stops', value: 'g:' + t.group }));
-      if (city) opts.push({ label: 'Another block of Chervil', sub: 'any of ' + city.count.toLocaleString('en-GB') + ', by address', value: '__city' });
-      const pick = await ui.choose(who, 'Where to', opts);
+      // a block of each of the drum's regions, so a player can go and see each kind of place: one line each while the
+      // list still fits the number keys, else one line that opens them
+      const regs = city && REGIONS.length ? regionOpts(city) : [];
+      if (regs.length && opts.length + regs.length + 1 <= 9) opts.push(...regs);
+      else if (regs.length) opts.push({ label: 'The quarters', sub: regs.length + ' kinds of neighbourhood, the nearest of each', value: '__regions' });
+      if (city) opts.push({ label: WORDS.anotherBlock, sub: 'any of ' + city.count.toLocaleString('en-GB') + ', by address', value: '__city' });
+      let pick = await ui.choose(who, 'Where to', opts);
       if (!pick) return null;
+      if (pick === '__regions') { pick = await ui.choose(who, 'The quarters', regs.concat([{ label: 'Back', sub: '', value: '__back' }])); if (!pick) return null; if (pick === '__back') continue; }
+      if (pick.slice(0, 7) === 'region:') { const cell = regionCell(city, pick.slice(7)); if (cell) return city.stop(cell); continue; }
       if (pick === '__city') { const m = /^cell:(.+)$/.exec(fromId || ''); const cell = await city.pick(m ? parseKey(m[1]) : null); if (cell) return cell.stop ? cell.stop : city.stop(cell); continue; }
       if (pick.slice(0, 2) === 'g:') {
         const items = groups.get(pick.slice(2));
@@ -103,6 +114,21 @@ export function createCab(game) {
       }
       return list.find((s) => s.id === pick) || null;
     }
+  }
+  // the nearest block of a region to where you are: the middle of the nearest quarter of that kind
+  function regionCell(city, id) {
+    let from = null; try { from = city.cellOfPlayer(); } catch (e) { from = null; }
+    const b = nearestOfRegion(id, from || city.HOME);
+    return b ? { L: b.L, i: b.i, j: b.j } : null;
+  }
+  function regionOpts(city) {
+    const out = [];
+    for (const r of REGIONS) {
+      const cell = regionCell(city, r.id); if (!cell) continue;
+      const q = city.info(cell);
+      out.push({ label: 'A block of ' + (r.name || r.id), sub: (q.quarter ? q.quarter + ' · ' : '') + (r.blurb || q.address), value: 'region:' + r.id });
+    }
+    return out;
   }
   return cab;
 }
@@ -124,7 +150,7 @@ function buildCabin(game) {
   });
   // the deck counter: a small lit board whose text is redrawn as the cab moves
   const spec = { kind: 'board', title: '', lines: [''], palette: ['#101614', '#f3e6c8', '#3fe0d0'] };
-  const R = signRect(game.atlas, { kind: 'board', title: 'DECK 16', lines: ['0.98 g|to Candlewick'], palette: spec.palette, w: 0.9, h: 0.3 }, 0.9, 0.3);
+  const R = signRect(game.atlas, { kind: 'board', title: 'DECK 16', lines: ['0.98 g|to ' + WORDS.homeBlock], palette: spec.palette, w: 0.9, h: 0.3 }, 0.9, 0.3);
   s.deco((g) => {
     g.atlas(R.rect.page, { emissive: 1.6 });
     const r = R.rect; g.quad([-0.45, 2.1, -1.085 + 0.1], [0.45, 2.1, -1.085 + 0.1], [0.45, 2.3, -1.085 + 0.1], [-0.45, 2.3, -1.085 + 0.1], { uv: [r.u0, r.v1, r.u1, r.v0] });

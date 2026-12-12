@@ -4,8 +4,14 @@
 import { drawTag, drawShears } from './craft_parts.js';
 import { drawCrock, drawHandLamp, CLOTH, GLAZES } from './lots_shops_craft_props.js';
 import { hsl } from '../core/util.js';
+import { WORDS, pickLine, ifKeeps } from '../core/content.js';
 
 export const craftTrades = true;
+
+// two festival colours named for Chervil things: elsewhere they go by plainer names
+const FLIGHT_INDIGO = ifKeeps('longFlight', 'Flight indigo', 'Night indigo');
+const DRUM_GREEN = pickLine('Chervil green', 'Sprig green');
+const titleCase = (s) => s.replace(/(^| )(\w)/g, (m, a, b) => a + b.toUpperCase());
 
 // ---------------------------------------------------------------------------------------------------------------
 // shared fillers
@@ -53,11 +59,11 @@ export const TRADE = {
     label: { text: 'Offcuts, by colour', lines: ['sold by the gram'] },
     notice: { title: 'Whose coat', lines: ['Every mend', 'here is', 'somebody.'] },
     services: [
-      { id: 'patch', name: 'A shown patch', desc: 'Ten grams of offcut and half an hour, stitched in a thread that does not match, so it shows.', price: 3.25, reply: ['Give me the cuff. Something bright, I think. You are in Chervil now.'], toast: 'A patch in a colour that does not match, stitched round in gold. It shows on purpose.' },
-      { id: 'darn', name: 'A darn', desc: 'A heel or an elbow, darned in a colour of your choosing. A quarter of an hour.', price: 1.55, reply: ['Sit there. A quarter of an hour, and the hall bell will not have gone.'], toast: 'A darn in green across your elbow, close as weaving.' },
+      { id: 'patch', name: 'A shown patch', desc: 'Ten grams of offcut and half an hour, stitched in a thread that does not match, so it shows.', price: 3.25, reply: [pickLine('Give me the cuff. Something bright, I think. You are in Chervil now.', 'Give me the cuff. Something bright, I think. You look as if you could do with it.')], toast: 'A patch in a colour that does not match, stitched round in gold. It shows on purpose.' },
+      { id: 'darn', name: 'A darn', desc: 'A heel or an elbow, darned in a colour of your choosing. A quarter of an hour.', price: 1.55, reply: [ifKeeps('halls', 'Sit there. A quarter of an hour, and the hall bell will not have gone.', 'Sit there. A quarter of an hour, and you will hardly have sat down.')], toast: 'A darn in green across your elbow, close as weaving.' },
       { id: 'gold', name: 'An old tear picked out in gold', desc: 'An hour of slow stitching, so the mend is the best part of the coat.', price: 6.05, reply: ['An hour. Go and eat; come back when the bell goes.'], toast: 'The tear is sewn in gold. It is the best part of the coat now.' },
     ],
-    greet: ['Where did they put you? And have you eaten? Good. Show me what is torn.', 'Come in. Everything on the forms is somebody\'s, and nothing on them is for sale.', 'Mind the basket. Those are waiting to be called for, some of them since the Count.', 'Sit if you like. Mending goes faster with somebody to talk to.'],
+    greet: ['Where did they put you? And have you eaten? Good. Show me what is torn.', 'Come in. Everything on the forms is somebody\'s, and nothing on them is for sale.', pickLine('Mind the basket. Those are waiting to be called for, some of them since the Count.', 'Mind the basket. Those are waiting to be called for, some of them for years.'), 'Sit if you like. Mending goes faster with somebody to talk to.'],
     about: [
       ['Look at the seams, not the cloth. Straight little stitches are a machine. Small slanted ones are somebody\'s grandmother.', 'New cloth is twenty-five kays a kilogram. My hour is six. So we mend, and we let it show.'],
       ['A patch in a colour that does not match is somebody who wanted you to know.', 'Every mend gets its year written inside, in pencil, by whoever made it.'],
@@ -108,7 +114,7 @@ export const TRADE = {
       ['Brass discs by the gram in one tray, steel in the next. A card on the tray: Low decks none. Middle decks four. High decks eight.', 'The Third: ask.'],
       ['A tray of hem weights, sorted by gram. Somebody has written on its edge in pencil: these go up and come back down, every one of them.'],
       ['Brass weights, eight grams each. A note: for the elders\' decks, two in each front corner and one at every seam.', 'Kept for the next coat when a coat is cut down.'],
-      ['Weights from coats nobody wears any more, sorted and kept. The oldest are stamped with a deck number from before the Count.'],
+      [pickLine('Weights from coats nobody wears any more, sorted and kept. The oldest are stamped with a deck number from before the Count.', 'Weights from coats nobody wears any more, sorted and kept. The oldest are stamped with deck numbers nobody uses now.')],
     ] },
   },
 
@@ -135,10 +141,10 @@ export const TRADE = {
       { id: 'redye', name: 'Re-dye a coat', desc: 'Colour weighs nothing: a tenth of a kay for the vat\'s power and the rinse. The colour of your choosing.', price: 0.1, colours: true, reply: ['An hour in the vat, an hour on the rack. It will be dry before the lamps go down.'], toast: 'Your coat goes into the vat grey and comes out a colour people will remember.' },
       { id: 'collar', name: 'Collar and cuffs only', desc: 'Just the collar and cuffs in a contrast. Where fashion lives.', price: 0.05, reply: ['The collar and cuffs. Half the drum does this before Booking Day and says it was always that colour.'], toast: 'Collar and cuffs in a bright contrast.' },
     ],
-    colours: [['Bruise', '#5b4060'], ['Dawn rose', '#d4878a'], ['Far-bank gold', '#d6a640'], ['Flight indigo', '#26306b'], ['Chervil green', '#6c9a4c'], ['Lid copper', '#b5653a']],
+    colours: [['Bruise', '#5b4060'], ['Dawn rose', '#d4878a'], ['Far-bank gold', '#d6a640'], [FLIGHT_INDIGO, '#26306b'], [DRUM_GREEN, '#6c9a4c'], ['Lid copper', '#b5653a']],
     greet: ['Mind the floor; it is always a little wet. Colour weighs nothing, but the water does.', 'Come in out of the street. The vats are on the loop, so it is warm in here.', 'Hello. Do not lean on the green vat; it has opinions about sleeves.', 'Have you come to change colour? Most people have, this week.'],
     about: [
-      ['Dye costs almost nothing. A gram of colour, a vat held warm on the food plant\'s loop, and an hour.', 'So Chervil changes colour more often than it changes coats.'],
+      ['Dye costs almost nothing. A gram of colour, a vat held warm on the food plant\'s loop, and an hour.', pickLine('So Chervil changes colour more often than it changes coats.', 'So people here change colour more often than they change coats.')],
       ['The vats sit on the sixty-five degree loop, the same one that warms the baths. I only pay for the stirring.', 'A tenth of a kay a coat. Less than a cup of coffee.'],
       ['The week before Booking Day everybody wants green, or gold, or the colour of the dawn.', 'The rack over your head is somebody\'s whole table, drying for the feast.'],
       ['Every colour has a name here, and most of the names are a painter\'s dawn.', 'Bruise is the brown-violet of the River, the colour the lamp-painters keep trying to put into a dawn.'],
@@ -147,7 +153,7 @@ export const TRADE = {
     card: { prompt: 'Look through the colour book', title: 'The colour book', texts: [
       ['Six hundred swatches on cards, each with the date it was first mixed and who asked for it.', 'The newest is three days old: a green, for a naming.'],
       ['A swatch book, fat and stained. Halfway through, a page of browns and violets, each one labelled with a year and the word: nearly.'],
-      ['The festival colours, one card each: Bruise, Dawn Rose, Far-Bank Gold, Flight Indigo, Chervil Green, Lid Copper.', 'Pencilled under Bruise: everyone asks for it, nobody can say what it is.'],
+      ['The festival colours, one card each: Bruise, Dawn Rose, Far-Bank Gold, ' + titleCase(FLIGHT_INDIGO) + ', ' + titleCase(DRUM_GREEN) + ', Lid Copper.', 'Pencilled under Bruise: everyone asks for it, nobody can say what it is.'],
       ['Colours by deck: the Low decks like them bright, the High decks like them deep.', 'Somebody has added: the middle decks like whatever the neighbours had.'],
     ] },
   },
@@ -195,9 +201,9 @@ export const TRADE = {
       ['Newly-weds come in with a grandparent\'s chair in pieces in a bag.', 'They go out with it whole, and with a story about whose knees wore the rail down.'],
       ['I turn the new feet from offcuts. The old feet go in a box.', 'People come and buy the old feet. I have stopped asking what for.'],
     ],
-    band: { low: 'Down here it is high chairs and small chairs, and every one of them has been chewed.', middle: 'Mostly kitchen chairs. A hall chair takes a beating at four hundred seats a night.', high: 'Up here at half a g an old person stands up too fast and the chair goes over. So I put arms on everything, and a little weight in the back feet.' },
+    band: { low: 'Down here it is high chairs and small chairs, and every one of them has been chewed.', middle: ifKeeps('halls', 'Mostly kitchen chairs. A hall chair takes a beating at four hundred seats a night.', 'Mostly kitchen chairs. A kitchen chair takes a beating at three meals a day.'), high: 'Up here at half a g an old person stands up too fast and the chair goes over. So I put arms on everything, and a little weight in the back feet.' },
     card: { prompt: 'Read the tag on a chair', title: 'The tag', texts: [
-      ['Ladder-back, ash, rush seat. Made before the Count. Five owners, all on one stair.', 'Seat re-rushed eleven times. Price goes up at Booking Day.'],
+      [pickLine('Ladder-back, ash, rush seat. Made before the Count. Five owners, all on one stair.', 'Ladder-back, ash, rush seat. Two hundred years old. Five owners, all on one stair.'), 'Seat re-rushed eleven times. Price goes up at Booking Day.'],
       ['Spindle chair, painted green three times, now stripped back. One spindle is new; nobody can find it.', 'A note in pencil: this is the one your great-aunt fell asleep in.'],
       ['Armchair. Webbing and springs remade this year; the frame is two hundred years old.', 'The cloth is from a hall table runner, given by the hall.'],
       ['Slat-back kitchen chair from a hall that seated four hundred. Its number is burned under the seat: 212.', 'The hall still asks after it.'],
@@ -229,27 +235,27 @@ export const TRADE = {
     back(C, run) { const n = Math.max(1, Math.floor((run.a1 - run.a0) / 1.35)); for (let i = 0; i < n; i++) { const a = (run.a0 + run.a1) / 2 + (i - (n - 1) / 2) * 1.36; const p = C.pt(run, a, 0.21); C.propAt('shops-craft.drawers', p[0], 0, p[1], C.ryaw(run), { w: 1.3, h: 0.95, d: 0.42, cols: 6, rows: 5, wood: '#3a2a1e' }); { const q = C.pt(run, a, 0.2); C.propAt('studio.lamphead', q[0], 0.98, q[1], C.ryaw(run) + i, { metal: ['#7a6a58', '#b08a45', '#3a3530'][i % 3] }); } } },
     ceil(C, L) { const n = Math.max(2, Math.floor((L.aisleQ1 - L.aisleQ0) / 1.1)); for (let i = 0; i < n; i++) { const q = L.aisleQ0 + (i + 0.5) * (L.aisleQ1 - L.aisleQ0) / n; C.prop('shops-craft.pendant', L.aisleU + (i % 2 ? 0.35 : -0.35), 3.2, q, 0, { c: ['#2f6f73', '#d6a640', '#8a2f3c', '#e9e1cf'][(i + C.seed) % 4], kind: i % 3, drop: 0.55 + (i % 2) * 0.2, glow: ['#ffc884', '#ffe6c0', '#fff4e6'][i % 3] }); } },
     top(C, t) { C.propAt('shops-craft.handlamp', t.x0, 0.92, t.z0, 0.3, { c: '#8a2f3c', on: true, glow: '#ffc884' }); C.drawAt(t.x1, 0.92, t.z1, t.yaw, (g) => { g.mat('paper', '#efe4c8'); g.box(-0.2, 0, -0.1, 0.1, 0.012, 0.12, { bevel: 0.003 }); g.mat('cast', '#b08a45'); for (let i = 0; i < 5; i++) g.cyl(0.18 + (i % 2) * 0.04, 0, -0.05 + i * 0.03, 0.012, 0.025, { segs: 6 }); }); },
-    board: { title: 'Lamps', lines: ['Mend a hand lamp · 1.50', 'Rewire a room lamp · 3.00', 'Lent for the Flight · free', 'Every one run a week'] },
+    board: { title: 'Lamps', lines: ['Mend a hand lamp · 1.50', 'Rewire a room lamp · 3.00', ifKeeps('longFlight', 'Lent for the Flight · free', 'Lent for the night · free'), 'Every one run a week'] },
     label: { text: 'Hand lamps', lines: ['a watt or two each'] },
     notice: { title: 'The test wall', lines: ['Seven days', 'on the wall', 'or it stays.'] },
     services: [
       { id: 'mend', name: 'Mend a hand lamp', desc: 'A quarter of an hour and a switch from the offcut drawer.', price: 1.5, reply: ['A quarter of an hour, then it goes on the wall for a week like everything else. You can have it back after.'], toast: 'A hand lamp with a new switch, a tag on it, and seven days on the test wall to come.' },
-      { id: 'loan', name: 'A hand lamp, lent for the night', desc: 'A watt or two, with a clip for your collar. Bring it back by lamp-dawn.', price: 0, loan: true, reply: ['For the Flight, or just for the walk home. Clip it on your collar so your hands are free.'], toast: 'A small hand lamp, lent, clipped to your collar.' },
+      { id: 'loan', name: 'A hand lamp, lent for the night', desc: 'A watt or two, with a clip for your collar. Bring it back by lamp-dawn.', price: 0, loan: true, reply: [ifKeeps('longFlight', 'For the Flight, or just for the walk home. Clip it on your collar so your hands are free.', 'For the walk home. Clip it on your collar so your hands are free.')], toast: 'A small hand lamp, lent, clipped to your collar.' },
       { id: 'rewire', name: 'Rewire a room lamp', desc: 'Half an hour, new flex from the drawer.', price: 3, reply: ['Half an hour. The old flex goes back to the Take-Apart.'], toast: 'A room lamp with new flex, tested warm and then white.' },
     ],
-    greet: ['Come in, and give your eyes a moment. I keep it dim so the lamps can show off.', 'Hello. Everything on that wall has been on for days. Nothing leaves here until it has done its week.', 'Mind the flex. There is always a flex.', 'You will want a hand lamp for the Flight. Everybody does, and everybody forgets until the night.'],
+    greet: ['Come in, and give your eyes a moment. I keep it dim so the lamps can show off.', 'Hello. Everything on that wall has been on for days. Nothing leaves here until it has done its week.', 'Mind the flex. There is always a flex.', ifKeeps('longFlight', 'You will want a hand lamp for the Flight. Everybody does, and everybody forgets until the night.', 'Everybody owns a hand lamp, and nobody can find theirs. That is most of my trade.')],
     about: [
       ['Every lamp I sell or mend runs a week on the test wall first. Seven days, chalked under it.', 'If it flickers on the sixth day, it starts again.'],
       ['A good lamp is warm at lamp-dawn and white by noon, like the houses. The test wall runs the whole day every day.', 'Warm then white, and back again at dusk.'],
       ['Light is a luxury here. Speed, light and new mass: that is what people pay for.', 'So I make small lamps that last, and nobody minds paying for one once.'],
-      ['Hand lamps are a watt or two. The whole Spindle on the night of the Flight is lit by them.', 'Hundreds of thousands, and every one somebody\'s.'],
+      ifKeeps('longFlight', ['Hand lamps are a watt or two. The whole Spindle on the night of the Flight is lit by them.', 'Hundreds of thousands, and every one somebody\'s.'], ['Hand lamps are a watt or two. A good one outlasts its owner.', 'Most of the ones on that wall are on their third.']),
     ],
     band: { low: 'Down here it is night lamps for children who will not sleep in the dark, which is all of them.', middle: 'Desk lamps for the late shift, and lamps that dim themselves after eleven.', high: 'Up here the elders want them warm and low. White light is for people who still have to read small print.' },
     card: { prompt: 'Read the chalk on the test wall', title: 'The test wall', texts: [
       ['Each socket has a name chalked over it and days chalked under it. Most have six or seven strokes.', 'One is dark, with a red tag: day five, flickered. Starting again.'],
       ['The lamps run warm at one end of the wall and white at the other, so the whole day is laid out in a row.', 'At the white end somebody has chalked: noon.'],
       ['Under one socket, in a child\'s writing: my lamp. Seven strokes and a star.'],
-      ['The board is ruled in weeks. The top row is lamps for the Long Flight, every one of them on its seventh day.'],
+      [ifKeeps('longFlight', 'The board is ruled in weeks. The top row is lamps for the Long Flight, every one of them on its seventh day.', 'The board is ruled in weeks. The top row is one family\'s lamps, every one of them on its seventh day.')],
     ] },
   },
 
@@ -277,20 +283,20 @@ export const TRADE = {
     label: { text: 'Tuned in this air', lines: ['one metre twenty, more or less'] },
     notice: { title: 'Please', lines: ['Try one.', 'Do not tap', 'your foot.'] },
     services: [
-      { id: 'tune', name: 'Tuning', desc: 'A quarter of an hour on the tuning bench, for any flute.', price: 1.5, reply: ['A quarter of an hour. I tune them in this room\'s air, and this room\'s air is the drum\'s air, so it will hold anywhere you go in Chervil.'], toast: 'A quarter of an hour, a hundred small notes, and the flute is true again.' },
+      { id: 'tune', name: 'Tuning', desc: 'A quarter of an hour on the tuning bench, for any flute.', price: 1.5, reply: ['A quarter of an hour. I tune them in this room\'s air, and this room\'s air is the drum\'s air, so it will hold anywhere you go in ' + WORDS.drum + '.'], toast: 'A quarter of an hour, a hundred small notes, and the flute is true again.' },
       { id: 'lesson', name: 'A lesson, one hour', desc: 'An hour in the shop\'s own air.', price: 6, reply: ['Sit. Hold it level. No, longer than that. It is always longer than you think.'], toast: 'An hour of long notes. Your arms ache from holding a metre and twenty of flute level.' },
       { id: 'sit', name: 'Sit in on a lesson', desc: 'The bench by the window. Nobody minds a listener.', price: 0, reply: ['The bench. Do not tap your foot; the floor carries it straight into the flute.'], toast: 'You sit and listen to somebody else\'s lesson for a while.' },
     ],
-    greet: ['Come in. Close the door gently; the felt only does so much.', 'Hello. Pick one up if you like. Mind the end; it is further away than you think.', 'You will want to tap your foot. Please do not; the floor carries it.', 'Every flute in here is tuned in this air, which is the drum\'s air, so it is right anywhere in Chervil.'],
+    greet: ['Come in. Close the door gently; the felt only does so much.', 'Hello. Pick one up if you like. Mind the end; it is further away than you think.', 'You will want to tap your foot. Please do not; the floor carries it.', 'Every flute in here is tuned in this air, which is the drum\'s air, so it is right anywhere in ' + WORDS.drum + '.'],
     about: [
       ['Heliox puts every pipe about ten semitones sharp for its length. So a flute is a metre and twenty long.', 'Children learn on short ones that squeak. Everybody does.'],
       ['Sound runs nearly twice as fast in this air. A bare room rings like a bell, so this one is hung with felt.', 'You cannot tune a flute in a room that answers back.'],
       ['A new flute is about four hundred grams of new mass and eight hours. Most people start on a remade one.', 'The remade ones play better. They have been practised on.'],
-      ['The long ones are for the choirs on the Long Flight.', 'You can hear a flute a long way down the Spindle at night.'],
+      ifKeeps('longFlight', ['The long ones are for the choirs on the Long Flight.', 'You can hear a flute a long way down the Spindle at night.'], ['The long ones are for the block choirs.', 'You can hear a flute a long way down a street at night.']),
     ],
     band: { low: 'Down here I sell short flutes to children and long patience to their parents.', middle: 'The block choirs buy here. Every Booking Day somebody needs a low one.', high: 'Up here the elders hold them on their knees to play. At half a g a metre and twenty of flute weighs almost nothing, but the arms still get tired.' },
     card: { prompt: 'Read the tag on a flute', title: 'The tag', texts: [
-      ['One metre twenty-two. Pads new this year, body three hundred years old.', 'Played on eleven Long Flights. Tuned here.'],
+      ['One metre twenty-two. Pads new this year, body three hundred years old.', ifKeeps('longFlight', 'Played on eleven Long Flights. Tuned here.', 'Played at eleven Booking Day feasts. Tuned here.')],
       ['One metre five, a child\'s first long flute. Its last owner has written in pencil on the case: it gets easier at about the hundredth time.'],
       ['One metre thirty-one, the low one the block choir borrows every year and every year promises to buy.'],
       ['A short practice flute, seventy centimetres, for a child of six. A note: squeaks. All of them squeak. This is normal.'],
@@ -324,9 +330,9 @@ export const TRADE = {
     greet: ['Come in. Hear that? That is nothing. That is what we sell.', 'Hello. Speak normally; you do not have to whisper in here. It just sounds as if you are.', 'Mind the rolls. They lean.', 'Clap in front of the bare board, then in front of the felt one. Everybody does.'],
     about: [
       ['Sound runs nearly twice as fast in this air, and a bare room rings like a bell.', 'Good rooms hang felt. A hall hangs it three layers deep.'],
-      ['Every street in Chervil has felt over it somewhere. When it comes down for washing the whole street rings for a week.', 'People complain to me as if I took it down.'],
+      [pickLine('Every street in Chervil has felt over it somewhere.', 'Most streets have felt over them somewhere.') + ' When it comes down for washing the whole street rings for a week.', 'People complain to me as if I took it down.'],
       ['Felt is cellulose and a little binder, pressed hot on the loop.', 'It weighs more than you would think, so we cut it carefully and hang it where it does the most.'],
-      ['Most of my work is in halls. Four hundred people at one table is loud, and Chervil likes it loud, but not that loud.'],
+      [pickLine('Most of my work is in halls. Four hundred people at one table is loud, and Chervil likes it loud, but not that loud.', ifKeeps('halls', 'Most of my work is in halls. Four hundred people at one table is louder than anybody means it to be.', 'Most of my work is in kitchens and work rooms. People talking over each other are louder than any machine.'))],
     ],
     band: { low: 'Down here it is schools and nurseries. Children are the loudest thing in the drum, and we are not allowed to hang felt on them.', middle: 'Mostly halls and work rooms. A kitchen with a long table needs more felt than anybody believes.', high: 'Up here the elders want quiet rooms, and so do I. At half a g a baffle hangs straighter, too.' },
     clap: [['You clap in front of the bare board. The sound comes back off it, bright and thin, and hangs for a moment.', 'You clap in front of the felt. It simply stops, as if somebody had caught it.'], ['The bare board answers your clap twice. The felt does not answer at all.', 'The keeper smiles without looking up: everybody does that.'], ['Clap, ring. Clap, nothing.', 'It is the whole trade, in two boards.'], ['In front of the felt your clap sounds like a word said into a pillow. In front of the paint it sounds like a dropped tray.']],
@@ -359,7 +365,7 @@ export const TRADE = {
     label: { text: 'Lent, not sold', lines: ['pencil in the margins, please'] },
     notice: { title: 'Tonight', lines: ['A long letter,', 'read once,', 'at eight.'] },
     services: [
-      { id: 'borrow', name: 'Borrow a paper book', desc: 'Lent, for as long as you are in Chervil. Pencil in the margins is welcome.', price: 0, loan: true, reply: ['Write in it. Everybody does. The next reader will want to know what you thought.'], toast: 'A paper book, lent, its margins already full of other people\'s pencil.' },
+      { id: 'borrow', name: 'Borrow a paper book', desc: 'Lent, for as long as you are in ' + WORDS.drum + '. Pencil in the margins is welcome.', price: 0, loan: true, reply: ['Write in it. Everybody does. The next reader will want to know what you thought.'], toast: 'A paper book, lent, its margins already full of other people\'s pencil.' },
       { id: 'letter', name: 'A letter on paper', desc: 'About ten grams of paper, for a letter you want to hold.', price: 0.25, reply: ['Ten grams. Write slowly; friends across the Shade are years away by light, so people write long.'], toast: 'Ten grams of good paper, folded, for a long letter.' },
       { id: 'card', name: 'A blank card home', desc: 'One card from every row, sent by light, postmarked with the delay.', price: 0.05, reply: ['One from every row, they say. Do not write it yet. Write it on your last morning.'], toast: 'A blank card, to write home on your last morning.' },
     ],
@@ -372,8 +378,8 @@ export const TRADE = {
     ],
     band: { low: 'Down here it is picture books, read to pieces and mended with tape in bright colours.', middle: 'People come in after the late shift and read the margins of the same book for a year.', high: 'Up here the elders bring their own old letters to be read aloud again. We read them as if they had just arrived.' },
     card: { prompt: 'Take a book down', title: 'In the margin', texts: [
-      ['A book of long letters. In the margin, in three pencils: I cried here. So did I. Me too, on the Flight.'],
-      ['A book on the old Count. Underlined twice: three per cent. In the margin, in a child\'s hand: that is us.'],
+      [ifKeeps('longFlight', 'A book of long letters. In the margin, in three pencils: I cried here. So did I. Me too, on the Flight.', 'A book of long letters. In the margin, in three pencils: I cried here. So did I. Me too, in the lift.')],
+      [pickLine('A book on the old Count. Underlined twice: three per cent. In the margin, in a child\'s hand: that is us.', 'A book of maps of the Row. In the margin, in a child\'s hand, an arrow and: we are here.')],
       ['A book of recipes with lids drawn in pencil over every dish.', 'Somebody has written: this drum is like this about everything.'],
       ['A thin book of poems, mended with bright tape. On the last page: lent to everybody on the third stair, in order. Pass it on.'],
     ] },
@@ -444,7 +450,7 @@ export const TRADE = {
     notice: { title: 'Third owner', lines: ['wanted for', 'almost', 'everything.'] },
     services: [
       { id: 'cup', name: 'A lidded cup, third owner', desc: 'Its card says: a hall cup, then a wedding cup, then a cup for one person\'s tea for forty years.', price: 0.6, reply: ['Add your name to the card when you get home. That is the price, really; the kays are for the card.'], toast: 'A lidded cup with its card, three names long, and a line for yours.' },
-      { id: 'lamp', name: 'A hand lamp, second owner', desc: 'Run its week on a test wall last month. The card has the days.', price: 2.5, reply: ['Its last owner flew the Long Flight with it eleven times. You will be the twelfth.'], toast: 'A hand lamp with a long card and a new switch.' },
+      { id: 'lamp', name: 'A hand lamp, second owner', desc: 'Run its week on a test wall last month. The card has the days.', price: 2.5, reply: [ifKeeps('longFlight', 'Its last owner flew the Long Flight with it eleven times. You will be the twelfth.', 'Its last owner walked home by it every night for eleven years. It knows the way better than you do.')], toast: 'A hand lamp with a long card and a new switch.' },
       { id: 'coat', name: 'A coat with six names', desc: 'Six names in the lining, mends in four colours. Fits most people, once it has been let out.', price: 8, reply: ['It has been let out four times and taken in twice. It will find you.'], toast: 'A coat with six names in the lining. You are the seventh.' },
     ],
     greet: ['Hello. Read the cards before you look at the price. The price comes from the card.', 'Come in. Everything here has been somebody\'s, and most things have been several people\'s.', 'Mind the chair by the door; it is the oldest thing in the shop, and it knows it.', 'If you want to sell something, bring its story. I do not take things without one.'],
@@ -476,26 +482,26 @@ export const TRADE = {
     top(C, t) { C.drawAt(t.x0, 0.92, t.z0, t.yaw, (g) => { g.mat('paper', '#efe4c8'); g.box(-0.15, 0, -0.1, 0.15, 0.012, 0.1, { bevel: 0.003 }); g.mat('plain', '#3a3430'); for (let i = 0; i < 7; i++) g.box(-0.13, 0.013, -0.08 + i * 0.025, 0.1, 0.014, -0.076 + i * 0.025); }); C.propAt('shops-craft.handlamp', t.x1, 0.92, t.z1, 0, { c: '#33407a', on: false }); },
     board: { title: 'By the turn', lines: ['Wing-sleeves · 0.05', 'Children\'s · 0.05', 'Re-stitch a fin · 3.00', 'Your shoes are the deposit'] },
     label: { text: 'Wrist to hip', lines: ['every fin remade here'] },
-    notice: { title: 'The Flight', lines: ['Sleeves by', 'block, in', 'shifts.'] },
+    notice: ifKeeps('longFlight', { title: 'The Flight', lines: ['Sleeves by', 'block, in', 'shifts.'] }, { title: 'The halls', lines: ['Netted, at', 'both ends of', 'the Spindle.'] }),
     services: [
       { id: 'turn', name: 'Wing-sleeves, one turn', desc: 'An hour in a flying hall at the Spindle\'s end. Your shoes stay on the peg till you are back.', price: 0.05, reply: ['Shoes on the peg, please. Fins from the wrist to the hip; lengthwise is easy, crosswise they will teach you up there.'], toast: 'You hire a pair of wing-sleeves for a turn. Your shoes go on a peg with a number.' },
-      { id: 'fin', name: 'Re-stitch a wing-sleeve fin', desc: 'Half an hour. You will want it before the Long Flight.', price: 3, reply: ['Half an hour. Every year the night before the Flight I do forty of these.'], toast: 'A fin re-stitched along its ribs in bright thread.' },
+      { id: 'fin', name: 'Re-stitch a wing-sleeve fin', desc: ifKeeps('longFlight', 'Half an hour. You will want it before the Long Flight.', 'Half an hour. A loose fin flies crooked.'), price: 3, reply: [ifKeeps('longFlight', 'Half an hour. Every year the night before the Flight I do forty of these.', 'Half an hour. I do four or five of these a day.')], toast: 'A fin re-stitched along its ribs in bright thread.' },
     ],
     greet: ['Hello. Shoes off if you are hiring; they are the deposit. Nobody walks home without them.', 'Come in. Mind the fins; they catch on everything except air.', 'Lengthwise or crosswise? Lengthwise is easy. Crosswise is a lesson.', 'Have you flown before? No? Then the Spindle will make you laugh, the first time.'],
     about: [
       ['Fins from the wrist to the hip. You hold your arms out and the air does the rest.', 'Within seventy-five metres of the axis you weigh almost nothing, so a pair of sleeves is all you need.'],
-      ['While the sunline is lit it runs down the middle of the Spindle, so people fly only in the netted halls at its ends.', 'On the night of the Long Flight the line stays dark and the whole Spindle opens.'],
+      ['While the sunline is lit it runs down the middle of the Spindle, so people fly only in the netted halls at its ends.', ifKeeps('longFlight', 'On the night of the Long Flight the line stays dark and the whole Spindle opens.', 'The nets are for the people, not the light. Nobody has ever flown into the sunline, and the nets mean to keep it that way.')],
       ['Hired by the turn, which is an hour. Five hundredths of a kay; the shoes are worth more.', 'Nobody has ever left their shoes. Somebody once tried, and was walked home by the whole hall.'],
-      ['I remake the fins every year before the Flight. Hundreds of thousands fly the axis with hand lamps that night.', 'Every pair in here has done it more times than I have.'],
+      ifKeeps('longFlight', ['I remake the fins every year before the Flight. Hundreds of thousands fly the axis with hand lamps that night.', 'Every pair in here has done it more times than I have.'], ['I remake the fins every year. Fins wear at the ribs first, like elbows.', 'Every pair in here has flown more than I have.']),
     ],
-    band: { low: 'Down here it is children\'s sleeves, short fins, bright colours. They grow out of them in a year.', middle: 'Most people fly once a year, on the Flight, and hire the night before. I do not sleep that night.', high: 'Up here at half a g you are already halfway there. The elders fly more than anybody, and slower, and better.' },
+    band: { low: 'Down here it is children\'s sleeves, short fins, bright colours. They grow out of them in a year.', middle: ifKeeps('longFlight', 'Most people fly once a year, on the Flight, and hire the night before. I do not sleep that night.', 'People hire after a shift and fly an hour off. They come back with their shoulders down where they belong.'), high: 'Up here at half a g you are already halfway there. The elders fly more than anybody, and slower, and better.' },
     card: { prompt: 'Read the tag on a pair of sleeves', title: 'The tag', texts: [
-      ['Pair 41. Fins remade four times, ribs once. Flown on nineteen Long Flights.', 'The left fin pulls a little anti. Everybody who hires it says so, and comes back for it.'],
+      [ifKeeps('longFlight', 'Pair 41. Fins remade four times, ribs once. Flown on nineteen Long Flights.', 'Pair 41. Fins remade four times, ribs once. Hired more often than any pair in the shop.'), 'The left fin pulls a little anti. Everybody who hires it says so, and comes back for it.'],
       ['Children\'s pair 6. Short fins, red. A note pinned to the tag: she did a full turn of the hall and did not stop laughing.'],
       ['Pair 112, deep blue. Remade from a pair older than the shop. The stitching on the ribs is gold.'],
       ['Pair 77. Crosswise only after a lesson, the tag says, in two different hands.'],
     ] },
-    tryIt: { prompt: 'Try a sleeve on', sfx: 'sleeve-flap', lines: [['You hold your arms out. The fin runs from your wrist to your hip, light as paper.', 'Down here it does nothing. Near the axis it would carry you.'], ['The sleeve is longer than your arm and fastens at the hip. You flap once, without meaning to, and the keeper laughs.'], ['The fin catches on the rail, on the door, on the keeper. Everything except air.'], ['You stand with your arms out like a child on the Flight. It feels ridiculous, and you do not want to take it off.']] },
+    tryIt: { prompt: 'Try a sleeve on', sfx: 'sleeve-flap', lines: [['You hold your arms out. The fin runs from your wrist to your hip, light as paper.', 'Down here it does nothing. Near the axis it would carry you.'], ['The sleeve is longer than your arm and fastens at the hip. You flap once, without meaning to, and the keeper laughs.'], ['The fin catches on the rail, on the door, on the keeper. Everything except air.'], [ifKeeps('longFlight', 'You stand with your arms out like a child on the Flight.', 'You stand with your arms out like a child in a flying hall.') + ' It feels ridiculous, and you do not want to take it off.']] },
   },
 
   // ---------------------------------------------------------------------------------------------------- kites
@@ -586,9 +592,9 @@ export const TRADE = {
 // The history of a second-hand thing, made up from its parts so no two shops read alike.
 const HIST = {
   thing: ['A lidded cup', 'A ladle-back chair', 'A hand lamp', 'A coat with a red lining', 'A crock with a chipped lid', 'A child\'s spinball', 'A hall lid, numbered', 'A flute, short', 'A stool with one new leg', 'A felt baffle', 'A kite, much patched', 'A bowl from a hall'],
-  first: ['made on this street', 'made in the Keel workshops', 'brought from Sorrel by a guest who stayed', 'made for a naming', 'made before the Count', 'made for a hall that seated four hundred'],
-  then: ['then given at a wedding', 'then lent to three families on one stair', 'then carried on eleven Long Flights', 'then left at the Lost Property office for a year', 'then taken apart and remade by newly-weds', 'then kept on a high shelf for forty years'],
-  mend: ['mended twice in gold thread', 'reglazed once, not quite the same colour', 'given a new handle in the year of the refuge', 'patched in Chervil green', 'its feet turned new from offcuts', 'never mended, which the card says is a wonder'],
+  first: ['made on this street', 'made in the Keel workshops', 'brought from ' + (WORDS.drum === 'Sorrel' ? 'Chervil' : 'Sorrel') + ' by a guest who stayed', 'made for a naming', pickLine('made before the Count', 'made by a guest, as thanks'), 'made for a hall that seated four hundred'],
+  then: ['then given at a wedding', 'then lent to three families on one stair', ifKeeps('longFlight', 'then carried on eleven Long Flights', 'then carried to eleven Booking Day feasts'), 'then left at the Lost Property office for a year', 'then taken apart and remade by newly-weds', 'then kept on a high shelf for forty years'],
+  mend: ['mended twice in gold thread', 'reglazed once, not quite the same colour', 'given a new handle in the year of the refuge', 'patched in ' + DRUM_GREEN, 'its feet turned new from offcuts', 'never mended, which the card says is a wonder'],
   years: [38, 61, 94, 117, 140, 203, 260, 311],
 };
 export function historyCard(r) {

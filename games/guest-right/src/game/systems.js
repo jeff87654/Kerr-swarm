@@ -87,9 +87,25 @@ export function setupSystems(game) {
     if (z !== game.zone) {
       const prev = game.zone; game.zone = z;
       game.events.emit('zone', { zone: z, prev });
-      if (game.audio) { game.audio.ambience((z && z.ambience) || 'none', { fade: 1.5 }); game.audio.reverb((z && z.reverb) || 'room'); }
+      // a region may keep lamp hours of its own (a region's `lamps`; Clock.easeLamps)
+      { let rl = null; try { if (z && z.cell && game.city && game.city.quarterOf) { const p = String(z.cell).split(':').map(Number), q = game.city.quarterOf({ L: p[0], i: p[1], j: p[2] }); rl = (q && (q.lamps || (q.region && q.region.lamps))) || null; } } catch (e) { rl = null; } game.clock.regionLamps = rl; }
+      // cell: the zone's block, so the bed, room and footsteps are its region's; zone: its own `sound` over that (src/audio/drumsound.js)
+      if (game.audio) { game.audio.ambience((z && z.ambience) || 'none', { fade: 1.5, cell: (z && z.cell) || null, zone: z }); game.audio.reverb((z && z.reverb) || 'room'); }
     }
     const target = Object.assign({}, base, z && z.env, game.envOverride);
+    // a block's court under its luminous ceiling: when the lamps go down the eye is not allowed to make the light up
+    // again, so night in a court is night (by day this changes nothing)
+    if (z && z.cell && z.sky && !z.sun && !game.envOverride) {
+      const n = clamp((1 - game.clock.lamps()) / 0.78, 0, 1);
+      if (n > 0) { target.autoMax = lerp(target.autoMax, 1.0, n); target.autoKey = target.autoKey * lerp(1, 0.5, n); }
+    }
+    // under the sunline, in the drums built from a profile: dusk is allowed to look like dusk (Chervil's Hollow is
+    // graded by hand, zone by zone, and is left as it is)
+    if (z && z.sun && !game.profile.handBuilt && !game.envOverride) {
+      // strongest as the sunline goes; eased off again in full night, when the eye has had time and the paths must be seen
+      const n0 = 1 - clamp(game.clock.sun(), 0, 1), late = clamp((n0 - 0.8) / 0.2, 0, 1), n = n0 * (1 - 0.72 * late * late * (3 - 2 * late));
+      if (n > 0) { target.autoMax = lerp(target.autoMax, 1.3, n); target.autoKey = target.autoKey * lerp(1, 0.55, n); }
+    }
     const k = 1 - Math.exp(-dt * 2.5);
     for (const key in base) cur[key] = lerp(cur[key], target[key], k);
     Object.assign(pipeline.env, cur);
@@ -135,7 +151,7 @@ export function setupSystems(game) {
 
   // ---- cheap extra culling: other frames are never in view, and inside a layer of the city only the decks you could see are
   // drawn. A court (Wick Court, any block's atrium) is open through several decks; everything else is one deck at a time.
-  world.courts.push({ frame: null, frameId: 'candlewick', x0: -35.5, x1: 35.5, z0: -21.5, z1: 27.5, scope: null });
+  if (game.profile && game.profile.handBuilt) world.courts.push({ frame: null, frameId: 'candlewick', x0: -35.5, x1: 35.5, z0: -21.5, z1: 27.5, scope: null });      // Wick Court
   let camLevel = 0, camFrame = null, camCity = false;
   const openCourts = [];                 // the courts the camera is in or near, this frame
   game.events.on('prerender', () => {

@@ -42,6 +42,25 @@ Money is energy: your wallet is 21.6 kWh a day, and the prices are the docs'. Th
 - People: about two thousand in the places of the three days, and more in every block and landmark as you reach it, with lives that follow the hour and the day (meals fill the hall, the Quiet empties the screens, Booking Day sends everyone to the dawn, the Ledger, the feast and the Spindle); fifty-seven of them named, with something to say that changes by the day.
 - Things to do: twenty-four threads in a journal, a hundred and forty-two things to find, some thousands of things to read, sit on, knock at, buy, borrow or try, rides to take (a slide, a loop at 1.2 g, a glide car, a rope ferry, a dive, a mile against the clock), a wallet of 21.6 kWh a day, a card home to write on the fourth morning, and two endings. About eleven hundred lamps and a thousand painted or chalked signs in Candlewick alone.
 
+## The other fifteen drums
+
+Every drum of Merrow can be walked, one drum to a page load. The departures board at any station's glide platform opens a board of all sixteen; choosing one saves the visit and loads that drum at its own Station Ring Two, with your wallet and cards carried over. The title screen has the same board, and `?drum=<id>` in the address starts there directly (`sorrel`, `rue`, `lovage`, `tansy`, `yarrow`, `borage`, `sloe`, `kittiwake`, `gloaming`, `squall`, `carillon`, `dulse`, `madder`, `ochre`, `spelt`).
+
+All sixteen are the same size and are built by the same engine that makes the rest of Chervil: the same decks, cabs, lifts and Hollow floor. What differs is each drum's profile (`src/drums/<id>/`, designed in `content/drums/<id>.md`): its regions and how their blocks are laid out, its colours, lamps and clock, its words, names and overheard talk, the plan of its Hollow, its station, and, as they are built, its own halls, shops, rooms, court middles, landmarks and story. A drum has six or seven regions that look and keep hours differently from each other, so that a drum of two hundred million does not read as one village.
+
+How far each has got:
+
+| Drum | Built so far |
+|---|---|
+| Chervil | everything above |
+| Sloe | profile, its own halls, shops and rooms, five landmarks (the Pump Hall, the Din, the Hush, the Long Slate, the silent wood), and a story |
+| Kittiwake, Carillon, Rue, Lovage | profile and the drum's own halls, shops, rooms and court middles |
+| Tansy | profile, halls, court middles and large rooms |
+| Squall | profile, halls and court middles |
+| Gloaming, Sorrel, Yarrow, Borage, Dulse, Madder, Ochre, Spelt | profile: regions, looks, clock, words, station and Hollow, with Chervil's kinds of shop and room standing in |
+
+`src/drums/README.md` is the contract a drum's modules are written to. `node tools/drums.mjs` loads every drum and visits its start, home block, Hollow and one block of each region.
+
 ## Canon status
 
 The setting follows the docs: `docs/open-drums.md` (Chervil, its customs, and the Booking Day scene the third day stages), `docs/wander-year.md` (Marit, Pell, Spelt, the cards), `docs/eating-out.md`, `docs/cuisine.md`, `docs/daily-life.md`, `docs/raft-habitat.md`, `docs/drum-transport.md`, `docs/raft-transport.md`, `docs/ashgrove.md`, `docs/sorrel.md`, `docs/families.md`, `docs/people.md`, `docs/economy.md`. Marit Vell, Jory, Oona, Pell, the Ledger and its figures, the hall, the Dawn Stand, the ring counter, the Quiet, Booking Day, the vote and the Long Flight are theirs.
@@ -77,12 +96,13 @@ No assets are loaded: geometry, textures, text, people, sound and music are all 
 ## Building
 
 ```
-python tools/build.py                    # dist/guest-right.html (the artifact page) and dist/index.html (standalone)
-python tools/build.py --standalone DIR   # also DIR/index.html, for the world-bible site
+python tools/build.py                    # dist/index.html (the page) and dist/drums/<id>.js (one script for each drum)
+python tools/build.py --standalone DIR   # also DIR/index.html and DIR/drums/, for the world-bible site
+python tools/build.py --single           # everything in one page, no drums/ folder
 python tools/build.py --check            # the module rules and the writing rules
 ```
 
-The build has no dependencies: it bundles the ES modules itself (see "Rules for every source file" in `ARCHITECTURE.md`), wraps three.js and inlines the fonts into one HTML file of about nine megabytes. The world-bible site build (`site/build.py`) runs the standalone build into `_site/guest-right/` and links it from the home page and the sidebar.
+The build has no dependencies: it bundles the ES modules itself (see "Rules for every source file" in `ARCHITECTURE.md`), wraps three.js and inlines the fonts into one HTML page of about six megabytes, and writes each drum's own modules to a script beside it (`drums/<id>.js`, a few hundred kilobytes to three megabytes), which the page fetches for the drum being visited. The world-bible site build (`site/build.py`) runs the standalone build into `_site/guest-right/` and links it from the home page and the sidebar.
 
 ## Developing and testing
 

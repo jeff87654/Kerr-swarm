@@ -48,10 +48,18 @@ try {
   await sleep(settle);
   // which kinds exist, and a block that has each: read the plans of some blocks in every band
   const found = await page.evaluate(async () => {
-    const { planCell } = await import('/src/city/plan.js');
-    const { LAYERS } = await import('/src/core/layout.js');
-    const g = window.game, keyOf = (l) => (l.kind === 'special' ? 'special.' + l.special : l.kind === 'shop' ? 'shop.' + l.trade : l.kind === 'room' ? 'room.' + l.use : l.kind);
+    const g = window.game, planCell = g.city.planCell, LAYERS = g.city.LAYERS, keyOf = g.city.keyOf;
     const out = {};
+    // a drum with regions: some blocks of every region in every band it has a share of
+    for (const rg of g.city.regions || []) for (const L0 of [1, 8, 16, 24, 32, 40, 48, 54]) {
+      const c0 = g.city.nearestOfRegion(rg.id, { L: L0, i: 0, j: 9 }); if (!c0) continue;
+      for (let di = -2; di <= 2; di++) for (let dj = -1; dj <= 1; dj++) {
+        const L = c0.L, i = c0.i + di, j = Math.max(1, Math.min(17, c0.j + dj));
+        if (g.city.info({ L, i, j }).built || g.city.info({ L, i, j }).regionId !== rg.id) continue;
+        let plan; try { plan = planCell(L, i, j); } catch (e) { continue; }
+        for (const l of plan.lots) { const k = keyOf(l); if (!out[k]) out[k] = { key: k, cell: { L, i, j }, band: LAYERS[L].band, name: l.name || '', front: l.front, region: rg.id }; }
+      }
+    }
     const byBand = {}; LAYERS.forEach((ly, L) => { (byBand[ly.band] = byBand[ly.band] || []).push(L); });
     for (const band of Object.keys(byBand)) {
       const Ls = byBand[band], pick = [Ls[1] || Ls[0], Ls[Math.floor(Ls.length / 2)], Ls[Ls.length - 2] || Ls[0]];
@@ -66,7 +74,7 @@ try {
   let list = found.filter((f) => f.key !== 'court');
   if (only.length) list = list.filter((f) => only.includes(f.key));
   if (match) list = list.filter((f) => f.key.includes(match));
-  const order = (k) => (k.startsWith('special') ? 0 : k === 'hall' ? 1 : k === 'lobby' ? 2 : k.startsWith('room') ? 3 : 4);
+  const order = (k) => (k.startsWith('special') ? 0 : k === 'hall' || k.startsWith('centre') ? 1 : k === 'lobby' ? 2 : k.startsWith('room') ? 3 : 4);
   list.sort((a, b) => order(a.key) - order(b.key) || a.key.localeCompare(b.key));
   console.log(`${found.length} kinds of lot in the plans; visiting ${list.length}`);
   fs.mkdirSync(outDir, { recursive: true });

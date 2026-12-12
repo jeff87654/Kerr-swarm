@@ -5,6 +5,7 @@ import { Rng, shadeHex } from '../core/util.js';
 import { say, note } from '../city/lots.js';
 import { local, shell, ceilingWorks, trims, partitionQ, pickBy, fill, sayPick, hourOf, nameBy, NAMES, KIT_T } from './lots_rooms_kit.js';
 import { civicParts } from './civic_parts.js';
+import { WORDS, pickLine, ifKeeps } from '../core/content.js';
 
 // ---------------------------------------------------------------------------------------------------------------
 // props
@@ -71,7 +72,9 @@ const WORLD_PAL = [
   { wall: '#d8d6cc', felt: '#33407a', felt2: '#c9962e', floor: ['carpet', '#4a3f4a'], wood: '#4a3324', sign: ['#1d2550', '#f1ead6', '#ffb347'] },
   { wall: '#e0d4c0', felt: '#5b3a6e', felt2: '#6b7a3a', floor: ['carpet', '#5a3a3a'], wood: '#6b4a2f', sign: ['#2a1f36', '#f2e3cf', '#ffb347'] },
 ];
-const WORLDS = [['The Orchard Game', 'Herb Row', 'none', 0], ['Spinball by post', 'four rows over', 'a hundredth', 0], ['Long Harbour', 'down the row', '3.3 s', 3.3], ['The Kelp Row ladder', 'Kelp Row', '11 s', 11], ['Weather Row maps', 'Weather Row', '40 s', 40], ['The Slow Garden', 'a passing raft', '5 h', 18000], ['Gull Row songs', 'Gull Row', '2 min', 120], ['The Patient Chess', 'a raft passing', '9 h', 32400]];
+// another row, named as somewhere away: in a drum on that row it is Herb Row that is away instead
+const AWAY = (row) => (row === WORDS.row ? 'Herb Row' : row);
+const WORLDS = [['The Orchard Game', WORDS.row, 'none', 0], ['Spinball by post', 'four rows over', 'a hundredth', 0], ['Long Harbour', 'down the row', '3.3 s', 3.3], ['The ' + AWAY('Kelp Row') + ' ladder', AWAY('Kelp Row'), '11 s', 11], [AWAY('Weather Row') + ' maps', AWAY('Weather Row'), '40 s', 40], ['The Slow Garden', 'a passing raft', '5 h', 18000], [AWAY('Gull Row') + ' songs', AWAY('Gull Row'), '2 min', 120], ['The Patient Chess', 'a raft passing', '9 h', 32400]];
 const BOOTH_LINES = [
   ['You sit. The slate wakes, small and private, and shows a world built to wait: a garden two players tend, one move a turn.', 'You plant one row. The lag lamp goes amber while your move crosses to {far}, {lag} away by light, and green when the answer comes back.', 'Nothing in the room shows a moving picture on a wall. Everyone\'s world is on the slate in their own hands.'],
   ['The booth is warm and quiet, felt on both sides. A paper card on the desk: "Slow worlds. Say your move, then wait. The lamp will tell you."', 'The lamp burns amber for a long time. Somebody in the next booth laughs at something seven seconds old.'],
@@ -81,7 +84,7 @@ const BOOTH_LINES = [
 const KEEPER_WORLDS = [
   ['The lamps are for the lag. A friend down the row is three seconds away by light; one on a passing raft is hours. A slow world is a game built not to mind.', 'Across the Shade is years. Nobody plays across the Shade. They write.'],
   ['Shared worlds close by run with no lag at all: a few thousand kilometres is a hundredth of a second. Those you play at home. People come here for the slow ones.', 'And for the quiet. At home there is always somebody who wants you.'],
-  ['On the Quiet this room is dark. No worlds, no messages, the whole drum. People sit in the halls and talk instead, and we save nine kays a head and eat it on Booking Day.', 'The booths get dusted. That is the only day they do.'],
+  pickLine(['On the Quiet this room is dark. No worlds, no messages, the whole drum. People sit in the halls and talk instead, and we save nine kays a head and eat it on Booking Day.', 'The booths get dusted. That is the only day they do.'], ['Some people come in only to sit in a booth with the slate dark. The felt is very good at keeping a person to themselves.', 'The booths get dusted once a week. Nobody admits to doing it.']),
   ['We had a girl in booth four who played the same harbour with a friend eleven seconds away for nine years. They met last spring, on the friend\'s wander year.', 'They were shy for a whole day, she said. Then they found out they talked exactly the same, with the wait taken out.'],
 ];
 
@@ -115,7 +118,7 @@ export async function buildWorlds(s, lot, plan, game, tick) {
   }
   const bt = booths[Math.min(1, booths.length - 1)];
   L.seat(bt[0], bt[1], 0.04, 0, 'Sit in a booth', { onSit: (gm) => {
-    if (gm.clock && gm.clock.day === 2) return say(gm, 'The booth', ['The slate stays dark. It is the Quiet: no worlds and no messages anywhere in the drum, until Booking Day.', 'The booth is still warm and still quiet, and you are allowed to sit in it.']);
+    if (gm.clock && gm.clock.quiet) return say(gm, 'The booth', [pickLine('The slate stays dark. It is the Quiet: no worlds and no messages anywhere in the drum, until Booking Day.', 'The slate stays dark. Today is ' + gm.clock.dayName() + ', and nobody in the drum uses a device: no worlds and no messages until tomorrow.'), 'The booth is still warm and still quiet, and you are allowed to sit in it.']);
     const w = WORLDS[2 + (lot.seed % 6)];
     return sayPick(gm, 'A booth', lot.seed ^ Math.floor(hourOf(gm)), 'booth', BOOTH_LINES, info, { far: w[1], lag: w[2] === 'none' ? 'no time at all' : w[2] });
   } });
@@ -154,7 +157,7 @@ export async function buildWorlds(s, lot, plan, game, tick) {
   const bq = Math.max(3.4, (D - bd) / 2 + 0.6);
   L.sign(BOARD, 0.17, 1.7, bq, [1, 0], { w: 0.9, h: 0.64, back: pal.wood });
   L.lamp('strip', 0.42, 2.55, bq - 0.7, { to: [0.42, 2.55, bq + 0.7], K: 2800, power: 0.4, clip, range: 3 });
-  L.interact({ p: 1.0, q: bq, y: 1.5, radius: 1.3, prompt: 'Read the board of open worlds', onUse: (gm) => say(gm, 'Open tonight', [ws.slice(0, 5).map((w) => w[0] + ': ' + w[1] + ', ' + (w[2] === 'none' ? 'no lag' : w[2] + ' each way')).join('. ') + '.', 'Written underneath: "The Quiet: nothing. Not even the garden. It will wait; that is what it is for."']) });
+  L.interact({ p: 1.0, q: bq, y: 1.5, radius: 1.3, prompt: 'Read the board of open worlds', onUse: (gm) => say(gm, 'Open tonight', [ws.slice(0, 5).map((w) => w[0] + ': ' + w[1] + ', ' + (w[2] === 'none' ? 'no lag' : w[2] + ' each way')).join('. ') + '.', pickLine('Written underneath: "The Quiet: nothing. Not even the garden. It will wait; that is what it is for."', 'Written underneath: "The lag lamps are not broken. Please stop tapping them."')]) });
   L.sign({ kind: 'notice', title: 'Slow worlds', lines: ['Say your move.', 'Then wait.', 'The lamp will tell you.', 'Talk softly:', 'the felt is thin.'], hand: true }, 0.17, 1.55, bq + 1.6, [1, 0], { w: 0.26, h: 0.34 });
 
   // ---- a bench under the window for whoever is waiting for a booth, plants, a lantern
@@ -191,7 +194,7 @@ const LETTERS = [
 const READER_LINES = [
   ['A letter is read once, aloud, to whoever it is for and whoever they ask to sit in. Then it goes in the drawer for them, or back to them, or nowhere. Their choice.', 'Where did you sleep last night? Have you eaten? Then sit in, if you like. Nobody here minds a stranger in the ring.'],
   ['Friends on a passing raft are hours away by light. Across the Shade it is years. People write long, because a short letter that took eight years is an insult.', 'I have read the same family\'s letters for thirty years. I know their handwriting, though I have only ever heard it.'],
-  ['The light brings them in as text; I copy them out by hand for the reading. It is slower than it needs to be. That is the point of the room.', 'On the Quiet nothing comes in at all. The pigeon-holes look very full the day after.'],
+  ['The light brings them in as text; I copy them out by hand for the reading. It is slower than it needs to be. That is the point of the room.', pickLine('On the Quiet nothing comes in at all. The pigeon-holes look very full the day after.', 'Nobody minds waiting another day for a letter that has already waited eight years.')],
   ['Wanderers send one card home from every row, sent by light and postmarked with the delay. We get a lot of those. I read them in the voice of whoever is twenty in the ring.', 'You will send one, I suppose. Make it longer than a card. They always want more than you think.'],
 ];
 
@@ -230,7 +233,7 @@ export async function buildLetters(s, lot, plan, game, tick) {
   const mid = ring[Math.floor(ring.length / 2)] || [W / 2, 3, 0];
   L.seat(mid[0], mid[1], 0, mid[2], 'Sit in the ring', { onSit: (gm) => {
     const h = hourOf(gm);
-    if (gm.clock && gm.clock.day === 2) return say(gm, 'The letter room', ['It is the Quiet. Nothing has come in by light today, and the chair stays empty.', 'People sit in the ring anyway and talk, the way they do in the halls.']);
+    if (gm.clock && gm.clock.quiet) return say(gm, 'The letter room', [pickLine('It is the Quiet. Nothing has come in by light today, and the chair stays empty.', 'Today is ' + gm.clock.dayName() + ', and nobody in the drum uses a device. Nothing has come in by light, and the chair stays empty.'), ifKeeps('halls', 'People sit in the ring anyway and talk, the way they do in the halls.', 'People sit in the ring anyway and talk.')]);
     if (h < 9 || h >= 22) return say(gm, 'The letter room', ['Nobody is reading at this hour. The pigeon-holes hold what came in, folded, each under a name.']);
     const to = nameBy(lot.seed ^ Math.floor(h), 'to');
     return sayPick(gm, 'A letter, read aloud', lot.seed ^ Math.floor(h * 2), 'letter', LETTERS, info, { to });
@@ -254,7 +257,7 @@ export async function buildLetters(s, lot, plan, game, tick) {
   L.lamp('bulb', wp, 1.0, wq - 0.4, { K: 2700, power: 0.3, range: 2.5, clip });
   L.detail(() => { g.mat('paper', '#f3ead6'); L.box(wp - 0.4, 0.74, wq - 0.1, wp - 0.05, 0.75, wq + 0.25); g.mat('plain', '#3a2c20'); for (let i = 0; i < 9; i++) L.box(wp - 0.37, 0.751, wq - 0.06 + i * 0.035, wp - 0.1 - (i % 3) * 0.04, 0.752, wq - 0.055 + i * 0.035); g.mat('glaze', '#1d2a3a'); L.cyl(wp - 0.05, 0.74, wq + 0.4, 0.03, 0.05, { segs: 10 }); });
   // ---- the board: what came in by light today
-  const fromList = [['From Spelt', '11 minutes'], ['From a passing raft', '6 hours'], ['From Gull Row', '2 minutes'], ['From across the Shade', '8 years'], ['From Kelp Row', '40 seconds'], ['From a cycler', '3 days'], ['From the far side', '9 years'], ['From Weather Row', '1 minute']];
+  const fromList = [['From Spelt', '11 minutes'], ['From a passing raft', '6 hours'], ['From ' + AWAY('Gull Row'), '2 minutes'], ['From across the Shade', '8 years'], ['From ' + AWAY('Kelp Row'), '40 seconds'], ['From a cycler', '3 days'], ['From the far side', '9 years'], ['From ' + AWAY('Weather Row'), '1 minute']];
   const fl = []; for (let k = 0; k < 4; k++) fl.push(fromList[(lot.seed + k * 5) % fromList.length]);
   const BOARD = { kind: 'board', title: 'Came in by light today', lines: fl.map((f) => f[0] + '|' + f[1]).concat(['Readings|ask at the chair']), palette: pal.sign };
   L.sign(BOARD, W - 0.17, 1.75, Math.min(D - 1.9, wq + 1.9), [-1, 0], { w: 0.9, h: 0.65, back: '#5b3d27' });
@@ -287,12 +290,12 @@ const NOTES = [
   ['"{child} is four. She will not eat anything green and she sings all the time, mostly about cabs. She has his laugh, everybody says so, though none of us can say how we know."', 'Signed by the child\'s mother, and under it, in crayon, a cab with too many wheels.'],
   ['"{child} turned eleven in the spring. Bone day went well: he is tall for the Low decks. He asked who {dead} was and we told him: the one who taught half the block to swim. He wants to learn."', 'The elder reading it has to stop twice. Then she reads it again, because there is no one to stop her.'],
   ['"Dear family of {dead}. {child} started at the school this year and says the long hall is too long. He carries {dead}\'s share very carefully, the way he carries a full cup."', 'A pressed sprig of something green is folded into it. Herbs, not gin.'],
-  ['"{child} is twenty and on her wander year, so this note is from us and not from her. Her card from Gull Row said only: tell them I am all right. So: she is all right."', 'The old man who came for it laughs out loud in the quiet room, and nobody minds.'],
+  ['"{child} is twenty and on her wander year, so this note is from us and not from her. Her card from ' + AWAY('Gull Row') + ' said only: tell them I am all right. So: she is all right."', 'The old man who came for it laughs out loud in the quiet room, and nobody minds.'],
   ['"Nothing much this year. {child} is well. She grew. She lost a tooth and found it again. We thought you would want to know even the nothing."', 'In this room, the nothing is what people come up for.'],
 ];
 const NOTE_KEEPER = [
   ['A child here is named for the dead whose share they carry. Their family sends a note once a year, by hand, to the family of the one they were named for. The notes come in here.', 'The old come up to read them. Some of them have three or four children named for people they loved.'],
-  ['When a share passes, the Register gives the dead one\'s family a card, and it comes back within the year with the child\'s name on it. After that, the notes.', 'Every birth closes someone\'s funeral, they say in Chervil. This is the room where it stays closed.'],
+  ['When a share passes, the Register gives the dead one\'s family a card, and it comes back within the year with the child\'s name on it. After that, the notes.', pickLine('Every birth closes someone\'s funeral, they say in Chervil. This is the room where it stays closed.', 'This is the room where the two families keep in touch, for as long as they both last.')],
   ['By hand, always. A note could go by light in a second. Nobody wants that. Somebody carries it up, and somebody signs for it, and it sits in its drawer until it is read.', 'I keep the drawers. I do not read the notes. I know them all anyway, from the faces.'],
   ['The dead\'s family brings a gift to the naming, usually something remade from something of theirs. Then the child\'s family owes them news, for as long as both families last.', 'Some families have sent notes for ninety years. The children are old themselves by then, and write their own.'],
 ];

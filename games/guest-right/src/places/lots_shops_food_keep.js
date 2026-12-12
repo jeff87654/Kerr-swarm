@@ -3,6 +3,7 @@
 // hung over the counter, and at the back, behind a felt curtain half drawn, the cool dark back shelf.
 import { Rng, shadeHex } from '../core/util.js';
 import { say, note } from '../city/lots.js';
+import { ifKeeps } from '../core/content.js';
 import { frameOf, shell, windowBed, counterAcross, shopPaths, queueSpots, crockL, jarL, keeperName, bandOf, isOpen, hourWord, buy, meter, LINEN, BRASS } from './lots_shops_food_kit.js';
 
 const PALS = [
@@ -13,7 +14,7 @@ const PALS = [
 const GLAZES = ['#7a5236', '#4a5a6a', '#a8563a', '#2f5a4a', '#c9a04a', '#6a3a4a', '#e6dcc4', '#3a3a34', '#8a7a5a'];
 const MENU = [
   { id: 'cheese-slice', name: 'A slice of aged cheese', desc: 'Thirty grams of a Vat cheese aged two years in the cellars.', price: 0.33, line: 'Thirty grams. Two years in the cellars, and you will finish it in two minutes.' },
-  { id: 'board', name: 'A keeping board', desc: 'Three aged cheeses, cured mycelium cut thin as paper, a miso-glazed curd, hard rusks.', price: 1.1, line: 'Sit at the hall with it. A board like this is for passing along a table.' },
+  { id: 'board', name: 'A keeping board', desc: 'Three aged cheeses, cured mycelium cut thin as paper, a miso-glazed curd, hard rusks.', price: 1.1, line: ifKeeps('halls', 'Sit at the hall with it. A board like this is for passing along a table.', 'Take it to a long table. A board like this is for passing along.') },
   { id: 'miso', name: 'White miso, a small jar', desc: 'A hundred grams, koji-sweet. The jar comes back.', price: 0.55, line: 'The jar comes back. Wash it or not; we wash it again.' },
   { id: 'black-garlic', name: 'Black garlic, one head', desc: 'Aged five weeks on the loop until it is soft and sweet as fruit.', price: 0.2, line: 'Five weeks on the pipe. People eat it like fruit.' },
   { id: 'sour', name: "Last year's larder sour", desc: "Lactic and pale, from the block's Knotnight crocks.", price: 0.15, line: 'From last Knotnight. The block made it together, in the dark.' },
@@ -33,8 +34,8 @@ const ASK = [
   ['Ferments are the cheapest thing in the drum and the slowest. The sour in that crock is a year old and cost less than the cloth over it.', 'Keeping is the opposite of new mass. Everything here was made once and is still being eaten.'],
 ];
 const BAND = {
-  low: ['Families come in for a jar of sour and a crock to keep it in. The crock comes back with a child to carry it.', 'Down here the halls buy most of my cheese. Four hundred people and a wheel lasts a week.', 'Children are allowed one taste from the sour crock. They make a face and come back for another.', 'A naming feast takes three crocks of pickles. The dead\'s family brings one, the table brings two.'],
-  middle: ['Shift crews buy rusks and a tin of the Nine for the locker. In case, they say.', 'People buy one slice at lunch and eat it standing here, looking at the crocks. That is most of my trade.', 'The halls on this street take their cheese on Thursdays. I carry it myself; the wheel weighs less than it did on the Low decks.', 'Workers bring the crocks back on the way to the lifts and collect them full on the way home.'],
+  low: ['Families come in for a jar of sour and a crock to keep it in. The crock comes back with a child to carry it.', ifKeeps('halls', 'Down here the halls buy most of my cheese. Four hundred people and a wheel lasts a week.', 'Down here the families buy most of my cheese. A wheel lasts a stair about a week.'), 'Children are allowed one taste from the sour crock. They make a face and come back for another.', 'A naming feast takes three crocks of pickles. The dead\'s family brings one, the table brings two.'],
+  middle: ['Shift crews buy rusks and a tin of the Nine for the locker. In case, they say.', 'People buy one slice at lunch and eat it standing here, looking at the crocks. That is most of my trade.', ifKeeps('halls', 'The halls on this street take their cheese on Thursdays. I carry it myself; the wheel weighs less than it did on the Low decks.', 'The kitchens on this street take their cheese once a week. I carry it myself; the wheel weighs less than it did on the Low decks.'), 'Workers bring the crocks back on the way to the lifts and collect them full on the way home.'],
   high: ['Up here the elders keep larders of their own and come in to compare. Everyone\'s sour is better than mine, I am told.', 'Elders buy the soft cheeses, and they bring the crocks back washed, which nobody on the Low decks ever does.', 'My customers have made ninety Knotnight larders each. They tell me which year the crocks were best, and they do not agree.', 'At half a g a full crock is easy to carry. The elders take two and say it is for the exercise.'],
 };
 const BACK = [

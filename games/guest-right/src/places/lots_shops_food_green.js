@@ -6,6 +6,7 @@ import { defineProp } from '../world/props.js';
 import { Rng, hashStr, shadeHex } from '../core/util.js';
 import { say, note } from '../city/lots.js';
 import { dome } from './food_parts.js';
+import { WORDS, pickLine, ifKeeps } from '../core/content.js';
 import { frameOf, shell, windowBed, plateRail, counterAcross, shopPaths, queueSpots, potL, jarL, crockL, keeperName, bandOf, isOpen, hourOf, hourWord, buy, meter, LINEN, BRASS } from './lots_shops_food_kit.js';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -101,8 +102,8 @@ const GASK = [
   ['Strawberries come through the Gate from Tansy on the first glide. Ninety hundredths a punnet, and they are gone by eleven.', 'Tansy grows them under its own lamps. We have never grown one here that tasted of anything.'],
 ];
 const GBAND = {
-  low: ['A family buys a tomato when there is something to mark: a naming, a homecoming, a third child\'s leave.', 'Pea shoots are the children\'s favourite. Forty grams, sixteen hundredths, and they eat them like sweets.', 'The school sends a child with a list on Thursdays. One cucumber, to be cut in eight.', 'Down here at nearly a full g the vines need tying every week. Up in the High decks they hardly need it.'],
-  middle: ['Workers buy leaves on the way home and take them to the hall, so they can say they brought something.', 'Lunch is the busy hour. People come to look at the tomatoes with a coffee and buy a radish.', 'Most of my customers buy forty grams of something green twice a week. It is the cheapest way to feel rich.', 'A cucumber costs about what it costs to light a small garden for two hours. People do that sum out loud at the counter.'],
+  low: [ifKeeps('ledger', 'A family buys a tomato when there is something to mark: a naming, a homecoming, a third child\'s leave.', 'A family buys a tomato when there is something to mark: a naming, a homecoming, a wedding.'), 'Pea shoots are the children\'s favourite. Forty grams, sixteen hundredths, and they eat them like sweets.', 'The school sends a child with a list on Thursdays. One cucumber, to be cut in eight.', 'Down here at nearly a full g the vines need tying every week. Up in the High decks they hardly need it.'],
+  middle: [ifKeeps('halls', 'Workers buy leaves on the way home and take them to the hall, so they can say they brought something.', 'Workers buy leaves on the way to a friend\'s table, so they can say they brought something.'), 'Lunch is the busy hour. People come to look at the tomatoes with a coffee and buy a radish.', 'Most of my customers buy forty grams of something green twice a week. It is the cheapest way to feel rich.', 'A cucumber costs about what it costs to light a small garden for two hours. People do that sum out loud at the counter.'],
   high: ['The brass balance reads the same at any weight; that is why we keep it. A spring scale up here would cheat everyone by half.', 'Up here the elders keep their own tomato vines in bright corners. They come in to compare, not to buy.', 'The elders buy by the single leaf. One leaf of shiso, four hundredths, wrapped in tissue.', 'Most of my customers are past a hundred. They remember when this case had nothing in it but cress.'],
 };
 const GCLOSED = [
@@ -251,15 +252,17 @@ const HPALS = [
   { frame: '#6b3a5a', plinth: '#4f2a42', accent: '#9fc46a', wall: '#f0e8dc', dado: '#6b3a5a', floor: ['tile', '#c9b89a'], awning: ['#9fc46a', '#f0e8dc'], sign: ['#6b3a5a', '#f4ead8', '#b8d880'], felt: ['#9fc46a', '#6b3a5a', '#e0a12e'] },
   { frame: '#2f6f73', plinth: '#22504f', accent: '#e8c26a', wall: '#e8d4b4', dado: '#2f6f73', floor: ['planks', '#b98a5a'], awning: ['#2f6f73', '#f2ead6'], sign: ['#2f6f73', '#f3e9cf', '#e8c26a'], felt: ['#e8c26a', '#2f6f73', '#c9552e'] },
 ];
+// "The Row in sprigs" is Herb Row's six drums: a drum on another row sells the same bundle by a plainer name
+const HERB_ROW = WORDS.row === 'Herb Row';
 const HMENU = [
-  { id: 'host-sprig', name: "A host's sprig, tied", desc: 'Chervil tied with green thread, ready to give at a hall door.', price: 0.03, give: 'host-sprig', line: 'Tied. A half hitch, so the host can untie it with one hand while holding the door.' },
-  { id: 'chervil', name: 'Chervil', desc: "The drum's own herb: soft, a little of aniseed.", price: 0.03, line: 'The drum\'s own. You cannot go wrong with chervil in Chervil.' },
-  { id: 'sorrel', name: 'Sorrel', desc: 'Sharp and lemony, a leaf at a time.', price: 0.03, line: 'For the neighbours. Sharp, like them.' },
-  { id: 'lovage', name: 'Lovage', desc: 'Strong and celery-ish. Lovage the drum is louder.', price: 0.03, line: 'Lovage. Take it to someone who will laugh.' },
+  { id: 'host-sprig', name: "A host's sprig, tied", desc: ifKeeps('halls', 'Chervil tied with green thread, ready to give at a hall door.', 'Chervil tied with green thread, ready to give at a host\'s door.'), price: 0.03, give: 'host-sprig', line: 'Tied. A half hitch, so the host can untie it with one hand while holding the door.' },
+  { id: 'chervil', name: 'Chervil', desc: pickLine("The drum's own herb: soft, a little of aniseed.", 'Soft, a little of aniseed.'), price: 0.03, line: pickLine('The drum\'s own. You cannot go wrong with chervil in Chervil.', 'Chervil. It goes with nearly everything.') },
+  { id: 'sorrel', name: 'Sorrel', desc: 'Sharp and lemony, a leaf at a time.', price: 0.03, line: pickLine('For the neighbours. Sharp, like them.', 'Sorrel. Sharp, so a leaf goes a long way.') },
+  { id: 'lovage', name: 'Lovage', desc: pickLine('Strong and celery-ish. Lovage the drum is louder.', 'Strong and celery-ish.'), price: 0.03, line: 'Lovage. Take it to someone who will laugh.' },
   { id: 'coriander', name: 'Coriander', desc: 'Cut this morning. People either ask what it is or ask for more.', price: 0.03, line: 'Cut this morning.' },
   { id: 'shiso', name: 'Shiso', desc: 'Purple-green and minty, for wrapping rice.', price: 0.03, line: 'For a rice ball. One leaf each.' },
   { id: 'rue', name: 'Rue', desc: 'Very bitter. Bought mostly as a joke, and never eaten twice.', price: 0.03, line: 'A joke. Make sure the cook is in on it.' },
-  { id: 'row-sprigs', name: 'The Row in sprigs', desc: 'One each of chervil, sorrel, lovage, borage, yarrow and rue, tied in a bundle.', price: 0.18, line: 'Six herbs, six drums. Somebody is leaving, or arriving.' },
+  { id: 'row-sprigs', name: HERB_ROW ? 'The Row in sprigs' : 'Six sprigs, tied', desc: 'One each of chervil, sorrel, lovage, borage, yarrow and rue, tied in a bundle.', price: 0.18, line: HERB_ROW ? 'Six herbs, six drums. Somebody is leaving, or arriving.' : 'Six herbs, one bundle. Somebody is leaving, or arriving.' },
   { id: 'cutting', name: 'A rooted basil cutting', desc: 'For a herb shelf under a home lamp. The pot is lent.', price: 0.06, line: 'The pot comes back. The basil does not have to.' },
   { id: 'chives-pot', name: 'A pot of chives for a family shelf', desc: 'Cut it every day and it keeps coming.', price: 0.12, bands: ['low'], line: 'Cut it every day. It will outlast the pot.' },
   { id: 'soft-thyme', name: 'Lemon thyme, a soft bunch', desc: 'For tea, for elders who say it helps with sleep.', price: 0.05, bands: ['high'], line: 'For the tea. It helps, or the tea does.' },
@@ -267,14 +270,14 @@ const HMENU = [
 const HASK = [
   ['Where did you sleep, and have you eaten? Good. Then you are a guest, and a guest brings a sprig.', 'Bring herbs, not gin. Gin is too cheap to be a present. A sprig says you thought about the table.'],
   ['Three hundredths of a kay a sprig. Tied with green thread, the same price. The thread is the part people remember.', 'I tie them with a half hitch so the host can untie it with one hand while holding the door.'],
-  ['Chervil for the drum, sorrel for the neighbours, lovage if you want an argument.', 'Rue is for a joke. Never take rue to a hall unless you know the cook very well.'],
+  pickLine(['Chervil for the drum, sorrel for the neighbours, lovage if you want an argument.', 'Rue is for a joke. Never take rue to a hall unless you know the cook very well.'], ['Chervil for a host, sorrel for a friend, lovage if you want an argument.', 'Rue is for a joke. Never take rue to dinner unless you know the cook very well.']),
   ['Everything here grows under those bars. The light is dearer than the pots, the soil and me.', 'The cuttings are lent with the pot. Bring the pot back and the next guest gets a basil.'],
-  ['The ring counters lay a sprig on every cup of broth. The halls cut theirs that morning. I sell the rest of the drum its sprigs.', 'A guest who brings a sprig to a hall gets seated next to the cook. That is not a rule. It is just what happens.'],
+  ifKeeps('halls', ['The ring counters lay a sprig on every cup of broth. The halls cut theirs that morning. I sell the rest of the drum its sprigs.', 'A guest who brings a sprig to a hall gets seated next to the cook. That is not a rule. It is just what happens.'], ['The ring counters lay a sprig on every cup of broth. I sell the rest of the drum its sprigs.', 'A guest who brings a sprig to dinner gets seated next to the cook. That is not a rule. It is just what happens.']),
   ['Herbs are the one green thing nearly everybody can afford. A pot on a shelf under a home lamp, and you can cut it every day.', 'Most of the block has a herb shelf a metre long. I sell the pots, and then nobody needs me, which is how it should be.'],
 ];
 const HBAND = {
-  low: ['Children come in with three hundredths for a sprig to take to their aunts. I tie theirs with two threads.', 'Down here everybody grows chives. I sell them the pot and they never come back, which is the point.', 'Families buy coriander by the bunch for the hall. The cooks send a child with a note.', 'A child once bought rue for her teacher. The teacher kept it on her desk all year.'],
-  middle: ['Most of my trade is at six, people on the way to a hall with a sprig for the cook.', 'Workers buy the Row in sprigs for someone leaving. Six herbs, six drums, eighteen hundredths.', 'Lunch hour is cuttings: people with a shelf at work and a lamp nobody else uses.', 'People who work in the Keel buy basil. They say it smells of anything but the Keel.'],
+  low: ['Children come in with three hundredths for a sprig to take to their aunts. I tie theirs with two threads.', 'Down here everybody grows chives. I sell them the pot and they never come back, which is the point.', ifKeeps('halls', 'Families buy coriander by the bunch for the hall. The cooks send a child with a note.', 'Families buy coriander by the bunch. The cooks send a child with a note.'), 'A child once bought rue for her teacher. The teacher kept it on her desk all year.'],
+  middle: [ifKeeps('halls', 'Most of my trade is at six, people on the way to a hall with a sprig for the cook.', 'Most of my trade is at six, people on the way to dinner with a sprig for the cook.'), HERB_ROW ? 'Workers buy the Row in sprigs for someone leaving. Six herbs, six drums, eighteen hundredths.' : 'Workers buy six sprigs in a bundle for someone leaving. Eighteen hundredths.', 'Lunch hour is cuttings: people with a shelf at work and a lamp nobody else uses.', 'People who work in the Keel buy basil. They say it smells of anything but the Keel.'],
   high: ['The elders buy one sprig and stay twenty minutes. That is fair: I need the talk more than the three hundredths.', 'At this weight the stems grow longer and softer. I cut them short so they stand up in a jug.', 'The elders bring their own thread. They have been tying sprigs longer than I have been alive.', 'At half a g a watering can is easy and a pot is easy. The shop is mostly a place to sit.'],
 };
 const TIE = [
@@ -359,7 +362,7 @@ export async function buildHerbs(s, lot, plan, game, tick0) {
   });
   F.prop(s, 'shops-food.shelf', gs * (iw - 0.18), 1.2, bq - 0.95, -gs * Math.PI / 2, { w: 1.2, h: 1.0, d: 0.26, n: 3, wood: '#8a6a48', fill: 'crocks', seed: 4, glazes: ['#b8613d', '#e6dcc4', '#3d6f8a', '#a3563a'] });
   await tick();
-  const board = { kind: 'notice', title: 'A sprig · 0.03', lines: ['Chervil · Sorrel · Lovage', 'Borage · Yarrow · Rue', 'Coriander · Shiso · Basil', 'Tied for a host, same price', 'The Row in sprigs · 0.18'] };
+  const board = { kind: 'notice', title: 'A sprig · 0.03', lines: ['Chervil · Sorrel · Lovage', 'Borage · Yarrow · Rue', 'Coriander · Shiso · Basil', 'Tied for a host, same price', HERB_ROW ? 'The Row in sprigs · 0.18' : 'Six, tied · 0.18'] };
   const bdq = Math.min(qc - 0.55, pq0 + pL + 0.42);
   F.sign(s, board, gs * (iw - 0.01), 1.75, bdq, -gs * Math.PI / 2, { w: 0.2, h: 0.28 });
   // people

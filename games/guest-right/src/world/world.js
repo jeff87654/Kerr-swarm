@@ -8,6 +8,7 @@ import { Frame, flatToRender, cylToRender } from '../core/drum.js';
 import { Colliders } from '../sim/collide.js';
 import { wrapPi, hexLin } from '../core/util.js';
 import { LIGHT, LF } from '../render/lights.js';
+import { SWAP, swapWords } from './look.js';
 
 const CHUNK = 28;                 // metres (bigger chunks mean fewer draw calls, which is what costs here)
 const FAR_STRUCT = 340, FAR_FURNITURE = 75, FAR_DETAIL = 38;
@@ -29,6 +30,7 @@ export class World {
     this.interacts = [];               // things the player can use
     this.triggers = [];                // volumes that fire when the player walks in
     this.zones = [];                   // named regions (see Scope.zoneBox)
+    this.crowdEvents = [];             // a zone's hours when people want to be there, or it stands empty (see Scope.event)
     this.navs = new Map();             // frame id -> Nav
     this.dynamics = [];                // things with an update(dt): doors, lifts, vehicles
     this.fwdMats = { glass: null, glow: null };
@@ -172,6 +174,9 @@ export class Scope {
     const b = this.g.buf; if (!b.ni) { b.clear(); return this; }
     const tier = (o && o.tier) || 's', cast = o && o.cast ? 1 : 0, level = o && o.level !== undefined ? o.level : this.level;
     const bb = b.bounds();
+    // in a city block, a batch hundreds of metres across is a mistake (a point given in a lot's own coordinates, not the
+    // frame's): it draws as a huge sheet through the rooms near it, so say where it came from
+    if (this.managed && (bb[3] - bb[0] > 400 || bb[5] - bb[2] > 400) && !this._wideWarned) { this._wideWarned = true; console.warn('[scope ' + this.id + '] drew something ' + Math.round(Math.max(bb[3] - bb[0], bb[5] - bb[2])) + ' m across in one flush (x ' + Math.round(bb[0] + this.ox) + ' to ' + Math.round(bb[3] + this.ox) + ', z ' + Math.round(bb[2] + this.oz) + ' to ' + Math.round(bb[5] + this.oz) + '): a point in the wrong coordinates?\n' + new Error().stack.split('\n').slice(2, 6).join('\n')); }
     const ix = Math.floor((bb[0] + bb[3]) * 0.5 / CHUNK), iz = Math.floor((bb[2] + bb[5]) * 0.5 / CHUNK);
     const key = ix + ',' + iz + ',' + level + (this.gen ? ',' + this.gen : '');
     let ch = this.chunks.get(key);
@@ -264,6 +269,7 @@ export class Scope {
   //   sky: true (open to the sunline or an atrium's luminous ceiling: turns on sky shadows) })
   zoneBox(z) {
     const b = z.box; z.frame = this.frame; z.scope = this;
+    if (SWAP.list) { z.name = swapWords(z.name); z.sub = swapWords(z.sub); }        // a shared special by the drum's name for it
     z.x0 = Math.min(b[0], b[3]); z.x1 = Math.max(b[0], b[3]); z.y0 = Math.min(b[1], b[4]); z.y1 = Math.max(b[1], b[4]); z.z0 = Math.min(b[2], b[5]); z.z1 = Math.max(b[2], b[5]);
     z.vol = (z.x1 - z.x0) * (z.y1 - z.y0) * (z.z1 - z.z0);
     this.world.zones.push(z); return z;
@@ -315,6 +321,13 @@ export class Scope {
   ramp(x0, z0, x1, z1, ya, yb, axis, o) { return this.col.ramp(x0, z0, x1, z1, ya, yb, axis, Object.assign({ owner: this }, o)); }
 
   // ----- things for people and the player -----
+  // A crowd for an event: between these hours on these days, this many people want to be in a zone of this scope.
+  // event({ zone: a zone (from zoneBox) or its id, hours: [from, to] (the drum's clock; [19, 1] wraps), days: [names
+  // or numbers] (default every day), want: n (how many at most), k: pull (default 1: about a hall at lunch), tags:
+  // [spot tags] (only those spots; default every spot in the zone that is not a bed or a post), crowd: false (no
+  // standing places beyond the spots), radius: metres people come from (default 120), empty: true (instead: nobody
+  // is sent there in those hours) }. People whose own clock (a region's people.shift) says they are asleep stay away.
+  event(o) { const e = Object.assign({ k: 1, want: 20, radius: 120 }, o, { frame: this.frame, scope: this }); if (e.zone && typeof e.zone === 'object') e.zone = e.zone.id; this.world.crowdEvents.push(e); return e; }
   spot(type, x, y, z, yaw, o) { if (this.managed) this.world.managedSpots++; return this.world.addSpot(Object.assign({ tags: [] }, o, { type, frame: this.frame, x, y, z, yaw: yaw || 0, scope: this })); }
   interact(o) { return this.world.addInteract(Object.assign({ frame: this.frame, scope: this, radius: 1.6, kind: 'use' }, o)); }
   trigger(o) { return this.world.addTrigger(Object.assign({ frame: this.frame, scope: this }, o)); }
@@ -332,6 +345,7 @@ export class Scope {
     W.interacts = W.interacts.filter((s) => s.scope !== this);
     W.triggers = W.triggers.filter((s) => s.scope !== this);
     W.zones = W.zones.filter((s) => s.scope !== this);
+    if (W.crowdEvents.length) W.crowdEvents = W.crowdEvents.filter((s) => s.scope !== this);
     W.dynamics = W.dynamics.filter((s) => s.scope !== this);
     const nav = W.navs.get(this.frame.id); if (nav) nav.removeOwner(this);
     this.meshes.length = 0; this.lights.length = 0; this.ambients.length = 0; this.chunks.clear();

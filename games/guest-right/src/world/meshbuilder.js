@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { rgb8, clamp } from '../core/util.js';
 import { MAT_INFO } from '../render/texgen.js';
 import { FLAG } from '../render/worldmat.js';
+import { PAINT, paintMat } from './look.js';
 
 function _drop() { this.array = null; }
 
@@ -101,6 +102,8 @@ export class Geo {
   // --- material state. mat('planks', '#b98a5a', { rough: +0.1, emissive: 4, lamp: true, night: true, sway: 0.5 })
   mat(name, tint = '#cccccc', o) {
     const info = MAT_INFO[name]; if (!info) throw new Error('unknown material: ' + name);
+    if (PAINT.on) tint = paintMat(name, tint, o);          // a shared lot drawing in a region's colours (src/world/look.js)
+    this._matName = name;
     const c = rgb8(tint); this._col[0] = c[0]; this._col[1] = c[1]; this._col[2] = c[2]; this._col[3] = 255;
     let flags = SHADE[name] || 0, param = 128, em = 0;
     if (o) {
@@ -121,7 +124,7 @@ export class Geo {
     this.usedAtlas = true;          // what this Geo holds points into the sign atlas (see props.js)
     return this;
   }
-  tint(t) { const c = rgb8(t); this._col[0] = c[0]; this._col[1] = c[1]; this._col[2] = c[2]; return this; }
+  tint(t) { if (PAINT.on) t = paintMat(this._matName, t); const c = rgb8(t); this._col[0] = c[0]; this._col[1] = c[1]; this._col[2] = c[2]; return this; }
   ao(bottom, top) { this.aoBottom = bottom; this.aoTop = top === undefined ? bottom : top; return this; }
 
   // --- vertices. Position/normal are transformed by the stack; uv is given in metres (divided by the tile) unless raw.

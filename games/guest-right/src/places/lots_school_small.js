@@ -12,6 +12,7 @@ import { prop } from '../world/props.js';
 import { Rng, shadeHex, mixHex } from '../core/util.js';
 import { PAL } from './school_parts.js';
 import { local, front, drawing, pegs, arch, alt, KIDS, QF } from './lots_school_kit.js';
+import { ifKeeps, lines } from '../core/content.js';
 
 const GIVEN = ['Ama', 'Teo', 'Lumi', 'Ravi', 'Ines', 'Kofi', 'Mira', 'Oskar', 'Nia', 'Elio', 'Saoirse', 'Femi', 'Yara', 'Hugo', 'Abeni', 'Kenji', 'Tova', 'Idris', 'Maren', 'Sefa', 'Bo', 'Priya', 'Arlo', 'Zara', 'Lio', 'Hana'];
 const FAMILY = ['Halloran', 'Oyelaran', 'Castellane', 'Okafor', 'Lindqvist', 'Asante', 'Duarte', 'Marr', 'Achebe', 'Moreau', 'Novak', 'Mensah', 'Kowal', 'Ferro', 'Quist', 'Iyer', 'Haddad', 'Okonjo', 'Pellier', 'Abara', 'Varga', 'Adeyemi', 'Kaur', 'Holm', 'Diallo', 'Silva'];
@@ -109,7 +110,7 @@ export async function buildCradle(s, lot, plan, game, tick) {
     L.spot('browse', (lp0 + lp1) / 2, qb - 1.0, 0, L.yaw(0, 1), { tags: ['cradle', 'clothes'] });
     const shLines = alt(r, [
       ['Take what fits, bring back what does not. Every seam has a hand\'s width folded into it, so most things fit for a year longer than they look.'],
-      ['A card on the shelf: These have been worn by the children of this block since before the hall was re-floored. Some have been dyed four times. Look in the collars for the names.'],
+      [ifKeeps('halls', 'A card on the shelf: These have been worn by the children of this block since before the hall was re-floored. Some have been dyed four times. Look in the collars for the names.', 'A card on the shelf: These have been worn by the children of this block since before the baths were retiled. Some have been dyed four times. Look in the collars for the names.')],
       ['Small clothes cost the drum new mass, about twenty-five kays a kilo. So nobody here has bought a baby\'s coat in living memory, and nobody has gone without one.'],
       ['The mends are in bright thread on purpose: one table\'s red, another\'s yellow. You can read a little vest like a family tree.'],
     ]);
@@ -189,7 +190,7 @@ export async function buildCradle(s, lot, plan, game, tick) {
   const bq = sq0 + 1.0 + 2.0 * Math.floor((sq1 - sq0 - 2) / 4);
   L.act(W - 1.2, bq + 1.6, 0.9, 1.2, 'Sit on a warm bench', (gm) => {
     if (gm.player && gm.player.sit) { const a = L.xz(W - 0.6, bq + 0.3); gm.player.sit({ x: a[0], y: 0, z: a[1], eye: 1.15 }); gm.player.yaw = L.look(-1, 0); gm.player.pitch = -0.05; }
-    note(gm, alt(new Rng(lot.seed + 5), ['Warm from underneath: the food plant\'s loop runs under the bench at sixty-five degrees and comes through the slats at about the warmth of a hand.', 'The bench is warm. The loop that heats the baths and holds the hall\'s pots runs under it, and costs nobody anything.', 'Warm slats, a cushion somebody has mended twice, and a view of every pram in the berths.', 'You sit. The bench is as warm as a cup held for a minute. A baby two benches along falls asleep, and so, nearly, do you.']));
+    note(gm, alt(new Rng(lot.seed + 5), ['Warm from underneath: the food plant\'s loop runs under the bench at sixty-five degrees and comes through the slats at about the warmth of a hand.', ifKeeps('halls', 'The bench is warm. The loop that heats the baths and holds the hall\'s pots runs under it, and costs nobody anything.', 'The bench is warm. The loop that heats the baths and holds the kitchens\' pots runs under it, and costs nobody anything.'), 'Warm slats, a cushion somebody has mended twice, and a view of every pram in the berths.', 'You sit. The bench is as warm as a cup held for a minute. A baby two benches along falls asleep, and so, nearly, do you.']));
   });
   await tick();
   // walkways
@@ -315,12 +316,12 @@ export async function buildNaming(s, lot, plan, game, tick) {
     // the book's names: each newborn beside the dead whose share they carry
     const entries = []; for (let i = 0; i < 3; i++) { const dead = rr.pick(GIVEN) + ' ' + rr.pick(FAMILY), first = rr.chance(0.6) ? dead.split(' ')[0] : rr.pick(GIVEN); entries.push(first + ' ' + rr.pick(FAMILY) + ', named for ' + dead + ', who died at ' + rr.i(96, 121)); }
     if (k === 0) {
-      L.act(pm, tq1 + 0.1, 1.1, 1.4, 'Read the book of names', (gm) => say(gm, 'The book of names', ['The last three entries, in three hands. ' + entries.join('. ') + '.', alt(rr, [
+      L.act(pm, tq1 + 0.1, 1.1, 1.4, 'Read the book of names', (gm) => say(gm, 'The book of names', ['The last three entries, in three hands. ' + entries.join('. ') + '.', alt(rr, lines([
         'Under each name, the names of the table who stood at the naming: two parents and three or four aunts, and an aunt can be anyone.',
-        'The same names go up on the Ledger at the station ring on Booking Day: every newborn beside the dead whose share they carry.',
-        'The first pages are older than the block\'s hall. The paper has been re-bound twice and the old binding kept in the back, in case.',
+        { keeps: 'ledger', line: 'The same names go up on the Ledger at the station ring on Booking Day: every newborn beside the dead whose share they carry.' },
+        ifKeeps('halls', 'The first pages are older than the block\'s hall. The paper has been re-bound twice and the old binding kept in the back, in case.', 'The first pages are older than anything else in the room. The paper has been re-bound twice and the old binding kept in the back, in case.'),
         'Every birth in this book closes somebody\'s funeral. The keeper reads that line aloud at the end of every naming, and both families say it back.',
-      ])]));
+      ]))]));
       const gLines = [
         ['A quilt, remade from a dead woman\'s coats: you can still see the pockets. Her family brought it to the naming, as the dead\'s family does.'],
         ['A small chair, remade from a big one. The old seat is still under the new, and the mend at the leg is in red, on purpose.'],

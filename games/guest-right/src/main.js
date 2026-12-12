@@ -7,6 +7,7 @@ import { worldUniforms } from './render/worldmat.js';
 import { World } from './world/world.js';
 import { Input } from './core/input.js';
 import { Save, Settings, Clock, makeEvents } from './core/state.js';
+import { PROFILE, DRUM_ID } from './core/profile.js';
 import { Player } from './sim/player.js';
 import { DRUM, deckOf, gAt, ringOf, RING_NAMES } from './core/drum.js';
 import { Atlas } from './render/atlas.js';
@@ -47,12 +48,14 @@ async function start(opts) {
     if (!ok) { fatal('Guest-Right', 'This game needs WebGL 2 with floating-point render targets, which this browser or device does not offer here. A recent desktop browser will run it.'); return null; }
   }
   const events = makeEvents();
-  const save = new Save();
-  const settings = new Settings(save, events);
-  const game = { events, save, settings, params: P, ready: false, places: {}, areas: {}, flags: {}, spawns: {}, time: 0, dtReal: 0 };
+  // what belongs to the player everywhere (settings, where they have been), and what belongs to this drum (the journal, the wallet)
+  const shared = new Save();
+  const save = DRUM_ID === 'chervil' ? shared : new Save('guest-right:' + DRUM_ID);
+  const settings = new Settings(shared, events);
+  const game = { events, save, shared, settings, params: P, profile: PROFILE, drum: DRUM_ID, ready: false, places: {}, areas: {}, flags: {}, spawns: {}, time: 0, dtReal: 0 };
   window.game = game;
   if (P.q) settings.v.quality = P.q;
-  else if (!save.get('settings', null)) {       // first run: start phones and small machines on the light setting
+  else if (!shared.get('settings', null)) {       // first run: start phones and small machines on the light setting
     let small = false; try { small = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.deviceMemory && navigator.deviceMemory <= 4); } catch (e) { small = false; }
     if (small) settings.v.quality = 'low';
   }
@@ -138,7 +141,7 @@ async function start(opts) {
     await nextFrame();
   }
 
-  console.log('[boot] sign atlas ' + (atlas.usage().permanent * 100).toFixed(0) + '% full, ' + atlas.count + ' signs');
+  { const u = atlas.usage(); console.log('[boot] sign atlas: ' + atlas.count + ' signs take ' + (u.permanent * u.of).toFixed(1) + ' of ' + u.of + ' pages, ' + (u.free * u.of).toFixed(1) + ' free for the blocks round you'); }
   // --- start position
   const spawns = game.spawns;
   const sp = spawns[P.at] || spawns.start || Object.values(spawns)[0];
@@ -161,6 +164,7 @@ async function start(opts) {
     fpsT += dt; fpsN++; if (fpsT >= 0.5) { game.fps = fpsN / fpsT; fpsT = 0; fpsN = 0; }
 
     if (!game.paused) clock.update(dt);
+    clock.easeLamps(dt);
     const perf = game.perf, t0 = performance.now();
     if (player.frame) {
       if (!game.paused) { player.update(dt); events.emit('update', dt); }

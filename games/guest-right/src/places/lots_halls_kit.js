@@ -1,7 +1,8 @@
 // The halls' kit: the lot's own coordinates and the props every hall stamps hundreds of times.
 // p runs along the hall's front from its low end, q runs inward from the front line (q = D is the back wall, the kitchen
 // lies beyond it). A local angle `a` faces (sin a, cos a) in (p, q): a = 0 faces the back wall, a = PI faces the court,
-// a = PI / 2 faces +p. Everything here works the same for a footprint mirrored or turned any way.
+// a = PI / 2 faces +p. Everything here works the same for a footprint mirrored or turned any way (a box's `faces` too:
+// p P q Q name the lot's own sides).
 import { floor, ceiling, wall, lamp, roomGlow } from '../world/kit.js';
 import { prop, defineProp } from '../world/props.js';
 import { sign } from '../world/signs.js';
@@ -21,13 +22,17 @@ export function local(s, lot) {
   const inv = (x, z) => f === 'n' ? [x - lot.x0, z - lot.z0] : f === 's' ? [x - lot.x0, lot.z1 - z] : f === 'w' ? [z - lot.z0, x - lot.x0] : [z - lot.z0, lot.x1 - x];
   // does the (p, q) -> (x, z) map keep handedness? (then a quad wound counter-clockwise in (p, y, q) stays so)
   const keeps = (() => { const a = dirOf(1, 0), b = dirOf(0, 1); return a[0] * b[1] - a[1] * b[0] > 0; })();
+  // a box's `faces` may be named in the lot's own coordinates: p / P the faces toward -p / +p, q / Q toward -q (the
+  // front) / +q (the back); y / Y bottom and top. (x X z Z still name the frame's faces, as Geo.box does.)
+  const LF = { p: face(-1, 0), P: face(1, 0), q: face(0, -1), Q: face(0, 1) };
+  const fo = (opts) => { if (!opts || typeof opts.faces !== 'string' || !/[pPqQ]/.test(opts.faces)) return opts; let f = ''; for (const ch of opts.faces) f += LF[ch] || ch; return Object.assign({}, opts, { faces: f }); };
   const L = {
     o, W: o.W, D: o.D, g, s, P, B, yaw, face, pt, inv, dirOf,
     pyaw: (a) => Math.PI - yaw(a),                 // the player's yaw to look the way a spot of local angle a faces
-    box(p0, y0, q0, p1, y1, q1, opts) { const b = B(p0, q0, p1, q1); g.box(b[0], y0, b[1], b[2], y1, b[3], opts); },
+    box(p0, y0, q0, p1, y1, q1, opts) { const b = B(p0, q0, p1, q1); g.box(b[0], y0, b[1], b[2], y1, b[3], fo(opts)); },
     solid(p0, y0, q0, p1, y1, q1, opts) { const b = B(p0, q0, p1, q1); return s.solid(b[0], y0, b[1], b[2], y1, b[3], opts); },
     block(p0, y0, q0, p1, y1, q1, mat, tint, opts) {
-      const b = B(p0, q0, p1, q1); g.mat(mat, tint, opts && opts.mo); g.box(b[0], y0, b[1], b[2], y1, b[3], { bevel: opts && opts.bevel, aoBottom: 0.7, faces: opts && opts.faces });
+      const b = B(p0, q0, p1, q1); g.mat(mat, tint, opts && opts.mo); g.box(b[0], y0, b[1], b[2], y1, b[3], { bevel: opts && opts.bevel, aoBottom: 0.7, faces: opts && fo(opts).faces });
       s.flush({ tier: (opts && opts.tier) || 's', cast: !opts || opts.cast !== false }); if (!opts || !opts.noCollide) s.solid(b[0], y0, b[1], b[2], y1, b[3], { surf: opts && opts.surf });
     },
     floor(p0, q0, p1, q1, y, mat, tint, opts) { const b = B(p0, q0, p1, q1); floor(s, b[0], b[1], b[2], b[3], y, mat, tint, opts); },

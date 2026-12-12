@@ -4,6 +4,7 @@ import { Rng, shadeHex } from '../core/util.js';
 import { say, note } from '../city/lots.js';
 import { local, shell, ceilingWorks, trims, pickBy, fill, sayPick, hourOf, gHere, nameBy, nearLoop, KIT_T } from './lots_rooms_kit.js';
 import { civicParts } from './civic_parts.js';
+import { pickLine, ifKeeps } from '../core/content.js';
 
 const FELTS = [['#8a1f2e', '#2a2f6b', '#d9962a', '#1f6a6a', '#5a2a52', '#b8442e'], ['#2f6f73', '#c9962e', '#8a2f3c', '#33407a', '#6b7a3a', '#b5532e'], ['#5b3a6e', '#e0a040', '#1f4f6b', '#a8412b', '#3f7f6a', '#d4878a']];
 
@@ -76,7 +77,7 @@ const LISTEN_EVE = [
   ['They are working on a round. Each voice comes in a bar behind the last, bright and a little edged in this air, every note where it should be.', 'The felt on the walls drinks the echo. In a bare room heliox rings like a pot; in here it sounds close enough to touch.'],
   ['The leader stops them at the same bar four times. The fifth time nobody breathes in the wrong place, and she says nothing at all, which is praise.', 'Every block has a choir. You could tell {name} by this one blindfold: loud, a little sharp, and proud of both.'],
   ['The flutes come in under the voices: pipes as long as a child is tall, because in this air a pipe sings about ten semitones above its length.', 'An old man on the top step sings the low part with his eyes shut. The young woman beside him is reading it off his face.'],
-  ['They sing a song with nothing in it but the names of things you can see from the Hollow\'s lawns. The far bank. The sunline. The lake. The long table.', 'At the end somebody laughs, because the drum came in a beat late, and then everybody does.'],
+  [pickLine('They sing a song with nothing in it but the names of things you can see from the Hollow\'s lawns. The far bank. The sunline. The lake. The long table.', 'They sing a song with nothing in it but the names of things you can see from a window. The far side, overhead. The sunline. The Spindle. The street.'), 'At the end somebody laughs, because the drum came in a beat late, and then everybody does.'],
 ];
 const LISTEN_DAY = [
   ['Nobody is singing now. Two of the choir are stacking part books and arguing, very quietly, about a single note.', 'Live music every night somewhere in every block, the saying goes. Tonight it is here.'],
@@ -146,11 +147,11 @@ export async function buildChoir(s, lot, plan, game, tick) {
 
   // ---- the board: what the choir sings and when (by band)
   const ex = plan.exits || {}, nb1 = (ex.spin && ex.spin.name) || 'the next block', nb2 = (ex.anti && ex.anti.name) || 'the court';
-  const BOARD = band === 'high' ? { kind: 'board', title: 'Elders\' choir', lines: ['Afternoons|three o\'clock', 'Tea after|in the small room', 'Nobody too old|ever', 'Low parts|wanted', 'Long Flight|from the terrace'], palette: [felt[1], '#f1e6cf', '#e8b04a'] }
-    : band === 'middle' ? { kind: 'board', title: 'Every evening somewhere', lines: ['Here|half past seven', nb1 + '|eight', nb2 + '|nine', 'The court|Thursdays', 'Long Flight|first shift'], palette: [felt[1], '#f1e6cf', '#e8b04a'] }
-      : { kind: 'board', title: 'Rehearsals', lines: ['Tuesdays|half past seven', 'Thursdays|the court', 'Children|half past five', 'Booking Day|a round before the feast', 'Long Flight|first shift'], palette: [felt[1], '#f1e6cf', '#e8b04a'] };
+  const BOARD = band === 'high' ? { kind: 'board', title: 'Elders\' choir', lines: ['Afternoons|three o\'clock', 'Tea after|in the small room', 'Nobody too old|ever', 'Low parts|wanted', ifKeeps('longFlight', 'Long Flight|from the terrace', 'Visitors|always welcome')], palette: [felt[1], '#f1e6cf', '#e8b04a'] }
+    : band === 'middle' ? { kind: 'board', title: 'Every evening somewhere', lines: ['Here|half past seven', nb1 + '|eight', nb2 + '|nine', 'The court|Thursdays', ifKeeps('longFlight', 'Long Flight|first shift', 'Guests|bring a voice')], palette: [felt[1], '#f1e6cf', '#e8b04a'] }
+      : { kind: 'board', title: 'Rehearsals', lines: ['Tuesdays|half past seven', 'Thursdays|the court', 'Children|half past five', 'Booking Day|a round before the feast', ifKeeps('longFlight', 'Long Flight|first shift', 'Guests|any evening')], palette: [felt[1], '#f1e6cf', '#e8b04a'] };
   L.sign(BOARD, W - 0.18, 1.7, bq + 1.9 > qR0 - 0.4 ? bq - 1.4 : bq + 1.9, [-1, 0], { w: 0.9, h: 0.7 });
-  L.interact({ p: W - 1.0, q: bq, y: 1.4, radius: 1.3, prompt: 'Read the choir\'s board', onUse: (gm) => say(gm, BOARD.title, [BOARD.lines.map((l) => l.replace('|', ': ')).join('. ') + '.', fill(pickBy(lot.seed, 'board', ['Underneath, in chalk: "Sleeves are not for singing in. They are for flying in while singing."', 'Pinned below: a list of who has which part book, two names crossed out and written back in.', 'Somebody has added, small: "{leader} says breathe where the pencil says, not where your lungs say."', 'At the bottom: "Every block has a choir. Ours is the loud one."']), info, { leader })]) });
+  L.interact({ p: W - 1.0, q: bq, y: 1.4, radius: 1.3, prompt: 'Read the choir\'s board', onUse: (gm) => say(gm, BOARD.title, [BOARD.lines.map((l) => l.replace('|', ': ')).join('. ') + '.', fill(pickBy(lot.seed, 'board', [ifKeeps('longFlight', 'Underneath, in chalk: "Sleeves are not for singing in. They are for flying in while singing."', 'Underneath, in chalk: "Hum in the corridor. Sing in here."'), 'Pinned below: a list of who has which part book, two names crossed out and written back in.', 'Somebody has added, small: "{leader} says breathe where the pencil says, not where your lungs say."', 'At the bottom: "Every block has a choir. Ours is the loud one."']), info, { leader })]) });
 
   await tick();
   // ---- listeners' chairs by the window, a lamp over them

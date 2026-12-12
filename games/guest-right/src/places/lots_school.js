@@ -14,6 +14,7 @@ import { PAL, HOUSES, dynMesh } from './school_parts.js';
 import { local, front, drawing, banners, pegs, slate, bookRow, wallBars, alt, KIDS, QF } from './lots_school_kit.js';
 import { buildPlayhall } from './lots_school_play.js';
 import { buildCradle, buildNaming } from './lots_school_small.js';
+import { pickLine } from '../core/content.js';
 
 const SCHEMES = [
   { face: '#e3b469', inner: '#f1e4c8', plinth: '#2f7f86', trim: '#1f5a60', accent: '#e2553a', porchFloor: '#cf8f62', hall: '#efe6d4', floor: '#ddb47c', court: '#2f7f86', court2: '#e2553a', dado: '#3a8a8e' },
@@ -339,7 +340,7 @@ async function buildSchool(s, lot, plan, game, tick) {
     const kLines = alt(r, [
       ['Somebody will have asked you where you slept already. I only ask whether you have eaten, and I can see you have not. Half past three is a cup of broth and a rice ball for anyone under twelve and anyone who looks hungry.', 'Lid on until you sit. In this air it goes cold before you are halfway down the hall.'],
       ['Everything in here is held on the loop at sixty-five degrees, for nothing. The rice balls are the only thing that costs, and they cost my hands.', 'Take a cup. The lid is the school\'s; bring it back.'],
-      ['Two hundred cups at half past three, and every one comes back to this hatch with its lid on or I hear about it from the lid.', 'The broth is Mill broth with a sprig of whatever the hall cut today. Today it is chervil, which the children think is a joke.'],
+      ['Two hundred cups at half past three, and every one comes back to this hatch with its lid on or I hear about it from the lid.', pickLine('The broth is Mill broth with a sprig of whatever the hall cut today. Today it is chervil, which the children think is a joke.', 'The broth is Mill broth with a sprig of whatever the kitchen cut today. Today it is parsley, which the children pick out and line up on the rim.')],
       ['Guests count as under twelve on their first day. That is not a rule. It is the hatch\'s rule.', 'Mind the little ones by the hatch; they come in under your elbows.'],
     ]);
     L.act((hp0 + hp1) / 2, hq1 - 0.9, 1.1, 1.6, 'Ask at the kitchen hatch', async (gm) => { await say2(gm, cook + ' at the hatch', kLines); if (gm.sfxAt) { const a = L.xz((hp0 + hp1) / 2, hq1 - 0.2); gm.sfxAt('lid-up', s.frame, a[0], 1.0, a[1], { vol: 0.4 }); } });

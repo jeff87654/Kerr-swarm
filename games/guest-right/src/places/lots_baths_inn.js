@@ -10,6 +10,7 @@ import { railing, column } from '../world/kit2.js';
 import { Rng, shadeHex, mixHex, clamp } from '../core/util.js';
 import { local, chatRing, pickBy, sitPlayer, seatedAs } from './lots_baths_kit.js';
 import { PAL } from './baths_parts.js';
+import { WORDS, keeps, ifKeeps, lines, IN_CHERVIL } from '../core/content.js';
 import { innParts, INN_PAL, INN_NAMES, KEEPERS, GREET, GUEST_RIGHT, KEY_LINES, RULES, SHELF, SIGNINGS, CUPS, TABLE, WAKE, BOARD, PARLOUR } from './lots_baths_inn_parts.js';
 
 const nice = (t) => t.split(' ').map((w) => w.charAt(0) + w.slice(1).toLowerCase()).join(' ');
@@ -95,7 +96,7 @@ export async function buildInn(s, lot, plan, game, tick) {
     g.mat('cast', '#b8913f'); L.tube([[cx - 0.8, 2.36, 1.86], [cx + 0.8, 2.36, 1.86]], 0.014, { segs: 6 });
     for (let i = 0; i < 3; i++) { const a = cx - 0.78 + i * 0.52, b = a + 0.5; g.mat('weave', i === 1 ? pal.accent : pal.dado); L.sheet([a, 2.36, 1.85], [b, 2.36, 1.85], [b, 1.9, 1.84], [a, 1.9, 1.84], { nu: 3, nv: 2, ripple: 0.012, rippleN: 3 }); }
   });
-  L.sign({ kind: 'fascia', text: NAME, sub: 'guest-right beds · ' + info.name, emblem: 'cup', palette: pal.sign }, cx, 3.0, 0.0, [0, -1], { w: 4.8, h: 0.38, glow: 1.6 });
+  L.sign({ kind: 'fascia', text: NAME, sub: ifKeeps('guestRight', 'guest-right beds', 'beds for travellers') + ' · ' + info.name, emblem: 'cup', palette: pal.sign }, cx, 3.0, 0.0, [0, -1], { w: 4.8, h: 0.38, glow: 1.6 });
   await T('fascia');
   // a brass plate by the inner door, and a bell push (drawn: the fascia says the rest)
   s.detail(() => { g.mat('cast', '#c4a05a', { rough: -0.25 }); L.box(cx + 1.25, 1.4, 1.87, cx + 1.85, 1.7, 1.9, { bevel: 0.01 }); g.mat('paint', '#3a2a20'); for (let k = 0; k < 3; k++) L.box(cx + 1.32, 1.47 + k * 0.07, 1.865, cx + 1.78 - k * 0.08, 1.49 + k * 0.07, 1.87); g.mat('glaze', pal.accent); L.box(cx + 1.0, 1.3, 1.88, cx + 1.08, 1.38, 1.9, { bevel: 0.01 }); });
@@ -591,15 +592,15 @@ export async function buildInn(s, lot, plan, game, tick) {
     gm.busy++; let c = null;
     try {
       c = await gm.ui.choose(keeper, 'What will you ask?', [
-        { label: 'Ask about guest-right', value: 'right' },
+        { label: ifKeeps('guestRight', 'Ask about guest-right', 'Ask about the beds'), value: 'right' },
         { label: 'Ask which key to take', value: 'key' },
         { label: 'Ask where to eat', value: 'hall' },
         { label: 'Nothing, thank you', value: null },
       ]);
     } finally { gm.busy--; }
-    if (c === 'right') { gm.flags.innAsked = (gm.flags.innAsked || 0) + 1; await say(gm, keeper, pickBy(seed, 10 + gm.flags.innAsked, GUEST_RIGHT)); if (gm.journal && gm.journal.custom) gm.journal.custom('Guest-right'); }
+    if (c === 'right') { gm.flags.innAsked = (gm.flags.innAsked || 0) + 1; await say(gm, keeper, pickBy(seed, 10 + gm.flags.innAsked, GUEST_RIGHT)); if (keeps('guestRight') && gm.journal && gm.journal.custom) gm.journal.custom('Guest-right'); }
     else if (c === 'key') await say(gm, keeper, pickBy(seed, 11, KEY_LINES));
-    else if (c === 'hall') await say(gm, keeper, ['The hall here is ' + info.hall + '. Today it is ' + info.dish[0] + '.', pickBy(seed, 12, ['Go at one. You will be seated next to someone. That is the point.', 'Any hall in Chervil will feed a guest. This one is closest and ' + info.cook.split(' ')[0] + ' cooks it.', 'Guests eat free on guest-right. Lift the lid when it reaches you.', 'Gin only after six, and only at the hall. Not here. We have tea.'])]);
+    else if (c === 'hall') await say(gm, keeper, ['The ' + WORDS.centre + ' here is ' + info.hall + '. Today it is ' + info.dish[0] + '.', pickBy(seed, 12, keeps('halls') ? lines(['Go at one. You will be seated next to someone. That is the point.', 'Any hall in ' + WORDS.drum + ' will feed a guest. This one is closest and ' + info.cook.split(' ')[0] + ' cooks it.', { keeps: 'guestRight', line: 'Guests eat free on guest-right. Lift the lid when it reaches you.' }, 'Gin only after six, and only at the hall. Not here. We have tea.']) : ['Go early. The good things go first, and so do the seats.', 'Ask in the street. Somebody always knows who is cooking today.', 'We have tea here, and broth. For a meal, the ' + WORDS.centre + ' is closest.'])]);
   } });
   L.interact({ p: bp, y: 1.1, q: bq - 0.6, radius: 1.3, prompt: (gm) => gm.flags[bk + ':signed'] ? 'Read the book' : 'Sign the book', async onUse(gm) {
     const prev = pickBy(seed, 13, SIGNINGS), prev2 = pickBy(seed, 14, SIGNINGS.slice().reverse());
@@ -610,7 +611,7 @@ export async function buildInn(s, lot, plan, game, tick) {
       c = await gm.ui.choose({ name: 'The book', colour: '#FFD9A0' }, 'Above the empty line: "' + prev + '" What do you write?', [
         { label: 'Spelt, Grain Row. Eleven legs. Slept well.', value: 'Spelt, Grain Row. Eleven legs. Slept well.' },
         { label: 'From Spelt. Pell sends his best.', value: 'From Spelt. Pell sends his best.' },
-        { label: 'Here for Booking Day. Will cook if asked.', value: 'Here for Booking Day. Will cook if asked.' },
+        IN_CHERVIL ? { label: 'Here for Booking Day. Will cook if asked.', value: 'Here for Booking Day. Will cook if asked.' } : { label: 'Passing through. Will wash up if asked.', value: 'Passing through. Will wash up if asked.' },
         { label: 'Just the name of your drum', value: 'Spelt.' },
         { label: 'Leave it for now', value: null },
       ]);
@@ -618,7 +619,7 @@ export async function buildInn(s, lot, plan, game, tick) {
     if (!c) return;
     gm.flags[bk + ':signed'] = c; gm.flags.innsSigned = (gm.flags.innsSigned || 0) + 1;
     L.sfx(gm, 'paper', bp, 1.1, bq);
-    note(gm, 'You sign the book at ' + Name + ', ' + info.name + '. ' + (gm.flags.innsSigned === 1 ? 'Your first inn in Chervil.' : gm.flags.innsSigned + ' inns signed so far.'), 'gain');
+    note(gm, 'You sign the book at ' + Name + ', ' + info.name + '. ' + (gm.flags.innsSigned === 1 ? 'Your first inn in ' + WORDS.drum + '.' : gm.flags.innsSigned + ' inns signed so far.'), 'gain');
   } });
   L.interact({ p: lobParP - dd * 0.6, y: 1.5, q: F - 1.5, radius: 1.3, prompt: 'Read the house rules', onUse: (gm) => say(gm, { name: 'House rules', colour: '#FFD9A0' }, [rules.join('. ') + '.']) });
   L.interact({ p: hp - 1.0, y: 1.1, q: cq - 0.7, radius: 1.4, prompt: (gm) => gm.flags[bk + ':cup'] ? 'Another cup from the urn' : 'Take a cup from the hot shelf', onUse(gm) {
@@ -642,7 +643,7 @@ export async function buildInn(s, lot, plan, game, tick) {
   // sound and zones
   // =============================================================================================================
   L.loop('murmur', cx, 1.2, qt, { vol: 0.32, radius: 22, param: 0.4 });
-  s.zoneBox({ id: lot.id, place: 'city-special', box: [lot.x0, -0.5, lot.z0, lot.x1, HH, lot.z1], name: Name, sub: info.name + ' · guest-right beds · the long table', ambience: 'hall', reverb: 'felt', headroom: HH, cell: info.key });
+  s.zoneBox({ id: lot.id, place: 'city-special', box: [lot.x0, -0.5, lot.z0, lot.x1, HH, lot.z1], name: Name, sub: info.name + ' · ' + ifKeeps('guestRight', 'guest-right beds', 'beds for travellers') + ' · the long table', ambience: 'hall', reverb: 'felt', headroom: HH, cell: info.key });
   s.zoneBox({ id: lot.id + '/lobby', place: 'city-special', box: L.clip(lp0, -0.5, 0, lp1, LH, F, 0), name: Name, sub: info.name + ' · sign the book, take a key', ambience: 'shop', reverb: 'room', headroom: LH, cell: info.key });
   s.zoneBox({ id: lot.id + '/rooms', place: 'city-special', box: L.clip(0.16, -0.5, GQ, W - 0.16, CH, D, 0), name: 'The guest rooms', sub: Name + ' · a bed, a lamp, a hook', ambience: 'quiet', reverb: 'felt', headroom: CH, cell: info.key });
   s.zoneBox({ id: lot.id + '/gallery', place: 'city-special', box: L.clip(0.16, GY - 0.4, GQ, W - 0.16, HH, D, 0), name: 'The gallery', sub: Name + ' · the upper rooms', ambience: 'hall', reverb: 'felt', headroom: HH - GY, cell: info.key });

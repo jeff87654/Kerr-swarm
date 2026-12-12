@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Build Guest-Right into one self-contained HTML file. No dependencies.
+"""Build Guest-Right into one HTML page and one script for each drum. No dependencies.
 
-    python tools/build.py                    # dist/guest-right.html (the artifact page) and dist/index.html (standalone)
-    python tools/build.py --standalone DIR   # also DIR/index.html, for the world-bible site
+    python tools/build.py                    # dist/index.html (the page), dist/drums/<id>.js (each drum's own modules)
+                                             # and dist/guest-right.html (the page without its html and body tags)
+    python tools/build.py --standalone DIR   # also DIR/index.html and DIR/drums/, for the world-bible site
+    python tools/build.py --single           # everything in the page, no drums/ folder (about twice the size)
     python tools/build.py --check            # validate only: module rules, missing files, and the writing rules
 
 The game is plain ES modules (src/), three.js (vendor/) and four fonts (assets/fonts). Development needs no build:
@@ -23,7 +25,7 @@ DIST = os.path.join(ROOT, "dist")
 BANNED = ["testament to", "tapestry", "bustling", "nestled", "whispers of", "symphony of", "vibrant",
           "hum of life", "in a world where", "delve", "realm", "beacon", "labyrinthine", "a dance of"]
 # folders whose strings a player reads
-PROSE_DIRS = ("content", "places", "ui", "game", "city")
+PROSE_DIRS = ("content", "places", "ui", "game", "city", "drums")
 
 IMPORT_RE = re.compile(r"^import\s+(?P<what>[\s\S]*?)\s+from\s+['\"](?P<path>[^'\"]+)['\"]\s*;?[ \t]*$", re.M)
 IMPORT_BARE_RE = re.compile(r"^import\s+['\"]([^'\"]+)['\"]\s*;?[ \t]*$", re.M)
@@ -167,12 +169,58 @@ class Bundle:
                 if d is not None and name not in d["exports"]:
                     self.warn(f"{rel(path)}: imports `{name}` from {rel(dep)}, which does not export it")
 
-    def js(self):
-        out = ["const __mods = {};", "const __req = (id) => { const m = __mods[id]; if (!m) throw new Error('module not loaded: ' + id); return m; };"]
+    def closure(self, roots):
+        """Every module the roots reach (the roots too), as normalised paths."""
+        seen, todo = set(), [os.path.normpath(r) for r in roots]
+        while todo:
+            p = todo.pop()
+            if p in seen or p not in self.mods:
+                continue
+            seen.add(p)
+            todo.extend(self.mods[p]["deps"])
+        return seen
+
+    def split(self, shared_roots, drum_roots):
+        """Which file each module goes in: None for the page itself, or a drum's id for that drum's own script.
+        A module only one drum reaches goes in that drum's script; everything else stays in the page."""
+        core = self.closure(shared_roots)
+        reach = {d: self.closure(r) - core for d, r in drum_roots.items()}
+        count = {}
+        for d, s in reach.items():
+            for p in s:
+                count[p] = count.get(p, 0) + 1
+        where = {}
+        for d, s in reach.items():
+            for p in s:
+                if count[p] == 1:
+                    where[p] = d
+        return where
+
+    def define(self, path):
+        m = self.mods[path]
+        exports = ", ".join(m["exports"])
+        return f"// ---- {rel(path)}\n__defs[{json.dumps(rel(path))}] = function () {{\n{m['body']}\nreturn {{ {exports} }};\n}};"
+
+    def js(self, where=None):
+        # Each module is a function that is run the first time something asks for it, so a visit to one drum never
+        # runs another drum's code (there are sixteen, and most of the bundle is theirs).
+        where = where or {}
+        out = ["const __defs = {}, __mods = {};",
+               "const __req = (id) => { let m = __mods[id]; if (m) return m; const f = __defs[id]; if (!f) throw new Error('module not loaded: ' + id); __defs[id] = null; m = __mods[id] = f(); return m; };"]
         for path in self.order:
-            m = self.mods[path]
-            exports = ", ".join(m["exports"])
-            out.append(f"// ---- {rel(path)}\n__mods[{json.dumps(rel(path))}] = (function () {{\n{m['body']}\nreturn {{ {exports} }};\n}})();")
+            if self.mods[path].get("entry") or path in where:
+                continue
+            out.append(self.define(path))
+        return "\n".join(out)
+
+    def drum_js(self, drum, where):
+        """One drum's own modules, as a script the page loads when that drum is the one being visited. The page hands
+        it the module table, the loader and three.js, which its modules name as they would inside the page."""
+        out = ['window.__grDrum(function (__defs, __req, THREE) {\n"use strict";']
+        for path in self.order:
+            if where.get(path) == drum:
+                out.append(self.define(path))
+        out.append("});\n")
         return "\n".join(out)
 
 
@@ -205,15 +253,85 @@ def fonts_css():
     return re.sub(r"url\(([^)]+\.woff2)\)", inline, css).strip()
 
 
-def entry_source(places):
-    """The release entry: the same job src/dev.js does, with static imports."""
-    lines = ["import { boot } from './main.js';", "import { createUI } from './ui/ui.js';", "import { createAudio } from './audio/audio.js';"]
-    names = []
-    for i, p in enumerate(places):
-        lines.append(f"import {{ place as __p{i} }} from './{p}';")
-        names.append(f"__p{i}")
-    lines.append("boot({ places: [" + ", ".join(names) + "].filter((p) => p && !p.testOnly), createUI, createAudio });")
+def drum_lists():
+    """The places every drum has (src/places.json) and each drum's own (src/drums/<id>/places.json), as paths under
+    src/. Returns (shared, {id: {"profile": path or None, "places": [paths]}}, [listed but not written])."""
+    def listed(path):
+        if not os.path.exists(path):
+            return []
+        return json.loads(read(path))
+    missing = []
+    def there(paths):
+        ok = []
+        for p in paths:
+            if os.path.exists(os.path.join(SRC, p)):
+                ok.append(p)
+            else:
+                missing.append(p)
+        return ok
+    shared = there(listed(os.path.join(SRC, "places.json")))
+    global PROP_MODULES
+    PROP_MODULES = there(listed(os.path.join(SRC, "props.json")))
+    drums = {}
+    droot = os.path.join(SRC, "drums")
+    for d in sorted(os.listdir(droot)) if os.path.isdir(droot) else []:
+        if not os.path.isdir(os.path.join(droot, d)):
+            continue
+        prof = f"drums/{d}/profile.js"
+        if not os.path.exists(os.path.join(SRC, prof)):
+            continue
+        drums[d] = {"profile": prof, "places": there(listed(os.path.join(droot, d, "places.json")))}
+    return shared, drums, missing
+
+
+PROP_MODULES = []      # src/props.json: modules every drum loads for the props they define (their places are not built)
+
+
+def entry_source(shared, drums):
+    """A module that imports everything, so the bundler finds every file. It is not itself emitted: boot_source() is."""
+    lines = ["import { boot } from './main.js';", "import { createUI } from './ui/ui.js';", "import { createAudio } from './audio/audio.js';", "import { setProfile } from './core/profile.js';"]
+    n = 0
+    for p in shared:
+        lines.append(f"import {{ place as __p{n} }} from './{p}';")
+        n += 1
+    for p in PROP_MODULES:
+        lines.append(f"import {{}} from './{p}';")
+    for d in drums.values():
+        lines.append(f"import {{ profile as __p{n} }} from './{d['profile']}';")
+        n += 1
+        for p in d["places"]:
+            lines.append(f"import {{ place as __p{n} }} from './{p}';")
+            n += 1
     return "\n".join(lines) + "\n"
+
+
+def boot_source(shared, drums, split=()):
+    """The release entry: the same job src/dev.js does. Only the drum being visited is asked for. `split` names the
+    drums whose own modules are in a script beside the page (drums/<id>.js): that script is fetched first."""
+    lists = {"shared": ["src/" + p for p in shared], "props": ["src/" + p for p in PROP_MODULES],
+             "drums": {k: {"profile": "src/" + d["profile"], "places": ["src/" + p for p in d["places"]]} for k, d in drums.items()}}
+    return ("// ---- entry\n(function () {\n"
+            "const LISTS = " + json.dumps(lists) + ";\n"
+            "const SPLIT = " + json.dumps(sorted(split)) + ";\n"
+            "const P = __req('src/core/profile.js');\n"
+            "const id = LISTS.drums[P.DRUM_ID] ? P.DRUM_ID : 'chervil';\n"
+            "const d = LISTS.drums[id];\n"
+            "window.__grDrum = (f) => f(__defs, __req, THREE);\n"
+            "const fatal = (msg) => { const el = document.createElement('div'); el.className = 'gr-fatal'; const box = document.createElement('div'); const h = document.createElement('h1'); h.textContent = 'Guest-Right'; const p = document.createElement('p'); p.textContent = msg; box.appendChild(h); box.appendChild(p); el.appendChild(box); document.body.appendChild(el); };\n"
+            "const start = () => {\n"
+            "P.setProfile(__req(d.profile).profile);\n"
+            "const places = [];\n"
+            "for (const id of LISTS.props) { try { __req(id); } catch (e) { console.error('[boot] ' + id + ' failed to load: ' + (e && e.stack ? e.stack : e)); } }\n"
+            "for (const id of LISTS.shared.concat(d.places)) { try { const p = __req(id).place; if (p && !p.testOnly) places.push(p); } catch (e) { console.error('[boot] ' + id + ' failed to load: ' + (e && e.stack ? e.stack : e)); } }\n"
+            "__req('src/main.js').boot({ places, createUI: __req('src/ui/ui.js').createUI, createAudio: __req('src/audio/audio.js').createAudio });\n"
+            "};\n"
+            "if (SPLIT.indexOf(id) < 0) { start(); return; }\n"
+            "const s = document.createElement('script');\n"
+            "s.src = 'drums/' + id + '.js';\n"
+            "s.onload = start;\n"
+            "s.onerror = () => fatal('The page could not fetch the drum it was asked for (drums/' + id + '.js). Reload to try again.');\n"
+            "document.head.appendChild(s);\n"
+            "})();\n")
 
 
 def check_prose(bundle):
@@ -251,6 +369,11 @@ canvas#gr-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display
 .gr-fatal h1 { font: italic 600 40px/1.1 'Cormorant Garamond', Georgia, serif; color: #ffe3a8; margin: 0 0 12px; }
 .gr-fatal pre { white-space: pre-wrap; font: 12px/1.4 ui-monospace, monospace; color: #a99f90; }"""
 
+SEARCH = ("Guest-Right is a first-person walking game set inside Merrow, a ring of sixteen spinning drum habitats. "
+          "You arrive as a guest, walk lamplit streets, courts and halls, ride the lifts and the cars, talk to the people "
+          "who live there and travel between the drums. It is a slow 3D exploration game with a day and night clock, "
+          "a journal and a map.")
+
 SKELETON = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n</head>\n<body>\n')
 
@@ -282,21 +405,21 @@ def syntax_errors(b):
 def main():
     args = sys.argv[1:]
     check_only = "--check" in args
-    places = [p for p in json.loads(read(os.path.join(SRC, "places.json"))) if os.path.exists(os.path.join(SRC, p))]
-    missing = [p for p in json.loads(read(os.path.join(SRC, "places.json"))) if not os.path.exists(os.path.join(SRC, p))]
+    shared, drums, missing = drum_lists()
     entry_path = os.path.join(SRC, "__entry_%d.js" % os.getpid())      # one per process: several builds may run at once
     b = Bundle()
-    src = entry_source(places)
+    src = entry_source(shared, drums)
     with open(entry_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(src)
     try:
         b.load(entry_path)
     finally:
         os.remove(entry_path)
+    b.mods[os.path.normpath(entry_path)]["entry"] = True
     b.check_imports()
     check_prose(b)
     for p in missing:
-        print(f"note: {p} is listed in places.json but not written yet")
+        print(f"note: {p} is listed in a places.json but not written yet")
     problems = b.problems
     seen = set()
     for p in problems:
@@ -316,10 +439,32 @@ def main():
     if hard:
         print("not building: fix the warnings that break the build")
         sys.exit(1)
-    js = three_iife() + b.js()
-    fragment = ('<title>Guest-Right</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<style>\n' + PAGE_STYLE + "\n" + fonts_css() + "\n</style>\n"
+    # One page and, beside it, one script for each drum's own modules: a visit fetches the page and one drum.
+    # --single puts everything in the page (it is then too large to publish as an artifact page).
+    where = {}
+    if "--single" not in args:
+        P = lambda p: os.path.normpath(os.path.join(SRC, p))
+        roots = [P("main.js"), P("ui/ui.js"), P("audio/audio.js"), P("core/profile.js")] + [P(p) for p in shared] + [P(p) for p in PROP_MODULES]
+        where = b.split(roots, {k: [P(d["profile"])] + [P(p) for p in d["places"]] for k, d in drums.items()})
+    split = sorted(set(where.values()))
+    js = three_iife() + b.js(where) + "\n" + boot_source(shared, drums, split)
+    fragment = ('<title>Guest-Right</title>\n<meta name="claude:search" content="' + SEARCH + '">\n<meta name="claude:viewport-fit-sides" content="cover">\n<style>\n' + PAGE_STYLE + "\n" + fonts_css() + "\n</style>\n"
                 '<canvas id="gr-canvas" tabindex="0"></canvas>\n<script>\n(function () {\n"use strict";\n' + js + "\n})();\n</script>\n")
     os.makedirs(DIST, exist_ok=True)
+    def write_drums(folder):
+        dd = os.path.join(folder, "drums")
+        os.makedirs(dd, exist_ok=True)
+        for name in os.listdir(dd):
+            if name.endswith(".js"):
+                os.remove(os.path.join(dd, name))
+        total = 0
+        for k in split:
+            text = b.drum_js(k, where)
+            total += len(text)
+            with open(os.path.join(dd, k + ".js"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+        return total
+    drums_kb = write_drums(DIST) // 1024
     with open(os.path.join(DIST, "guest-right.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(fragment)
     page = SKELETON + fragment + "</body>\n</html>\n"
@@ -330,7 +475,8 @@ def main():
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n") as f:
             f.write(page)
-    print(f"wrote dist/guest-right.html and dist/index.html ({len(fragment) // 1024} kB)")
+        write_drums(d)
+    print(f"wrote dist/guest-right.html and dist/index.html ({len(fragment) // 1024} kB)" + (f" and dist/drums/*.js ({len(split)} drums, {drums_kb} kB)" if split else ""))
 
 
 if __name__ == "__main__":

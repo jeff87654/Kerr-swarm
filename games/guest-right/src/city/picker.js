@@ -1,6 +1,7 @@
 // Choosing a block for a cab: by where you have been, by what is straight above or below, or by address
 // (band, then decks, then ring, then a block of that ring). Built from the talk panel's numbered lists.
 import { LAYERS, BANDS, J_MIN, J_MAX, cellKey, parseKey, ringOfCell, wrapI, cellTheta } from '../core/layout.js';
+import { pickLine } from '../core/content.js';
 
 const CAB = { name: 'Cab', colour: '#3fe0d0' };
 const RINGS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
@@ -30,7 +31,7 @@ export async function pickBlock(game, city, from) {
       continue;
     }
     if (a[0] === 'c') return parseKey(a.slice(1));
-    if (a === 'hollow') { const st = city.hollowStop(here); if (st) return { stop: st }; if (ui.toast) ui.toast('There is no pavilion over this block: the lake is there.', { kind: 'info' }); continue; }
+    if (a === 'hollow') { const st = city.hollowStop(here); if (st) return { stop: st }; if (ui.toast) ui.toast(city.pavilions && city.pavilions.why ? city.pavilions.why(here).none : pickLine('There is no pavilion over this block: the lake is there.', 'There is no lift pavilion over this block.'), { kind: 'info' }); continue; }
     if (a === 'any') { const L = (Math.random() * LAYERS.length) | 0; return { L, i: (Math.random() * LAYERS[L].N) | 0, j: J_MIN + ((Math.random() * (J_MAX - J_MIN + 1)) | 0) }; }
     if (a === 'been') {
       const keys = [...city.visited].slice(-9).reverse();

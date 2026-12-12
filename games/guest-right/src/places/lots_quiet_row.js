@@ -5,18 +5,19 @@ import { say, note } from '../city/lots.js';
 import { room } from '../world/kit2.js';
 import { Rng, mixHex, shadeHex } from '../core/util.js';
 import { local, pick, sitAWhile, brightFront, wallRailQ, noticeBoard } from './lots_quiet_kit.js';
+import { pickLine, ifKeeps } from '../core/content.js';
 
 const GIVEN = ['Odile', 'Ines', 'Tomas', 'Bel', 'Yusuf', 'Mirela', 'Kofi', 'Hana', 'Ilse', 'Ravi', 'Wen', 'Agnes', 'Teo', 'Saba', 'Piet', 'Lior', 'Amara', 'Noor', 'Bruno', 'Edda', 'Kemal', 'Ottilie', 'Sami', 'Juno', 'Halvard', 'Mei', 'Dario', 'Femi', 'Nell', 'Kasimir', 'Rosa', 'Aiko', 'Ingrid', 'Tariq', 'Ludo', 'Maren', 'Esko', 'Viv', 'Anouk', 'Zeno'];
 const FAMILY = ['Marsh', 'Okafor', 'Brandt', 'Abara', 'Lind', 'Moreau', 'Tan', 'Kovac', 'Osei', 'Ferrand', 'Nakai', 'Petrov', 'Duarte', 'Haig', 'Sund', 'Achebe', 'Varga', 'Lowe', 'Ishida', 'Pereira', 'Rask', 'Mbeki', 'Coyle', 'Navarro'];
 const KINDS = ['tomato', 'herbs', 'flowers', 'lemon', 'chervil', 'strawberry', 'greens', 'chilli', 'bonsai'];
 const KIND_LINES = {
   tomato: ['Tomatoes on strings, three trusses. Each one is worth half a kay, and they are all promised to somebody.', 'Tomatoes, the old sort, from seed kept in a twist of paper for forty years.'],
-  herbs: ['Herbs: thyme, sage, a mint kept in its own pot so it behaves. A card: "Cut some for your host. Herbs, not gin."', 'Herbs in rows as straight as a ruler. The hall cook comes for the sage on Thursdays.'],
+  herbs: ['Herbs: thyme, sage, a mint kept in its own pot so it behaves. A card: "Cut some for your host. Herbs, not gin."', ifKeeps('halls', 'Herbs in rows as straight as a ruler. The hall cook comes for the sage on Thursdays.', 'Herbs in rows as straight as a ruler. Half the cooks on the stair know which row is which.')],
   flowers: ['Flowers and nothing you can eat. A card: "I have eaten enough. These are for looking at."', 'Flowers in every colour the seed library had, crowded in on purpose.'],
   lemon: ['One lemon tree in a pot, waist high, with four lemons on it. A lemon here is a present, not a fruit.', 'A dwarf lemon, older than the bench. The card asks you to smell a leaf and not to pick one.'],
-  chervil: ['Chervil, the drum\'s own herb, in a fine green haze. Kept for namings: a sprig goes to every new table.', 'A bed of chervil and nothing else. The card says the first ring counter in the drum served it, and so does this one.'],
-  strawberry: ['Strawberries, low under the lamp, a few red ones showing. The children of the block know exactly how many.', 'Strawberries in a ring round a stone. Picked once a week and shared at the hall, one each.'],
-  greens: ['Salad greens cut and coming again. They go to the hall, which is why the hall\'s salad is never small.', 'Greens in rows, cut young. The card gives the day each row was sown.'],
+  chervil: pickLine(['Chervil, the drum\'s own herb, in a fine green haze. Kept for namings: a sprig goes to every new table.', 'A bed of chervil and nothing else. The card says the first ring counter in the drum served it, and so does this one.'], ['Chervil in a fine green haze, soft, a little of aniseed.', 'A bed of chervil and nothing else. The card says to cut from the outside and leave the heart.']),
+  strawberry: ['Strawberries, low under the lamp, a few red ones showing. The children of the block know exactly how many.', ifKeeps('halls', 'Strawberries in a ring round a stone. Picked once a week and shared at the hall, one each.', 'Strawberries in a ring round a stone. Picked once a week and shared on the stair, one each.')],
+  greens: [ifKeeps('halls', 'Salad greens cut and coming again. They go to the hall, which is why the hall\'s salad is never small.', 'Salad greens cut and coming again. They go to whoever asks first, and somebody always asks.'), 'Greens in rows, cut young. The card gives the day each row was sown.'],
   chilli: ['Chillies, small and red. A card: "Ask first. I mean it."', 'A chilli bush trained into a ball. Its keeper dries them on a string at home.'],
   bonsai: ['A small tree in a stone tray, kept small on purpose for sixty years, with moss and three stones round it.', 'An old tree in miniature, wired and patient. The card says it came from the Hollow as a seed in a pocket.'],
   vacant: ['Bare and raked, with a new stake and no name on it yet. A card: "Kept by the one before for thirty years. Apply at the block office."', 'Raked smooth, the lamp left on low. The last keeper\'s name is on the old stake, laid flat in the soil.'],
@@ -156,7 +157,7 @@ export async function buildLampRow(s, lot, plan, game, tick) {
     'Fourteen gardens of about four square metres. A garden that size lit like an overcast day costs nearly two kays a day, paid by its keeper. Pooled in one strip, the walk in front is lit by what spills, free.',
     'When a keeper dies, the garden goes to whoever they named, or to the next on the list at the block office. The list is long.',
     'Keepers water each other\'s gardens when they are away. Write your name on the slate if you have watered one.',
-    'The lamps come up at half past six with the homes and go down at eleven. Nothing in here is on a timer of its own.',
+    pickLine('The lamps come up at half past six with the homes and go down at eleven. Nothing in here is on a timer of its own.', 'The lamps come up and go down with the homes. Nothing in here is on a timer of its own.'),
   ])]));
   L.act(pt + pd * 0.9, 1.0, ptq + 0.2, 1.2, 'Look at the cuttings', (gm) => note(gm, pick(seed, 33, [
     'A crock of cuttings in water: geranium, mint, a lemon leaf with a root started. A card: take one, leave one.',
